@@ -1,0 +1,129 @@
+// Shared views for explorables: a scrolling trace of a live circuit, play/pause controls and a small
+// circuit diagram whose neurons glow with their output.
+
+import type { ReactNode } from 'react';
+import { useCanvas } from '../hooks/useCanvas';
+import { drawYTicks, linear, niceTicks } from '../plot';
+import { useTheme, withAlpha } from '../theme';
+import type { Live, LiveHistory } from './useLive';
+
+export interface TraceSeries {
+  label: string;
+  color: string;
+  get: (h: LiveHistory) => number[];
+  dashed?: boolean;
+  /** Draw as a filled step (for inputs). */
+  fill?: boolean;
+}
+
+/** The last `window` time units of a live circuit; "now" is at the right edge. */
+export function LiveTrace({ live, series, range, height = 160, yLabel }: { live: Live; series: TraceSeries[]; range: [number, number]; height?: number; yLabel?: string }) {
+  const theme = useTheme();
+  const { hist, time, window: win } = live;
+  const { boxRef, canvasRef } = useCanvas(height, (ctx, w, h) => {
+    const L = 34, R = 8, T = 8, B = 20;
+    const x = linear(time - win, time, L, w - R), y = linear(range[0], range[1], h - B, T);
+    ctx.fillStyle = theme.surface2;
+    ctx.fillRect(L, T, w - L - R, h - T - B);
+    drawYTicks(ctx, y, L - 4, niceTicks(range[0], range[1], 4), theme.grid, theme.muted, L, w - R);
+    // Time ticks relative to now
+    ctx.fillStyle = theme.muted;
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (let k = 0; k <= 4; k++) {
+      const tt = time - win + (win * k) / 4;
+      ctx.fillText(k === 4 ? 'now' : `${(tt - time).toFixed(0)}`, x(tt), h - 6);
+    }
+    if (yLabel) { ctx.save(); ctx.translate(10, (T + h - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yLabel, 0, 0); ctx.restore(); }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(L, T, w - L - R, h - T - B); ctx.clip();
+    for (const s of series) {
+      const d = s.get(hist);
+      ctx.beginPath();
+      let started = false;
+      for (let k = 0; k < hist.t.length; k++) {
+        if (hist.t[k] < time - win - 0.5) continue;
+        const px = x(hist.t[k]), py = y(Math.max(range[0] - 1, Math.min(range[1] + 1, d[k])));
+        if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+      }
+      if (s.fill && started) {
+        ctx.lineTo(x(time), y(0)); ctx.lineTo(x(Math.max(time - win, hist.t[0] ?? 0)), y(0)); ctx.closePath();
+        ctx.fillStyle = withAlpha(s.color, 0.18); ctx.fill();
+      } else {
+        ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.setLineDash(s.dashed ? [5, 4] : []); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+    ctx.restore();
+  }, [hist, time, theme, range, series]);
+  return (
+    <div>
+      <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} aria-label={`Trace of ${series.map((s) => s.label).join(', ')} over the last ${win} time units`} role="img" /></div>
+      <div className="legend" style={{ marginTop: 4 }}>
+        {series.map((s) => <span key={s.label} className="chip"><span className="swatch" style={{ background: s.color, opacity: s.fill ? 0.5 : 1 }} />{s.label}</span>)}
+      </div>
+    </div>
+  );
+}
+
+export function LiveControls({ live, children }: { live: Live; children?: ReactNode }) {
+  return (
+    <div className="xp-controls">
+      <button className="btn small" onClick={() => live.setPlaying(!live.playing)} aria-label={live.playing ? 'Pause' : 'Play'}>{live.playing ? '❚❚ Pause' : '▶ Play'}</button>
+      <button className="btn small" onClick={live.reset}>Reset</button>
+      {children}
+      <span className="muted small num" style={{ marginLeft: 'auto' }}>t = {live.time.toFixed(1)}</span>
+    </div>
+  );
+}
+
+export interface DiagramEdge { from: number; to: number; w: number }
+
+/**
+ * A circuit of up to two neurons: circles filled by their output (0..1), arrows for excitatory weights and
+ * flat bars for inhibitory ones, width by |w|. Inputs draw as arrows from the left/right edge.
+ */
+export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, size = 220 }: {
+  outputs: number[]; edges: DiagramEdge[]; inputs?: number[]; labels: string[]; colors: string[]; size?: number;
+}) {
+  const theme = useTheme();
+  const n = outputs.length, H = n === 1 ? 120 : 130, W = size;
+  const pos = n === 1 ? [[W / 2, 70]] : [[W * 0.3, 75], [W * 0.7, 75]];
+  const R = 22;
+  const stroke = (w: number) => Math.min(6, 1 + Math.abs(w) * 0.6);
+  const edgeColor = (w: number) => (w >= 0 ? theme.divPos : theme.divNeg);
+  const head = (x: number, y: number, ang: number, w: number) => w >= 0
+    ? <path d={`M${x},${y} l${-9 * Math.cos(ang - 0.45)},${-9 * Math.sin(ang - 0.45)} M${x},${y} l${-9 * Math.cos(ang + 0.45)},${-9 * Math.sin(ang + 0.45)}`} stroke={edgeColor(w)} strokeWidth={2} fill="none" />
+    : <path d={`M${x + 6 * Math.sin(ang)},${y - 6 * Math.cos(ang)} L${x - 6 * Math.sin(ang)},${y + 6 * Math.cos(ang)}`} stroke={edgeColor(w)} strokeWidth={3} />;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: W, display: 'block', margin: '0 auto' }} role="img"
+      aria-label={`Circuit: ${edges.filter((e) => e.w !== 0).map((e) => `${labels[e.from]} to ${labels[e.to]} weight ${e.w.toFixed(1)}`).join('; ') || 'no connections'}`}>
+      {edges.filter((e) => e.w !== 0).map((e, k) => {
+        const [x1, y1] = pos[e.from], [x2, y2] = pos[e.to];
+        if (e.from === e.to) {
+          // Self-loop above the neuron
+          const d = `M${x1 - 10},${y1 - R + 2} C${x1 - 34},${y1 - 70} ${x1 + 34},${y1 - 70} ${x1 + 10},${y1 - R + 2}`;
+          return <g key={k}><path d={d} fill="none" stroke={edgeColor(e.w)} strokeWidth={stroke(e.w)} opacity={0.85} />{head(x1 + 10, y1 - R + 2, Math.PI / 2 + 0.35, e.w)}</g>;
+        }
+        // Curved arrows between the two neurons: 1->2 above, 2->1 below
+        const up = e.from < e.to ? -1 : 1;
+        const mx = (x1 + x2) / 2, my = y1 + up * 26;
+        const ex = x2 + (x1 < x2 ? -R : R) * 0.9, ey = y2 + up * 8;
+        const ang = Math.atan2(ey - my, ex - mx);
+        return <g key={k}><path d={`M${x1 + (x1 < x2 ? R : -R) * 0.9},${y1 + up * 8} Q${mx},${my} ${ex},${ey}`} fill="none" stroke={edgeColor(e.w)} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, ang, e.w)}</g>;
+      })}
+      {inputs.map((I, i) => (I === 0 ? null : (
+        <g key={`in${i}`}>
+          <line x1={i === 0 ? 4 : W - 4} y1={pos[i][1]} x2={pos[i][0] + (i === 0 ? -R - 2 : R + 2)} y2={pos[i][1]} stroke={theme.text2} strokeWidth={stroke(I)} />
+          {head(pos[i][0] + (i === 0 ? -R - 2 : R + 2), pos[i][1], i === 0 ? 0 : Math.PI, I >= 0 ? 1 : -1)}
+        </g>
+      )))}
+      {outputs.map((o, i) => (
+        <g key={i}>
+          <circle cx={pos[i][0]} cy={pos[i][1]} r={R} fill={withAlpha(colors[i], 0.08 + 0.92 * Math.max(0, Math.min(1, o)))} stroke={colors[i]} strokeWidth={2} />
+          <text x={pos[i][0]} y={pos[i][1] + R + 16} textAnchor="middle" fontSize={12} fill={theme.text2}>{labels[i]}</text>
+          <text x={pos[i][0]} y={pos[i][1] + 4} textAnchor="middle" fontSize={11} fill={o > 0.55 ? theme.surface : theme.text} className="num">{o.toFixed(2)}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}

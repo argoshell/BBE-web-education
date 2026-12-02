@@ -1,0 +1,347 @@
+// "What can a few neurons do?": an explorable explanation of continuous-time recurrent neural
+// networks (CTRNNs), built up one idea at a time, after Beer (1995).
+
+import { useCallback, useMemo, useState } from 'react';
+import { foldInputs } from '../../../sim/analysis/neuron1d';
+import type { CTRNNParams } from '../../../sim/core/ctrnn';
+import { neuronColor, useTheme } from '../../theme';
+import { hashFor } from '../../urlState';
+import { Article, Section, type SectionInfo } from '../Article';
+import { Act, Aside, Goal, Predict, Scrub, Sym, WhenNear } from '../widgets';
+import { centerCrossing, twoNeuron } from './circuits';
+import {
+  EulerFigure, HookFigure, LeakyFigure, MemoryFigure, ParamTable, PlaneFigure, SelfLoopFigure, SigmoidFigure, StepResponseFigure,
+} from './figures';
+
+const sections: SectionInfo[] = [
+  { id: 'hook', title: 'A circuit with no clock' },
+  { id: 'leak', title: 'A leaky container' },
+  { id: 'output', title: 'From state to output' },
+  { id: 'self', title: 'Listening to itself' },
+  { id: 'memory', title: 'A switch that remembers' },
+  { id: 'plane', title: 'Two neurons, one plane' },
+  { id: 'rhythm', title: 'Rhythm' },
+  { id: 'sandbox', title: 'Your turn' },
+];
+
+const twoSwitches = twoNeuron({ w11: 6, w12: 0, w21: 0, w22: 6, th1: -3, th2: -3 });
+const oscillator = twoNeuron({ w11: 4.5, w12: -1, w21: 1, w22: 4.5, th1: -2.75, th2: -1.75 });
+const Y0_PLANE = [-2.5, 2.5];
+const Y0_RHYTHM = [0.3, -0.2];
+
+export function CtrnnExplorable() {
+  const theme = useTheme();
+  const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2);
+
+  const [demo, setDemo] = useState(5);
+  // 1. Leaky integration
+  const [tau, setTau] = useState(1);
+  const [input, setInput] = useState(3);
+  // 2. Output
+  const [theta, setTheta] = useState(0);
+  // 3. Self-connection
+  const [w3, setW3] = useState(0);
+  const [th3, setTh3] = useState(0);
+  const [nEq, setNEq] = useState(1);
+  const [foundSwitch, setFoundSwitch] = useState(false);
+  const onEquilibria = useCallback((n: number) => { setNEq(n); if (n >= 3) setFoundSwitch(true); }, []);
+  // 4. Memory
+  const memW = 6, memTh = -3;
+  const folds = foldInputs({ w: memW, theta: memTh })!;
+  // 5. Phase plane
+  const [plane, setPlane] = useState<CTRNNParams>(twoSwitches);
+  const [basins, setBasins] = useState(false);
+  const [visited, setVisited] = useState<Set<string>>(() => new Set());
+  const onSettled = useCallback((key: string) => setVisited((v) => (v.has(key) ? v : new Set(v).add(key))), []);
+  const planeIsSwitches = plane === twoSwitches;
+  // 6. Rhythm
+  const [w12, setW12] = useState(0);
+  const [w21, setW21] = useState(0);
+  const [tau6, setTau6] = useState(1);
+  const rhythm = useMemo(() => centerCrossing(twoNeuron({ w11: 4.5, w12, w21, w22: 4.5, th1: 0, th2: 0, tau1: tau6, tau2: tau6 })), [w12, w21, tau6]);
+  const [rhythmPeriod, setRhythmPeriod] = useState(NaN);
+  const oscillates = Number.isFinite(rhythmPeriod);
+  // 7. Sandbox
+  const [sandbox, setSandbox] = useState<CTRNNParams>(oscillator);
+
+  return (
+    <Article title="What can a few neurons do?" kicker="Explorable explanation · Continuous-time recurrent neural networks" sections={sections}>
+      <Section id="hook" n={0} title="A circuit with no clock">
+        <p className="xp-lede">
+          The agents on this site walk, catch falling objects, steer up chemical gradients and learn. Each is controlled by a
+          small network of model neurons called a <b>continuous-time recurrent neural network</b>, or CTRNN. Randall Beer and
+          his colleagues don't design these networks: they evolve them. To understand what evolution builds, you first need
+          to know what such a circuit can do on its own.
+        </p>
+        <HookFigure />
+        <p>
+          These two neurons receive no input and have no clock or instruction to repeat. Nothing outside them changes, yet
+          they keep a steady beat. How?
+        </p>
+        <p>
+          By the end of this page you will have built this circuit yourself, one piece at a time, and you will be able to say
+          why it oscillates. Every number in <Scrub label="example number" value={demo} onChange={setDemo} min={0} max={10} step={1} /> this
+          style can be dragged left and right, and every figure responds.
+        </p>
+      </Section>
+
+      <Section id="leak" n={1} title="A leaky container">
+        <p>
+          Start with a single neuron, and forget outputs and connections for now. A CTRNN neuron has one number that changes
+          over time: its <b>state</b> <Sym c={c1}>y</Sym>. Picture the water level in a container with a hole in the bottom.
+          An <b>input</b> <Sym>I</Sym> pours in, and the fuller the container, the faster water leaks out.
+        </p>
+        <WhenNear minHeight={260}><LeakyFigure tau={tau} input={input} setInput={setInput} /></WhenNear>
+        <p>
+          Hold the button. The state rises quickly at first, then more slowly, and levels off exactly at <Sym>I</Sym>, where
+          the inflow matches the leak. Let go and it drains back to 0 the same way. In symbols:
+        </p>
+        <div className="xp-eq" role="math" aria-label="tau times dy/dt equals minus y plus I">
+          <Sym>τ</Sym> <Sym c={c1}>ẏ</Sym> = −<Sym c={c1}>y</Sym> + <Sym>I</Sym>
+        </div>
+        <p>
+          Read it as: <i>the state moves toward the input at a rate proportional to how far away it is.</i> The dot over
+          <Sym c={c1}> y</Sym> means its rate of change. The <b>time constant</b> <Sym>τ</Sym> sets how sluggish the neuron is.
+          Right now τ = <Scrub label="time constant" value={tau} onChange={setTau} min={0.2} max={5} step={0.1} />. Drag it and
+          try the button again.
+        </p>
+        <Predict question="If you double τ, the time it takes the state to get 63% of the way to I will…"
+          options={[{ label: 'halve' }, { label: 'stay the same' }, { label: 'double', correct: true }, { label: 'quadruple' }]}>
+          Time only appears in the equation divided by τ, so doubling τ stretches the whole response in time without changing
+          its shape. The state always gets 63% (that is, 1 − 1/e) of the way to its target in exactly one time constant.
+        </Predict>
+        <p>
+          A live trace shows one moment at a time. To compare time constants, it helps to step up a level and draw the
+          whole response at once:
+        </p>
+        <WhenNear minHeight={300}><StepResponseFigure tau={tau} setTau={setTau} /></WhenNear>
+        <Aside title="How does the computer simulate this?">
+          <p>
+            The equation says how fast <Sym>y</Sym> changes, not what it is. A simulation takes small steps of size dt:
+            <span className="xp-eq" style={{ display: 'block', fontSize: 18 }}>y ← y + (dt / τ)(−y + I)</span>
+            This is Euler's method, which Beer's EvolutionaryAgents code uses (with dt between 0.01 and 0.1). The step has to
+            be small compared with τ:
+          </p>
+          <EulerFigure tau={tau} />
+          <p>
+            When a page in the lab lets you change the step size, this is what you're trading off: speed against fidelity.
+            This page uses dt = 0.01.
+          </p>
+        </Aside>
+      </Section>
+
+      <Section id="output" n={2} title="From state to output">
+        <p>
+          A neuron's state isn't what other neurons see. Neurons communicate through their <b>output</b> <Sym c={c1}>o</Sym>,
+          a firing rate between 0 (silent) and 1 (firing as fast as it can). The output is a squashed version of the state:
+        </p>
+        <div className="xp-eq" role="math" aria-label="o equals sigma of y plus theta, where sigma of x is 1 over 1 plus e to the minus x">
+          <Sym c={c1}>o</Sym> = σ(<Sym c={c1}>y</Sym> + <Sym>θ</Sym>), &nbsp; where σ(x) = 1 / (1 + e<sup>−x</sup>)
+        </div>
+        <WhenNear minHeight={320}><SigmoidFigure theta={theta} setTheta={setTheta} /></WhenNear>
+        <p>
+          Drag along the curve. Very negative states give an output near 0 and very positive states an output near 1: the
+          output <b>saturates</b>. Only in a middle band does the output follow the state. The <b>bias</b> <Sym>θ</Sym> slides
+          that band along. The output is exactly one half where <Sym c={c1}>y</Sym> = −<Sym>θ</Sym>, so with
+          θ = <Scrub label="bias" value={theta} onChange={setTheta} min={-6} max={6} step={0.25} digits={2} /> the neuron
+          needs a state above {(-theta).toFixed(2)} before it fires at more than half its maximum rate.
+        </p>
+        <Aside title="A third knob: gain">
+          <p>
+            The full CTRNN also has a <b>gain</b> g that sets how steep the sigmoid is: o = σ(g(y + θ)). A large gain makes
+            the neuron behave almost like an on/off switch. Every circuit on this page uses g = 1, as do most of Beer's
+            examples. Some agents in the lab evolve their sensor gains.
+          </p>
+        </Aside>
+      </Section>
+
+      <Section id="self" n={3} title="Listening to itself">
+        <p>
+          Now connect the neuron's output back to its own input through a <b>weight</b> <Sym>w</Sym>. This loop is what the
+          "recurrent" in CTRNN means:
+        </p>
+        <div className="xp-eq" role="math" aria-label="tau times dy/dt equals minus y plus w sigma of y plus theta plus I">
+          <Sym>τ</Sym> <Sym c={c1}>ẏ</Sym> = −<Sym c={c1}>y</Sym> + <Sym>w</Sym> σ(<Sym c={c1}>y</Sym> + <Sym>θ</Sym>) + <Sym>I</Sym>
+        </div>
+        <p>
+          The input the neuron receives now depends on its own state. Where does it come to rest? Where the state stops
+          changing: where the total input, <Sym>w</Sym> σ(<Sym>y</Sym> + <Sym>θ</Sym>) + <Sym>I</Sym>, equals the leak,
+          <Sym> y</Sym>. The figure draws both sides, so resting states (<b>equilibria</b>) are where the curve crosses the
+          line. To the right of a crossing where the curve is below the line, the leak wins and the state moves back left;
+          the arrows show these directions. Click anywhere to drop the state there and watch it flow.
+        </p>
+        <WhenNear minHeight={420}><SelfLoopFigure w={w3} theta={th3} I={0} setW={setW3} setTheta={setTh3} onEquilibria={onEquilibria} /></WhenNear>
+        <p>
+          With w = 0 the curve is flat, the crossing sits at <Sym>I</Sym> = 0, and you have the leaky neuron from step 1.
+          Raise the weight to make the neuron excite itself, or make it negative so that it inhibits itself.
+        </p>
+        <Goal done={foundSwitch}>
+          Find a self-weight and bias that give the neuron <b>two stable resting states</b>.{' '}
+          {foundSwitch ? 'Found one: a neuron that can rest either low or high.' : nEq === 1 ? 'Right now it has one.' : ''}
+        </Goal>
+        <Aside title="Hint">
+          <p>
+            The line has slope 1. The curve is steepest at the neuron's threshold, where its slope is <Sym>w</Sym>/4, so it
+            can only cross the line three times if <Sym>w</Sym> &gt; 4. Then slide the threshold to where the curve rises, by
+            setting θ near −w/2. <Act onClick={() => { setW3(6); setTh3(-3); }}>Show me w = 6, θ = −3</Act>
+          </p>
+        </Aside>
+        <p>
+          With three crossings, the middle one is a watershed. Drop the state just to its right and the input beats the
+          leak, so the state climbs to the upper crossing. Drop it just to the left and it slides to the lower one. The
+          outer crossings are <b>stable</b> and the middle one is <b>unstable</b>. A self-inhibiting neuron (w &lt; 0)
+          always has exactly one resting state: its curve slopes downward and can cross the line only once.
+        </p>
+      </Section>
+
+      <Section id="memory" n={4} title="A switch that remembers">
+        <p>
+          A neuron with two stable states can remember. Here is the bistable neuron (w = {memW}, θ = {memTh}) resting in its
+          low state with no input. Brief pulses of input push it around.
+        </p>
+        <Predict question="Press “Pulse +4” once. When the pulse ends, the neuron will…"
+          options={[{ label: 'fall back to its low state' }, { label: 'stay high', correct: true }, { label: 'start to oscillate' }]}>
+          The pulse pushes the state past the unstable watershed; once the pulse is over, the neuron's own excitation holds
+          it up. It has stored one bit: whether it last received a positive or a negative pulse.
+        </Predict>
+        <WhenNear minHeight={340}><MemoryFigure w={memW} theta={memTh} /></WhenNear>
+        <p>
+          The right-hand panel steps up another level. Instead of one input, it shows the resting states for every steady
+          input: the lower and upper stable branches, joined by the unstable middle (dashed). The dot is the neuron right now.
+        </p>
+        <p>
+          Drag the steady input slowly from −5 up to 5 and back. On the way up the state clings to the lower branch until
+          that branch ends near I = {folds[1].toFixed(2)}, then jumps up. On the way down it stays high until the upper branch
+          ends near I = {folds[0].toFixed(2)}. Between those values, the neuron's state depends on its history, not just on
+          its input: this is <b>hysteresis</b>. At each branch end a stable and an unstable resting state meet and vanish
+          together, an event called a <b>saddle-node bifurcation</b> (or fold).
+        </p>
+      </Section>
+
+      <Section id="plane" n={5} title="Two neurons, one plane">
+        <p>Now take two neurons. Each obeys the same rule, and each also listens to the other:</p>
+        <div className="xp-eq" role="math" aria-label="two coupled equations">
+          <div><Sym>τ</Sym><sub>1</sub> <Sym c={c1}>ẏ<sub>1</sub></Sym> = −<Sym c={c1}>y<sub>1</sub></Sym> + <Sym>w</Sym><sub>11</sub> <Sym c={c1}>o<sub>1</sub></Sym> + <Sym>w</Sym><sub>21</sub> <Sym c={c2}>o<sub>2</sub></Sym> + <Sym>I</Sym><sub>1</sub></div>
+          <div><Sym>τ</Sym><sub>2</sub> <Sym c={c2}>ẏ<sub>2</sub></Sym> = −<Sym c={c2}>y<sub>2</sub></Sym> + <Sym>w</Sym><sub>12</sub> <Sym c={c1}>o<sub>1</sub></Sym> + <Sym>w</Sym><sub>22</sub> <Sym c={c2}>o<sub>2</sub></Sym> + <Sym>I</Sym><sub>2</sub></div>
+        </div>
+        <p>
+          Here <Sym>w</Sym><sub>21</sub> is the weight from neuron 2 to neuron 1, and each output is
+          o<sub>i</sub> = σ(y<sub>i</sub> + θ<sub>i</sub>) as before. The circuit's state is now a pair of numbers, so picture it
+          as a point in a plane with one axis per neuron's output. From every point, a small arrow shows which way the
+          circuit heads: the <b>flow</b>.
+        </p>
+        <p>
+          Start with two copies of the switch from step 4 that don't talk to each other (w<sub>12</sub> = w<sub>21</sub> = 0).
+          The blue curves are where neuron 1 is at rest. They are called its <b>nullcline</b>. Because neuron 1 ignores
+          neuron 2, they are three vertical lines: its low, middle and high resting states. The orange nullcline does the same
+          for neuron 2. Where blue meets orange, <i>both</i> neurons are at rest: an equilibrium of the circuit.
+        </p>
+        <WhenNear minHeight={560}><PlaneFigure circuit={plane} y0={Y0_PLANE} showBasins={basins} onSettled={onSettled}
+          caption={<>The phase plane of two neurons. Blue and orange curves are the nullclines; the dark line is the path the circuit has taken in the last 60 time units.{basins && ' Dashed lines divide the plane into the regions (basins) that lead to each stable state.'}</>}
+          controls={<label className="chip"><input type="checkbox" checked={basins} onChange={(e) => setBasins(e.target.checked)} /> show basins</label>} /></WhenNear>
+        {planeIsSwitches && (
+          <Goal done={visited.size >= 4}>
+            Click in the plane to find all <b>four</b> stable states. Found {Math.min(visited.size, 4)} of 4.
+            {visited.size >= 4 && ' Two independent switches store two bits: four memories.'}
+          </Goal>
+        )}
+        <p>
+          Nine equilibria, but only four are stable (filled). Four are <b>saddles</b>: stable in one direction and
+          unstable in the other, so they act as watersheds between memories. The one in the middle is unstable in every
+          direction. Turn on <i>show basins</i> to see the watersheds.
+        </p>
+        <p>
+          What happens when the neurons do talk? <Act onClick={() => setPlane(twoNeuron({ w11: 6, w12: -3, w21: 0, w22: 6, th1: -3, th2: -3 }))}>Let neuron 1 inhibit neuron 2 (w<sub>12</sub> = −3)</Act>.
+          The orange nullcline bends: when neuron 1 fires, neuron 2 needs more of its own excitation to stay on. The memory
+          with both neurons on vanishes as a stable state and a saddle merge, the same fold as in step 4, now in two
+          dimensions. <Act onClick={() => setPlane(twoNeuron({ w11: 6, w12: -3, w21: -3, w22: 6, th1: -3, th2: -3 }))}>Make the inhibition mutual</Act>,
+          and either neuron can stay on, but never both: a winner-take-all choice (both can still rest off). <Act onClick={() => { setPlane(twoSwitches); }}>Back to two switches</Act>
+        </p>
+      </Section>
+
+      <Section id="rhythm" n={6} title="Rhythm">
+        <p>
+          Back to the question from the start. Each neuron below excites itself enough to be (just) bistable
+          (w<sub>11</sub> = w<sub>22</sub> = 4.5), and the biases are set to the middle of each neuron's range, so for now the
+          circuit simply comes to rest. The two cross weights are yours.
+        </p>
+        <p>
+          Weight from neuron 1 to neuron 2: w<sub>12</sub> = <Scrub label="w12" value={w12} onChange={setW12} min={-3} max={3} step={0.25} digits={2} color={c2} />.
+          Weight from neuron 2 to neuron 1: w<sub>21</sub> = <Scrub label="w21" value={w21} onChange={setW21} min={-3} max={3} step={0.25} digits={2} color={c1} />.
+        </p>
+        <WhenNear minHeight={560}><PlaneFigure circuit={rhythm} y0={Y0_RHYTHM} onPeriod={setRhythmPeriod}
+          caption={<>The same plane, with biases recomputed as you change the weights (θ<sub>1</sub> = {rhythm.biases[0].toFixed(2)}, θ<sub>2</sub> = {rhythm.biases[1].toFixed(2)}).</>} /></WhenNear>
+        <Goal done={oscillates}>Make the circuit oscillate by choosing the two cross weights.</Goal>
+        <Aside title="Hint">
+          <p>
+            Try having one neuron excite the other while the other inhibits it back.{' '}
+            <Act onClick={() => { setW12(-1); setW21(1); }}>Show me w<sub>12</sub> = −1, w<sub>21</sub> = 1</Act>
+          </p>
+        </Aside>
+        <p>
+          Follow the chase. When neuron 2 is on, it excites neuron 1, so neuron 1 switches on. Neuron 1 inhibits neuron 2,
+          so neuron 2 switches off. Without neuron 2's excitation neuron 1 switches off too, which releases neuron 2, and
+          the cycle starts again. Each neuron is a switch, and each keeps flipping the other.
+        </p>
+        <p>
+          In the plane, the nullclines now cross only once, at an unstable equilibrium in the middle. There is nowhere to
+          rest, so the path settles onto a closed loop, a <b>limit cycle</b>, that it then repeats forever. Click anywhere
+          in the plane: inside or outside the loop, every path ends up on it.
+        </p>
+        <Predict question="With the circuit oscillating, double both time constants. The period will…"
+          options={[{ label: 'stay the same' }, { label: 'double', correct: true }, { label: 'halve' }, { label: 'the oscillation stops' }]}>
+          Just as in step 1, the time constants only rescale time. Try it: time constants τ<sub>1</sub> = τ<sub>2</sub> = <Scrub label="time constants" value={tau6} onChange={setTau6} min={0.5} max={4} step={0.5} />,
+          and watch the period readout under the trace.
+        </Predict>
+        <Aside title="Why put the biases in the middle?">
+          <p>
+            Beer (1995) called a circuit <b>center-crossing</b> when each bias is minus half the total weight into the
+            neuron: θ<sub>i</sub> = −Σ<sub>j</sub> w<sub>ji</sub> / 2. Then the middle of each neuron's sigmoid sits in the
+            middle of the range its inputs can drive it through, where it is most sensitive. Center-crossing circuits have
+            the richest dynamics, and oscillations are much easier to find there. The oscillator on this page is the example
+            circuit that ships with Beer's EvolutionaryAgents code.
+          </p>
+        </Aside>
+      </Section>
+
+      <Section id="sandbox" n={7} title="Your turn">
+        <p>
+          Here is the whole two-neuron circuit with every parameter exposed. Start from{' '}
+          <Act onClick={() => setSandbox(oscillator)}>the oscillator</Act>,{' '}
+          <Act onClick={() => setSandbox(twoSwitches)}>two switches</Act> or{' '}
+          <Act onClick={() => setSandbox(twoNeuron({ w11: 6, w12: -3, w21: -3, w22: 6, th1: -3, th2: -3 }))}>winner-take-all</Act>, or{' '}
+          <Act onClick={() => setSandbox(centerCrossing(sandbox))}>make the current circuit center-crossing</Act>. Some questions to try:
+        </p>
+        <ul>
+          <li>How large can the cross weights get before the oscillator stops? What happens to the period on the way?</li>
+          <li>Can you make an oscillator in which both cross weights are excitatory?</li>
+          <li>Make neuron 2 ten times slower than neuron 1. What shape does the limit cycle take?</li>
+        </ul>
+        <WhenNear minHeight={560}><PlaneFigure circuit={sandbox} y0={Y0_RHYTHM} caption="Every parameter of the circuit. Drag any number in the table.">
+          <ParamTable c={sandbox} onChange={setSandbox} />
+        </PlaneFigure></WhenNear>
+        <p>
+          <a href={hashFor('oscillator', { circuit: sandbox, centerCrossing: false })}>Open this circuit in the lab's oscillator page →</a>{' '}
+          There you can add more neurons, measure periods and spectra, map parameter space, follow bifurcations, and evolve
+          circuits toward a target rhythm.
+        </p>
+        <div className="xp-summary">
+          <h3>What you built</h3>
+          <ul>
+            <li>A neuron's state leaks toward its input, at a speed set by its time constant.</li>
+            <li>Its output is a squashed version of its state, shifted by its bias.</li>
+            <li>A strong enough self-connection gives two stable states: one bit of memory, with hysteresis.</li>
+            <li>Two neurons give a plane of states. Nullclines locate the equilibria, and saddles separate memories.</li>
+            <li>A switch that excites a switch that inhibits it back never settles: a limit cycle, which is a rhythm without a clock.</li>
+          </ul>
+        </div>
+        <p className="muted small">
+          Further reading: R. D. Beer (1995), On the dynamics of small continuous-time recurrent neural networks, <i>Adaptive
+          Behavior</i> 3(4): 469–509. R. D. Beer (2006), Parameter space structure of continuous-time recurrent neural
+          networks, <i>Neural Computation</i> 18: 3009–3051.
+        </p>
+        <p><a href="#/explore">← Back to all explorables</a></p>
+      </Section>
+    </Article>
+  );
+}

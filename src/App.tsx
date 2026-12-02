@@ -11,6 +11,8 @@ const MemoryPage = lazy(() => import('./ui/agents/minimal/MemoryPage').then((m) 
 const AttentionPage = lazy(() => import('./ui/agents/minimal/AttentionPage').then((m) => ({ default: m.AttentionPage })));
 const LearningPage = lazy(() => import('./ui/agents/learning/LearningPage').then((m) => ({ default: m.LearningPage })));
 const ChemotaxisPage = lazy(() => import('./ui/agents/chemotaxis/ChemotaxisPage').then((m) => ({ default: m.ChemotaxisPage })));
+const ExploreHome = lazy(() => import('./ui/explore/ExploreHome').then((m) => ({ default: m.ExploreHome })));
+const CtrnnExplorable = lazy(() => import('./ui/explore/ctrnn/CtrnnExplorable').then((m) => ({ default: m.CtrnnExplorable })));
 import { AboutPage } from './ui/AboutPage';
 import { parseHash } from './ui/urlState';
 
@@ -30,8 +32,12 @@ const pages = [
 
 export default function App() {
   const [page, setPage] = useState(() => parseHash().page);
+  const explore = page === 'explore' || page.startsWith('explore/');
   useEffect(() => {
-    const onHash = () => setPage(parseHash().page);
+    const onHash = () => {
+      const next = parseHash().page;
+      setPage((prev) => { if (prev !== next) window.scrollTo(0, 0); return next; });
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -39,8 +45,12 @@ export default function App() {
   return (
     <>
       <header className="app-header">
-        <h1>Evolutionary Agents</h1>
-        <nav>
+        <h1><a href="#/explore" className="app-home">Evolutionary Agents</a></h1>
+        <nav aria-label="Explorables">
+          <a className="tab tab-explore" href="#/explore" aria-current={explore ? 'page' : undefined}>Explorable explanations</a>
+        </nav>
+        <nav aria-label="Lab pages" className="lab-nav">
+          <span className="lab-label">Lab</span>
           {pages.map((p) => (
             <button key={p.id} className="tab" aria-current={page === p.id ? 'page' : undefined} disabled={!p.ready}
               title={p.ready ? undefined : 'Coming soon'} onClick={() => { window.location.hash = `#/${p.id}`; }}>
@@ -49,10 +59,10 @@ export default function App() {
           ))}
         </nav>
         <div className="spacer" />
-        <span className="muted small">Web port of Randall Beer's EvolutionaryAgents</span>
+        <span className="muted small app-tagline">Web port of Randall Beer's EvolutionaryAgents</span>
       </header>
       <Suspense fallback={<p className="muted" style={{ padding: 16 }}>Loading…</p>}>
-        {page === 'about' ? <AboutPage /> : page === 'visual' ? <VisualPage key="visual" /> : page === 'guided' ? <GuidedPage key="guided" /> : page === 'relcat' ? <RelcatPage key="relcat" /> : page === 'orientation' ? <OrientationPage key="orientation" /> : page === 'memory' ? <MemoryPage key="memory" /> : page === 'attention' ? <AttentionPage key="attention" /> : page === 'learning' ? <LearningPage key="learning" /> : page === 'chemotaxis' ? <ChemotaxisPage key="chemotaxis" /> : page === 'oscillator' ? <OscillatorPage key="oscillator" /> : <WalkerPage key="walker" />}
+        {page === 'explore' ? <ExploreHome /> : page === 'explore/ctrnn' ? <CtrnnExplorable key="xp-ctrnn" /> : explore ? <ExploreHome /> : page === 'about' ? <AboutPage /> : page === 'visual' ? <VisualPage key="visual" /> : page === 'guided' ? <GuidedPage key="guided" /> : page === 'relcat' ? <RelcatPage key="relcat" /> : page === 'orientation' ? <OrientationPage key="orientation" /> : page === 'memory' ? <MemoryPage key="memory" /> : page === 'attention' ? <AttentionPage key="attention" /> : page === 'learning' ? <LearningPage key="learning" /> : page === 'chemotaxis' ? <ChemotaxisPage key="chemotaxis" /> : page === 'oscillator' ? <OscillatorPage key="oscillator" /> : <WalkerPage key="walker" />}
       </Suspense>
     </>
   );

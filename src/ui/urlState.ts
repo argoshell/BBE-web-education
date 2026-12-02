@@ -13,7 +13,7 @@ export function parseHash(): { page: string; state: unknown } {
       state = null;
     }
   }
-  return { page: page || 'walker', state };
+  return { page: page || 'explore', state };
 }
 
 export function hashFor(page: string, state?: unknown): string {
