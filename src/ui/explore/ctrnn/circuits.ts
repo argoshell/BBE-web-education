@@ -13,3 +13,6 @@ export function centerCrossing(c: CTRNNParams): CTRNNParams {
   const biases = Array.from({ length: n }, (_, i) => { let s = 0; for (let j = 0; j < n; j++) s += c.weights[j * n + i]; return -s / 2; });
   return { ...c, biases };
 }
+
+/** The opening circuit: rests below a steady drive of about 1, oscillates above it, fastest near 2.5 (see tests). */
+export const DRIVEN_OSCILLATOR = twoNeuron({ w11: 7, w12: -5, w21: 5, w22: 7, th1: -8.5, th2: -3.5 });

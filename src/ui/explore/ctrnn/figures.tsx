@@ -10,9 +10,9 @@ import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
 import { useJob } from '../../hooks/useJob';
 import { useLiveCircuit } from '../useLive';
-import { CircuitDiagram, LiveControls, LiveTrace, type TraceSeries } from '../views';
+import { CircuitDiagram, LiveControls, LiveTrace, SignKey, type TraceSeries } from '../views';
 import { Figure, HoldButton, Scrub } from '../widgets';
-import { twoNeuron } from './circuits';
+import { DRIVEN_OSCILLATOR } from './circuits';
 
 const single = (tau: number, w: number, theta: number): CTRNNParams => ({ size: 1, taus: [tau], biases: [theta], gains: [1], weights: [w] });
 
@@ -41,22 +41,63 @@ function dot(ctx: CanvasRenderingContext2D, px: number, py: number, r: number, f
 
 // ---------------------------------------------------------------- 0. Hook
 
-export function HookFigure() {
+
+interface FeedForward { w12: number; b1: number; b2: number }
+const ffOut = (f: FeedForward, I: number): [number, number] => { const o1 = sigmoid(I + f.b1); return [o1, sigmoid(I + f.w12 * o1 + f.b2)]; };
+
+/**
+ * One steady drive into two networks: a feedforward network (output a function of the present input) and a
+ * CTRNN. The feedforward traces are computed from the same input history, so both share a time axis.
+ */
+export function HookFigure({ drive, setDrive }: { drive: number; setDrive: (v: number) => void }) {
   const theme = useTheme();
-  const params = useMemo(() => twoNeuron({ w11: 4.5, w12: -1, w21: 1, w22: 4.5, th1: -2.75, th2: -1.75 }), []);
-  const box = useRef<HTMLDivElement>(null);
-  const live = useLiveCircuit(params, { speed: 12, window: 90, y0: [0.5, 0], box });
   const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2);
-  const series: TraceSeries[] = useMemo(() => [
+  const box = useRef<HTMLDivElement>(null);
+  const live = useLiveCircuit(DRIVEN_OSCILLATOR, { speed: 6, window: 60, box });
+  const { setInput } = live;
+  useEffect(() => { setInput(0, drive); setInput(1, drive); }, [drive, setInput]);
+  const [ff, setFf] = useState<FeedForward>({ w12: 3, b1: -1, b2: -2.5 });
+  const shuffle = () => setFf({ w12: Math.round((Math.random() * 12 - 6) * 4) / 4, b1: Math.round((Math.random() * 8 - 4) * 4) / 4, b2: Math.round((Math.random() * 8 - 4) * 4) / 4 });
+  const ffSeries: TraceSeries[] = useMemo(() => [
+    { label: 'neuron 1 output', color: c1, get: (h) => h.I[0].map((I) => ffOut(ff, I)[0]) },
+    { label: 'neuron 2 output', color: c2, get: (h) => h.I[0].map((I) => ffOut(ff, I)[1]) },
+  ], [c1, c2, ff]);
+  const rnnSeries: TraceSeries[] = useMemo(() => [
     { label: 'neuron 1 output', color: c1, get: (h) => h.o[0] },
     { label: 'neuron 2 output', color: c2, get: (h) => h.o[1] },
   ], [c1, c2]);
+  // A steady input shifts each neuron's effective bias, so the period at this drive is the period with shifted biases
+  const period = useMemo(() => circuitPeriod({ ...DRIVEN_OSCILLATOR, biases: DRIVEN_OSCILLATOR.biases.map((b) => b + drive) }, { T: 400, transient: 200 }), [drive]);
+  const ffNow = ffOut(ff, drive);
   return (
-    <Figure wide caption="Two neurons, four connections, no clock. Each circle's brightness is that neuron's output; the trace shows the last 90 time units.">
-      <div ref={box} className="xp-fig-grid side">
-        <CircuitDiagram outputs={live.o} labels={['neuron 1', 'neuron 2']} colors={[c1, c2]}
-          edges={[{ from: 0, to: 0, w: 4.5 }, { from: 1, to: 1, w: 4.5 }, { from: 0, to: 1, w: -1 }, { from: 1, to: 0, w: 1 }]} />
-        <LiveTrace live={live} series={series} range={[0, 1]} height={150} />
+    <Figure wide caption={<>One steady drive goes into two networks of two neurons each. Each circle's brightness is that neuron's output; traces show the last 60 time units. <SignKey /></>}>
+      <div ref={box}>
+        <div className="xp-drive">
+          <label htmlFor="xp-drive-slider"><b>Steady drive</b></label>
+          <input id="xp-drive-slider" type="range" min={0} max={2.5} step={0.05} value={drive} onChange={(e) => setDrive(Number(e.target.value))} />
+          <span className="num"><b>{drive.toFixed(2)}</b></span>
+        </div>
+        <div className="xp-fig-grid">
+          <div>
+            <h3 className="xp-panel-title">Feedforward network</h3>
+            <CircuitDiagram outputs={ffNow} labels={['neuron 1', 'neuron 2']} colors={[c1, c2]} inputs={[drive, drive]}
+              edges={[{ from: 0, to: 1, w: ff.w12 }]} />
+            <LiveTrace live={live} series={ffSeries} range={[0, 1]} height={120} />
+            <div className="xp-controls">
+              <span className="xp-readout">Output: <b>steady</b> at every drive</span>
+              <button className="btn small" onClick={shuffle} style={{ marginLeft: 'auto' }}>Shuffle its weights</button>
+            </div>
+          </div>
+          <div>
+            <h3 className="xp-panel-title">Recurrent network (CTRNN)</h3>
+            <CircuitDiagram outputs={live.o} labels={['neuron 1', 'neuron 2']} colors={[c1, c2]} inputs={[drive, drive]}
+              edges={[{ from: 0, to: 0, w: 7 }, { from: 1, to: 1, w: 7 }, { from: 0, to: 1, w: -5 }, { from: 1, to: 0, w: 5 }]} />
+            <LiveTrace live={live} series={rnnSeries} range={[0, 1]} height={120} />
+            <div className="xp-controls">
+              <span className="xp-readout">{Number.isFinite(period) ? <>Output: <b>rhythm</b>, period {period.toFixed(1)}</> : <>Output: <b>resting</b>, the drive is too weak</>}</span>
+            </div>
+          </div>
+        </div>
       </div>
       <LiveControls live={live} />
     </Figure>
@@ -491,6 +532,7 @@ export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, captio
             <span className="chip"><span className="swatch" style={{ background: c1 }} />neuron 1 at rest</span>
             <span className="chip"><span className="swatch" style={{ background: c2 }} />neuron 2 at rest</span>
             <span className="chip">● stable · ○ unstable · ⊖ saddle</span>
+            <SignKey />
           </div>
         </div>
         <div>

@@ -69,3 +69,25 @@ describe('basins of two independent switches', () => {
     }
   });
 });
+
+describe('the opening circuit (steady drive in, rhythm out)', () => {
+  it('rests below a drive of 1 and oscillates from 1 to 2.5, faster with more drive', async () => {
+    const { DRIVEN_OSCILLATOR: c } = await import('../src/ui/explore/ctrnn/circuits');
+    const at = (I: number) => circuitPeriod({ ...c, biases: c.biases.map((b) => b + I) }, { T: 400, transient: 200 });
+    for (const I of [0, 0.5, 0.9]) expect(at(I)).toBeNaN();
+    const periods = [1, 1.5, 2, 2.5].map(at);
+    for (const P of periods) expect(Number.isFinite(P)).toBe(true);
+    for (let k = 1; k < periods.length; k++) expect(periods[k]).toBeLessThan(periods[k - 1] + 1e-6);
+  });
+
+  it('a steady input is equivalent to a bias shift', async () => {
+    const { CTRNN } = await import('../src/sim/core/ctrnn');
+    const { DRIVEN_OSCILLATOR: c } = await import('../src/ui/explore/ctrnn/circuits');
+    const a = CTRNN.fromParams(c), b = CTRNN.fromParams({ ...c, biases: c.biases.map((x) => x + 2) });
+    a.externalInputs[0] = a.externalInputs[1] = 2;
+    // Same outputs when b's state is a's state minus the input
+    for (let i = 0; i < 2; i++) { a.setNeuronState(i, 0.3 * i); b.setNeuronState(i, 0.3 * i - 2); }
+    for (let k = 0; k < 2000; k++) { a.eulerStep(0.01); b.eulerStep(0.01); }
+    for (let i = 0; i < 2; i++) expect(a.outputs[i]).toBeCloseTo(b.outputs[i], 9);
+  });
+});

@@ -79,24 +79,35 @@ export function LiveControls({ live, children }: { live: Live; children?: ReactN
 export interface DiagramEdge { from: number; to: number; w: number }
 
 /**
- * A circuit of up to two neurons: circles filled by their output (0..1), arrows for excitatory weights and
- * flat bars for inhibitory ones, width by |w|. Inputs draw as arrows from the left/right edge.
+ * A circuit of up to two neurons: circles filled by their output (0..1). Connections are drawn in one neutral
+ * color (neuron colors stay reserved for the neurons), width by |w|. The sign is shown twice: a ⊕ or ⊖ badge on
+ * the connection, and the end shape: an arrowhead for excitatory, a flat bar for inhibitory. Inputs draw as
+ * arrows from the left/right edge.
  */
 export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, size = 220 }: {
   outputs: number[]; edges: DiagramEdge[]; inputs?: number[]; labels: string[]; colors: string[]; size?: number;
 }) {
   const theme = useTheme();
-  const n = outputs.length, H = n === 1 ? 120 : 130, W = size;
-  const pos = n === 1 ? [[W / 2, 70]] : [[W * 0.3, 75], [W * 0.7, 75]];
+  // Leave room above the neurons only when there are self-loops to draw there
+  const loops = edges.some((e) => e.from === e.to && e.w !== 0);
+  const top = loops ? 0 : 34;
+  const n = outputs.length, H = (n === 1 ? 120 : 130) - top, W = size;
+  const pos = n === 1 ? [[W / 2, 70 - top]] : [[W * 0.3, 75 - top], [W * 0.7, 75 - top]];
   const R = 22;
-  const stroke = (w: number) => Math.min(6, 1 + Math.abs(w) * 0.6);
-  const edgeColor = (w: number) => (w >= 0 ? theme.divPos : theme.divNeg);
+  const stroke = (w: number) => Math.min(5, 1 + Math.abs(w) * 0.45);
+  const ink = theme.text2;
   const head = (x: number, y: number, ang: number, w: number) => w >= 0
-    ? <path d={`M${x},${y} l${-9 * Math.cos(ang - 0.45)},${-9 * Math.sin(ang - 0.45)} M${x},${y} l${-9 * Math.cos(ang + 0.45)},${-9 * Math.sin(ang + 0.45)}`} stroke={edgeColor(w)} strokeWidth={2} fill="none" />
-    : <path d={`M${x + 6 * Math.sin(ang)},${y - 6 * Math.cos(ang)} L${x - 6 * Math.sin(ang)},${y + 6 * Math.cos(ang)}`} stroke={edgeColor(w)} strokeWidth={3} />;
+    ? <path d={`M${x},${y} l${-9 * Math.cos(ang - 0.45)},${-9 * Math.sin(ang - 0.45)} M${x},${y} l${-9 * Math.cos(ang + 0.45)},${-9 * Math.sin(ang + 0.45)}`} stroke={ink} strokeWidth={2} fill="none" />
+    : <path d={`M${x + 6 * Math.sin(ang)},${y - 6 * Math.cos(ang)} L${x - 6 * Math.sin(ang)},${y + 6 * Math.cos(ang)}`} stroke={ink} strokeWidth={3} />;
+  const badge = (x: number, y: number, w: number) => (
+    <g>
+      <circle cx={x} cy={y} r={6.5} fill={theme.surface} stroke={ink} strokeWidth={1.3} />
+      <path d={w >= 0 ? `M${x - 3.5},${y} h7 M${x},${y - 3.5} v7` : `M${x - 3.5},${y} h7`} stroke={ink} strokeWidth={1.6} />
+    </g>
+  );
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: W, display: 'block', margin: '0 auto' }} role="img"
-      aria-label={`Circuit: ${edges.filter((e) => e.w !== 0).map((e) => `${labels[e.from]} to ${labels[e.to]} weight ${e.w.toFixed(1)}`).join('; ') || 'no connections'}`}>
+      aria-label={`Circuit: ${edges.filter((e) => e.w !== 0).map((e) => `${labels[e.from]} ${e.w > 0 ? 'excites' : 'inhibits'} ${e.from === e.to ? 'itself' : labels[e.to]} (weight ${e.w.toFixed(1)})`).join('; ') || 'no connections'}`}>
       {edges.filter((e) => e.w !== 0).map((e, k) => {
         const [x1, y1] = pos[e.from], [x2, y2] = pos[e.to];
         if (e.from === e.to) {
@@ -104,15 +115,18 @@ export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, si
           const at = (deg: number, r: number): [number, number] => [x1 + r * Math.cos((deg * Math.PI) / 180), y1 + r * Math.sin((deg * Math.PI) / 180)];
           const [sx, sy] = at(-115, R + 1), [ex, ey] = at(-65, R + 5);
           const c1x = x1 - 36, c1y = y1 - 72, c2x = x1 + 36, c2y = y1 - 72;
-          return <g key={k}><path d={`M${sx},${sy} C${c1x},${c1y} ${c2x},${c2y} ${ex},${ey}`} fill="none" stroke={edgeColor(e.w)} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, Math.atan2(ey - c2y, ex - c2x), e.w)}</g>;
+          // Midpoint of the cubic Bezier for the badge
+          const bx = 0.125 * sx + 0.375 * c1x + 0.375 * c2x + 0.125 * ex, by = 0.125 * sy + 0.375 * c1y + 0.375 * c2y + 0.125 * ey;
+          return <g key={k}><path d={`M${sx},${sy} C${c1x},${c1y} ${c2x},${c2y} ${ex},${ey}`} fill="none" stroke={ink} strokeWidth={stroke(e.w)} opacity={0.8} />{head(ex, ey, Math.atan2(ey - c2y, ex - c2x), e.w)}{badge(bx, by, e.w)}</g>;
         }
-        // Curved arrows between the two neurons: 1->2 above, 2->1 below. Both ends sit just outside the circles.
+        // Curved connections between the two neurons: 1->2 above, 2->1 below. Both ends sit just outside the circles.
         const up = e.from < e.to ? -1 : 1;
         const mx = (x1 + x2) / 2, my = y1 + up * 34;
         const onCircle = (cx: number, cy: number, r: number): [number, number] => { const d = Math.hypot(mx - cx, my - cy); return [cx + (r * (mx - cx)) / d, cy + (r * (my - cy)) / d]; };
         const [sx, sy] = onCircle(x1, y1, R + 1), [ex, ey] = onCircle(x2, y2, R + 5);
         const ang = Math.atan2(ey - my, ex - mx);
-        return <g key={k}><path d={`M${sx},${sy} Q${mx},${my} ${ex},${ey}`} fill="none" stroke={edgeColor(e.w)} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, ang, e.w)}</g>;
+        const bx = 0.25 * sx + 0.5 * mx + 0.25 * ex, by = 0.25 * sy + 0.5 * my + 0.25 * ey;
+        return <g key={k}><path d={`M${sx},${sy} Q${mx},${my} ${ex},${ey}`} fill="none" stroke={ink} strokeWidth={stroke(e.w)} opacity={0.8} />{head(ex, ey, ang, e.w)}{badge(bx, by, e.w)}</g>;
       })}
       {inputs.map((I, i) => (I === 0 ? null : (
         <g key={`in${i}`}>
@@ -129,4 +143,9 @@ export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, si
       ))}
     </svg>
   );
+}
+
+/** Key for the connection symbols used by CircuitDiagram. */
+export function SignKey() {
+  return <span className="xp-signkey"><span>⊕ → excitatory</span><span>⊖ ⊣ inhibitory</span><span>thicker = stronger</span></span>;
 }

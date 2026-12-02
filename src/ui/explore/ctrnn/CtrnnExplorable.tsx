@@ -7,14 +7,14 @@ import type { CTRNNParams } from '../../../sim/core/ctrnn';
 import { neuronColor, useTheme } from '../../theme';
 import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
-import { Act, Aside, Goal, Predict, Scrub, Sym, WhenNear } from '../widgets';
+import { Act, Aside, FnRef, FnText, Goal, Predict, Scrub, Sym, WhenNear } from '../widgets';
 import { centerCrossing, twoNeuron } from './circuits';
 import {
   EulerFigure, HookFigure, LeakyFigure, MemoryFigure, ParamTable, PlaneFigure, SelfLoopFigure, SigmoidFigure, StepResponseFigure,
 } from './figures';
 
 const sections: SectionInfo[] = [
-  { id: 'hook', title: 'A circuit with no clock' },
+  { id: 'hook', title: 'A steady push, a rhythm back' },
   { id: 'leak', title: 'A leaky container' },
   { id: 'output', title: 'From state to output' },
   { id: 'self', title: 'Listening to itself' },
@@ -34,6 +34,7 @@ export function CtrnnExplorable() {
   const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2);
 
   const [demo, setDemo] = useState(5);
+  const [drive, setDrive] = useState(2);
   // 1. Leaky integration
   const [tau, setTau] = useState(1);
   const [input, setInput] = useState(3);
@@ -66,22 +67,38 @@ export function CtrnnExplorable() {
 
   return (
     <Article title="What can a few neurons do?" kicker="Explorable explanation · Continuous-time recurrent neural networks" sections={sections}>
-      <Section id="hook" n={0} title="A circuit with no clock">
+      <Section id="hook" n={0} title="A steady push, a rhythm back">
         <p className="xp-lede">
-          The agents on this site walk, catch falling objects, steer up chemical gradients and learn. Each is controlled by a
-          small network of model neurons called a <b>continuous-time recurrent neural network</b>, or CTRNN. Randall Beer and
-          his colleagues don't design these networks: they evolve them. To understand what evolution builds, you first need
-          to know what such a circuit can do on its own.
-        </p>
-        <HookFigure />
-        <p>
-          These two neurons receive no input and have no clock or instruction to repeat. Nothing outside them changes, yet
-          they keep a steady beat. How?
+          Give a network a single, steady signal that means "go", and ask it to answer with a rhythm: on, off, on,
+          off, at a regular pace. What kind of network can do that?
         </p>
         <p>
-          By the end of this page you will have built this circuit yourself, one piece at a time, and you will be able to say
-          why it oscillates. Every number in <Scrub label="example number" value={demo} onChange={setDemo} min={0} max={10} step={1} /> this
-          style can be dragged left and right, and every figure responds.
+          Animals do it all the time. Breathing, walking, chewing and swimming are driven by <b>central pattern
+          generators</b>: networks of neurons that turn a steady drive into a rhythm. A lamprey's spinal cord, isolated
+          from its brain and body and given only a steady chemical stimulus, still produces the alternating bursts that
+          would make it swim.
+        </p>
+        <p>
+          Many artificial neural networks can't. Below, the same steady drive goes into two small networks.
+          Set it to <Scrub label="drive" value={drive} onChange={setDrive} min={0} max={2.5} step={0.05} digits={2} />,
+          or use the slider.
+        </p>
+        <HookFigure drive={drive} setDrive={setDrive} />
+        <p>
+          The feedforward network on the left computes its output from its input at this moment, so a steady input
+          gives a steady output, whatever its weights: try shuffling them. The network on the right is a
+          <b> continuous-time recurrent neural network</b>, or CTRNN. Its neurons have a state that changes over time,
+          and its connections loop back. Above a drive of about 1 it produces a rhythm, and more drive makes it faster.
+        </p>
+        <p>
+          Every agent on this site, the walkers, the object catchers and the worm that follows a scent, is controlled by
+          a small CTRNN. Randall Beer and his colleagues don't design these networks: they evolve them. To understand what
+          evolution builds, you first need to know what such a circuit can do on its own. By the end of this page you
+          will have built a rhythm generator yourself, one piece at a time, and you'll be able to say why it oscillates.
+        </p>
+        <p className="secondary" style={{ fontSize: 15 }}>
+          Every number in <Scrub label="example number" value={demo} onChange={setDemo} min={0} max={10} step={1} /> this
+          style can be changed: drag it, or tap it for a slider.
         </p>
       </Section>
 
@@ -89,7 +106,7 @@ export function CtrnnExplorable() {
         <p>
           Start with a single neuron, and forget outputs and connections for now. A CTRNN neuron has one number that changes
           over time: its <b>state</b> <Sym c={c1}>y</Sym>. Picture the water level in a container with a hole in the bottom.
-          An <b>input</b> <Sym>I</Sym> pours in, and the fuller the container, the faster water leaks out.
+          An <b>input</b> <Sym>I</Sym> pours in, and the fuller the container, the faster water leaks out.<FnRef id="bucket" n={1} />
         </p>
         <WhenNear minHeight={260}><LeakyFigure tau={tau} input={input} setInput={setInput} /></WhenNear>
         <p>
@@ -128,6 +145,13 @@ export function CtrnnExplorable() {
             This page uses dt = 0.01.
           </p>
         </Aside>
+        <div className="xp-footnotes">
+          <FnText id="bucket" n={1}>
+            Strictly, this holds only if the water drains slowly through a long, narrow tube or a porous plug, where the
+            outflow is proportional to the depth of the water. Through a simple hole the outflow grows with the square root
+            of the depth (Torricelli's law). The neuron's equation is exactly the proportional case.
+          </FnText>
+        </div>
       </Section>
 
       <Section id="output" n={2} title="From state to output">
@@ -261,9 +285,9 @@ export function CtrnnExplorable() {
 
       <Section id="rhythm" n={6} title="Rhythm">
         <p>
-          Back to the question from the start. Each neuron below excites itself enough to be (just) bistable
-          (w<sub>11</sub> = w<sub>22</sub> = 4.5), and the biases are set to the middle of each neuron's range, so for now the
-          circuit simply comes to rest. The two cross weights are yours.
+          Back to the question from the start: how does a network turn a steady drive into a rhythm? Each neuron below
+          excites itself enough to be (just) bistable (w<sub>11</sub> = w<sub>22</sub> = 4.5), and the biases are set to the
+          middle of each neuron's range, so for now the circuit simply comes to rest. The two cross weights are yours.
         </p>
         <p>
           Weight from neuron 1 to neuron 2: w<sub>12</sub> = <Scrub label="w12" value={w12} onChange={setW12} min={-3} max={3} step={0.25} digits={2} color={c2} />.
@@ -287,6 +311,12 @@ export function CtrnnExplorable() {
           In the plane, the nullclines now cross only once, at an unstable equilibrium in the middle. There is nowhere to
           rest, so the path settles onto a closed loop, a <b>limit cycle</b>, that it then repeats forever. Click anywhere
           in the plane: inside or outside the loop, every path ends up on it.
+        </p>
+        <p>
+          Where is the drive from the opening? A steady input to a neuron has exactly the same effect as a shift in its
+          bias: the input can be folded into θ (and the state shifted by the same amount). So the drive slider was really
+          sliding both biases. The opening circuit oscillates only while the drive keeps its biases near the middle of
+          each neuron's range; with too little drive, it rests.
         </p>
         <Predict question="With the circuit oscillating, double both time constants. The period will…"
           options={[{ label: 'stay the same' }, { label: 'double', correct: true }, { label: 'halve' }, { label: 'the oscillation stops' }]}>

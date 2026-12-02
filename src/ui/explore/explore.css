@@ -137,3 +137,9 @@
 .xp-params th { font-weight: 600; text-align: left; padding: 3px 6px; font-size: 13px; }
 .xp-params td { padding: 3px 6px; border-top: 1px solid var(--border); }
 .xp-params td:first-child { color: var(--text-secondary); font-size: 13px; }
+.xp-signkey { display: inline-flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+.xp-drive { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 8px 12px; background: var(--surface-2); border-radius: 8px; font-size: 15px; }
+.xp-drive input[type='range'] { flex: 1; accent-color: var(--accent); height: 30px; min-width: 0; }
+.xp-panel-title { font-size: 14px !important; color: var(--text-primary) !important; margin: 0 0 4px !important; text-align: center; }
+.xp-footnotes { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 8px; font-size: 14px; color: var(--text-secondary); }
+.xp-fn { font-size: 0.7em; vertical-align: super; line-height: 1; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0 3px; font-weight: 700; }
