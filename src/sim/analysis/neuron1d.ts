@@ -102,3 +102,24 @@ export function circuitPeriod(c: CTRNNParams, opts: { T?: number; transient?: nu
   return cycleStats(t, x).period;
 }
 
+
+/**
+ * A self-connected neuron stepped with Euler steps of size h (in units of its time constant, tau = 1). With
+ * h = 1 this is exactly a discrete-time recurrent network: y <- w sigma(y + theta) + I.
+ * Returns the outputs at each step, starting from y0.
+ */
+export function steppedOutputs(p: Pick<SelfNeuron, 'w' | 'theta' | 'I'>, h: number, y0: number, steps: number): number[] {
+  const out = [sigmoid(y0 + p.theta)];
+  let y = y0;
+  for (let k = 0; k < steps; k++) { y += h * (-y + p.w * sigmoid(y + p.theta) + p.I); out.push(sigmoid(y + p.theta)); }
+  return out;
+}
+
+/**
+ * Step size above which a self-inhibiting neuron at its center-crossing bias (theta = -w/2, I = 0) flips back and
+ * forth every step instead of settling: the Euler map's slope at the equilibrium, 1 + h(w/4 - 1), passes -1.
+ * Infinite for w >= 4 (no flipping). In continuous time (h -> 0) it never flips.
+ */
+export function flipStep(w: number): number {
+  return w < 4 ? 2 / (1 - w / 4) : Infinity;
+}

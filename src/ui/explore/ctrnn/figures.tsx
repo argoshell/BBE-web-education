@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlaneSlice } from '../../../sim/analysis/phasePlane';
-import { circuitPeriod, drive, equilibria1D, equilibriumCurve, foldInputs } from '../../../sim/analysis/neuron1d';
+import { circuitPeriod, drive, equilibria1D, equilibriumCurve, flipStep, foldInputs, steppedOutputs } from '../../../sim/analysis/neuron1d';
 import { sigmoid, type CTRNNParams } from '../../../sim/core/ctrnn';
 import { useCanvas } from '../../hooks/useCanvas';
 import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
@@ -404,6 +404,52 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
         <button className="btn" onClick={() => live.pulse(0, -4, 1)}>Pulse −4</button>
         <span className="xp-readout">steady input I = <Scrub label="steady input" value={base} onChange={setBase} min={-5} max={5} step={0.1} /></span>
       </LiveControls>
+    </Figure>
+  );
+}
+
+// ---------------------------------------------------------------- 7. Continuous vs. discrete time
+
+/**
+ * One self-inhibiting neuron (center-crossing bias), stepped with time step h in units of tau: small h is the CTRNN,
+ * h = 1 is a discrete-time recurrent network. The thin curve is continuous time for reference.
+ */
+export function TimeStepFigure({ w, setW, h, setH }: { w: number; setW: (v: number) => void; h: number; setH: (v: number) => void }) {
+  const theme = useTheme();
+  const c = neuronColor(theme, 1);
+  const T = 20, p = useMemo(() => ({ w, theta: -w / 2, I: 0 }), [w]);
+  const y0 = w / 2 + 1.5;
+  const fine = useMemo(() => steppedOutputs(p, 0.01, y0, Math.round(T / 0.01)), [p, y0]);
+  const steps = useMemo(() => steppedOutputs(p, h, y0, Math.ceil(T / h)), [p, h, y0]);
+  const [a, b] = useMemo(() => { const t = steppedOutputs(p, h, y0, 4000); return [t[t.length - 1], t[t.length - 2]]; }, [p, h, y0]);
+  const flips = Math.abs(a - b) > 1e-4;
+  const hStar = flipStep(w);
+  const { boxRef, canvasRef } = useCanvas(230, (ctx, W, H) => {
+    const xr: [number, number] = [0, T], yr: [number, number] = [0, 1];
+    const x = linear(xr[0], xr[1], PAD.l, W - PAD.r), y = linear(yr[0], yr[1], H - PAD.b, PAD.t);
+    frame(ctx, theme, W, H, x, y, xr, yr, 'time (in units of τ)', 'output o');
+    ctx.strokeStyle = withAlpha(theme.muted, 0.8); ctx.lineWidth = 1.5;
+    polyline(ctx, fine.map((v, k): [number, number] => [x(k * 0.01), y(v)])); ctx.stroke();
+    // The stepped network: hold each value until the next step, with a dot at each update
+    ctx.strokeStyle = c; ctx.lineWidth = 2;
+    ctx.beginPath();
+    steps.forEach((v, k) => { const t = Math.min(T, k * h), t2 = Math.min(T, (k + 1) * h); if (k === 0) ctx.moveTo(x(t), y(v)); else ctx.lineTo(x(t), y(v)); ctx.lineTo(x(t2), y(v)); });
+    ctx.stroke();
+    if (h >= 0.15) for (let k = 0; k * h <= T; k++) dot(ctx, x(k * h), y(steps[k]), 3, c, c);
+  }, [fine, steps, h, theme, c]);
+  return (
+    <Figure wide caption={<>One neuron inhibiting itself with weight w = <Scrub label="self-weight" value={w} onChange={setW} min={-12} max={0} step={0.5} />, its bias at the middle of its range. Gray: continuous time. Colored: updated in steps of Δt = <Scrub label="time step" value={h} onChange={setH} min={0.05} max={1.5} step={0.05} digits={2} />τ{h === 1 ? ', which is a discrete-time recurrent network' : ''}.</>}>
+      <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label={`Self-inhibiting neuron with weight ${w}, stepped with time step ${h}: ${flips ? 'flips back and forth' : 'settles'}`} /></div>
+      <div className="xp-controls">
+        <span className="xp-readout">
+          {flips ? <>Stepped: <b>flips</b> between {Math.min(a, b).toFixed(2)} and {Math.max(a, b).toFixed(2)} every step.</> : <>Stepped: <b>settles</b>, like continuous time.</>}
+          {' '}{Number.isFinite(hStar) ? <>Flipping starts above Δt = {hStar.toFixed(2)}τ.</> : <>With w ≥ 4 it never flips.</>}
+        </span>
+        <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+          <button className="btn small" onClick={() => setH(0.05)}>Δt = 0.05τ (CTRNN)</button>
+          <button className="btn small" onClick={() => setH(1)}>Δt = τ (discrete RNN)</button>
+        </span>
+      </div>
     </Figure>
   );
 }

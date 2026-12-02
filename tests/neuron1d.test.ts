@@ -91,3 +91,25 @@ describe('the opening circuit (steady drive in, rhythm out)', () => {
     for (let i = 0; i < 2; i++) expect(a.outputs[i]).toBeCloseTo(b.outputs[i], 9);
   });
 });
+
+describe('continuous vs discrete time for one neuron', () => {
+  it('a discrete-time network is the CTRNN stepped with dt = tau', async () => {
+    const { steppedOutputs } = await import('../src/sim/analysis/neuron1d');
+    const { sigmoid } = await import('../src/sim/core/ctrnn');
+    const p = { w: -8, theta: 4, I: 0.3 };
+    const o = steppedOutputs(p, 1, 1.2, 20);
+    let y = 1.2;
+    for (let k = 1; k <= 20; k++) { y = p.w * sigmoid(y + p.theta) + p.I; expect(o[k]).toBeCloseTo(sigmoid(y + p.theta), 12); }
+  });
+
+  it('a self-inhibiting neuron flips every step only above the flip step size', async () => {
+    const { steppedOutputs, flipStep } = await import('../src/sim/analysis/neuron1d');
+    for (const w of [-6, -8, -10]) {
+      const h = flipStep(w), p = { w, theta: -w / 2, I: 0 };
+      const settled = (o: number[]) => Math.abs(o[o.length - 1] - o[o.length - 2]) < 1e-6;
+      expect(settled(steppedOutputs(p, 0.01, w / 2 + 1.5, 20000))).toBe(true);
+      expect(settled(steppedOutputs(p, h * 0.9, w / 2 + 1.5, 4000))).toBe(true);
+      expect(settled(steppedOutputs(p, h * 1.1, w / 2 + 1.5, 4000))).toBe(false);
+    }
+  });
+});

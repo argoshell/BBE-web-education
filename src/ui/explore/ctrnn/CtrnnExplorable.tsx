@@ -10,7 +10,7 @@ import { Article, Section, type SectionInfo } from '../Article';
 import { Act, Aside, FnRef, FnText, Goal, Predict, Scrub, Sym, WhenNear } from '../widgets';
 import { centerCrossing, twoNeuron } from './circuits';
 import {
-  EulerFigure, HookFigure, LeakyFigure, MemoryFigure, ParamTable, PlaneFigure, SelfLoopFigure, SigmoidFigure, StepResponseFigure,
+  EulerFigure, HookFigure, LeakyFigure, MemoryFigure, ParamTable, PlaneFigure, SelfLoopFigure, SigmoidFigure, StepResponseFigure, TimeStepFigure,
 } from './figures';
 
 const sections: SectionInfo[] = [
@@ -21,6 +21,7 @@ const sections: SectionInfo[] = [
   { id: 'memory', title: 'A switch that remembers' },
   { id: 'plane', title: 'Two neurons, one plane' },
   { id: 'rhythm', title: 'Rhythm' },
+  { id: 'time', title: 'Why continuous time?' },
   { id: 'sandbox', title: 'Your turn' },
 ];
 
@@ -62,7 +63,10 @@ export function CtrnnExplorable() {
   const rhythm = useMemo(() => centerCrossing(twoNeuron({ w11: 4.5, w12, w21, w22: 4.5, th1: 0, th2: 0, tau1: tau6, tau2: tau6 })), [w12, w21, tau6]);
   const [rhythmPeriod, setRhythmPeriod] = useState(NaN);
   const oscillates = Number.isFinite(rhythmPeriod);
-  // 7. Sandbox
+  // 7. Continuous vs. discrete time
+  const [wT, setWT] = useState(-8);
+  const [hT, setHT] = useState(0.05);
+  // 8. Sandbox
   const [sandbox, setSandbox] = useState<CTRNNParams>(oscillator);
 
   return (
@@ -334,7 +338,49 @@ export function CtrnnExplorable() {
         </Aside>
       </Section>
 
-      <Section id="sandbox" n={7} title="Your turn">
+      <Section id="time" n={7} title="Why continuous time?">
+        <p>
+          The rhythm needed recurrence: connections that loop back. Recurrent networks are common in machine learning
+          too, but most of them update in discrete ticks, every neuron at once. Elman's simple recurrent networks, for
+          example, work like this:
+        </p>
+        <div className="xp-eq" role="math" aria-label="y i at t plus 1 equals the sum over j of w j i sigma of y j at t plus theta j, plus I i">
+          <Sym>y</Sym><sub>i</sub>(t + 1) = Σ<sub>j</sub> <Sym>w</Sym><sub>ji</sub> σ(<Sym>y</Sym><sub>j</sub>(t) + <Sym>θ</Sym><sub>j</sub>) + <Sym>I</Sym><sub>i</sub>
+        </div>
+        <p>
+          There are no time constants: in one tick, a neuron's new value replaces its old one completely. Compare this
+          with the Euler step from the aside in step 1, y ← y + (Δt / τ)(−y + input). Set Δt = τ and the old y cancels,
+          leaving y ← input. <b>A discrete-time recurrent network is a CTRNN stepped forward with a time step as large as
+          its time constants</b>, which is exactly the regime that aside warned about.
+        </p>
+        <Predict question="A single neuron that inhibits itself (w = −8) settles quietly in continuous time. Updated in ticks of Δt = τ, as a discrete-time network, it will…"
+          options={[{ label: 'settle too' }, { label: 'flip back and forth every tick', correct: true }, { label: 'run away to full output' }]}>
+          Each tick overshoots. High output means strong self-inhibition, so the next value is low; low output means weak
+          inhibition, so the next is high. That rhythm belongs to the clock, not to the neuron. In continuous time a
+          single neuron can never oscillate: its state moves along a line, and it can only approach an equilibrium,
+          never turn around. Check it below with the two buttons.
+        </Predict>
+        <WhenNear minHeight={320}><TimeStepFigure w={wT} setW={setWT} h={hT} setH={setHT} /></WhenNear>
+        <p>
+          Slide the time step up from 0.05τ. The stepped neuron follows the gray continuous curve, then lags it, and
+          above a threshold (2τ / (1 − w/4), so 2τ/3 for w = −8) it starts to flip. Its behavior depends on the size of
+          the step, so in a discrete-time network the step is part of the model. In a CTRNN the step is only a numerical
+          approximation to continuous time: make it smaller and nothing important changes.
+        </p>
+        <p>What continuous time buys:</p>
+        <ul>
+          <li><b>Behavior belongs to the circuit, not to a clock.</b> Periods can take any value, not just whole numbers of ticks, and the simulation step can be shrunk until it no longer matters.</li>
+          <li><b>Every neuron has its own pace.</b> Time constants let one circuit mix fast and slow processes. In the sandbox below, try making neuron 2 ten times slower than neuron 1.</li>
+          <li><b>Brains, bodies and worlds share one clock.</b> Legs, eyes and falling objects move continuously. A CTRNN couples to them directly, so brain, body and environment can be analyzed as a single dynamical system, which is what the agent pages on this site do.</li>
+        </ul>
+        <p>
+          Discrete-time networks are enormously useful; they are easy to train with backpropagation through time, for
+          example. But their dynamics are those of a map, stepped tick by tick, and they can do things, like this flip,
+          that no continuous-time circuit of the same size can.
+        </p>
+      </Section>
+
+      <Section id="sandbox" n={8} title="Your turn">
         <p>
           Here is the whole two-neuron circuit with every parameter exposed. Start from{' '}
           <Act onClick={() => setSandbox(oscillator)}>the oscillator</Act>,{' '}
@@ -362,13 +408,35 @@ export function CtrnnExplorable() {
             <li>Its output is a squashed version of its state, shifted by its bias.</li>
             <li>A strong enough self-connection gives two stable states: one bit of memory, with hysteresis.</li>
             <li>Two neurons give a plane of states. Nullclines locate the equilibria, and saddles separate memories.</li>
-            <li>A switch that excites a switch that inhibits it back never settles: a limit cycle, which is a rhythm without a clock.</li>
+            <li>A switch that excites a switch that inhibits it back never settles: a limit cycle. A steady drive can switch that rhythm on.</li>
+            <li>Continuous time gives each neuron its own pace and makes behavior a property of the circuit, not of a clock.</li>
           </ul>
         </div>
+        <h3>How far does this go?</h3>
+        <p>
+          Two neurons gave a switch, a choice and a rhythm. How much more can CTRNNs do? In principle, everything a smooth
+          dynamical system can do. Funahashi and Nakamura (1993) proved that CTRNNs are <b>universal approximators</b> of
+          smooth dynamical systems: for any such system, any finite span of time and any tolerance, some CTRNN, with enough
+          hidden neurons and the right starting state, has output neurons that follow the system's trajectory within that
+          tolerance. Rhythms, memories, decisions and, with three or more neurons, even chaos are all within reach.
+        </p>
+        <p>
+          That is one reason Beer uses CTRNNs: evolution searches a space of circuits that contains every behavior a smooth
+          dynamical system can produce. The theorem doesn't say how many neurons a behavior needs or how to find the
+          weights. Evolution finds the weights, and the analysis tools on this site, which part 2 introduces, help us
+          understand what it found.
+        </p>
         <p className="muted small">
           Further reading: R. D. Beer (1995), On the dynamics of small continuous-time recurrent neural networks, <i>Adaptive
           Behavior</i> 3(4): 469–509. R. D. Beer (2006), Parameter space structure of continuous-time recurrent neural
-          networks, <i>Neural Computation</i> 18: 3009–3051.
+          networks, <i>Neural Computation</i> 18: 3009–3051. K. Funahashi and Y. Nakamura (1993), Approximation of dynamical
+          systems by continuous time recurrent neural networks, <i>Neural Networks</i> 6(6): 801–806. J. L. Elman (1990),
+          Finding structure in time, <i>Cognitive Science</i> 14: 179–211.
+        </p>
+        <p>
+          <b>Next, part 2: the map of all two-neuron circuits</b> (coming soon). Instead of one circuit at a time, step
+          back to see how behavior changes across all of them, through bifurcation diagrams and Beer's maps of parameter
+          space.
         </p>
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
