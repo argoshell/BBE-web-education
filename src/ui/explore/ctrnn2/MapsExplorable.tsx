@@ -7,13 +7,15 @@ import { centerCrossingBiases, circuitAt, classifyTwoNeuron } from '../../../sim
 import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Act, Aside, Goal, Predict, Scrub, WhenNear } from '../widgets';
-import { LineFigure, MapFigure, SampleFigure, type LineSpec, type MapLine, type Point, type Weights } from './figures';
+import { CenterFigure, InputSpaceFigure, LineFigure, MapFigure, SampleFigure, type LineSpec, type MapLine, type Point, type Weights } from './figures';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Ten numbers, how many behaviors?' },
   { id: 'point', title: 'A circuit is a point' },
   { id: 'line', title: 'Walking along a line' },
   { id: 'map', title: 'The whole map' },
+  { id: 'methods', title: 'Three ways to know' },
+  { id: 'center', title: 'Exact answers at the center' },
   { id: 'weights', title: 'Weights reshape the map' },
   { id: 'saturation', title: 'Saturation and bigger circuits' },
   { id: 'sandbox', title: 'Your turn' },
@@ -50,7 +52,13 @@ export function MapsExplorable() {
     { from: LINES.horizontal(t2).from, to: LINES.horizontal(t2).to, label: 'line 1' },
     { from: LINES.drive(0).from, to: LINES.drive(0).to, label: 'drive' },
   ], [t2]);
-  // 4. Weights reshape the map
+  // 4. Three ways to know
+  const [inputW, setInputW] = useState<number[]>([6.5, 1, 1, 6.5]);
+  const [inputTheta, setInputTheta] = useState<Point>([-3.2, -4.4]);
+  const [inputCount, setInputCount] = useState(1);
+  // 5. Exact answers at the center
+  const [centerC, setCenterC] = useState(5);
+  // 6. Weights reshape the map
   const [self4, setSelf4] = useState(7);
   const [cross4, setCross4] = useState(5);
   const [sym4, setSym4] = useState(false);
@@ -59,9 +67,9 @@ export function MapsExplorable() {
   const preset = (self: number, cross: number, sym: boolean) => { setSelf4(self); setCross4(cross); setSym4(sym); setP4(centerCrossingBiases(weightsOf(self, cross, sym).w)); };
   // Keep the chosen circuit inside the map when the weights move the map
   const recenter4 = (w: Weights) => setP4(centerCrossingBiases(w.w));
-  // 5. Saturation
+  // 7. Saturation
   const [p5, setP5] = useState<Point>([-6, -1]);
-  // 6. Sandbox
+  // 8. Sandbox
   const [sw, setSw] = useState<number[]>([7, -5, 5, 7]);
   const [ratio, setRatio] = useState(1);
   const sandboxW = useMemo<Weights>(() => ({ w: sw, taus: [1, ratio] }), [sw, ratio]);
@@ -163,19 +171,87 @@ export function MapsExplorable() {
           Far from the center, both neurons sit on or off whatever happens: one equilibrium, and nothing much else.
           Beer (1995) noted the same thing in his maps: most of the interesting behavior happens near their centers.
         </p>
-        <Aside title="How the map is computed">
+        <p>
+          How do we know these colors are right, and where exactly the boundaries lie? That is the next step.
+        </p>
+      </Section>
+
+      <Section id="methods" n={4} title="Three ways to know">
+        <p>
+          The map above took about four thousand little computations, each finding a circuit's equilibria and, where
+          needed, simulating it. That's the brute-force route. Beer's 1995 maps came from a different mix: in his words,
+          "a combination of elementary analysis and numerical studies". There are three kinds of tool, and they answer
+          different questions:
+        </p>
+        <div className="xp-table-wrap">
+          <table className="xp-table">
+            <thead><tr><th /><th>Simulation</th><th>Continuation</th><th>Analysis</th></tr></thead>
+            <tbody>
+              <tr><th>How</th><td>Start the circuit somewhere and run the equations forward.</td><td>Solve for equilibria and for the conditions of a bifurcation, then follow the solutions as parameters change.</td><td>Reason about the shapes of the equations and derive formulas.</td></tr>
+              <tr><th>Gives</th><td>What the circuit does from those starting points: rhythms, their periods and sizes.</td><td>Exact equilibria, including unstable ones, and exact fold and Hopf curves.</td><td>Why a boundary is where it is, for whole families of circuits at once.</td></tr>
+              <tr><th>Misses</th><td>Unstable states, behaviors reached only from other starting points, regions thinner than its grid, and anything slower than the time it runs.</td><td>Needs a starting solution, and only sees local events (not, for example, a rhythm colliding with a saddle).</td><td>Usually only special cases: center-crossing circuits, or limits where the weights are large.</td></tr>
+              <tr><th>On this page</th><td>The green rhythm bands, periods, and part of the map's coloring.</td><td>The fold and Hopf curves and the equilibrium branches (the same code as the lab's Dynamics card). Equilibria are found by Newton's method, solving the equations rather than simulating.</td><td>The saturation lines, the center-crossing point, and the next two figures.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Beer's central analytical trick reuses part 1. Call neuron 1's input from neuron 2 J₁ = w₂₁ o₂, and neuron 2's input
+          from neuron 1 J₂ = w₁₂ o₁. Neuron 1 is at rest exactly when its state sits on the resting curve of a single
+          self-connected neuron receiving input J₁: the curve from part 1's step 4, with its fold. Plot each neuron's
+          resting curve against these two inputs and you get two copies of that one curve, one lying on its side. Where they
+          cross, both neurons rest: those crossings are the circuit's equilibria.
+        </p>
+        <WhenNear minHeight={480}><InputSpaceFigure w={inputW} theta={inputTheta} setTheta={setInputTheta} onCount={setInputCount}
+          controls={<>Weights: <Act onClick={() => { setInputW(MAIN.w); setInputTheta([-5, 0]); }}>part 1's circuit</Act> <Act onClick={() => { setInputW([6.5, 1, 1, 6.5]); setInputTheta([-3.2, -4.4]); }}>Beer 1995, Fig. 7A</Act></>} /></WhenNear>
+        <Goal done={inputCount === 9}>With Beer's Fig. 7A weights, slide the two curves until they cross <b>nine</b> times. Right now they cross {inputCount} time{inputCount === 1 ? '' : 's'}.</Goal>
+        <p>
+          Now the geometry does the work. In Beer's words, biases slide the curves, cross-weights "merely scale" them, and
+          self-weights decide whether and how far each one folds. Nine crossings need each curve's fold to be wider than the
+          range of input that neuron receives, so the folds can hook around each other. That is a condition you can check with
+          a calculator before simulating anything. Each crossing that appears or vanishes as a curve slides past a fold is a
+          saddle-node bifurcation, so the folds' edges predict where the boundaries of the map must lie.
+        </p>
+      </Section>
+
+      <Section id="center" n={5} title="Exact answers at the center">
+        <p>
+          At one special place, everything can be computed by hand: the center-crossing circuit. There, every neuron sits
+          at the middle of its sigmoid, where its slope is exactly 1/4, so the circuit's behavior near its central
+          equilibrium follows from a formula. For two neurons with time constants 1, the central equilibrium's eigenvalues
+          (its growth rates) are
+        </p>
+        <div className="xp-eq" role="math" aria-label="lambda equals minus 1 plus the sum of the self weights over 8, plus or minus the square root of the difference of the self weights over 8 squared plus w12 w21 over 16">
+          λ = −1 + (w₁₁ + w₂₂)/8 ± √( ((w₁₁ − w₂₂)/8)² + w₁₂w₂₁/16 )
+        </div>
+        <p>
+          With equal self-weights w and cross-weights −c and +c, this becomes λ = −1 + w/4 ± i·c/4: a spiral that turns at a
+          rate set by the cross-weights and grows or shrinks at a rate set by the self-weights. It switches from shrinking to
+          growing at exactly <b>w = 4</b>, whatever c is. That is a Hopf bifurcation, located with pencil and paper.
+        </p>
+        <WhenNear minHeight={320}><CenterFigure c={centerC}
+          controls={<>Cross-weight size c = <Scrub label="cross-weight size" value={centerC} onChange={setCenterC} min={1} max={8} step={0.5} />.</>} /></WhenNear>
+        <p>
+          The rhythm's other end comes from the geometry of step 4. As the self-weights grow, the folds widen; once each fold
+          is wider than the cross-weight, the two curves cross nine times at the center, and the rhythm gives way to resting
+          states. For c = 5 the two answers agree to two decimals (w ≈ 11.74); for c = 1 the rhythm ends a little earlier,
+          near 6.2, because the geometric condition is exact only for large weights. (The same condition, fold width equal
+          to the cross-weight, gives the boundary Beer computed in 1995: w ≈ 6.28755 for a cross-weight of 1.) Formula,
+          geometry and simulation agree.
+        </p>
+        <Aside title="When analysis caught the simulation out">
           <p>
-            For each of 64 × 64 circuits, the equilibria are found by Newton's method from a grid of starting points in the
-            phase plane, and the circuit is simulated from just off any unstable equilibrium to see whether it settles or
-            keeps oscillating. In two dimensions, a stable rhythm has to circle an equilibrium, so this finds Beer's main
-            oscillatory portrait reliably. Rarer portraits where a rhythm coexists with stable equilibria occupy slivers too
-            thin to see here. The fold and Hopf curves are traced exactly, by numerical continuation, with the same code the
-            lab's Dynamics card uses.
+            When this page was first built, the map's simulation stopped finding the rhythm a little before that geometric
+            limit. The circuits there still had a single, repelling equilibrium. Analysis says such a circuit <i>must</i>
+            oscillate: in a plane, a path that stays inside a bounded region and avoids every equilibrium has to settle onto
+            a closed loop (the Poincaré–Bendixson theorem). The rhythm was there, only too slow to show up within the simulated
+            time, because near the boundary its period grows without limit. The classifier now uses the theorem: a single
+            repelling equilibrium means a rhythm, however slow. That is the trade-off in miniature: simulation measures what it
+            can see, and analysis tells you what must be there.
           </p>
         </Aside>
       </Section>
 
-      <Section id="weights" n={4} title="Weights reshape the map">
+      <Section id="weights" n={6} title="Weights reshape the map">
         <p>
           The map was for one set of weights. Change the weights and the whole map changes: biases slide the nullclines
           past each other, while the weights set their shapes, and so decide which crossings are possible at all.
@@ -183,9 +259,9 @@ export function MapsExplorable() {
         <Predict question="Raise both self-weights from 7 to 12, keeping the cross-weights. The rhythm diamond will…"
           options={[{ label: 'grow' }, { label: 'stay about the same' }, { label: 'vanish, giving way to circuits with more resting states', correct: true }]}>
           Strong self-excitation makes each neuron a decisive switch, so the nullclines fold deeply and cross more often: the
-          center fills with three and five equilibria instead. Beer (1995) chose self-weights "sufficiently small that limit
-          cycles were possible" for his oscillatory map. Too little self-excitation fails too: below 4 the center becomes a
-          stable spiral. Rhythms live in a window of self-weights.
+          circuits fill with three, five and, at the center, nine equilibria instead, just as step 5 predicted. Beer (1995)
+          chose self-weights "sufficiently small that limit cycles were possible" for his oscillatory map. Too little
+          self-excitation fails too: below 4 the center becomes a stable spiral. Rhythms live in a window of self-weights.
         </Predict>
         <WhenNear minHeight={520}><MapFigure weights={weights4} point={p4} setPoint={setP4} curves
           caption="The bias map for the chosen weights, and the circuit at the dot."
@@ -211,7 +287,7 @@ export function MapsExplorable() {
         </Aside>
       </Section>
 
-      <Section id="saturation" n={5} title="Saturation and bigger circuits">
+      <Section id="saturation" n={7} title="Saturation and bigger circuits">
         <p>
           Why is most of the map so dull? Look at the bias of one neuron. If it is very negative, the neuron stays off no
           matter what the other neuron sends it; if very positive, it stays on. A neuron in either state is
@@ -222,7 +298,11 @@ export function MapsExplorable() {
         <WhenNear minHeight={520}><MapFigure weights={MAIN} point={p5} setPoint={setP5} saturation
           caption="Dashed lines: beyond them, a neuron is saturated off or on whatever the other neuron does (computed from where its input range clears its folds). Click in a corner and in the center to compare." /></WhenNear>
         <p>
-          The dashed lines cut the square into nine regions. In the four corners both neurons are saturated: the circuit is
+          These lines aren't simulated. They come straight from the folds of step 4: a neuron is saturated when the whole
+          range of input it can receive lies beyond one edge of its fold. Beer (1995) derived lines like these as the
+          large-weight limits of the map's saddle-node curves; Beer (2006) showed that the outermost of them divide
+          parameter space into regions with different numbers of active neurons. The dashed lines cut the square into nine
+          regions. In the four corners both neurons are saturated: the circuit is
           effectively zero-dimensional, one fixed state. Along the edges one neuron is saturated and the other is alone: the
           arms of three equilibria that reach out there are that single self-exciting neuron switching, as in part 1's step 3.
           Only the central region has both neurons active, and only there can the two interact to make a rhythm.
@@ -244,7 +324,7 @@ export function MapsExplorable() {
         </p>
       </Section>
 
-      <Section id="sandbox" n={6} title="Your turn">
+      <Section id="sandbox" n={8} title="Your turn">
         <p>Every weight and the ratio of the time constants, with the map recomputed as you go:</p>
         <WhenNear minHeight={520}><MapFigure weights={sandboxW} point={p6} setPoint={setP6} curves={curves6} saturation={sat6}
           caption="The bias map for any weights and time-constant ratio, and the circuit at the dot."

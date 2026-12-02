@@ -70,3 +70,44 @@ describe('random circuits', () => {
     expect((cen['1lc'] ?? 0)).toBeGreaterThan((uni['1lc'] ?? 0) * 3);
   });
 });
+
+describe('analysis behind the maps (Beer 1995, section 3)', () => {
+  it('the center equilibrium of an antisymmetric center-crossing circuit loses stability at self-weights 4 (Hopf), whatever the cross-weights', async () => {
+    const { centerEigenvalues } = await import('../src/sim/analysis/biasMap');
+    for (const c of [1, 3, 5]) {
+      expect(centerEigenvalues([4, -c, c, 4]).re[0]).toBeCloseTo(0, 12);
+      expect(centerEigenvalues([4, -c, c, 4]).im[0]).toBeCloseTo(c / 4, 12);
+      const [a1, a2] = centerCrossingBiases([3.95, -c, c, 3.95]), [b1, b2] = centerCrossingBiases([4.05, -c, c, 4.05]);
+      expect(classifyTwoNeuron(circuitAt(spec([3.95, -c, c, 3.95]), a1, a2)).rhythm).toBe(false);
+      expect(classifyTwoNeuron(circuitAt(spec([4.05, -c, c, 4.05]), b1, b2)).rhythm).toBe(true);
+    }
+  });
+
+  it('the rhythm at the center gives way to nine equilibria once each fold is wider than the cross-weight, d(w) = |c|', async () => {
+    const { foldWidth } = await import('../src/sim/analysis/biasMap');
+    for (const c of [3, 5, 7]) {
+      let wd = 4; while (foldWidth(wd) < c) wd += 0.005;
+      const at = (w: number) => { const ww = [w, -c, c, w], [t1, t2] = centerCrossingBiases(ww); return classifyTwoNeuron(circuitAt(spec(ww), t1, t2)); };
+      expect(at(wd - 0.1).rhythm).toBe(true);
+      expect(at(wd + 0.1).equilibria).toBe(9);
+    }
+    // Beer (1995): with |w12| = 1 the asymptotic boundary is at w22 = 6.28755
+    let w1 = 4; while (foldWidth(w1) < 1) w1 += 0.0001;
+    expect(w1).toBeCloseTo(6.2876, 3);
+  });
+
+  it('equilibria lie on both input-space curves', async () => {
+    const { inputSpaceCurves } = await import('../src/sim/analysis/biasMap');
+    const { PlaneSlice } = await import('../src/sim/analysis/phasePlane');
+    const w = [6.5, 1, 1, 6.5], th = centerCrossingBiases(w) as [number, number];
+    const curves = inputSpaceCurves(w, th, 4000);
+    const fixed = new PlaneSlice({ circuit: circuitAt(spec(w), th[0], th[1]), i: 0, j: 1, space: 'output', outputs: [0, 0], inputs: [0, 0], xRange: [0, 1], yRange: [0, 1] }).fixedPoints(10);
+    expect(fixed).toHaveLength(9);
+    const dist = (pts: [number, number][], p: [number, number]) => Math.min(...pts.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1])));
+    for (const f of fixed) {
+      const J: [number, number] = [w[2] * f.y, w[1] * f.x];
+      expect(dist(curves.n1, J)).toBeLessThan(0.02);
+      expect(dist(curves.n2, J)).toBeLessThan(0.02);
+    }
+  });
+});

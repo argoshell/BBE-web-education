@@ -37,6 +37,8 @@ a time, interactively, before the reader meets the all-in-one lab page. The over
 - **Climb the ladder**: live trace → whole response → family of responses or a bifurcation diagram with a
   live dot on it.
 - **Asides** (`Aside`) hold depth (numerics, hints, side conditions) so the main line stays short.
+- **Show how it is known.** Where a page shows a computed result (a map, a boundary), explain which parts come from
+  simulation, numerical continuation or analysis, and let the reader see an analytical result checked against simulation.
 - **Sandbox last**, with a link into the lab page carrying the reader's circuit in the URL.
 - Colors of symbols in equations match the figures (neuron slots from `neuronColor`).
 

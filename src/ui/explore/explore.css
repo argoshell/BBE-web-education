@@ -157,3 +157,12 @@
 .xp-bar { display: block; height: 100%; border-right: 1px solid; }
 .xp-bar-val { text-align: right; }
 @media (max-width: 640px) { .xp-bar-row { grid-template-columns: 120px minmax(0, 1fr) 50px; } }
+
+/* Comparison tables in the prose */
+.xp-table-wrap { overflow-x: auto; margin: 16px 0 20px; }
+.xp-table { border-collapse: collapse; font-size: 14px; line-height: 1.45; min-width: 560px; }
+.xp-table th, .xp-table td { border-top: 1px solid var(--border); padding: 8px 10px; vertical-align: top; text-align: left; }
+.xp-table thead th { border-top: 0; font-size: 13px; color: var(--text-secondary); }
+.xp-table tbody th { font-size: 13px; color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+/* Long equations wrap on phones instead of running off the screen */
+@media (max-width: 640px) { .xp-eq { font-size: 17px; white-space: normal; overflow-wrap: anywhere; } }

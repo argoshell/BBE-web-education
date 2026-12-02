@@ -3,7 +3,8 @@
 //
 // Oscillation test: in two dimensions a stable limit cycle must surround an equilibrium, and the main
 // oscillatory phase portrait (Beer's 1lc) has a single unstable equilibrium that every trajectory
-// leaves. So the circuit is simulated from just off each unstable (non-saddle) equilibrium and checked
+// leaves. When that is the only equilibrium, a rhythm is guaranteed (Poincare-Bendixson), however slow;
+// otherwise the circuit is simulated from just off each unstable (non-saddle) equilibrium and checked
 // for a sustained oscillation. Rhythms coexisting only with stable equilibria (3lc, 5lc) occupy very
 // thin regions (Beer 1995) and are not searched for separately.
 
@@ -47,7 +48,10 @@ export function classifyTwoNeuron(c: CTRNNParams): CircuitClass & { min: number;
     const q = rhythmFrom(c, [toY(f.x, 0) + 0.05, toY(f.y, 1) - 0.05]);
     if (Number.isFinite(q.period)) { r = q; break; }
   }
-  return { equilibria: fixed.length, stable: fixed.filter((f) => f.stable).length, rhythm: Number.isFinite(r.period), period: r.period, min: r.min, max: r.max };
+  // Analysis settles what simulation can miss: trajectories are bounded, so if the only equilibrium repels them
+  // they must circle it (Poincare-Bendixson), even when the rhythm is too slow to measure in the simulated time.
+  const lone = fixed.length === 1 && !fixed[0].stable && fixed[0].kind !== 'saddle';
+  return { equilibria: fixed.length, stable: fixed.filter((f) => f.stable).length, rhythm: Number.isFinite(r.period) || lone, period: r.period, min: r.min, max: r.max };
 }
 
 /** Compact code for a map cell: 2 * equilibria + (rhythm ? 1 : 0). */
@@ -170,4 +174,39 @@ export function sampleCircuits(n: number, mode: 'uniform' | 'centered', range: n
     counts[key] = (counts[key] ?? 0) + 1;
   }
   return counts;
+}
+
+// ------------------------------------------------------------------ analysis (Beer 1995, section 3)
+
+/** Width d(w) of a self-connected neuron's fold in input space: the range of inputs with two resting states (0 if w <= 4). */
+export function foldWidth(w: number): number {
+  if (w <= 4) return 0;
+  const r = Math.sqrt(1 - 4 / w);
+  const Is = [(1 - r) / 2, (1 + r) / 2].map((o) => { const x = Math.log(o / (1 - o)); return x - w * sigmoid(x); });
+  return Math.abs(Is[1] - Is[0]);
+}
+
+/**
+ * Nullclines in synaptic input space (Beer 1995, Fig. 3): J1 = w21 o2 is neuron 1's input from neuron 2 and
+ * J2 = w12 o1 neuron 2's input from neuron 1. Neuron 1 rests where J1 = y1 - w11 sigma(y1 + theta1), with
+ * J2 = w12 sigma(y1 + theta1): a copy of the single neuron's resting curve, slid by its bias, scaled by w12,
+ * folded by w11. Likewise for neuron 2. Equilibria are where the two curves cross.
+ */
+export function inputSpaceCurves(w: number[], theta: [number, number], n = 400): { n1: [number, number][]; n2: [number, number][] } {
+  const n1: [number, number][] = [], n2: [number, number][] = [];
+  for (let k = 0; k <= n; k++) {
+    const u = -14 + (28 * k) / n, o = sigmoid(u);
+    n1.push([u - theta[0] - w[0] * o, w[1] * o]);
+    n2.push([w[2] * o, u - theta[1] - w[3] * o]);
+  }
+  return { n1, n2 };
+}
+
+/**
+ * Eigenvalues of the central equilibrium of a center-crossing circuit (tau = 1), where every sigma' = 1/4 (Beer
+ * 1995, section 3.3.1): lambda = -1 + (w11 + w22)/8 +- sqrt(((w11 - w22)/8)^2 + w12 w21 / 16).
+ */
+export function centerEigenvalues(w: number[]): { re: [number, number]; im: [number, number] } {
+  const m = -1 + (w[0] + w[3]) / 8, disc = ((w[0] - w[3]) / 8) ** 2 + (w[1] * w[2]) / 16;
+  return disc >= 0 ? { re: [m + Math.sqrt(disc), m - Math.sqrt(disc)], im: [0, 0] } : { re: [m, m], im: [Math.sqrt(-disc), -Math.sqrt(-disc)] };
 }

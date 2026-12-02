@@ -1,8 +1,9 @@
 // Figures for "The map of all two-neuron circuits": the plane of the two biases (each point a circuit),
 // bifurcation diagrams along lines through it, and samples of random circuits.
 
-import { useMemo, useRef, useState } from 'react';
-import { activeBiasRange, centerCrossingBiases, circuitAt, classifyTwoNeuron, defaultBox, type BiasPlaneSpec, type LineDiagram } from '../../../sim/analysis/biasMap';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { activeBiasRange, centerCrossingBiases, circuitAt, classifyTwoNeuron, defaultBox, foldWidth, inputSpaceCurves, type BiasPlaneSpec, type LineDiagram } from '../../../sim/analysis/biasMap';
+import { PlaneSlice } from '../../../sim/analysis/phasePlane';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
 import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
@@ -12,7 +13,7 @@ import { dot, PAD, polyline } from '../ctrnn/draw';
 import { PhasePlane } from '../ctrnn/plane';
 import { useLiveCircuit } from '../useLive';
 import { CircuitDiagram, LiveControls, SignKey } from '../views';
-import { Figure } from '../widgets';
+import { Figure, Scrub } from '../widgets';
 
 export type Point = [number, number];
 export interface Weights { w: number[]; taus: number[] }
@@ -357,3 +358,115 @@ export function SampleFigure() {
   );
 }
 
+// ------------------------------------------------------------------ analysis: nullclines in synaptic input space
+
+export function InputSpaceFigure({ w, theta, setTheta, controls, onCount }: { w: number[]; theta: Point; setTheta: (p: Point) => void; controls?: React.ReactNode; onCount?: (n: number) => void }) {
+  const theme = useTheme();
+  const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2);
+  const curves = useMemo(() => inputSpaceCurves(w, theta), [w, theta]);
+  const fixed = useMemo(() => new PlaneSlice({ circuit: circuitAt({ weights: w, taus: [1, 1] }, theta[0], theta[1]), i: 0, j: 1, space: 'output', outputs: [0, 0], inputs: [0, 0], xRange: [0, 1], yRange: [0, 1] }).fixedPoints(10), [w, theta]);
+  useEffect(() => { onCount?.(fixed.length); }, [fixed.length, onCount]);
+  const pad = (a: number): [number, number] => { const lo = Math.min(0, a), hi = Math.max(0, a), m = 0.35 * Math.max(0.5, hi - lo); return [lo - m, hi + m]; };
+  const xr = pad(w[2]), yr = pad(w[1]);
+  const { boxRef, canvasRef } = useCanvas((wd) => Math.min(wd, 400), (ctx, W, H) => {
+    const S = Math.min(W, H);
+    const x = linear(xr[0], xr[1], PAD.l, S - PAD.r), y = linear(yr[0], yr[1], H - PAD.b, H - PAD.b - (S - PAD.l - PAD.r));
+    ctx.fillStyle = theme.surface2; ctx.fillRect(x(xr[0]), y(yr[1]), x(xr[1]) - x(xr[0]), y(yr[0]) - y(yr[1]));
+    drawYTicks(ctx, y, PAD.l - 4, niceTicks(yr[0], yr[1], 5), theme.grid, theme.muted, x(xr[0]), x(xr[1]));
+    drawXAxis(ctx, x, H - PAD.b, x(xr[0]), x(xr[1]), niceTicks(xr[0], xr[1], 5), theme.axis, theme.muted, 'J₁: input to neuron 1 from neuron 2');
+    ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.translate(11, (y(yr[0]) + y(yr[1])) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('J₂: input to neuron 2 from neuron 1', 0, 0); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(x(xr[0]), y(yr[1]), x(xr[1]) - x(xr[0]), y(yr[0]) - y(yr[1])); ctx.clip();
+    // The range each input can take: between 0 and w21 for J1, between 0 and w12 for J2
+    ctx.strokeStyle = withAlpha(theme.text, 0.3); ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+    ctx.strokeRect(x(Math.min(0, w[2])), y(Math.max(0, w[1])), x(Math.max(0, w[2])) - x(Math.min(0, w[2])), y(Math.min(0, w[1])) - y(Math.max(0, w[1])));
+    ctx.setLineDash([]);
+    for (const [pts, col] of [[curves.n1, c1], [curves.n2, c2]] as const) { ctx.strokeStyle = col; ctx.lineWidth = 2.5; polyline(ctx, pts.map(([a, b]): [number, number] => [x(a), y(b)])); ctx.stroke(); }
+    for (const f of fixed) {
+      const px = x(w[2] * f.y), py = y(w[1] * f.x);
+      if (f.kind === 'saddle') { dot(ctx, px, py, 5, theme.surface, theme.text); ctx.beginPath(); ctx.moveTo(px - 3, py); ctx.lineTo(px + 3, py); ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; ctx.stroke(); }
+      else dot(ctx, px, py, 5, f.stable ? theme.text : theme.surface, theme.text);
+    }
+    ctx.restore();
+  }, [curves, fixed, w, theme, c1, c2, xr, yr]);
+  const d1 = foldWidth(w[0]), d2 = foldWidth(w[3]);
+  const verdict = d1 > Math.abs(w[2]) && d2 > Math.abs(w[1])
+    ? 'Both folds are wider than the ranges they must span, so with the right biases the curves can cross nine times.'
+    : d1 > 0 && d2 > 0 ? 'At least one fold is narrower than the range it must span, so nine crossings are impossible.' : 'A self-weight of 4 or less gives no fold at all.';
+  return (
+    <Figure wide caption={<>Bias θ₁ = <Scrub label="theta 1" value={theta[0]} onChange={(v) => setTheta([v, theta[1]])} min={-14} max={6} step={0.05} digits={2} color={c1} />{' '}
+      slides the blue curve sideways; θ₂ = <Scrub label="theta 2" value={theta[1]} onChange={(v) => setTheta([theta[0], v])} min={-14} max={6} step={0.05} digits={2} color={c2} /> slides the orange curve up and down. {controls}</>}>
+      <div className="xp-fig-grid">
+        <div>
+          <h3 className="xp-panel-title">Synaptic input space</h3>
+          <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label={`Nullclines in input space crossing ${fixed.length} times`} /></div>
+          <div className="xp-panel-caption">
+            <div className="legend">
+              <span className="chip"><span className="swatch" style={{ background: c1 }} />neuron 1 at rest</span>
+              <span className="chip"><span className="swatch" style={{ background: c2 }} />neuron 2 at rest</span>
+              <span className="chip">● stable · ○ unstable · ⊖ saddle</span>
+            </div>
+            <span>The dashed box is the range of inputs each neuron can actually receive.</span>
+          </div>
+        </div>
+        <div className="xp-readout" style={{ alignSelf: 'center' }}>
+          <h3 className="xp-panel-title">What the geometry says</h3>
+          <p>The curves cross <b>{fixed.length}</b> time{fixed.length === 1 ? '' : 's'}: {fixed.length} equilibri{fixed.length === 1 ? 'um' : 'a'}, {fixed.filter((f) => f.stable).length} stable.</p>
+          <p>Neuron 1's curve folds over a width of <b>{d1.toFixed(2)}</b> (self-weight {w[0]}); the input it receives spans <b>{Math.abs(w[2]).toFixed(2)}</b> (the weight from neuron 2).</p>
+          <p>Neuron 2's curve folds over <b>{d2.toFixed(2)}</b> (self-weight {w[3]}); its input spans <b>{Math.abs(w[1]).toFixed(2)}</b>.</p>
+          <p>{verdict}</p>
+        </div>
+      </div>
+    </Figure>
+  );
+}
+
+// ------------------------------------------------------------------ analysis: exact answers at the center
+
+export function CenterFigure({ c, controls }: { c: number; controls?: React.ReactNode }) {
+  const theme = useTheme();
+  const ws = useMemo(() => Array.from({ length: 57 }, (_, k) => 2 + k * 0.25), []);
+  // Simulation (plus the analytical guarantee for a lone unstable equilibrium) at each center-crossing circuit
+  const sim = useMemo(() => ws.map((w) => { const ww = [w, -c, c, w], [a, b] = centerCrossingBiases(ww); return classifyTwoNeuron(circuitAt({ weights: ww, taus: [1, 1] }, a, b)); }), [ws, c]);
+  const wFold = useMemo(() => { let w = 4; while (foldWidth(w) < c && w < 40) w += 0.01; return w; }, [c]);
+  const { boxRef, canvasRef } = useCanvas(250, (ctx, W, H) => {
+    const top = PAD.t + 26;
+    const xr: [number, number] = [2, 16], yr: [number, number] = [-0.6, 3.2];
+    const x = linear(xr[0], xr[1], PAD.l, W - PAD.r), y = linear(yr[0], yr[1], H - PAD.b, top);
+    ctx.fillStyle = theme.surface2; ctx.fillRect(PAD.l, top, W - PAD.l - PAD.r, H - PAD.b - top);
+    drawYTicks(ctx, y, PAD.l - 4, [0, 1, 2, 3], theme.grid, theme.muted, PAD.l, W - PAD.r);
+    drawXAxis(ctx, x, H - PAD.b, PAD.l, W - PAD.r, niceTicks(2, 16, 7), theme.axis, theme.muted, 'self-weights w₁₁ = w₂₂');
+    ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.translate(11, (y(yr[0]) + y(yr[1])) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('growth rate at center', 0, 0); ctx.restore();
+    // Simulation strip along the top
+    const cw = (x(16) - x(2)) / (ws.length - 1);
+    sim.forEach((k, i) => {
+      ctx.fillStyle = k.rhythm ? withAlpha(theme.series[2], 0.75) : k.equilibria > 1 ? withAlpha(theme.series[7], 0.55) : theme.grid;
+      ctx.fillRect(x(ws[i]) - cw / 2, PAD.t, cw + 0.5, 16);
+    });
+    // Analysis: the real part of the central eigenvalues, -1 + w/4
+    ctx.strokeStyle = theme.axis; ctx.lineWidth = 1; polyline(ctx, [[x(2), y(0)], [x(16), y(0)]]); ctx.stroke();
+    ctx.strokeStyle = theme.text; ctx.lineWidth = 2; polyline(ctx, [[x(2), y(-0.5)], [x(16), y(3)]]); ctx.stroke();
+    ctx.font = '11px system-ui, sans-serif';
+    const marks: [number, string, number][] = [[4, 'Hopf at w = 4 (formula)', 2.55], [wFold, 'folds as wide as the cross-weights (geometry)', 2.95]];
+    for (const [v, label, at] of marks) {
+      ctx.strokeStyle = theme.accent; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(x(v), PAD.t + 18); ctx.lineTo(x(v), H - PAD.b); ctx.stroke(); ctx.setLineDash([]);
+      // Put the label on whichever side of its line it fits; on narrow screens fall back to a short label
+      ctx.fillStyle = theme.accent;
+      const short = label.includes('formula') ? 'formula' : 'geometry';
+      const fitsRight = (t: string) => x(v) + 5 + ctx.measureText(t).width <= W - PAD.r;
+      const fitsLeft = (t: string) => x(v) - 5 - ctx.measureText(t).width >= PAD.l;
+      const text = fitsRight(label) || fitsLeft(label) ? label : short;
+      const onRight = fitsRight(text) || !fitsLeft(text);
+      ctx.textAlign = onRight ? 'left' : 'right';
+      ctx.fillText(text, x(v) + (onRight ? 5 : -5), y(at));
+    }
+    ctx.textAlign = 'left';
+  }, [sim, ws, wFold, theme]);
+  return (
+    <Figure wide caption={<>Center-crossing circuits with equal self-weights and cross-weights −{c.toFixed(1)} (1 → 2) and +{c.toFixed(1)} (2 → 1). Black line: the real part of the central equilibrium's eigenvalues, from the formula; above zero the equilibrium repels. Top strip, from simulation: <span style={{ color: theme.series[2] }}>■</span> rhythm, <span style={{ color: theme.series[7] }}>■</span> nine equilibria, gray: rest. {controls}</>}>
+      <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label={`Center-crossing analysis: Hopf at self-weight 4; folds as wide as the cross-weights at ${wFold.toFixed(2)}`} /></div>
+    </Figure>
+  );
+}
