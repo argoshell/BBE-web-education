@@ -265,7 +265,7 @@ export function CtrnnExplorable() {
         </p>
         <WhenNear minHeight={560}><PlaneFigure circuit={plane} y0={Y0_PLANE} showBasins={basins} onSettled={onSettled}
           caption={<>The phase plane of two neurons. Blue and orange curves are the nullclines; the dark line is the path the circuit has taken in the last 60 time units.{basins && ' Dashed lines divide the plane into the regions (basins) that lead to each stable state.'}</>}
-          controls={<label className="chip"><input type="checkbox" checked={basins} onChange={(e) => setBasins(e.target.checked)} /> show basins</label>} /></WhenNear>
+          planeControls={<label className="chip"><input type="checkbox" checked={basins} onChange={(e) => setBasins(e.target.checked)} /> show basins (the region that leads to each stable state)</label>} /></WhenNear>
         {planeIsSwitches && (
           <Goal done={visited.size >= 4}>
             Click in the plane to find all <b>four</b> stable states. Found {Math.min(visited.size, 4)} of 4.

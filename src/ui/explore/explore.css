@@ -143,3 +143,8 @@
 .xp-panel-title { font-size: 14px !important; color: var(--text-primary) !important; margin: 0 0 4px !important; text-align: center; }
 .xp-footnotes { border-top: 1px solid var(--border); margin-top: 18px; padding-top: 8px; font-size: 14px; color: var(--text-secondary); }
 .xp-fn { font-size: 0.7em; vertical-align: super; line-height: 1; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0 3px; font-weight: 700; }
+
+/* A panel's own caption: directly under the plot it describes and changes */
+.xp-panel-caption { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 13px; color: var(--text-secondary); }
+.xp-panel-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.xp-panel-controls .chip { font-size: 13px; color: var(--text-primary); }

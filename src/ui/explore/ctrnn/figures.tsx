@@ -414,7 +414,7 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
     if (folds) { ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('two resting states here', x((folds[0] + folds[1]) / 2), PAD.t + 14); ctx.textAlign = 'left'; }
   }, [curve, folds, base, INow, yNow, live.hist, live.time, theme, c]);
   return (
-    <Figure wide caption={<><i>Over time</i>: the neuron's input and state. <i>Resting states</i>: every resting state for each steady input (solid stable, dashed unstable); the dot is the neuron now, with its recent path. <b>Click</b> in the resting states panel to put the neuron at that input and state; <b>drag</b> across it to sweep the input. Self-weight {w.toFixed(1)}, bias {theta.toFixed(2)}.</>}>
+    <Figure wide caption={<><i>Over time</i>: the neuron's input and state. <i>Resting states</i>: every resting state for each steady input (solid stable, dashed unstable); the dot is the neuron now, with its recent path. Self-weight {w.toFixed(1)}, bias {theta.toFixed(2)}.</>}>
       <div ref={box} className="xp-fig-grid">
         <div><h3 className="xp-panel-title">Over time</h3><LiveTrace live={live} series={series} range={yr} height={230} /></div>
         <div ref={boxRef} className="canvas-box"><h3 className="xp-panel-title">Resting states</h3><canvas ref={canvasRef} role="img" style={{ cursor: 'crosshair', touchAction: 'none' }}
@@ -424,7 +424,8 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
             e.currentTarget.setPointerCapture(e.pointerId);
             setBase(q.I); setLiveInput(0, q.I); setLiveState(0, q.y); clearHistory(); setPlaying(true);
           }}
-          onPointerMove={(e) => { if (!e.buttons) return; const q = fromPointer(e); if (q) setBase(q.I); }} /></div>
+          onPointerMove={(e) => { if (!e.buttons) return; const q = fromPointer(e); if (q) setBase(q.I); }} />
+          <div className="xp-panel-caption"><span><b>Click</b> to put the neuron at that input and state; <b>drag</b> across to sweep the input.</span></div></div>
       </div>
       <LiveControls live={live}>
         <button className="btn" onClick={() => live.pulse(0, 3, 2, true)}>Pulse +3</button>
@@ -491,13 +492,13 @@ export interface PlaneFigureProps {
   onSettled?: (key: string) => void;
   caption?: React.ReactNode;
   children?: React.ReactNode;
-  /** Extra controls next to play/pause. */
-  controls?: React.ReactNode;
+  /** Controls that change the phase plane itself; shown in the plane's own caption, directly under it. */
+  planeControls?: React.ReactNode;
   /** Called with the measured period (NaN when the circuit comes to rest). */
   onPeriod?: (period: number) => void;
 }
 
-export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, caption, children, controls, onPeriod }: PlaneFigureProps) {
+export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, caption, children, planeControls, onPeriod }: PlaneFigureProps) {
   const theme = useTheme();
   const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2);
   const box = useRef<HTMLDivElement>(null);
@@ -601,22 +602,27 @@ export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, captio
               live.setOutput(0, u); live.setOutput(1, v); live.clearHistory();
               if (!live.playing) live.setPlaying(true);
             }} />
-          <div className="legend" style={{ marginTop: 4 }}>
-            <span className="chip"><span className="swatch" style={{ background: c1 }} />neuron 1 at rest</span>
-            <span className="chip"><span className="swatch" style={{ background: c2 }} />neuron 2 at rest</span>
-            <span className="chip">● stable · ○ unstable · ⊖ saddle</span>
-            <SignKey />
+          {/* The plane's own caption: its key, the controls that change it, and how to interact with it */}
+          <div className="xp-panel-caption">
+            <div className="legend">
+              <span className="chip"><span className="swatch" style={{ background: c1 }} />neuron 1 at rest</span>
+              <span className="chip"><span className="swatch" style={{ background: c2 }} />neuron 2 at rest</span>
+              <span className="chip">● stable · ○ unstable · ⊖ saddle</span>
+            </div>
+            {planeControls && <div className="xp-panel-controls">{planeControls}</div>}
+            <span className="xp-canvas-hint">Click in the plane to put the circuit in that state.</span>
           </div>
         </div>
         <div>
           <CircuitDiagram outputs={[o1, o2]} labels={['neuron 1', 'neuron 2']} colors={[c1, c2]} size={230}
             edges={[{ from: 0, to: 0, w: w[0] }, { from: 1, to: 1, w: w[3] }, { from: 0, to: 1, w: w[1] }, { from: 1, to: 0, w: w[2] }]} />
+          <div style={{ textAlign: 'center' }}><SignKey /></div>
           <LiveTrace live={live} series={series} range={[0, 1]} height={120} />
           <p className="xp-readout">{Number.isFinite(period) ? <>oscillating, period <b>{period.toFixed(2)}</b></> : <>settles to rest · <b>{nStable}</b> stable state{nStable === 1 ? '' : 's'}</>}</p>
           {children}
         </div>
       </div>
-      <LiveControls live={live}>{controls}<span className="xp-canvas-hint">Click in the plane to put the circuit in that state.</span></LiveControls>
+      <LiveControls live={live} />
     </Figure>
   );
 }

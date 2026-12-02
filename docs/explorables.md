@@ -42,8 +42,9 @@ a time, interactively, before the reader meets the all-in-one lab page. The over
 
 ## Layout rules (permanent)
 
-- **Controls live with their figure.** Every scrubbable number or slider that changes a figure sits in that figure's
-  caption or controls row. Prose can state the current value as plain text and say "change it in the figure's
+- **Controls live with their figure, in the closest caption.** Every scrubbable number, slider or checkbox that changes
+  a figure sits in the caption closest to the plot it changes. In a multi-panel figure that is the panel's own caption,
+  directly under it (`xp-panel-caption`); only controls that change every panel go in the shared caption. Prose can state the current value as plain text and say "change it in the figure's
   caption", but never holds the control itself. (Readers on phones otherwise scroll between a number and the
   figure it moves.)
 - **No positional panel references.** Multi-panel figures stack on phones, so "left/right/above/below" break.
