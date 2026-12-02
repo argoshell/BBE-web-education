@@ -47,6 +47,14 @@ model system up an idea at a time. Add an entry to `src/ui/explore/catalog.ts`, 
 (`Scrub`, `Predict`, `Goal`, `Act`, `Aside`, `WhenNear`), live figures from `useLiveCircuit`, and a route in
 `src/App.tsx`. Put the page's math in `src/sim/analysis/` with tests, and check its claims numerically.
 
+Explorable rules (permanent):
+- Controls that change a figure (scrubbable numbers, sliders) go in that figure's caption or controls row, next to
+  what they change, never in a paragraph separated from it. Prose may show the current value as plain text and point
+  to the caption. Numbers in prose are only for things that change no figure.
+- Never describe panels by position ("left", "right", "above", "below"): figures stack on phones. Give each panel a
+  visible title (`xp-panel-title`) and refer to it by name. Positions inside a single plot ("to the right of a
+  crossing") are fine.
+
 ## Charts
 
 Colors come from CSS tokens in `src/index.css` (validated categorical palette, light/dark).

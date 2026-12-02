@@ -83,14 +83,13 @@ export function CtrnnExplorable() {
           would make it swim.
         </p>
         <p>
-          Many artificial neural networks can't. Below, the same steady drive goes into two small networks.
-          Set it to <Scrub label="drive" value={drive} onChange={setDrive} min={0} max={2.5} step={0.05} digits={2} />,
-          or use the slider.
+          Many artificial neural networks can't. In the next figure, the same steady drive goes into two small
+          networks. Move its slider and compare them.
         </p>
         <HookFigure drive={drive} setDrive={setDrive} />
         <p>
-          The feedforward network on the left computes its output from its input at this moment, so a steady input
-          gives a steady output, whatever its weights: try shuffling them. The network on the right is a
+          The feedforward network computes its output from its input at this moment, so a steady input gives a steady
+          output, whatever its weights: try shuffling them. The recurrent network is a
           <b> continuous-time recurrent neural network</b>, or CTRNN. Its neurons have a state that changes over time,
           and its connections loop back. Above a drive of about 1 it produces a rhythm, and more drive makes it faster.
         </p>
@@ -112,7 +111,7 @@ export function CtrnnExplorable() {
           over time: its <b>state</b> <Sym c={c1}>y</Sym>. Picture the water level in a container with a hole in the bottom.
           An <b>input</b> <Sym>I</Sym> pours in, and the fuller the container, the faster water leaks out.<FnRef id="bucket" n={1} />
         </p>
-        <WhenNear minHeight={260}><LeakyFigure tau={tau} input={input} setInput={setInput} /></WhenNear>
+        <WhenNear minHeight={260}><LeakyFigure tau={tau} setTau={setTau} input={input} setInput={setInput} /></WhenNear>
         <p>
           Hold the button. The state rises quickly at first, then more slowly, and levels off exactly at <Sym>I</Sym>, where
           the inflow matches the leak. Let go and it drains back to 0 the same way. In symbols:
@@ -123,8 +122,7 @@ export function CtrnnExplorable() {
         <p>
           Read it as: <i>the state moves toward the input at a rate proportional to how far away it is.</i> The dot over
           <Sym c={c1}> y</Sym> means its rate of change. The <b>time constant</b> <Sym>τ</Sym> sets how sluggish the neuron is.
-          Right now τ = <Scrub label="time constant" value={tau} onChange={setTau} min={0.2} max={5} step={0.1} />. Drag it and
-          try the button again.
+          Change it in the figure's caption (it is {tau.toFixed(1)} now) and try the button again.
         </p>
         <Predict question="If you double τ, the time it takes the state to get 63% of the way to I will…"
           options={[{ label: 'halve' }, { label: 'stay the same' }, { label: 'double', correct: true }, { label: 'quadruple' }]}>
@@ -170,9 +168,9 @@ export function CtrnnExplorable() {
         <p>
           Drag along the curve. Very negative states give an output near 0 and very positive states an output near 1: the
           output <b>saturates</b>. Only in a middle band does the output follow the state. The <b>bias</b> <Sym>θ</Sym> slides
-          that band along. The output is exactly one half where <Sym c={c1}>y</Sym> = −<Sym>θ</Sym>, so with
-          θ = <Scrub label="bias" value={theta} onChange={setTheta} min={-6} max={6} step={0.25} digits={2} /> the neuron
-          needs a state above {(-theta).toFixed(2)} before it fires at more than half its maximum rate.
+          that band along (change θ in the figure's caption). The output is exactly one half where
+          <Sym c={c1}> y</Sym> = −<Sym>θ</Sym>, so with θ = {theta.toFixed(2)} the neuron needs a state above
+          {' '}{(-theta).toFixed(2)} before it fires at more than half its maximum rate.
         </p>
         <Aside title="A third knob: gain">
           <p>
@@ -234,8 +232,8 @@ export function CtrnnExplorable() {
         </Predict>
         <WhenNear minHeight={340}><MemoryFigure w={memW} theta={memTh} /></WhenNear>
         <p>
-          The right-hand panel steps up another level. Instead of one input, it shows the resting states for every steady
-          input: the lower and upper stable branches, joined by the unstable middle (dashed). The dot is the neuron right now.
+          The <i>resting states</i> panel steps up another level. Instead of one input, it shows the resting states for
+          every steady input: the lower and upper stable branches, joined by the unstable middle (dashed). The dot is the neuron right now.
         </p>
         <p>
           Drag the steady input slowly from −5 up to 5 and back. On the way up the state clings to the lower branch until
@@ -291,14 +289,16 @@ export function CtrnnExplorable() {
         <p>
           Back to the question from the start: how does a network turn a steady drive into a rhythm? Each neuron below
           excites itself enough to be (just) bistable (w<sub>11</sub> = w<sub>22</sub> = 4.5), and the biases are set to the
-          middle of each neuron's range, so for now the circuit simply comes to rest. The two cross weights are yours.
-        </p>
-        <p>
-          Weight from neuron 1 to neuron 2: w<sub>12</sub> = <Scrub label="w12" value={w12} onChange={setW12} min={-3} max={3} step={0.25} digits={2} color={c2} />.
-          Weight from neuron 2 to neuron 1: w<sub>21</sub> = <Scrub label="w21" value={w21} onChange={setW21} min={-3} max={3} step={0.25} digits={2} color={c1} />.
+          middle of each neuron's range, so for now the circuit simply comes to rest. The two cross weights, in the
+          figure's caption, are yours.
         </p>
         <WhenNear minHeight={560}><PlaneFigure circuit={rhythm} y0={Y0_RHYTHM} onPeriod={setRhythmPeriod}
-          caption={<>The same plane, with biases recomputed as you change the weights (θ<sub>1</sub> = {rhythm.biases[0].toFixed(2)}, θ<sub>2</sub> = {rhythm.biases[1].toFixed(2)}).</>} /></WhenNear>
+          caption={<>
+            Weight from neuron 1 to neuron 2: w<sub>12</sub> = <Scrub label="w12" value={w12} onChange={setW12} min={-3} max={3} step={0.25} digits={2} color={c1} />.
+            Weight from neuron 2 to neuron 1: w<sub>21</sub> = <Scrub label="w21" value={w21} onChange={setW21} min={-3} max={3} step={0.25} digits={2} color={c2} />.
+            Time constants τ<sub>1</sub> = τ<sub>2</sub> = <Scrub label="time constants" value={tau6} onChange={setTau6} min={0.5} max={4} step={0.5} />.
+            The biases are recomputed as you change the weights (θ<sub>1</sub> = {rhythm.biases[0].toFixed(2)}, θ<sub>2</sub> = {rhythm.biases[1].toFixed(2)}).
+          </>} /></WhenNear>
         <Goal done={oscillates}>Make the circuit oscillate by choosing the two cross weights.</Goal>
         <Aside title="Hint">
           <p>
@@ -324,8 +324,8 @@ export function CtrnnExplorable() {
         </p>
         <Predict question="With the circuit oscillating, double both time constants. The period will…"
           options={[{ label: 'stay the same' }, { label: 'double', correct: true }, { label: 'halve' }, { label: 'the oscillation stops' }]}>
-          Just as in step 1, the time constants only rescale time. Try it: time constants τ<sub>1</sub> = τ<sub>2</sub> = <Scrub label="time constants" value={tau6} onChange={setTau6} min={0.5} max={4} step={0.5} />,
-          and watch the period readout under the trace.
+          Just as in step 1, the time constants only rescale time. Try it with the time constants in the figure's
+          caption, and watch the period readout under the trace.
         </Predict>
         <Aside title="Why put the biases in the middle?">
           <p>

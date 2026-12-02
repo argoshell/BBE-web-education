@@ -40,6 +40,15 @@ a time, interactively, before the reader meets the all-in-one lab page. The over
 - **Sandbox last**, with a link into the lab page carrying the reader's circuit in the URL.
 - Colors of symbols in equations match the figures (neuron slots from `neuronColor`).
 
+## Layout rules (permanent)
+
+- **Controls live with their figure.** Every scrubbable number or slider that changes a figure sits in that figure's
+  caption or controls row. Prose can state the current value as plain text and say "change it in the figure's
+  caption", but never holds the control itself. (Readers on phones otherwise scroll between a number and the
+  figure it moves.)
+- **No positional panel references.** Multi-panel figures stack on phones, so "left/right/above/below" break.
+  Give each panel a visible title and refer to it by name ("the *resting states* panel").
+
 ## Engineering rules
 
 - Simulations use the ported classes (`CTRNN`, agent bodies) so explorables show exactly what the lab does.

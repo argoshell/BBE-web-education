@@ -127,7 +127,7 @@ function Tank({ y, target, held, color }: { y: number; target: number; held: boo
   );
 }
 
-export function LeakyFigure({ tau, input, setInput }: { tau: number; input: number; setInput: (v: number) => void }) {
+export function LeakyFigure({ tau, setTau, input, setInput }: { tau: number; setTau: (v: number) => void; input: number; setInput: (v: number) => void }) {
   const theme = useTheme();
   const params = useMemo(() => single(tau, 0, 0), [tau]);
   const box = useRef<HTMLDivElement>(null);
@@ -141,7 +141,7 @@ export function LeakyFigure({ tau, input, setInput }: { tau: number; input: numb
     { label: 'state y', color: c, get: (h) => h.y[0] },
   ], [theme, c]);
   return (
-    <Figure caption={<>Hold the button to pour in an input of <Scrub label="input strength" value={input} onChange={setInput} min={0.5} max={4.5} step={0.5} />. Release it and watch the state drain away. The time constant is τ = {tau.toFixed(1)}.</>}>
+    <Figure caption={<>Hold the button to pour in an input of <Scrub label="input strength" value={input} onChange={setInput} min={0.5} max={4.5} step={0.5} />. Release it and watch the state drain away. Time constant τ = <Scrub label="time constant" value={tau} onChange={setTau} min={0.2} max={5} step={0.1} />.</>}>
       <div ref={box} className="xp-fig-grid side">
         <Tank y={live.y[0]} target={input} held={held} color={c} />
         <LiveTrace live={live} series={series} range={[-0.5, 5]} height={150} />
@@ -394,10 +394,10 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
     if (folds) { ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('two resting states here', x((folds[0] + folds[1]) / 2), PAD.t + 14); ctx.textAlign = 'left'; }
   }, [curve, folds, base, INow, yNow, theme, c]);
   return (
-    <Figure wide caption={<>Left: the neuron over time. Right: every resting state for each input (solid stable, dashed unstable); the dot is the neuron right now. Self-weight {w.toFixed(1)}, bias {theta.toFixed(2)}.</>}>
+    <Figure wide caption={<><i>Over time</i>: the neuron's input and state. <i>Resting states</i>: every resting state for each steady input (solid stable, dashed unstable); the dot is the neuron right now. Self-weight {w.toFixed(1)}, bias {theta.toFixed(2)}.</>}>
       <div ref={box} className="xp-fig-grid">
-        <LiveTrace live={live} series={series} range={yr} height={230} />
-        <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label={`Resting states against input; now input ${INow.toFixed(2)}, state ${yNow.toFixed(2)}`} /></div>
+        <div><h3 className="xp-panel-title">Over time</h3><LiveTrace live={live} series={series} range={yr} height={230} /></div>
+        <div ref={boxRef} className="canvas-box"><h3 className="xp-panel-title">Resting states</h3><canvas ref={canvasRef} role="img" aria-label={`Resting states against input; now input ${INow.toFixed(2)}, state ${yNow.toFixed(2)}`} /></div>
       </div>
       <LiveControls live={live}>
         <button className="btn" onClick={() => live.pulse(0, 4, 1)}>Pulse +4</button>
