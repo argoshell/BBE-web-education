@@ -25,6 +25,8 @@ export interface LiveOptions {
   box?: React.RefObject<HTMLElement | null>;
 }
 
+interface Pulse { i: number; amount: number; start: number; until: number; smooth: boolean }
+
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** True while the element is (at least partly) on screen. */
@@ -55,13 +57,17 @@ export function useLiveCircuit(params: CTRNNParams, opts: LiveOptions = {}) {
   };
   const emptyHist = (): LiveHistory => ({ t: [], y: Array.from({ length: n }, () => []), o: Array.from({ length: n }, () => []), I: Array.from({ length: n }, () => []) });
   // The running simulation: one mutable object for the widget's lifetime; a frame counter re-renders after each change
-  const [sim] = useState<{ net: CTRNN; t: number; hist: LiveHistory; base: Float64Array; pulses: { i: number; amount: number; until: number }[] }>(
-    () => ({ net: make(), t: 0, hist: emptyHist(), base: new Float64Array(n), pulses: [] }));
+  // base: the constant input now; target/rate: where a gliding input is heading and how fast (per time unit)
+  const [sim] = useState<{ net: CTRNN; t: number; hist: LiveHistory; base: Float64Array; target: Float64Array; rate: Float64Array; pulses: Pulse[] }>(
+    () => ({ net: make(), t: 0, hist: emptyHist(), base: new Float64Array(n), target: new Float64Array(n), rate: new Float64Array(n).fill(Infinity), pulses: [] }));
 
   // New parameters take effect immediately; the state carries on
   useEffect(() => {
     const s = sim;
-    if (s.net.size !== params.size) { s.net = make(); s.hist = emptyHist(); s.base = new Float64Array(params.size); s.pulses = []; }
+    if (s.net.size !== params.size) {
+      s.net = make(); s.hist = emptyHist(); s.pulses = [];
+      s.base = new Float64Array(params.size); s.target = new Float64Array(params.size); s.rate = new Float64Array(params.size).fill(Infinity);
+    }
     else {
       const y = Array.from(s.net.states);
       s.net.setParams(params);
@@ -86,8 +92,15 @@ export function useLiveCircuit(params: CTRNNParams, opts: LiveOptions = {}) {
     const steps = Math.max(1, Math.round(T / dt));
     for (let k = 0; k < steps; k++) {
       for (let i = 0; i < net.size; i++) {
+        // Glide the constant input toward its target at a limited rate
+        const gap = s.target[i] - s.base[i], maxStep = s.rate[i] * dt;
+        s.base[i] = Math.abs(gap) <= maxStep ? s.target[i] : s.base[i] + Math.sign(gap) * maxStep;
         let I = s.base[i];
-        for (const p of s.pulses) if (p.i === i && s.t < p.until) I += p.amount;
+        for (const p of s.pulses) {
+          if (p.i !== i || s.t < p.start || s.t >= p.until) continue;
+          // Smooth pulses rise and fall as sin^2 over their duration
+          I += p.smooth ? p.amount * Math.sin((Math.PI * (s.t - p.start)) / (p.until - p.start)) ** 2 : p.amount;
+        }
         net.externalInputs[i] = I;
       }
       net.eulerStep(dt);
@@ -118,9 +131,11 @@ export function useLiveCircuit(params: CTRNNParams, opts: LiveOptions = {}) {
     /** Current states, outputs and external inputs (copies). */
     y: Array.from(s.net.states), o: Array.from(s.net.outputs), I: Array.from(s.net.externalInputs),
     /** Constant external input to neuron i. */
-    setInput: useCallback((i: number, v: number) => { sim.base[i] = v; }, [sim]),
+    setInput: useCallback((i: number, v: number) => { sim.base[i] = v; sim.target[i] = v; sim.rate[i] = Infinity; }, [sim]),
+    /** Move neuron i's constant input toward v at `rate` per time unit. */
+    glideInput: useCallback((i: number, v: number, rate: number) => { sim.target[i] = v; sim.rate[i] = rate; }, [sim]),
     /** Add `amount` to neuron i's input for `duration` time units. */
-    pulse: useCallback((i: number, amount: number, duration: number) => { const s = sim; s.pulses.push({ i, amount, until: s.t + duration }); }, [sim]),
+    pulse: useCallback((i: number, amount: number, duration: number, smooth = false) => { const s = sim; s.pulses.push({ i, amount, start: s.t, until: s.t + duration, smooth }); }, [sim]),
     setState: useCallback((i: number, y: number) => { sim.net.setNeuronState(i, y); setFrame((f) => f + 1); }, [sim]),
     setOutput: useCallback((i: number, o: number) => { sim.net.setNeuronOutput(i, Math.min(1 - 1e-6, Math.max(1e-6, o))); setFrame((f) => f + 1); }, [sim]),
     /** Forget the drawn history (e.g. after the reader moves the state). */

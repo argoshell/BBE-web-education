@@ -225,7 +225,7 @@ export function CtrnnExplorable() {
           A neuron with two stable states can remember. Here is the bistable neuron (w = {memW}, θ = {memTh}) resting in its
           low state with no input. Brief pulses of input push it around.
         </p>
-        <Predict question="Press “Pulse +4” once. When the pulse ends, the neuron will…"
+        <Predict question="Press “Pulse +3” once. When the pulse ends, the neuron will…"
           options={[{ label: 'fall back to its low state' }, { label: 'stay high', correct: true }, { label: 'start to oscillate' }]}>
           The pulse pushes the state past the unstable watershed; once the pulse is over, the neuron's own excitation holds
           it up. It has stored one bit: whether it last received a positive or a negative pulse.
@@ -236,7 +236,8 @@ export function CtrnnExplorable() {
           every steady input: the lower and upper stable branches, joined by the unstable middle (dashed). The dot is the neuron right now.
         </p>
         <p>
-          Drag the steady input slowly from −5 up to 5 and back. On the way up the state clings to the lower branch until
+          Drag across the resting states panel slowly from left to right and back (or change the steady input in the
+          caption); the input glides after your pointer. On the way up the state clings to the lower branch until
           that branch ends near I = {folds[1].toFixed(2)}, then jumps up. On the way down it stays high until the upper branch
           ends near I = {folds[0].toFixed(2)}. Between those values, the neuron's state depends on its history, not just on
           its input: this is <b>hysteresis</b>. At each branch end a stable and an unstable resting state meet and vanish

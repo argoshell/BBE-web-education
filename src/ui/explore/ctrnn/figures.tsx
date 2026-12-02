@@ -349,6 +349,8 @@ export function SelfLoopFigure({ w, theta, I, setW, setTheta, onEquilibria }: {
 // ---------------------------------------------------------------- 4. Memory and hysteresis
 
 const MEM_Y: [number, number] = [-4, 10], MEM_I: [number, number] = [-6, 6];
+/** Rate (per time unit) at which the steady input glides to a new setting, and the trail length in time units. */
+const MEM_GLIDE = 1.5, MEM_TRAIL = 12;
 
 export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
   const theme = useTheme();
@@ -357,9 +359,18 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
   const y0 = useMemo(() => equilibria1D({ tau: 1, w, theta, I: 0 })[0]?.y ?? 0, [w, theta]);
   const box = useRef<HTMLDivElement>(null);
   const live = useLiveCircuit(params, { speed: 3, window: 25, y0: [y0], box });
+  // The steady input glides toward its setting at a limited rate, so the dot slides along the branches
   const [base, setBase] = useState(0);
-  const { setInput: setLiveInput } = live;
-  useEffect(() => { setLiveInput(0, base); }, [base, setLiveInput]);
+  const { glideInput, setInput: setLiveInput, setState: setLiveState, clearHistory, setPlaying } = live;
+  useEffect(() => { glideInput(0, base, MEM_GLIDE); }, [base, glideInput]);
+  const scales = useRef<{ x: ReturnType<typeof linear>; y: ReturnType<typeof linear> } | null>(null);
+  const fromPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const sc = scales.current; if (!sc) return null;
+    const r = e.currentTarget.getBoundingClientRect();
+    const I = Math.max(MEM_I[0], Math.min(MEM_I[1], Math.round(sc.x.invert(e.clientX - r.left) * 10) / 10));
+    const yv = Math.max(MEM_Y[0], Math.min(MEM_Y[1], sc.y.invert(e.clientY - r.top)));
+    return { I, y: yv };
+  };
   const series: TraceSeries[] = useMemo(() => [
     { label: 'input I', color: theme.text2, get: (h) => h.I[0], fill: true },
     { label: 'state y', color: c, get: (h) => h.y[0] },
@@ -370,6 +381,7 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
   const yNow = live.y[0], INow = live.I[0];
   const { boxRef, canvasRef } = useCanvas(230, (ctx, W, h) => {
     const x = linear(Ir[0], Ir[1], PAD.l, W - PAD.r), y = linear(yr[0], yr[1], h - PAD.b, PAD.t);
+    scales.current = { x, y };
     frame(ctx, theme, W, h, x, y, Ir, yr, 'input I', 'resting state y');
     ctx.save(); ctx.beginPath(); ctx.rect(PAD.l, PAD.t, W - PAD.l - PAD.r, h - PAD.t - PAD.b); ctx.clip();
     if (folds) {
@@ -389,19 +401,34 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
     ctx.setLineDash([]);
     ctx.strokeStyle = withAlpha(theme.text2, 0.6); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x(base), PAD.t); ctx.lineTo(x(base), h - PAD.b); ctx.stroke();
+    // Trail: the neuron's path over the last few time units, fading with age
+    const hst = live.hist, t0 = live.time - MEM_TRAIL;
+    ctx.lineWidth = 2;
+    for (let k = 1; k < hst.t.length; k++) {
+      if (hst.t[k] < t0) continue;
+      ctx.strokeStyle = withAlpha(theme.text, 0.1 + 0.6 * ((hst.t[k] - t0) / MEM_TRAIL));
+      ctx.beginPath(); ctx.moveTo(x(hst.I[0][k - 1]), y(hst.y[0][k - 1])); ctx.lineTo(x(hst.I[0][k]), y(hst.y[0][k])); ctx.stroke();
+    }
     dot(ctx, x(INow), y(yNow), 6, theme.text, theme.surface);
     ctx.restore();
     if (folds) { ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('two resting states here', x((folds[0] + folds[1]) / 2), PAD.t + 14); ctx.textAlign = 'left'; }
-  }, [curve, folds, base, INow, yNow, theme, c]);
+  }, [curve, folds, base, INow, yNow, live.hist, live.time, theme, c]);
   return (
-    <Figure wide caption={<><i>Over time</i>: the neuron's input and state. <i>Resting states</i>: every resting state for each steady input (solid stable, dashed unstable); the dot is the neuron right now. Self-weight {w.toFixed(1)}, bias {theta.toFixed(2)}.</>}>
+    <Figure wide caption={<><i>Over time</i>: the neuron's input and state. <i>Resting states</i>: every resting state for each steady input (solid stable, dashed unstable); the dot is the neuron now, with its recent path. <b>Click</b> in the resting states panel to put the neuron at that input and state; <b>drag</b> across it to sweep the input. Self-weight {w.toFixed(1)}, bias {theta.toFixed(2)}.</>}>
       <div ref={box} className="xp-fig-grid">
         <div><h3 className="xp-panel-title">Over time</h3><LiveTrace live={live} series={series} range={yr} height={230} /></div>
-        <div ref={boxRef} className="canvas-box"><h3 className="xp-panel-title">Resting states</h3><canvas ref={canvasRef} role="img" aria-label={`Resting states against input; now input ${INow.toFixed(2)}, state ${yNow.toFixed(2)}`} /></div>
+        <div ref={boxRef} className="canvas-box"><h3 className="xp-panel-title">Resting states</h3><canvas ref={canvasRef} role="img" style={{ cursor: 'crosshair', touchAction: 'none' }}
+          aria-label={`Resting states against input; now input ${INow.toFixed(2)}, state ${yNow.toFixed(2)}`}
+          onPointerDown={(e) => {
+            const q = fromPointer(e); if (!q) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setBase(q.I); setLiveInput(0, q.I); setLiveState(0, q.y); clearHistory(); setPlaying(true);
+          }}
+          onPointerMove={(e) => { if (!e.buttons) return; const q = fromPointer(e); if (q) setBase(q.I); }} /></div>
       </div>
       <LiveControls live={live}>
-        <button className="btn" onClick={() => live.pulse(0, 4, 1)}>Pulse +4</button>
-        <button className="btn" onClick={() => live.pulse(0, -4, 1)}>Pulse −4</button>
+        <button className="btn" onClick={() => live.pulse(0, 3, 2, true)}>Pulse +3</button>
+        <button className="btn" onClick={() => live.pulse(0, -3, 2, true)}>Pulse −3</button>
         <span className="xp-readout">steady input I = <Scrub label="steady input" value={base} onChange={setBase} min={-5} max={5} step={0.1} /></span>
       </LiveControls>
     </Figure>
