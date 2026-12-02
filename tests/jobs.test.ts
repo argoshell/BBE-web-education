@@ -14,6 +14,10 @@ const family = { circuit, key: 'bias:0', inputs: new Array(n).fill(0) };
 const cases: [JobName, unknown][] = [
   ['agent.simulate', { agent: 'visual', state: p('visual') }],
   ['agent.simulateMany', { agent: 'chemotaxis', states: [p('chemotaxis')], keys: [1] }],
+  ['map.rows', { spec: { weights: [7, -5, 5, 7], taus: [1, 1], box: { t1: [-12, 0], t2: [-7, 5] } }, res: 4, row0: 0, row1: 2 }],
+  ['map.curves', { weights: [7, -5, 5, 7], taus: [1, 1], box: { t1: [-12, 0], t2: [-7, 5] } }],
+  ['map.line', { weights: [7, -5, 5, 7], taus: [1, 1], from: [-12, -1], to: [0, -1] }],
+  ['map.sample', { n: 20, mode: 'uniform', range: 16, seed: 1 }],
   ['phase.analysis', { circuit, i: 0, j: 1, space: 'output', outputs: new Array(n).fill(0.5), inputs: new Array(n).fill(0), xRange: [0, 1], yRange: [0, 1] }],
   ['phase.basins', { circuit: { size: 2, taus: [1, 1], biases: [-3, -3], gains: [1, 1], weights: [6, 0, 0, 6] }, attractors: [[0.07, 0.07], [0.93, 0.93]], res: 8 }],
   ['dynamics.point', { circuit, inputs: new Array(n).fill(0), state: new Array(n).fill(0) }],

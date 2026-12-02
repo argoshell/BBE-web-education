@@ -16,6 +16,7 @@ import { refinedFitness as refinedChemoFitness, runAllTrials as runAllChemoTrial
 import { effectiveCircuit, mapCell, refinedFitness, setParam as setOscParam, type MapCell, type MapMetric, type OscState, type ParamKey } from './agents/oscillator';
 import { bifurcationCurves } from './analysis/bifurcation2';
 import { PlaneSlice, type PlaneSpec } from './analysis/phasePlane';
+import { lineDiagram, mapCurves, mapRows, sampleCircuits, type BiasPlaneSpec } from './analysis/biasMap';
 import { orientEvalTrials, orientPerformance, randomOrientTrials, runOrientTrials, type OrientState } from './agents/minimal/orientation';
 import { memoryEvalTrials, memoryPerformance, randomMemoryTrials, runMemoryTrials, type MemoryState } from './agents/minimal/memory';
 import { attentionPerformance, randomAttentionTrials, runAttentionTrials, type AttentionState } from './agents/minimal/attention';
@@ -102,6 +103,12 @@ export const jobs = {
     }
     return labels;
   },
+
+  // ---- maps of two-neuron bias space (CTRNN explorable, part 2)
+  'map.rows': (a: { spec: BiasPlaneSpec; res: number; row0: number; row1: number }) => mapRows(a.spec, a.res, a.row0, a.row1),
+  'map.curves': (spec: BiasPlaneSpec) => { try { return mapCurves(spec); } catch { return { fold: [], hopf: [] }; } },
+  'map.line': (a: { weights: number[]; taus: number[]; from: [number, number]; to: [number, number] }) => lineDiagram(a, a.from, a.to),
+  'map.sample': (a: { n: number; mode: 'uniform' | 'centered'; range: number; seed: number }) => sampleCircuits(a.n, a.mode, a.range, a.seed),
 
   // ---- information panels (the ensemble or recording is the hook's context, sent to the worker once)
   'info.over': (a: { stim: number; opts: InfoOptions }, e: Ensemble) => infoOverTime(e, a.stim, a.opts),

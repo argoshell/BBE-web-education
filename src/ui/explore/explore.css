@@ -148,3 +148,12 @@
 .xp-panel-caption { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 13px; color: var(--text-secondary); }
 .xp-panel-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .xp-panel-controls .chip { font-size: 13px; color: var(--text-primary); }
+
+/* Bar chart of sampled phase portraits */
+.xp-bars { display: flex; flex-direction: column; gap: 4px; }
+.xp-bar-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 56px; gap: 8px; align-items: center; font-size: 13px; }
+.xp-bar-label { color: var(--text-secondary); }
+.xp-bar-track { background: var(--surface-2); border-radius: 4px; height: 16px; overflow: hidden; }
+.xp-bar { display: block; height: 100%; border-right: 1px solid; }
+.xp-bar-val { text-align: right; }
+@media (max-width: 640px) { .xp-bar-row { grid-template-columns: 120px minmax(0, 1fr) 50px; } }

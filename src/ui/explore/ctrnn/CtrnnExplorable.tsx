@@ -435,7 +435,7 @@ export function CtrnnExplorable() {
           Finding structure in time, <i>Cognitive Science</i> 14: 179–211.
         </p>
         <p>
-          <b>Next, part 2: the map of all two-neuron circuits</b> (coming soon). Instead of one circuit at a time, step
+          <b>Next, <a href="#/explore/ctrnn-maps">part 2: the map of all two-neuron circuits</a>.</b> Instead of one circuit at a time, step
           back to see how behavior changes across all of them, through bifurcation diagrams and Beer's maps of parameter
           space.
         </p>

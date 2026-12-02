@@ -16,7 +16,7 @@ export const explorables: ExplorableEntry[] = [
     question: 'How can a circuit with no clock keep a beat? Build a continuous-time recurrent neural network one neuron at a time: leak, output, memory, rhythm.',
   },
   {
-    id: 'ctrnn-maps', title: 'The map of all two-neuron circuits', ready: false, lab: 'oscillator', builds: 'What can a few neurons do?',
+    id: 'ctrnn-maps', title: 'The map of all two-neuron circuits', ready: true, lab: 'oscillator', builds: 'What can a few neurons do?',
     question: "CTRNN part 2. Step back from single circuits to all of them: how do equilibria and rhythms appear and vanish as parameters change, and what does Beer's map of every two-neuron circuit look like?",
   },
   { id: 'walker', title: 'Learning to walk', ready: false, lab: 'walker', builds: 'CTRNN', question: 'A leg, a foot that can grip, and a few neurons. How does an evolved circuit turn rhythm into forward motion, with and without sensory feedback?' },
