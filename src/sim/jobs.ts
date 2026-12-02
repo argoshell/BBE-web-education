@@ -77,6 +77,32 @@ export const jobs = {
     return { null: slice.nullclines(110), fixed, manifolds };
   },
 
+  /**
+   * Basins of attraction of a two-neuron circuit (no external input) on a res x res grid of outputs in (0, 1)^2:
+   * each cell is labeled with the index of the attractor (given in output coordinates) its center flows to,
+   * or -1 if it doesn't settle near one (e.g. it ends on a limit cycle).
+   */
+  'phase.basins': (a: { circuit: CTRNNParams; attractors: [number, number][]; res: number }) => {
+    const c = a.circuit, n = 2, res = a.res, dt = 0.05, labels = new Int8Array(res * res).fill(-1);
+    const sig = (x: number) => 1 / (1 + Math.exp(-x));
+    for (let b = 0; b < res; b++) for (let k = 0; k < res; k++) {
+      const o0 = (k + 0.5) / res, o1 = (b + 0.5) / res;
+      let y0 = Math.log(o0 / (1 - o0)) / c.gains[0] - c.biases[0], y1 = Math.log(o1 / (1 - o1)) / c.gains[1] - c.biases[1];
+      let p0 = o0, p1 = o1;
+      for (let s = 0; s < 4000; s++) {
+        const i0 = c.weights[0] * p0 + c.weights[n] * p1, i1 = c.weights[1] * p0 + c.weights[n + 1] * p1;
+        const d0 = (i0 - y0) / c.taus[0], d1 = (i1 - y1) / c.taus[1];
+        y0 += dt * d0; y1 += dt * d1;
+        p0 = sig(c.gains[0] * (y0 + c.biases[0])); p1 = sig(c.gains[1] * (y1 + c.biases[1]));
+        if (s % 20 === 19 && Math.abs(d0) + Math.abs(d1) < 1e-4) break;
+      }
+      let best = -1, bd = 0.03;
+      a.attractors.forEach(([u, v], m) => { const d = Math.hypot(u - p0, v - p1); if (d < bd) { bd = d; best = m; } });
+      labels[b * res + k] = best;
+    }
+    return labels;
+  },
+
   // ---- information panels (the ensemble or recording is the hook's context, sent to the worker once)
   'info.over': (a: { stim: number; opts: InfoOptions }, e: Ensemble) => infoOverTime(e, a.stim, a.opts),
   'info.detail': (a: { stim: number; a: number; b: number; opts: InfoOptions }, e: Ensemble) => detailOverTime(e, a.stim, a.a, a.b, a.opts),

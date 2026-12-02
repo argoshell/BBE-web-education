@@ -2,37 +2,87 @@
 // questions, press-and-hold buttons, inline actions, figures and asides.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /**
- * A number in the text that the reader drags left/right (or changes with the arrow keys) to change a
- * value; everything that depends on it updates as they drag (Bret Victor's Tangle, Red Blob Games).
+ * A number in the text the reader can change (Bret Victor's Tangle, Red Blob Games). With a mouse, drag it left
+ * or right; tap or click it to open a slider with − and + buttons (the way to change it on a touch screen, where a
+ * sideways drag would fight with scrolling); arrow keys work when it has focus. Everything that depends on it updates.
  */
 export function Scrub({ value, onChange, min, max, step = 0.1, digits, color, label, unit = '' }: {
   value: number; onChange: (v: number) => void; min: number; max: number; step?: number; digits?: number;
   color?: string; label: string; unit?: string;
 }) {
-  const drag = useRef<{ x: number; v: number } | null>(null);
+  const ref = useRef<HTMLSpanElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; v: number; moved: boolean; mouse: boolean } | null>(null);
+  const [open, setOpen] = useState<{ left: number; top: number } | null>(null);
   const d = digits ?? Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
   const set = (v: number) => onChange(clamp(Math.round(v / step) * step, min, max));
   // The full range spans ~300 px of drag
   const perPx = (max - min) / 300;
+  const place = () => {
+    const r = ref.current!.getBoundingClientRect(), W = 280;
+    // Below the number, or above it when there isn't room below
+    const H = pop.current?.offsetHeight ?? 110;
+    const top = r.bottom + 8 + H <= window.innerHeight - 8 ? r.bottom + 8 : Math.max(8, r.top - 8 - H);
+    return { left: clamp(r.left + r.width / 2 - W / 2, 8, window.innerWidth - W - 8), top, gone: r.bottom < 0 || r.top > window.innerHeight };
+  };
+  const toggle = () => { if (open) setOpen(null); else { const { left, top } = place(); setOpen({ left, top }); } };
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { const t = e.target as Node; if (!pop.current?.contains(t) && !ref.current?.contains(t)) setOpen(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(null); ref.current?.focus(); } };
+    // Follow the number when the page scrolls or reflows (figures resize as values change); close once it's off screen
+    const follow = () => { const q = place(); if (q.gone) setOpen(null); else setOpen((o) => (o && (o.left !== q.left || o.top !== q.top) ? { left: q.left, top: q.top } : o)); };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    window.addEventListener('scroll', follow, { passive: true });
+    window.addEventListener('resize', follow);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); window.removeEventListener('scroll', follow); window.removeEventListener('resize', follow); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open !== null]);
+  const text = `${value.toFixed(d)}${unit}`;
   return (
-    <span
-      className="xp-scrub num" role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value}
-      aria-valuetext={`${value.toFixed(d)}${unit}`} title={`Drag left or right to change ${label}`}
-      style={color ? { color, borderColor: color } : undefined}
-      onPointerDown={(e) => { e.preventDefault(); (e.target as HTMLElement).setPointerCapture(e.pointerId); drag.current = { x: e.clientX, v: value }; }}
-      onPointerMove={(e) => { if (drag.current) set(drag.current.v + (e.clientX - drag.current.x) * perPx); }}
-      onPointerUp={() => { drag.current = null; }}
-      onPointerCancel={() => { drag.current = null; }}
-      onKeyDown={(e) => {
-        const k = e.shiftKey ? 10 : 1;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(value + step * k); }
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); set(value - step * k); }
-      }}
-    >{value.toFixed(d)}{unit}</span>
+    <>
+      <span
+        ref={ref} className={`xp-scrub num${open ? ' open' : ''}`} role="slider" tabIndex={0} aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value}
+        aria-valuetext={text} aria-haspopup="dialog" aria-expanded={!!open} title={`Drag, or click for a slider, to change ${label}`}
+        style={color ? { color, borderColor: color } : undefined}
+        onPointerDown={(e) => {
+          const mouse = e.pointerType === 'mouse' || e.pointerType === 'pen';
+          drag.current = { x: e.clientX, y: e.clientY, v: value, moved: false, mouse };
+          // Only a mouse drags; on touch, leave the gesture to scrolling and treat a tap as "open the slider"
+          if (mouse) { e.preventDefault(); (e.target as HTMLElement).setPointerCapture(e.pointerId); }
+        }}
+        onPointerMove={(e) => {
+          const g = drag.current; if (!g) return;
+          if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 4) g.moved = true;
+          if (g.mouse && g.moved) set(g.v + (e.clientX - g.x) * perPx);
+        }}
+        onPointerUp={() => { const g = drag.current; drag.current = null; if (g && !g.moved) toggle(); }}
+        onPointerCancel={() => { drag.current = null; }}
+        onKeyDown={(e) => {
+          const k = e.shiftKey ? 10 : 1;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(value + step * k); }
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); set(value - step * k); }
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        }}
+      >{text}</span>
+      {open && createPortal(
+        <div ref={pop} className="xp-pop" role="dialog" aria-label={`Change ${label}`} style={{ left: open.left, top: open.top }}>
+          <div className="xp-pop-head"><span>{label}</span><b className="num">{text}</b></div>
+          <div className="xp-pop-row">
+            <button className="btn" aria-label={`Decrease ${label}`} onClick={() => set(value - step)}>−</button>
+            <input type="range" min={min} max={max} step={step} value={value} aria-label={label} autoFocus
+              onChange={(e) => set(Number(e.target.value))} style={color ? { accentColor: color } : undefined} />
+            <button className="btn" aria-label={`Increase ${label}`} onClick={() => set(value + step)}>+</button>
+          </div>
+          <div className="xp-pop-range num"><span>{min}</span><span>{max}</span></div>
+        </div>, document.body)}
+    </>
   );
 }
 

@@ -100,16 +100,19 @@ export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, si
       {edges.filter((e) => e.w !== 0).map((e, k) => {
         const [x1, y1] = pos[e.from], [x2, y2] = pos[e.to];
         if (e.from === e.to) {
-          // Self-loop above the neuron
-          const d = `M${x1 - 10},${y1 - R + 2} C${x1 - 34},${y1 - 70} ${x1 + 34},${y1 - 70} ${x1 + 10},${y1 - R + 2}`;
-          return <g key={k}><path d={d} fill="none" stroke={edgeColor(e.w)} strokeWidth={stroke(e.w)} opacity={0.85} />{head(x1 + 10, y1 - R + 2, Math.PI / 2 + 0.35, e.w)}</g>;
+          // Self-loop above the neuron; it starts and ends just outside the circle so the end symbol stays visible
+          const at = (deg: number, r: number): [number, number] => [x1 + r * Math.cos((deg * Math.PI) / 180), y1 + r * Math.sin((deg * Math.PI) / 180)];
+          const [sx, sy] = at(-115, R + 1), [ex, ey] = at(-65, R + 5);
+          const c1x = x1 - 36, c1y = y1 - 72, c2x = x1 + 36, c2y = y1 - 72;
+          return <g key={k}><path d={`M${sx},${sy} C${c1x},${c1y} ${c2x},${c2y} ${ex},${ey}`} fill="none" stroke={edgeColor(e.w)} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, Math.atan2(ey - c2y, ex - c2x), e.w)}</g>;
         }
-        // Curved arrows between the two neurons: 1->2 above, 2->1 below
+        // Curved arrows between the two neurons: 1->2 above, 2->1 below. Both ends sit just outside the circles.
         const up = e.from < e.to ? -1 : 1;
-        const mx = (x1 + x2) / 2, my = y1 + up * 26;
-        const ex = x2 + (x1 < x2 ? -R : R) * 0.9, ey = y2 + up * 8;
+        const mx = (x1 + x2) / 2, my = y1 + up * 34;
+        const onCircle = (cx: number, cy: number, r: number): [number, number] => { const d = Math.hypot(mx - cx, my - cy); return [cx + (r * (mx - cx)) / d, cy + (r * (my - cy)) / d]; };
+        const [sx, sy] = onCircle(x1, y1, R + 1), [ex, ey] = onCircle(x2, y2, R + 5);
         const ang = Math.atan2(ey - my, ex - mx);
-        return <g key={k}><path d={`M${x1 + (x1 < x2 ? R : -R) * 0.9},${y1 + up * 8} Q${mx},${my} ${ex},${ey}`} fill="none" stroke={edgeColor(e.w)} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, ang, e.w)}</g>;
+        return <g key={k}><path d={`M${sx},${sy} Q${mx},${my} ${ex},${ey}`} fill="none" stroke={edgeColor(e.w)} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, ang, e.w)}</g>;
       })}
       {inputs.map((I, i) => (I === 0 ? null : (
         <g key={`in${i}`}>

@@ -15,6 +15,7 @@ const cases: [JobName, unknown][] = [
   ['agent.simulate', { agent: 'visual', state: p('visual') }],
   ['agent.simulateMany', { agent: 'chemotaxis', states: [p('chemotaxis')], keys: [1] }],
   ['phase.analysis', { circuit, i: 0, j: 1, space: 'output', outputs: new Array(n).fill(0.5), inputs: new Array(n).fill(0), xRange: [0, 1], yRange: [0, 1] }],
+  ['phase.basins', { circuit: { size: 2, taus: [1, 1], biases: [-3, -3], gains: [1, 1], weights: [6, 0, 0, 6] }, attractors: [[0.07, 0.07], [0.93, 0.93]], res: 8 }],
   ['dynamics.point', { circuit, inputs: new Array(n).fill(0), state: new Array(n).fill(0) }],
   ['dynamics.branches', { family, range: [-6, 6] }],
   ['dynamics.envelope', { family, range: [-6, 6], state: new Array(n).fill(0), neuron: 0 }],

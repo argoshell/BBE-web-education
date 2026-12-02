@@ -8,6 +8,7 @@ import { sigmoid, type CTRNNParams } from '../../../sim/core/ctrnn';
 import { useCanvas } from '../../hooks/useCanvas';
 import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
+import { useJob } from '../../hooks/useJob';
 import { useLiveCircuit } from '../useLive';
 import { CircuitDiagram, LiveControls, LiveTrace, type TraceSeries } from '../views';
 import { Figure, HoldButton, Scrub } from '../widgets';
@@ -15,6 +16,7 @@ import { twoNeuron } from './circuits';
 
 const single = (tau: number, w: number, theta: number): CTRNNParams => ({ size: 1, taus: [tau], biases: [theta], gains: [1], weights: [w] });
 
+const BASIN_SLOTS = [2, 3, 4, 6, 7];
 const PAD = { l: 50, r: 12, t: 10, b: 34 };
 
 function frame(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: number, x: ReturnType<typeof linear>, y: ReturnType<typeof linear>, xr: [number, number], yr: [number, number], xLabel: string, yLabel: string) {
@@ -391,6 +393,10 @@ export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, captio
     const fixed = slice.fixedPoints();
     return { null: slice.nullclines(120), fixed, manifolds: showBasins ? fixed.filter((p) => p.kind === 'saddle').map((p) => slice.saddleManifolds(p)) : [] };
   }, [slice, showBasins]);
+  // Basins: which stable state each point leads to, computed in a worker
+  const attractors = useMemo(() => analysis.fixed.filter((f) => f.stable).map((f): [number, number] => [f.x, f.y]), [analysis]);
+  const basinJob = useJob('phase.basins', useMemo(() => (showBasins && attractors.length > 1 ? { circuit, attractors, res: 64 } : null), [showBasins, attractors, circuit]));
+  const basins = showBasins && basinJob.value && basinJob.args && (basinJob.args as { circuit: CTRNNParams }).circuit === circuit ? { labels: basinJob.value, res: 64 } : null;
   const period = useMemo(() => circuitPeriod(circuit, { y0, T: 400, transient: 150 }), [circuit, y0]);
   useEffect(() => { onPeriod?.(period); }, [period, onPeriod]);
   const [o1, o2] = live.o;
@@ -413,6 +419,19 @@ export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, captio
     ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.translate(11, (y(0) + y(1)) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('neuron 2 output', 0, 0); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.rect(x(0), y(1), x(1) - x(0), y(0) - y(1)); ctx.clip();
+    // Basins: a tint per stable state from categorical slots 3, 4, 5, 7, 8 (never the neurons' own colors, no two greens)
+    if (basins) {
+      const { labels, res } = basins, cw = (x(1) - x(0)) / res, chh = (y(0) - y(1)) / res;
+      for (let b = 0; b < res; b++) for (let k = 0; k < res; k++) {
+        const m = labels[b * res + k];
+        if (m < 0) continue;
+        // Integer cell edges that tile exactly, so translucent cells never overlap into visible seams
+        const xa = Math.round(x(0) + k * cw), xb = Math.round(x(0) + (k + 1) * cw);
+        const ya = Math.round(y(0) - (b + 1) * chh), yb = Math.round(y(0) - b * chh);
+        ctx.fillStyle = withAlpha(theme.series[BASIN_SLOTS[m % BASIN_SLOTS.length]], 0.22);
+        ctx.fillRect(xa, ya, xb - xa, yb - ya);
+      }
+    }
     // Flow field
     const G = 15;
     ctx.strokeStyle = withAlpha(theme.muted, 0.55); ctx.lineWidth = 1;
@@ -424,16 +443,16 @@ export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, captio
       ctx.beginPath(); ctx.moveTo(x(u) - px, y(v) - py); ctx.lineTo(x(u) + px, y(v) + py); ctx.stroke();
       ctx.beginPath(); ctx.arc(x(u) + px, y(v) + py, 1.3, 0, 2 * Math.PI); ctx.fillStyle = withAlpha(theme.muted, 0.7); ctx.fill();
     }
-    // Basin boundaries (stable manifolds of saddles)
-    for (const m of analysis.manifolds) for (const line of m.stable) {
-      ctx.strokeStyle = withAlpha(theme.text, 0.55); ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
-      polyline(ctx, line.map(([u, v]): [number, number] => [x(u), y(v)])); ctx.stroke(); ctx.setLineDash([]);
-    }
     // Nullclines
     for (const [segs, col] of [[analysis.null.xNull, c1], [analysis.null.yNull, c2]] as const) {
       ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
       for (const [ax, ay, bx, by] of segs) { ctx.moveTo(x(ax), y(ay)); ctx.lineTo(x(bx), y(by)); }
       ctx.stroke();
+    }
+    // Basin boundaries (stable manifolds of saddles)
+    for (const m of analysis.manifolds) for (const line of m.stable) {
+      ctx.strokeStyle = theme.text; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]);
+      polyline(ctx, line.map(([u, v]): [number, number] => [x(u), y(v)])); ctx.stroke(); ctx.setLineDash([]);
     }
     // Trail of the live state
     const hst = live.hist;
@@ -447,7 +466,7 @@ export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, captio
     }
     ctx.restore();
     dot(ctx, x(o1), y(o2), 6.5, theme.accent, theme.surface);
-  }, [analysis, slice, o1, o2, live.hist, live.time, theme, c1, c2]);
+  }, [analysis, basins, slice, o1, o2, live.hist, live.time, theme, c1, c2]);
   const series: TraceSeries[] = useMemo(() => [
     { label: 'neuron 1 output', color: c1, get: (h) => h.o[0] },
     { label: 'neuron 2 output', color: c2, get: (h) => h.o[1] },

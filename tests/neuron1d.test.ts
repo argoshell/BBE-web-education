@@ -56,3 +56,16 @@ describe('two-neuron oscillator', () => {
     expect(circuitPeriod({ ...simpleOscillator, weights: [4.5, 0, 0, 4.5] })).toBeNaN();
   });
 });
+
+describe('basins of two independent switches', () => {
+  it('split the plane into quadrants at output 0.5', async () => {
+    const { jobs } = await import('../src/sim/jobs');
+    const attractors: [number, number][] = [[0.07, 0.07], [0.07, 0.93], [0.93, 0.07], [0.93, 0.93]];
+    const res = 10;
+    const labels = jobs['phase.basins']({ circuit: { size: 2, taus: [1, 1], biases: [-3, -3], gains: [1, 1], weights: [6, 0, 0, 6] }, attractors, res });
+    for (let b = 0; b < res; b++) for (let k = 0; k < res; k++) {
+      const hi1 = k >= res / 2, hi2 = b >= res / 2;
+      expect(labels[b * res + k]).toBe((hi1 ? 2 : 0) + (hi2 ? 1 : 0));
+    }
+  });
+});
