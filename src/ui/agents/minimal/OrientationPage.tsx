@@ -14,6 +14,7 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt, fmtPct } from '../../plot';
 import { useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { useSimulations, usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
 import { Busy, Stale } from '../../components/Busy';
@@ -41,15 +42,17 @@ export function OrientationPage() {
   const results = summary.value?.results ?? [];
   const objColor = [theme.series[0]];
   // The other kind of agent (reactive vs dynamical) on the same trial, from the presets
-  const other = useMemo(() => {
+  const otherStates = useMemo(() => {
     const p = agent.presets.map((q) => q.params()).find((q) => q.kind !== state.kind);
-    return p ? { state: p, rec: agent.simulate({ ...p, trial: state.trial, dt: state.dt }) } : null;
+    return p ? [{ ...p, trial: state.trial, dt: state.dt }] : null;
   }, [state.kind, state.trial, state.dt]);
+  const otherSims = useSimulations(agent, otherStates);
+  const other = otherStates && otherSims.recs && otherSims.forStates ? { state: otherSims.forStates[0], rec: otherSims.recs[0] } : null;
   const setTrial = (patch: Partial<OrientState['trial']>) => { ex.setState({ ...state, trial: { ...state.trial, ...patch } }); ex.setIdx(0); };
 
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
-  const pinRecs = useMemo(() => ex.pins.map((p) => agent.simulate({ ...p.params, trial: state.trial })), [ex.pins, state.trial]);
-  const overlays: PhaseOverlay[] = ex.pins.map((p, k) => ({ rec: pinRecs[k], color: pinColors[k], label: p.label }));
+  const pinRecs = usePinRecordings(agent, ex.pins, { trial: state.trial });
+  const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
   const bodyRows = useMemo(() => [{ key: 'relX1', label: 'Δx', color: theme.text }], [theme]);
   const kindName = (k: string) => (k === 'reactive' ? 'Reactive (feedforward)' : 'Dynamical (recurrent motors)');
 

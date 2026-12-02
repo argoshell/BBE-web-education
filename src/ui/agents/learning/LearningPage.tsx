@@ -19,6 +19,7 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt, fmtPct } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
 import { Busy, Stale } from '../../components/Busy';
@@ -64,8 +65,8 @@ export function LearningPage() {
   })), [theme, n]);
 
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
-  const pinRecs = useMemo(() => ex.pins.map((p) => agent.simulate({ ...p.params, sequence: state.sequence, mode: state.mode })), [ex.pins, state.sequence, state.mode]);
-  const overlays: PhaseOverlay[] = ex.pins.map((p, k) => ({ rec: pinRecs[k], color: pinColors[k], label: p.label }));
+  const pinRecs = usePinRecordings(agent, ex.pins, { sequence: state.sequence, mode: state.mode });
+  const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
 
   const setNode = (i: number, key: 'taus' | 'biases', v: number) => {
     const arr = state.circuit[key].slice(); arr[i] = v;

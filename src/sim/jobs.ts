@@ -15,10 +15,13 @@ import { relcatEnsemble, runAllRelcatTrials, type RelcatState } from './agents/r
 import { refinedFitness as refinedChemoFitness, runAllTrials as runAllChemoTrials, trialSetFitness, type ChemoState } from './agents/chemotaxis';
 import { effectiveCircuit, mapCell, refinedFitness, setParam as setOscParam, type MapCell, type MapMetric, type OscState, type ParamKey } from './agents/oscillator';
 import { bifurcationCurves } from './analysis/bifurcation2';
+import { PlaneSlice, type PlaneSpec } from './analysis/phasePlane';
 import { orientEvalTrials, orientPerformance, randomOrientTrials, runOrientTrials, type OrientState } from './agents/minimal/orientation';
 import { memoryEvalTrials, memoryPerformance, randomMemoryTrials, runMemoryTrials, type MemoryState } from './agents/minimal/memory';
 import { attentionPerformance, randomAttentionTrials, runAttentionTrials, type AttentionState } from './agents/minimal/attention';
 import { attentionEnsemble, memoryEnsemble, orientationEnsemble } from './agents/minimal/ensembles';
+import { agentModules } from './agents/registry';
+import type { Recording } from './core/recording';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /** A one-parameter family that can cross to a worker: vary one parameter of a circuit, inputs fixed. */
@@ -29,6 +32,13 @@ export function familyOf(f: FamilySpec) {
 }
 
 export const jobs = {
+  // ---- simulated trials (the displayed trial, companion trials, pinned agents)
+  'agent.simulate': (a: { agent: string; state: unknown }): Recording => agentModules[a.agent].simulate(a.state),
+  'agent.simulateMany': (a: { agent: string; states: unknown[]; keys?: unknown[] }): Recording[] => {
+    const m = agentModules[a.agent];
+    return a.states.map((s) => m.simulate(s));
+  },
+
   // ---- Dynamics card
   'dynamics.point': (a: { circuit: CTRNNParams; inputs: number[]; state: number[] }) => ({
     eps: equilibriumPoints(a.circuit, a.inputs),
@@ -57,6 +67,14 @@ export const jobs = {
       }
     }
     return out;
+  },
+
+  // ---- phase portrait: nullclines, fixed points and saddle manifolds of a two-neuron slice
+  'phase.analysis': (spec: PlaneSpec) => {
+    const slice = new PlaneSlice(spec);
+    const fixed = slice.fixedPoints();
+    const manifolds = fixed.filter((p) => p.kind === 'saddle').map((p) => slice.saddleManifolds(p));
+    return { null: slice.nullclines(110), fixed, manifolds };
   },
 
   // ---- information panels (the ensemble or recording is the hook's context, sent to the worker once)

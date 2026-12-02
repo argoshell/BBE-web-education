@@ -2,10 +2,11 @@
 // the simulated recording, playback, phase-portrait axes, the selected evolved
 // individual and up to three pinned individuals for comparison.
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { AgentModule } from '../../sim/agent';
 import type { Recording } from '../../sim/core/recording';
 import { useEvolution } from '../evolution/useEvolution';
+import { useJob } from '../hooks/useJob';
 import { parseHash, writeHash } from '../urlState';
 
 export interface LoadedIndividual {
@@ -59,18 +60,21 @@ export function useExplorer<P, E>(agent: AgentModule<P, E>, opts: ExplorerOption
 
   useEffect(() => writeHash(agent.id, state), [agent.id, state]);
 
-  // The displayed trial is simulated from a deferred copy of the parameters: while a slider is dragged,
-  // React keeps the input responsive and skips intermediate values instead of simulating each one.
-  // Channels and the circuit view follow the same copy, so they always match the recording. When the
-  // shape changes (a preset or task with another circuit size), simulate the current state at once so
-  // pages that size things from the state never read a recording of another shape.
-  const deferred = useDeferredValue(state);
-  const sameShape = useMemo(() => {
-    const a = agent.channels(deferred), b = agent.channels(state);
-    return a.length === b.length && a.every((c, i) => c.key === b[i].key);
-  }, [agent, deferred, state]);
-  const simState = sameShape ? deferred : state;
-  const rec = useMemo(() => agent.simulate(simState), [agent, simState]);
+  // The displayed trial is simulated in a background worker (latest wins), so editing a parameter never
+  // waits for a simulation on the main thread. Channels and the circuit view follow the state the
+  // recording was computed for, so they always match it. Until the worker has a recording of the
+  // current shape (first render, or a preset or task with another circuit size), simulate on the main
+  // thread so pages that size things from the state never read a recording of another shape.
+  const job = useJob('agent.simulate', useMemo(() => ({ agent: agent.id, state }), [agent.id, state]));
+  const jobState = (job.args as { state: P } | undefined)?.state;
+  const shapeKey = useCallback((p: P) => agent.channels(p).map((c) => c.key).join('|'), [agent]);
+  const curShape = useMemo(() => shapeKey(state), [shapeKey, state]);
+  const jobFits = useMemo(() => job.value !== undefined && jobState !== undefined && shapeKey(jobState) === curShape,
+    [job.value, jobState, shapeKey, curShape]);
+  const syncRec = useMemo(() => (jobFits ? null : agent.simulate(state)), [agent, state, jobFits]);
+  const simState = jobFits ? jobState! : state;
+  const rec = jobFits ? job.value! : syncRec!;
+  const recPending = job.pending;
   const channels = useMemo(() => agent.channels(simState), [agent, simState]);
   const circuitView = useMemo(() => agent.circuitView(simState), [agent, simState]);
   const n = rec.t.length;
@@ -109,7 +113,7 @@ export function useExplorer<P, E>(agent: AgentModule<P, E>, opts: ExplorerOption
   const unpin = useCallback((id: number) => setPins((ps) => ps.filter((p) => p.id !== id)), []);
 
   return {
-    state, setState, resetTo, loaded, rec, channels, circuitView, window, cur,
+    state, setState, resetTo, loaded, rec, recState: simState, recPending, channels, circuitView, window, cur,
     idx, setIdx, playing, setPlaying, speed, setSpeed, setWin,
     axes, setAxes, evoConfig, setEvoConfig, selectedId, pins, setPins, selectIndividual, pin, unpin, ctl,
   };

@@ -13,6 +13,7 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt, fmtPct } from '../../plot';
 import { useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
 import { Busy, Stale } from '../../components/Busy';
@@ -51,8 +52,8 @@ export function MemoryPage() {
   };
 
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
-  const pinRecs = useMemo(() => ex.pins.map((p) => agent.simulate({ ...p.params, trial: state.trial })), [ex.pins, state.trial]);
-  const overlays: PhaseOverlay[] = ex.pins.map((p, k) => ({ rec: pinRecs[k], color: pinColors[k], label: p.label }));
+  const pinRecs = usePinRecordings(agent, ex.pins, { trial: state.trial });
+  const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
   const bodyRows = useMemo(() => [
     { key: 'relX1', label: 'Δx', color: theme.text },
     { key: 'blind', label: 'blind', color: theme.text2, range: [0, 1] as [number, number], step: true },

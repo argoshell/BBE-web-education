@@ -14,6 +14,7 @@ import { InfoPanel } from '../../info/InfoPanel';
 import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
 import { Busy, Stale } from '../../components/Busy';
@@ -51,8 +52,8 @@ export function RelcatPage() {
   }, [theme, showRays, n, state.params.numRays]);
 
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
-  const pinRecs = useMemo(() => ex.pins.map((p) => agent.simulate({ ...p.params, trial: state.trial })), [ex.pins, state.trial]);
-  const overlays: PhaseOverlay[] = ex.pins.map((p, k) => ({ rec: pinRecs[k], color: pinColors[k], label: p.label }));
+  const pinRecs = usePinRecordings(agent, ex.pins, { trial: state.trial });
+  const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
   const select = (first: number, second: number) => { ex.setState({ ...state, trial: { first, second } }); ex.setIdx(0); };
   const catchTrial = state.trial.first > state.trial.second;
   const setNet = (patch: Partial<RelcatState['net']>) => ex.setState({ ...state, net: { ...state.net, ...patch } });

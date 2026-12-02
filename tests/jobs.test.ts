@@ -12,6 +12,9 @@ const circuit = osc.circuit, n = circuit.size;
 const family = { circuit, key: 'bias:0', inputs: new Array(n).fill(0) };
 
 const cases: [JobName, unknown][] = [
+  ['agent.simulate', { agent: 'visual', state: p('visual') }],
+  ['agent.simulateMany', { agent: 'chemotaxis', states: [p('chemotaxis')], keys: [1] }],
+  ['phase.analysis', { circuit, i: 0, j: 1, space: 'output', outputs: new Array(n).fill(0.5), inputs: new Array(n).fill(0), xRange: [0, 1], yRange: [0, 1] }],
   ['dynamics.point', { circuit, inputs: new Array(n).fill(0), state: new Array(n).fill(0) }],
   ['dynamics.branches', { family, range: [-6, 6] }],
   ['dynamics.envelope', { family, range: [-6, 6], state: new Array(n).fill(0), neuron: 0 }],
@@ -39,6 +42,14 @@ describe('background analysis jobs', () => {
       expect(out).not.toBeUndefined();
       expect(() => structuredClone(out)).not.toThrow();
     }, 60000);
+
+  it('simulates every agent in a worker exactly as on the main thread, from a structured clone of its state', () => {
+    for (const [id, m] of Object.entries(agentModules)) {
+      const state = structuredClone(m.defaultParams());
+      const viaJob = structuredClone(jobs['agent.simulate']({ agent: id, state }));
+      expect(viaJob, id).toEqual(m.simulate(m.defaultParams()));
+    }
+  }, 60000);
 
   it('covers every job except the slow ensembles and on-request analyses', () => {
     const tested = new Set(cases.map((c) => c[0]));

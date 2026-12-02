@@ -10,6 +10,7 @@ import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
 import { AgentDynamicsCard } from '../../components/AgentDynamicsCard';
+import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
 import { Busy, Stale } from '../../components/Busy';
@@ -64,10 +65,10 @@ export function ChemotaxisPage() {
   }, [theme, n, showStates, state.trial.mode]);
 
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
-  const pinRecs = useMemo(() => ex.pins.map((p) => agent.simulate({ ...p.params, trial: state.trial, run: state.run })), [ex.pins, state.trial, state.run]);
+  const pinRecs = usePinRecordings(agent, ex.pins, { trial: state.trial, run: state.run });
   const pinFitsJob = useJob('chemotaxis.pinFits', useMemo(() => (ex.pins.length ? ex.pins.map((p) => ({ ...p.params, trial: state.trial, trials: state.trials, run: state.run })) : null), [ex.pins, state.trial, state.trials, state.run]));
   const pinFits = pinFitsJob.pending ? [] : pinFitsJob.value ?? [];
-  const overlays: PhaseOverlay[] = ex.pins.map((p, k) => ({ rec: pinRecs[k], color: pinColors[k], label: p.label }));
+  const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
   const refinedNow = checkFor === state && !refinedJob.pending && refinedJob.value !== undefined ? refinedJob.value : null;
 
   return (

@@ -1,5 +1,5 @@
 // Responsiveness check: measures main-thread long tasks (> 50 ms) per page while a user drags a parameter
-// slider, scrubs time with the Dynamics card open, and changes the Information card's settings.
+// slider, opens the Dynamics card and scrubs time with it open, and changes the Information card's settings.
 //   npm run build && npx vite preview --port 4173 &
 //   node scripts/perf-check.mjs [--url http://localhost:4173/] [--throttle 4] [--pages attention,memory]
 // --throttle N slows the CPU N× (Chrome DevTools emulation), roughly a mid-range phone at 4.
@@ -36,7 +36,8 @@ for (const pg of pages) {
   const dyn = p.locator('.card', { has: p.locator('h2', { hasText: 'Dynamics' }) });
   if (await dyn.count()) {
     await dyn.locator('button', { hasText: 'Analyze' }).click();
-    await p.waitForTimeout(500);
+    await p.waitForTimeout(1500 * throttle);
+    row.open = await take(p);
     const t = p.locator('.main-col input[type=range]').first();
     await t.focus();
     for (let k = 0; k < 10; k++) await p.keyboard.press('ArrowRight');
@@ -62,7 +63,7 @@ for (const pg of pages) {
     } catch { row.info = undefined; }
   }
   console.log(pg.padEnd(12), '| load', fmt(row.load), '| slider', row.slider ? fmt(row.slider) : 'n/a'.padEnd(29),
-    '| dynamics', row.dynamics ? fmt(row.dynamics) : 'n/a'.padEnd(29), '| info', row.info ? fmt(row.info) : 'n/a');
+    '| open Dynamics', row.open ? fmt(row.open) : 'n/a'.padEnd(29), '| scrub time', row.dynamics ? fmt(row.dynamics) : 'n/a'.padEnd(29), '| info', row.info ? fmt(row.info) : 'n/a');
   await p.close();
 }
 await browser.close();

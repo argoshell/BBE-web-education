@@ -13,6 +13,7 @@ import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
 import { AgentDynamicsCard } from '../../components/AgentDynamicsCard';
+import { useSimulations, usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
 import { Busy } from '../../components/Busy';
@@ -68,15 +69,15 @@ export function GuidedPage() {
   }, [theme, showInputs, showStates]);
 
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
-  const pinRecs = useMemo(() => ex.pins.map((p) => agent.simulate({ ...p.params, task: state.task, trial: state.trial })), [ex.pins, state.task, state.trial]);
+  const pinRecs = usePinRecordings(agent, ex.pins, { task: state.task, trial: state.trial });
   const pinScoresJob = useJob('guided.pinScores', useMemo(() => (ex.pins.length ? ex.pins.map((p) => ({ ...p.params, grid: state.grid, maxDistance: state.maxDistance })) : null), [ex.pins, state.grid, state.maxDistance]));
   const pinScores = pinScoresJob.pending ? [] : pinScoresJob.value ?? [];
-  const overlays: PhaseOverlay[] = ex.pins.map((p, k) => ({ rec: pinRecs[k], color: pinColors[k], label: p.label }));
+  const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
   const select = (pos: number, size: number) => { ex.setState({ ...state, trial: { pos, size } }); ex.setIdx(0); };
   const approach = (state.trial.size < BodySize) === (state.task === 'size');
   // The mirror trial: same position, size reflected about the body width, so it needs the opposite response
   const mirrorSize = 2 * BodySize - state.trial.size;
-  const mirrorRec = useMemo(() => agent.simulate({ ...state, trial: { ...state.trial, size: mirrorSize } }), [state, mirrorSize]);
+  const mirrorRec = useSimulations(agent, useMemo(() => [{ ...state, trial: { ...state.trial, size: mirrorSize } }], [state, mirrorSize])).recs![0];
   const [sideBySide, setSideBySide] = useState(true);
   const verb = (size: number) => ((size < BodySize) === (state.task === 'size') ? (state.task === 'size' ? 'catch' : 'pass through') : 'avoid');
   const pairItems = [

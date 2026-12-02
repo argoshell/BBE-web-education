@@ -25,6 +25,8 @@ analysis and in-browser evolution. Plan and status: `docs/PLAN.md`.
   `native/harness/` and a fixture test for every ported class before building UI on it.
 - Index conventions: TS is 0-based; CTRNN weights are row-major by source neuron (`w[from * n + to]`).
 - Everything in `src/sim/` is worker-safe (no DOM/React); configs passed to workers must be structured-cloneable.
+- Pages never call `agent.simulate` during render for trials that follow the parameters: the displayed trial comes from `useExplorer`
+  and companion or pinned trials from `useSimulations` / `usePinRecordings` (`src/ui/agents/useSimulations.ts`), which run in a worker.
 - Anything slower than ~50 ms per change runs as a named job (`src/sim/jobs.ts`) through `useJob`, not in a `useMemo` (`useDeferredValue` doesn't stop a slow computation from freezing the page).
 
 ## Adding an agent

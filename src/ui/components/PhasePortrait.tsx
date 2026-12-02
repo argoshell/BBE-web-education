@@ -4,9 +4,10 @@
 
 import { useMemo, useState } from 'react';
 import type { CircuitView } from '../../sim/agent';
-import { PlaneSlice, type PlaneSpace } from '../../sim/analysis/phasePlane';
+import { PlaneSlice, type PlaneSpace, type PlaneSpec } from '../../sim/analysis/phasePlane';
 import type { ChannelSpec, Recording } from '../../sim/core/recording';
 import { useCanvas } from '../hooks/useCanvas';
+import { useJob } from '../hooks/useJob';
 import { drawXAxis, drawYTicks, extent, fmt, linear, niceTicks, padExtent } from '../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../theme';
 
@@ -90,12 +91,12 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [circuitView, plane?.i, plane?.j, plane?.space, rec, idx, ranges]);
 
-  const analysis = useMemo(() => {
-    if (!slice) return null;
-    const fixed = slice.fixedPoints();
-    const manifolds = fixed.filter((p) => p.kind === 'saddle').map((p) => slice.saddleManifolds(p));
-    return { null: slice.nullclines(110), fixed, manifolds };
-  }, [slice]);
+  // Nullclines, fixed points and manifolds run in a background worker (they took most of each time step's
+  // redraw); the last result stays drawn until the new one arrives, if it is for the same pair of neurons.
+  const analysisJob = useJob('phase.analysis', slice?.spec ?? null);
+  const done = analysisJob.args as PlaneSpec | undefined;
+  const analysis = slice && done && analysisJob.value && done.i === slice.spec.i && done.j === slice.spec.j && done.space === slice.spec.space
+    && done.circuit.size === slice.spec.circuit.size ? analysisJob.value : null;
 
   const { boxRef, canvasRef, width } = useCanvas((w) => Math.max(240, Math.min(w, 440)), (ctx, w, h) => {
     const x = linear(ranges.x[0], ranges.x[1], PAD.l, w - PAD.r);

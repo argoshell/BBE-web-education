@@ -10,6 +10,7 @@ import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
 import { AgentDynamicsCard } from '../../components/AgentDynamicsCard';
+import { useSimulations, usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
 import { Busy, Stale } from '../../components/Busy';
@@ -44,10 +45,9 @@ export function VisualPage() {
   const resultsJob = useJob('visual.trials', state);
   const results = resultsJob.value ?? [];
   // The same start with the other shape, so catch and avoid can be watched side by side
-  const pair = useMemo(() => {
-    const other = agent.simulate({ ...state, trial: { ...state.trial, shape: state.trial.shape === 'circle' ? 'line' : 'circle' } });
-    return state.trial.shape === 'circle' ? { circle: rec, line: other } : { circle: other, line: rec };
-  }, [state, rec]);
+  const pairStates = useMemo(() => (['circle', 'line'] as const).map((shape) => ({ ...state, trial: { ...state.trial, shape } })), [state]);
+  const pairRecs = useSimulations(agent, pairStates).recs!;
+  const pair = { circle: pairRecs[0], line: pairRecs[1] };
   const [sideBySide, setSideBySide] = useState(true);
 
   const rows: TraceRow[] = useMemo(() => {
@@ -61,9 +61,9 @@ export function VisualPage() {
 
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
   // Compare pinned individuals on the trial currently shown
-  const pinRecs = useMemo(() => ex.pins.map((p) => agent.simulate({ ...p.params, trial: state.trial })), [ex.pins, state.trial]);
+  const pinRecs = usePinRecordings(agent, ex.pins, { trial: state.trial });
   const pinScores = useMemo(() => ex.pins.map((p) => scores({ ...p.params, trials: state.trials, maxDistance: state.maxDistance })), [ex.pins, state.trials, state.maxDistance]);
-  const overlays: PhaseOverlay[] = ex.pins.map((p, k) => ({ rec: pinRecs[k], color: pinColors[k], label: p.label }));
+  const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
 
   return (
     <div className="page">
