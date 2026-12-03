@@ -153,13 +153,24 @@ export function WalkerExplorable() {
           <b> mixed</b> controllers evolved: they walk without their sensors but walk better with them. Beer notes that "such
           mixed organizations are the most typical among biological pattern generators".
         </p>
-        <Aside title="Why no mixed walker here?">
+        <p>
+          We evolved one too. <Act onClick={() => { setKind('mixed'); setCut(false); }}>Pick the mixed walker</Act>, then cut
+          its sensor. It keeps walking, on its own rhythm, at about the speed of Beer's CPG; with the sensor it is a little
+          faster (0.627 against 0.611). Its circuit, in <i>Inside the walker</i>, looks like the CPG's: five neurons, densely
+          connected, with the sensor feeding four of them strongly. The small gain is not the interesting part. Change the body
+          (next sections) and the sensor earns its keep.
+        </p>
+        <Aside title="How the mixed walker was evolved">
           <p>
-            We tried to evolve one by scoring sensor-equipped walkers on their average speed with the sensor working and cut.
-            Every run produced either a reflexive walker or a CPG that ignores its sensor. On this single leg walking on flat
-            ground, a good CPG is already about as fast as a reflexive walker, so feedback has almost nothing to add. In
-            Beer's six-legged insect, where legs must also stay coordinated, it had more to do. The next sections show where
-            feedback does matter.
+            Getting it took some work. Scoring sensor-equipped walkers on their average speed with the sensor working and cut,
+            most runs produced either a reflexive walker (which stops when the sensor is cut) or a CPG that ignores its sensor.
+            On this single leg on flat ground, Beer's CPG is already within 1.3% of the best possible gait, so feedback
+            has almost nothing to add to the standard body. What made the difference was evaluating each walker on several
+            bodies (muscles at 60%, 100% and 140% of normal) and from several starting states, as well as with and without its
+            sensor: no single fixed rhythm suits them all, so using the sensor pays. Of about 90 runs, a handful gave mixed walkers;
+            the one here came from three stages of evolution, each starting from the last. It is faster with its sensor than
+            without from all 50 random starting states we tried, and at every muscle strength from 50% to 150% (at 110% the two are within 0.001).
+            In Beer's six-legged insect, where the legs must also stay coordinated, feedback had more to do from the start.
           </p>
         </Aside>
       </Section>
@@ -197,13 +208,15 @@ export function WalkerExplorable() {
       <Section id="body" n={6} title="Change the body">
         <p>
           So far the body has stayed the same. Animals' bodies don't: muscles tire, legs grow, loads change. Here are a CPG
-          walker and the 1-neuron reflexive walker with the same body. Weaken or strengthen it and compare them.
+          walker, the 1-neuron reflexive walker and the mixed walker with the same body. Weaken or strengthen it and compare
+          them.
         </p>
         <Predict question="Weaken the muscles to 60% of normal. Which walker copes better?"
           options={[{ label: 'the CPG, with its steady rhythm' }, { label: 'the reflexive walker', correct: true }, { label: 'they suffer equally' }]}>
           With weak muscles the leg takes longer to swing and push. The CPG keeps its evolved timing regardless, and falls to
           about 60% of its normal speed. The reflexive walker waits for the leg to arrive before switching, and keeps about
-          70%. Weakening the swing alone shows the same pattern.
+          70%. So does the mixed walker, using its sensor: cut it, and it drops to the CPG's level. Weakening the swing alone
+          shows the same pattern.
         </Predict>
         <WhenNear minHeight={420}><BodyFigure force={force} setForce={setForce} torque={torque} setTorque={setTorque} range={range} setRange={setRange} /></WhenNear>
         <p>
@@ -212,6 +225,14 @@ export function WalkerExplorable() {
           and its thresholds are no longer crossed at the right moments. Feedback lets a controller adapt to the body it has,
           but it also ties the controller to that body. Neither design wins everywhere, which is one way to understand why
           real pattern generators mix the two.
+        </p>
+        <p>
+          The mixed walker shows both sides. Make the muscles stronger, to 140%: the CPG can't go faster than its fixed rhythm
+          allows (0.63), but the mixed walker, listening to its sensor, reaches 0.73, faster than either. Widen the
+          swing range to ±37° instead, and its sensor now misleads it: it slows to 0.58, while with the sensor cut it would
+          walk at 0.63. But it doesn't collapse as the reflexive walker does, because underneath the feedback it still has a
+          rhythm of its own. That is what Beer meant by a mixed organization: a central rhythm that feedback tunes, and that
+          survives when the feedback goes wrong or goes away.
         </p>
       </Section>
 

@@ -194,3 +194,5 @@
   .xp-lab .sidebar { position: static; max-height: none; order: 2; }
 }
 @container (max-width: 1200px) { .xp-lab .row-2 { grid-template-columns: minmax(0, 1fr); } }
+.xp-fig-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .xp-fig-grid.three { grid-template-columns: minmax(0, 1fr); } }
