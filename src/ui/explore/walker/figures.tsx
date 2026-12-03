@@ -84,21 +84,21 @@ function useFootSeries(n: number): TraceSeries<WalkerHistory>[] {
   ], [theme, n]);
 }
 
-// ------------------------------------------------------------------ 0. hook
+// ------------------------------------------------------------------ 3. one leg on its own
 
-export function HookFigure() {
+/** Beer's evolved five-neuron walker, live (the single leg the page zooms in on). */
+export function SingleLeg() {
   const box = useRef<HTMLDivElement>(null);
   const params = useMemo(() => WALKERS.beer.params(), []);
   const walker = useLiveWalker(params, { box, speed: 25 });
   const series = useFootSeries(3);
   return (
-    <Figure wide caption="Beer's evolved walker: one leg, a foot that grips or lifts, and five neurons. The trace shows when the foot is down and the outputs of the three motor neurons (foot, push the leg back, swing it forward).">
-      <div ref={box}>
-        <LegScene walker={walker} />
-        <LiveTrace live={walker} series={series} range={[0, 1]} height={110} />
-        <WalkerControls walker={walker} />
-      </div>
-    </Figure>
+    <div ref={box}>
+      <LegScene walker={walker} height={150} />
+      <LiveTrace live={walker} series={series} range={[0, 1]} height={110} />
+      <p className="xp-panel-caption">The trace shows when the foot is down and the outputs of the three motor neurons (foot, push the leg back, swing it forward).</p>
+      <WalkerControls walker={walker} />
+    </div>
   );
 }
 

@@ -1,0 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { grownBody, type InsectController } from '../../src/sim/agents/hexapod/body';
+import { evaluateInsect, defaultInsectRun, type InsectRun } from '../../src/sim/agents/hexapod/insect';
+const c: InsectController = JSON.parse(readFileSync(process.argv[2], 'utf8')).controller;
+const deg = Math.PI / 180;
+const avg = (cond: Partial<InsectRun>, cc = c) => { let s = 0, u = 0; const seeds = [1, 2, 3, 4, 5, 6]; for (const seed of seeds) { const r = evaluateInsect(cc, { ...defaultInsectRun, ...cond, seed }); s += r.speed; u += r.fallen; } return `${(s / seeds.length).toFixed(3)}(${Math.round(100 * u / seeds.length)}%)`; };
+console.log('normal', avg({}), '| sensors cut', avg({ sensorCut: true }), '| uncoupled', avg({}, { ...c, cross: [0,0,0,0,0], inter: [0,0,0,0,0] }));
+console.log('slopes', [-20, -10, -5, 5, 10, 20].map((d) => `${d}°:${avg({ slope: d * deg })}`).join(' '));
+console.log('growth', [0.7, 0.8, 0.9, 1.1, 1.25, 1.4].map((g) => `${g}:${avg({ body: grownBody(g) })}`).join(' '));
+console.log('hills', [5, 10, 15, 20].map((d) => `${d}°:${avg({ hills: d })}`).join(' '), '| hills 20 + size 1.4', avg({ hills: 20, body: grownBody(1.4) }), '| hills 20 + size 0.7', avg({ hills: 20, body: grownBody(0.7) }));

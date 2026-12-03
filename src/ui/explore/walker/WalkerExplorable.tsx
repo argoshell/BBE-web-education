@@ -7,14 +7,18 @@ import { defaultRun } from '../../../sim/agents/legged/walker';
 import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Act, Aside, Goal, Predict, WhenNear } from '../widgets';
-import { BodyFigure, CoupledDiagram, EvolveFigure, HookFigure, KindsFigure, LoopFigure, ManualFigure } from './figures';
+import { BodyFigure, CoupledDiagram, EvolveFigure, KindsFigure, LoopFigure, ManualFigure, SingleLeg } from './figures';
+import { InsectCoordinationFigure, InsectHookFigure, InsectInsideFigure, InsectZoomFigure } from './insectFigures';
 import { WALKERS, type WalkerId } from './walkers';
 
 // The full lab page, embedded in the last section (loaded only when the reader gets there)
 const WalkerLab = lazy(() => import('../../agents/legged/WalkerPage').then((m) => ({ default: m.WalkerPage })));
 
 const sections: SectionInfo[] = [
-  { id: 'hook', title: 'A leg, a foot and five neurons' },
+  { id: 'hook', title: 'An insect walks by' },
+  { id: 'closer', title: 'Look closer' },
+  { id: 'turns', title: 'Six legs take turns' },
+  { id: 'zoom', title: 'Zoom in on one leg' },
   { id: 'why', title: 'Why an artificial insect?' },
   { id: 'manual', title: 'Be the nervous system' },
   { id: 'evolve', title: 'Let evolution design it' },
@@ -26,6 +30,12 @@ const sections: SectionInfo[] = [
 ];
 
 export function WalkerExplorable() {
+  // 0. An insect walks by
+  const [hills, setHills] = useState(10);
+  const [size, setSize] = useState(1);
+  const [growing, setGrowing] = useState(false);
+  // 2. Six legs take turns
+  const [uncoupled, setUncoupled] = useState(false);
   // 2. Be the nervous system
   const [best, setBest] = useState({ d: 0, v: 0 });
   const onProgress = useCallback((d: number, v: number) => setBest((b) => (d > b.d ? { d, v } : b)), []);
@@ -41,23 +51,108 @@ export function WalkerExplorable() {
   const [range, setRange] = useState(defaultBody.forwardAngleLimit);
 
   return (
-    <Article title="Learning to walk" kicker="Explorable explanation · A one-legged walker" sections={sections}>
-      <Section id="hook" n={0} title="A leg, a foot and five neurons">
+    <Article title="Learning to walk" kicker="Explorable explanation · From six legs to one" sections={sections}>
+      <Section id="hook" n={0} title="An insect walks by">
         <p className="xp-lede">
-          Walking feels like one smooth act, but even a single leg has to do several things in the right order: plant the
-          foot, push, lift, swing forward, plant again. Something has to keep that rhythm. Is it the brain, the body, or
-          something between them?
+          Imagine watching an insect, an ant say, walking across the ground. It doesn't stop to think about where to put its
+          feet. It goes up a hill and down the other side without missing a step. Watch it over weeks and it keeps walking
+          while it grows, its legs getting longer and longer. Nobody retunes it. How does it keep walking while so much about
+          its situation changes?
         </p>
-        <HookFigure />
+        <InsectHookFigure hills={hills} setHills={setHills} size={size} setSize={setSize} growing={growing} setGrowing={setGrowing} />
         <p>
-          This is the model insect leg from the work in which Randall Beer and John Gallagher first evolved
-          continuous-time recurrent neural networks (the circuits of the <a href="#/explore/ctrnn">CTRNN explorables</a>) to
-          control a body (Beer & Gallagher 1992). The circuit above was evolved, not designed. This page builds up what it does, lets you try the job
-          yourself, and uses it to explain why Beer studies brains this way.
+          Randall Beer put the problem this way: an animal moving through its environment must keep "adjusting its posture
+          and leg movements to the constantly changing terrain which it is traversing" (Beer 1995). And its body changes
+          too. Chiel and Beer (1997) point out that "the morphology of the body changes throughout the life span", so a
+          nervous system has to keep working with a body that never stays the same.
+        </p>
+        <p>
+          This insect is a model, not an ant: the artificial insect of Beer and Gallagher (1992), rebuilt here. Make the
+          hills steeper, or let it grow, and it keeps walking. On hills as steep as 20° it slows by about a fifth and never
+          loses its footing; grown to 140% of its size it walks faster, on longer legs. Yet it was evolved only on flat
+          ground, at one size. This page takes it apart to see how.
         </p>
       </Section>
 
-      <Section id="why" n={1} title="Why an artificial insect?">
+      <Section id="closer" n={1} title="Look closer">
+        <p>
+          Look closer, and the insect turns out to be simple. It has six legs. Each leg can do only three things: put its
+          foot down or lift it, and swing about a single joint, forward or back. With its foot down, a leg pushes the body
+          along; with its foot up, the leg swings. Each leg also has one sensor, which reports the leg's angle. One rule
+          makes walking hard. In Beer's words, "the body can only move when it is stably supported, that is, when the
+          polygon formed by the supporting feet contains the body's center of mass."
+        </p>
+        <WhenNear minHeight={340}><InsectInsideFigure /></WhenNear>
+        <p>
+          Inside is a nervous system of 30 neurons: six copies of one five-neuron circuit, one copy per leg. In each copy,
+          three neurons are <b>motor neurons</b> that drive the foot and the two swing directions, and two are
+          <b> interneurons</b> with no assigned job. Every neuron gets the leg's angle as an input. Each copy is also wired to
+          the copy on the opposite side of the body and to its neighbors along the same side. Beer required all six copies
+          to be the same and the wiring to be symmetric, so the whole circuit comes down to 50 numbers. None of them was
+          chosen by hand: they were found by simulated evolution, scored only on how far the insect walked.
+        </p>
+        <Aside title="This insect: what is Beer's and what is ours">
+          <p>
+            Beer's code for the six-legged insect is not among his published sources, so this one is rebuilt from the
+            papers' description, using exactly the leg of the one-legged walker later on this page. The papers don't give
+            everything, so some choices are ours: where the legs attach; that the body is pushed by the average force of the
+            legs that are down, so that putting more feet down gives no extra push; and that a body that loses support simply
+            stops. The hills and the growing are additions too: Beer's
+            insect walked on flat ground, and this one was evolved on flat ground only. We evolved its 50 numbers from random
+            starting circuits, as Beer did, with the evolutionary algorithm used on the rest of the site. Of 20 runs, 4 found
+            a tripod gait; the other 16 got stuck with all six legs swinging nearly in step, an echo of the early stages Beer
+            describes below. Like the insects Beer evolved with working sensors, ours is <b>reflexive</b>: cut its six angle
+            sensors and it barely moves (step 7 explains the term).
+          </p>
+        </Aside>
+      </Section>
+
+      <Section id="turns" n={2} title="Six legs take turns">
+        <p>
+          Six legs give the insect a problem that a single leg never has: they must take turns. If too many legs lift at
+          once, the feet left on the ground can't surround the center of mass, and the body stops. Every one of Beer's
+          evolved insects solved this the way fast-walking insects do, with the <b>tripod gait</b>, "in which the front and
+          back legs on each side of the body swing in unison with the middle leg on the opposite side". Three legs always hold
+          the body up while the other three swing.
+        </p>
+        <Predict question="Each leg has its own circuit. Cut the connections between the six circuits. What happens?"
+          options={[{ label: 'nothing much: each leg still walks' }, { label: 'the legs keep stepping, but out of order, and the body keeps losing support' }, { label: 'the insect stops completely', correct: true }]}>
+          It plants all six feet and stands still. In this insect no leg can step on its own: each leg's circuit lifts its
+          foot only when the other legs' circuits tell it to. The rhythm isn't in any one leg; it is spread across the six
+          circuits, the connections between them, and the legs' sensors. (Uncoupled legs could have walked, each on its
+          own rhythm; evolution happened to find a different solution. Beer found that very different circuits can produce
+          the same walking.)
+        </Predict>
+        <WhenNear minHeight={360}><InsectCoordinationFigure uncoupled={uncoupled} setUncoupled={setUncoupled} /></WhenNear>
+        <p>
+          Beer watched evolution meet these problems in order. "Very early on, agents appeared that put down all six feet and
+          pushed until they fell." Next came agents that "rhythmically swing their legs in an uncoordinated fashion", which
+          "made forward progress, but they fell quite often". Only then did "statically stable gaits" appear, which slowly
+          improved. Walking with six legs is two problems at once: making each leg step, and keeping the steps of the six in
+          the right relation.
+        </p>
+      </Section>
+
+      <Section id="zoom" n={3} title="Zoom in on one leg">
+        <p>
+          Thirty neurons are still too many to understand in detail; Beer himself judged that "a dynamical analysis of these
+          30 neuron networks would be far too complicated". So he zoomed in. He evolved five-neuron controllers for a single
+          leg, changing only the stability rule, "so that a single-legged insect could move whenever its single foot was
+          down". As he put it, "except for the lack of an interleg coordination problem to be solved, these experiments were
+          in every way analogous". The single leg is the insect with the coordination problem taken away.
+        </p>
+        <WhenNear minHeight={360}><InsectZoomFigure><SingleLeg /></InsectZoomFigure></WhenNear>
+        <p>
+          The rest of this page is about that single leg: the model from the work in which Beer and Gallagher first evolved
+          continuous-time recurrent neural networks (the circuits of the <a href="#/explore/ctrnn">CTRNN explorables</a>) to
+          control a body. Its job is the job of each of the insect's legs: plant the foot, push, lift, swing forward, plant
+          again, in the right order, over and over. Something has to keep that rhythm. Is it the brain, the body, or
+          something between them? By the end, one leg will also have answered the opening question: how walking survives
+          hills and growth.
+        </p>
+      </Section>
+
+      <Section id="why" n={4} title="Why an artificial insect?">
         <p>
           In the late 1980s, artificial intelligence mostly meant chess, puzzles and language: high-level skills, with a body
           added as an afterthought. Beer's doctoral work took the opposite road, which he called <b>computational
@@ -92,7 +187,7 @@ export function WalkerExplorable() {
         </Aside>
       </Section>
 
-      <Section id="manual" n={2} title="Be the nervous system">
+      <Section id="manual" n={5} title="Be the nervous system">
         <p>
           Before handing the job to neurons, try it yourself. The body is a single leg hanging from a body that can slide
           along the ground. The rules are simple. With the foot down, moving the leg back pushes the body forward. With the
@@ -109,7 +204,7 @@ export function WalkerExplorable() {
         </p>
       </Section>
 
-      <Section id="evolve" n={3} title="Let evolution design it">
+      <Section id="evolve" n={6} title="Let evolution design it">
         <p>
           Now let evolution find a circuit. Each candidate is a CTRNN whose neurons drive the foot and the two swing
           directions; its genes are its weights, biases and time constants. Every generation, each walker is scored by how
@@ -131,10 +226,10 @@ export function WalkerExplorable() {
         </p>
       </Section>
 
-      <Section id="kinds" n={4} title="Two ways to walk">
+      <Section id="kinds" n={7} title="Two ways to walk">
         <p>
           Evolution found two kinds of solution. Some walkers have a rhythm of their own: a <b>central pattern generator</b>
-          (CPG), like the one in the opening figure, which produces the stepping pattern even with no sensory input. Others are
+          (CPG), like Beer's single leg in step 3, which produces the stepping pattern even with no sensory input. Others are
           <b> reflexive</b>: they depend on the sensor telling them where the leg is. Which is which? Cut the sensor and see.
         </p>
         <Predict question="Cut the sensor of the 1-neuron walker. It will…"
@@ -175,7 +270,7 @@ export function WalkerExplorable() {
         </Aside>
       </Section>
 
-      <Section id="loop" n={5} title="The rhythm lives in the loop">
+      <Section id="loop" n={8} title="The rhythm lives in the loop">
         <p>
           How can one neuron walk? It has no rhythm of its own: alone, it simply settles. Beer's suggestion was to think of a
           reflexive controller "as an autonomous dynamical system whose flow is parameterized by the sensory input": at every
@@ -205,7 +300,7 @@ export function WalkerExplorable() {
         </Aside>
       </Section>
 
-      <Section id="body" n={6} title="Change the body">
+      <Section id="body" n={9} title="Change the body">
         <p>
           So far the body has stayed the same. Animals' bodies don't: muscles tire, legs grow, loads change. Here are a CPG
           walker, the 1-neuron reflexive walker and the mixed walker with the same body. Weaken or strengthen it and compare
@@ -236,9 +331,10 @@ export function WalkerExplorable() {
         </p>
       </Section>
 
-      <Section id="where" n={7} title="Where is the walking?">
+      <Section id="where" n={10} title="Where is the walking?">
         <p>
-          Back to the opening question. For the reflexive walker the answer is unambiguous: the walking is not in the neuron
+          Back to the single leg's question: is the rhythm in the brain, the body, or between them? For the reflexive walker
+          the answer is unambiguous: the walking is not in the neuron
           and not in the leg, but in their interaction. Beer (1995) made this a general principle. Model the agent and its
           environment as two coupled dynamical systems; then "an agent's behavior properly resides only in the dynamics of the
           coupled system", and an agent contains "only a latent potential" for behavior, realized only when coupled with a
@@ -254,13 +350,26 @@ export function WalkerExplorable() {
           pattern generator", since real pattern generators need sensory feedback to produce normal behavior. A CPG with its
           sensors removed, like ours, is an idealization worth studying because it is one.
         </p>
+        <p>
+          And back to the insect that kept walking over hills and while it grew. Beer (1995) asked what would happen if "the
+          legs of the agent were to grow during its 'life'". A longer leg sweeps through its angle more slowly, so its sensor
+          signal is stretched out in time, and a mixed controller, entrained by that signal, "will slow down its motor output
+          pattern accordingly". That adaptation "does not come about through any structural change to the neural network
+          itself, nor does it require a separate learning algorithm"; it "arises as a natural consequence of the dynamics of
+          the mixed controller and its coupling with the body". He called it "a kind of functional plasticity". Our mixed
+          walker shows it too: with its legs a quarter longer, it walks at 0.69 with its sensor and 0.66 without, while the
+          CPG manages 0.65. Nothing in the circuit changed. The insect at the start works the same way. It was never evolved
+          on hills or at other sizes, but its legs' timing comes from their sensors: when a hill slows a stance, or a longer
+          leg sweeps through its angle more slowly, the steps follow. Cut its sensors and it stops. The robustness lives
+          where the walking does, in the loop through brain, body and ground.
+        </p>
       </Section>
 
-      <Section id="sandbox" n={8} title="Your turn">
+      <Section id="sandbox" n={11} title="Your turn">
         <p>
           Below is the full walker lab, the same one as on the lab page: every parameter, neuron traces, the phase portrait,
           equilibria as the leg angle changes, information measures, and evolution with any controller. It starts with the
-          walker chosen in step 4 (now the <b>{WALKERS[kind].short}</b> walker; choosing another there reloads it).{' '}
+          walker chosen in step 7 (now the <b>{WALKERS[kind].short}</b> walker; choosing another there reloads it).{' '}
           <a href={hashFor('walker', { ...WALKERS[kind].params(), run: defaultRun })}>Open it on its own page →</a>
         </p>
         <WhenNear minHeight={900}>
@@ -273,7 +382,7 @@ export function WalkerExplorable() {
         <ul>
           <li>In the lab, evolve a 3-neuron CPG several times. How often does it escape the one-push plateau?</li>
           <li>Give the 1-neuron walker a smaller self-weight. When does its hysteresis disappear, and what happens to walking?</li>
-          <li>Which body changes hurt the 2-neuron CPG most? <Act onClick={() => { setKind('cpg2'); setCut(false); }}>Pick it in step 4</Act>, then try it in the lab.</li>
+          <li>Which body changes hurt the 2-neuron CPG most? <Act onClick={() => { setKind('cpg2'); setCut(false); }}>Pick it in step 7</Act>, then try it in the lab.</li>
         </ul>
         <div className="xp-summary">
           <h3>What you built</h3>
