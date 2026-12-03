@@ -3,6 +3,7 @@
 
 import { RandomState } from '../../core/random';
 import { mapSearchParameter, inverseMapSearchParameter } from '../../core/tsearch';
+import type { WalkerParams } from '../legged/walker';
 import { hillSlope } from './terrain';
 import { defaultInsectBody, Insect, LEG_NEURONS, NUM_LEGS, type InsectBody, type InsectController } from './body';
 
@@ -75,4 +76,12 @@ export function insectGait(c: InsectController, run: InsectRun = defaultInsectRu
     if (k % every === 0) { t.push(time); for (let l = 0; l < NUM_LEGS; l++) feet[l].push(a.legs[l].footState); }
   }
   return { t, feet, speed: a.cx / run.duration };
+}
+
+/** Six copies of a one-legged walker's circuit (any controller but 'perfect'), with the given coupling. */
+export function insectFromWalker(p: WalkerParams, cross?: number[], inter?: number[]): InsectController {
+  const n = p.circuit.size, zero = new Array(n).fill(0);
+  const mapping = p.controller === 'one' ? 'one' : p.controller === 'two' ? 'two' : 'step';
+  const sensorWeights = p.controller === 'one' ? [5, ...zero.slice(1)] : p.controller === 'sensor' ? p.sensorWeights.slice(0, n) : zero;
+  return { leg: p.circuit, mapping, sensorWeights, cross: cross ?? zero, inter: inter ?? zero };
 }

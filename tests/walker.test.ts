@@ -3,7 +3,7 @@ import { leggedAgent } from '../src/sim/agents/legged';
 import evolvedPresets from '../src/sim/agents/legged/evolvedPresets.json';
 import { decodeGenome, defaultRanges, defaultRun, encodeGenome, evaluateWalker, genomeSize, type WalkerParams } from '../src/sim/agents/legged/walker';
 import { defaultBody, type LegBodyParams } from '../src/sim/agents/legged/body';
-import { WALKERS } from '../src/ui/explore/walker/walkers';
+import { changedBody, NORMAL_BODY, WALKER_IDS, WALKERS, type BodyChange } from '../src/ui/explore/walker/walkers';
 import { RandomState } from '../src/sim/core/random';
 
 describe('walker module', () => {
@@ -77,5 +77,42 @@ describe('the mixed walker (walking explorable, "Two ways to walk" and "Change t
     expect(speed(mixed, false, wide)).toBeCloseTo(0.58, 2);
     expect(speed(mixed, true, wide)).toBeCloseTo(0.635, 2);
     expect(speed(reflex, false, wide)).toBeLessThan(0.2);
+  });
+});
+
+describe('"Change the body": every walker in a changed body (walking explorable, step 9)', () => {
+  const run = (id: keyof typeof WALKERS, ch: Partial<BodyChange>, cut = false) =>
+    evaluateWalker({ ...WALKERS[id].params(changedBody({ ...NORMAL_BODY, ...ch })), sensorCut: cut }, defaultRun, new RandomState(1));
+  const rel = (id: keyof typeof WALKERS, ch: Partial<BodyChange>) => run(id, ch) / run(id, {});
+
+  it('the roster is in order of size: 1-neuron RPG, 2-neuron CPG, 3-neuron RPG, 5-neuron CPG, 5-neuron MPG', () => {
+    expect(WALKER_IDS.map((k) => `${WALKERS[k].neurons} ${WALKERS[k].kind}`)).toEqual(['1 RPG', '2 CPG', '3 RPG', '5 CPG', '5 MPG']);
+  });
+
+  it('long legs, weak muscles: the CPGs drop to just over half, the RPGs barely notice, the MPG keeps 92% (0.34 with its sensor cut)', () => {
+    const ch = { force: 0.5, legs: 2 };
+    expect(rel('beer', ch)).toBeCloseTo(0.54, 2);
+    expect(rel('cpg2', ch)).toBeCloseTo(0.57, 2);
+    expect(rel('reflex3', ch)).toBeCloseTo(0.97, 2);
+    expect(rel('reflex1', ch)).toBeCloseTo(1.02, 2);
+    expect(rel('mixed', ch)).toBeCloseTo(0.92, 2);
+    expect(run('mixed', ch, true)).toBeCloseTo(0.34, 2);
+  });
+
+  it('legs twice as long: RPGs and MPG +44%, CPGs +7% and +14%', () => {
+    for (const id of ['reflex1', 'reflex3', 'mixed'] as const) expect(rel(id, { legs: 2 })).toBeCloseTo(1.44, 2);
+    expect(rel('beer', { legs: 2 })).toBeCloseTo(1.07, 2);
+    expect(rel('cpg2', { legs: 2 })).toBeCloseTo(1.14, 2);
+  });
+
+  it('swing range about ±37 degrees: the 1-neuron RPG collapses to 22%, the CPGs barely notice', () => {
+    expect(rel('reflex1', { range: 0.65 })).toBeCloseTo(0.22, 2);
+    expect(rel('beer', { range: 0.65 })).toBeGreaterThan(0.95);
+    expect(rel('cpg2', { range: 0.65 })).toBeGreaterThan(0.95);
+  });
+
+  it('three ways to walk: sensor cut leaves the 1-neuron RPG at 0 and the 3-neuron RPG at about a fifth', () => {
+    expect(run('reflex1', {}, true)).toBeCloseTo(0, 3);
+    expect(run('reflex3', {}, true) / run('reflex3', {})).toBeCloseTo(0.2, 1);
   });
 });

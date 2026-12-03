@@ -1,0 +1,10 @@
+import insectJson from '../../src/sim/agents/hexapod/insectWalker.json';
+import legs from '../../src/sim/agents/hexapod/insectLegs.json';
+import type { InsectController } from '../../src/sim/agents/hexapod/body';
+import { defaultInsectRun, evaluateInsect, insectFromWalker, type InsectRun } from '../../src/sim/agents/hexapod/insect';
+import { WALKER_IDS, WALKERS } from '../../src/ui/explore/walker/walkers';
+const L = legs as unknown as Record<string, { cross: number[]; inter: number[] }>;
+const m = (c: InsectController, o: Partial<InsectRun> = {}) => { let s = 0, u = 0; for (const seed of [1, 2, 3]) { const r = evaluateInsect(c, { ...defaultInsectRun, ...o, seed }); s += r.speed / 3; u += r.fallen / 3; } return `${s.toFixed(2)}(${Math.round(100 * u)}%)`; };
+const row = (name: string, c: InsectController) => console.log(name.padEnd(14), 'coupled', m(c), '| cross cut', m({ ...c, cross: c.cross.map(() => 0) }), '| side cut', m({ ...c, inter: c.inter.map(() => 0) }), '| both cut', m({ ...c, cross: c.cross.map(() => 0), inter: c.inter.map(() => 0) }), '| sensors cut', m(c, { sensorCut: true }));
+row('insect', (insectJson as unknown as { controller: InsectController }).controller);
+for (const id of WALKER_IDS) row(WALKERS[id].short, insectFromWalker(WALKERS[id].params(), L[id].cross, L[id].inter));

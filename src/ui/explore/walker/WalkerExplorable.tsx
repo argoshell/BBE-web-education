@@ -1,18 +1,15 @@
 // "Learning to walk": the one-legged walker (Beer & Gallagher 1992; Beer 1995; Chiel, Beer & Gallagher 1999),
 // and with it the founding ideas of Beer's computational neuroethology.
 
-import { lazy, Suspense, useCallback, useState } from 'react';
-import { defaultBody } from '../../../sim/agents/legged/body';
+import { useCallback, useState } from 'react';
 import { defaultRun } from '../../../sim/agents/legged/walker';
 import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Act, Aside, Goal, Predict, WhenNear } from '../widgets';
 import { BodyFigure, CoupledDiagram, EvolveFigure, KindsFigure, LoopFigure, ManualFigure, SingleLeg } from './figures';
+import { SandboxFigure } from './sandbox';
 import { InsectCoordinationFigure, InsectHookFigure, InsectInsideFigure, InsectZoomFigure } from './insectFigures';
-import { WALKERS, type WalkerId } from './walkers';
-
-// The full lab page, embedded in the last section (loaded only when the reader gets there)
-const WalkerLab = lazy(() => import('../../agents/legged/WalkerPage').then((m) => ({ default: m.WalkerPage })));
+import { NORMAL_BODY, WALKERS, type BodyChange, type WalkerId } from './walkers';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'An insect walks by' },
@@ -22,7 +19,7 @@ const sections: SectionInfo[] = [
   { id: 'why', title: 'Why an artificial insect?' },
   { id: 'manual', title: 'Be the nervous system' },
   { id: 'evolve', title: 'Let evolution design it' },
-  { id: 'kinds', title: 'Two ways to walk' },
+  { id: 'kinds', title: 'Three ways to walk' },
   { id: 'loop', title: 'The rhythm lives in the loop' },
   { id: 'body', title: 'Change the body' },
   { id: 'where', title: 'Where is the walking?' },
@@ -45,10 +42,9 @@ export function WalkerExplorable() {
   const [triedCut, setTriedCut] = useState<Set<WalkerId>>(() => new Set());
   const setCutTracked = (c: boolean) => { setCut(c); if (c) setTriedCut((s) => new Set(s).add(kind)); };
   const setKindTracked = (k: WalkerId) => { setKind(k); if (cut) setTriedCut((s) => new Set(s).add(k)); };
-  // 6. Change the body
-  const [force, setForce] = useState(1);
-  const [torque, setTorque] = useState(1);
-  const [range, setRange] = useState(defaultBody.forwardAngleLimit);
+  // 9. Change the body
+  const [change, setChange] = useState<BodyChange>(NORMAL_BODY);
+  const [bodyKind, setBodyKind] = useState<WalkerId>('beer');
 
   return (
     <Article title="Learning to walk" kicker="Explorable explanation · From six legs to one" sections={sections}>
@@ -226,20 +222,29 @@ export function WalkerExplorable() {
         </p>
       </Section>
 
-      <Section id="kinds" n={7} title="Two ways to walk">
+      <Section id="kinds" n={7} title="Three ways to walk">
         <p>
-          Evolution found two kinds of solution. Some walkers have a rhythm of their own: a <b>central pattern generator</b>
-          (CPG), like Beer's single leg in step 3, which produces the stepping pattern even with no sensory input. Others are
-          <b> reflexive</b>: they depend on the sensor telling them where the leg is. Which is which? Cut the sensor and see.
+          Evolution found three kinds of solution, and one experiment tells them apart: cut the sensor. Beer (1995) named
+          them. A <b>reflexive pattern generator</b> (RPG) needs its sensor: the body's feedback is part of its rhythm. A
+          <b> central pattern generator</b> (CPG) has a rhythm of its own and needs no sensor at all, like Beer's single leg
+          in step 3. A <b>mixed pattern generator</b> (MPG) has a rhythm of its own, and uses its sensor to tune it. The table
+          in the next figure lists the five walkers on this page, smallest first.
         </p>
-        <Predict question="Cut the sensor of the 1-neuron walker. It will…"
+        <Predict question="Cut the sensor of the 1-neuron RPG. It will…"
           options={[{ label: 'keep walking, a little worse' }, { label: 'stop completely', correct: true }, { label: 'walk backward' }]}>
-          With no input, its single neuron settles into one state and stays there: no rhythm at all. The 3-neuron reflexive
-          walker is not much better, shuffling along at a fifth of its speed. The CPG walkers don't notice, because they never
-          listened to the sensor in the first place.
+          With no input, its single neuron settles into one state and stays there: no rhythm at all. The 3-neuron RPG is not
+          much better, shuffling along at a fifth of its speed. The CPGs don't notice, because they have no sensor; the MPG
+          keeps walking, a little slower.
         </Predict>
-        <WhenNear minHeight={360}><KindsFigure id={kind} setId={setKindTracked} cut={cut} setCut={setCutTracked} /></WhenNear>
-        <Goal done={triedCut.has('reflex1') && triedCut.has('beer')}>Cut the sensor of the CPG walker and of the 1-neuron walker.</Goal>
+        <WhenNear minHeight={420}><KindsFigure id={kind} setId={setKindTracked} cut={cut} setCut={setCutTracked} /></WhenNear>
+        <Goal done={triedCut.has('reflex1') && triedCut.has('reflex3') && triedCut.has('mixed')}>Cut the sensor of each walker that has one.</Goal>
+        <p>
+          Read the table by size. One neuron with a steady input can only settle (part 1 of the{' '}
+          <a href="#/explore/ctrnn">CTRNN explorables</a> showed why), so the smallest walker <i>must</i> be reflexive: the leg
+          and its sensor supply the other half of the oscillator. The smallest CPG needs two neurons, the fewest that can
+          oscillate on their own. From three neurons up, evolution can find either kind, and which it finds depends on what
+          it was given.
+        </p>
         <p>
           Beer (1995) found the same split when evolving walkers. If the sensors were available during evolution,
           <b> reflexive</b> controllers always evolved; cut their sensors and they lose their timing, and "some cannot even
@@ -249,20 +254,20 @@ export function WalkerExplorable() {
           mixed organizations are the most typical among biological pattern generators".
         </p>
         <p>
-          We evolved one too. <Act onClick={() => { setKind('mixed'); setCut(false); }}>Pick the mixed walker</Act>, then cut
-          its sensor. It keeps walking, on its own rhythm, at about the speed of Beer's CPG; with the sensor it is a little
-          faster (0.627 against 0.611). Its circuit, in <i>Inside the walker</i>, looks like the CPG's: five neurons, densely
-          connected, with the sensor feeding four of them strongly. The small gain is not the interesting part. Change the body
-          (next sections) and the sensor earns its keep.
+          We evolved one too. <Act onClick={() => { setKind('mixed'); setCut(false); }}>Pick the 5-neuron MPG</Act>, then cut
+          its sensor. It keeps walking, on its own rhythm, at about the speed of Beer's 5-neuron CPG; with the sensor it is a
+          little faster (0.627 against 0.611). Its circuit, in <i>Inside the walker</i>, looks like the CPG's: five neurons,
+          densely connected, with the sensor feeding four of them strongly. The small gain is not the interesting part. Change
+          the body (step 9) and the sensor earns its keep.
         </p>
-        <Aside title="How the mixed walker was evolved">
+        <Aside title="How the MPG was evolved">
           <p>
             Getting it took some work. Scoring sensor-equipped walkers on their average speed with the sensor working and cut,
-            most runs produced either a reflexive walker (which stops when the sensor is cut) or a CPG that ignores its sensor.
+            most runs produced either an RPG (which stops when the sensor is cut) or a CPG that ignores its sensor.
             On this single leg on flat ground, Beer's CPG is already within 1.3% of the best possible gait, so feedback
             has almost nothing to add to the standard body. What made the difference was evaluating each walker on several
             bodies (muscles at 60%, 100% and 140% of normal) and from several starting states, as well as with and without its
-            sensor: no single fixed rhythm suits them all, so using the sensor pays. Of about 90 runs, a handful gave mixed walkers;
+            sensor: no single fixed rhythm suits them all, so using the sensor pays. Of about 90 runs, a handful gave MPGs;
             the one here came from three stages of evolution, each starting from the last. It is faster with its sensor than
             without from all 50 random starting states we tried, and at every muscle strength from 50% to 150% (at 110% the two are within 0.001).
             In Beer's six-legged insect, where the legs must also stay coordinated, feedback had more to do from the start.
@@ -302,38 +307,49 @@ export function WalkerExplorable() {
 
       <Section id="body" n={9} title="Change the body">
         <p>
-          So far the body has stayed the same. Animals' bodies don't: muscles tire, legs grow, loads change. Here are a CPG
-          walker, the 1-neuron reflexive walker and the mixed walker with the same body. Weaken or strengthen it and compare
-          them.
+          So far the body has stayed the same. Animals' bodies don't: muscles tire, legs grow, loads change. The next figure
+          puts all five walkers in a body you can change in four ways: the strength of the muscles (both pushing and
+          swinging), the strength of the swing alone, how far the leg can swing, and how long the leg is.
         </p>
-        <Predict question="Weaken the muscles to 60% of normal. Which walker copes better?"
-          options={[{ label: 'the CPG, with its steady rhythm' }, { label: 'the reflexive walker', correct: true }, { label: 'they suffer equally' }]}>
-          With weak muscles the leg takes longer to swing and push. The CPG keeps its evolved timing regardless, and falls to
-          about 60% of its normal speed. The reflexive walker waits for the leg to arrive before switching, and keeps about
-          70%. So does the mixed walker, using its sensor: cut it, and it drops to the CPG's level. Weakening the swing alone
-          shows the same pattern.
+        <Predict question="Make the legs twice as long but the muscles half as strong, as if the legs had grown and the muscles hadn't kept up. Which walkers cope?"
+          options={[{ label: 'the CPGs, with their steady rhythm' }, { label: 'the RPGs', correct: true }, { label: 'all suffer about equally' }]}>
+          Try the <i>Long legs, weak muscles</i> button. Both CPGs drop to just over half their normal speed (54% and 57%). Both
+          RPGs barely notice (97% and 102%), and the MPG keeps 92%; cut its sensor and it falls to the CPGs' level (0.34).
+          Each stance now takes much longer, because a weaker push has to carry the body along a longer stride. A CPG lifts
+          its foot on its own fixed schedule, long before the stance is done. An RPG waits for its sensor to say the leg has
+          arrived.
         </Predict>
-        <WhenNear minHeight={420}><BodyFigure force={force} setForce={setForce} torque={torque} setTorque={setTorque} range={range} setRange={setRange} /></WhenNear>
+        <WhenNear minHeight={520}><BodyFigure change={change} setChange={setChange} id={bodyKind} setId={setBodyKind} /></WhenNear>
+        <Aside title="Is a longer leg just another muscle or range change?">
+          <p>
+            No. Muscle strength changes both halves of the step: how hard the leg pushes and how fast it swings back. The
+            swing range changes how far the leg pushes and how far it has to swing back. Leg length changes only the stance.
+            The leg sweeps the same angle, but a longer leg covers more ground doing it, so each push carries the body further
+            and takes longer, while the swing, which is about angles, is untouched. Give every walker legs twice as long and
+            normal muscles: the RPGs and the MPG use the whole longer stride and speed up by 44%, while the CPGs, lifting on
+            their own schedule, gain 7% and 14%.
+          </p>
+        </Aside>
         <p>
-          Now widen the leg's swing range to about ±37°. This time the reflexive walker collapses, while the CPG barely
-          notices. The reflexive walker's switching is tuned to where the leg reaches in its normal body; change the geometry
-          and its thresholds are no longer crossed at the right moments. Feedback lets a controller adapt to the body it has,
+          Now widen the leg's swing range to about ±37°. This time the 1-neuron RPG collapses (22% of its normal speed), while
+          the CPGs barely notice. Its switching is tuned to where the leg reaches in its normal body; change the geometry and
+          its thresholds are no longer crossed at the right moments. Feedback lets a controller adapt to the body it has,
           but it also ties the controller to that body. Neither design wins everywhere, which is one way to understand why
           real pattern generators mix the two.
         </p>
         <p>
-          The mixed walker shows both sides. Make the muscles stronger, to 140%: the CPG can't go faster than its fixed rhythm
-          allows (0.63), but the mixed walker, listening to its sensor, reaches 0.73, faster than either. Widen the
-          swing range to ±37° instead, and its sensor now misleads it: it slows to 0.58, while with the sensor cut it would
-          walk at 0.63. But it doesn't collapse as the reflexive walker does, because underneath the feedback it still has a
-          rhythm of its own. That is what Beer meant by a mixed organization: a central rhythm that feedback tunes, and that
-          survives when the feedback goes wrong or goes away.
+          The MPG shows both sides. Make the muscles stronger, to 140%: the CPGs can't go faster than their fixed rhythms
+          allow (0.63), but the MPG, listening to its sensor, reaches 0.73, faster than any other walker. Widen the swing range
+          to ±37° instead, and its sensor now misleads it: it slows to 0.58, while with the sensor cut it would walk at 0.63.
+          But it doesn't collapse as the 1-neuron RPG does, because underneath the feedback it still has a rhythm of its own.
+          That is what Beer meant by a mixed organization: a central rhythm that feedback tunes, and that survives when the
+          feedback goes wrong or goes away.
         </p>
       </Section>
 
       <Section id="where" n={10} title="Where is the walking?">
         <p>
-          Back to the single leg's question: is the rhythm in the brain, the body, or between them? For the reflexive walker
+          Back to the single leg's question: is the rhythm in the brain, the body, or between them? For the 1-neuron RPG
           the answer is unambiguous: the walking is not in the neuron
           and not in the leg, but in their interaction. Beer (1995) made this a general principle. Model the agent and its
           environment as two coupled dynamical systems; then "an agent's behavior properly resides only in the dynamics of the
@@ -342,7 +358,7 @@ export function WalkerExplorable() {
         </p>
         <CoupledDiagram />
         <p>
-          Even the CPG walker fits this picture. Its rhythm is its own, but whether that rhythm walks depends entirely on the
+          Even a CPG fits this picture. Its rhythm is its own, but whether that rhythm walks depends entirely on the
           leg and the ground: the same circuit in a different body, as you just saw, walks differently or not at all. Chiel
           and Beer (1997) drew the lesson for neuroscience: instead of asking "What is the neural basis of adaptive behavior?",
           ask "What are the contributions of all components of the coupled system and their interactions to adaptive
@@ -367,30 +383,47 @@ export function WalkerExplorable() {
 
       <Section id="sandbox" n={11} title="Your turn">
         <p>
-          Below is the full walker lab, the same one as on the lab page: every parameter, neuron traces, the phase portrait,
-          equilibria as the leg angle changes, information measures, and evolution with any controller. It starts with the
-          walker chosen in step 7 (now the <b>{WALKERS[kind].short}</b> walker; choosing another there reloads it).{' '}
-          <a href={hashFor('walker', { ...WALKERS[kind].params(), run: defaultRun })}>Open it on its own page →</a>
+          Here is everything on this page in one place. Run one leg or six, with any of the five leg circuits or the insect
+          from the opening; change the muscles, the size and the ground; and cut the sensors or the connections between legs.
+          With six legs, the five single-leg circuits run as six copies each. We kept each circuit exactly as it was evolved
+          for one leg and evolved only the connections between the six copies.
         </p>
-        <WhenNear minHeight={900}>
-          <div className="xp-lab">
-            <Suspense fallback={<p className="muted">Loading the lab…</p>}>
-              <WalkerLab key={kind} embedded initial={{ ...WALKERS[kind].params(), run: defaultRun }} />
-            </Suspense>
-          </div>
-        </WhenNear>
+        <WhenNear minHeight={520}><SandboxFigure /></WhenNear>
         <ul>
-          <li>In the lab, evolve a 3-neuron CPG several times. How often does it escape the one-push plateau?</li>
-          <li>Give the 1-neuron walker a smaller self-weight. When does its hysteresis disappear, and what happens to walking?</li>
-          <li>Which body changes hurt the 2-neuron CPG most? <Act onClick={() => { setKind('cpg2'); setCut(false); }}>Pick it in step 7</Act>, then try it in the lab.</li>
+          <li>
+            Compare the insect evolved as a whole with six copies of any single leg. Why might six copies of a leg that walks
+            well on its own make a slow insect? (Watch one leg on its own: every stance starts from a standstill.)
+          </li>
+          <li>Run six 5-neuron CPGs and cut the connections along each side, then across the body. Which matters more?</li>
+          <li>Run six copies of an RPG or the MPG and cut the sensors. Does the MPG's rhythm survive in six legs as it does in one?</li>
+          <li>On one leg, find the body in which the gap between a CPG and an RPG is largest.</li>
         </ul>
+        <Aside title="What we found (try it before reading)">
+          <p>
+            Six copies of any single leg walk at 0.53 to 0.58, about half the speed of the insect evolved as a whole (1.16):
+            evolving only the connections between legs never produced a fast tripod. That insect, in turn, stops if either
+            kind of connection is cut, while the six-copy insects keep going. For six 5-neuron CPGs, cutting the connections
+            along each side hurts most (0.57 to 0.37), more than cutting both kinds at once (0.52): with no connections at all
+            the legs fall into step and still move, while half the connections leave them in a worse arrangement. Cutting the
+            sensors stops six RPGs, as you'd expect, but six MPGs stop too (0.06), even though a single MPG walks nearly as
+            well without its sensor. A rhythm that suffices for one leg is not a guarantee for six.
+          </p>
+        </Aside>
+        <p>
+          The full <a href={hashFor('walker', { ...WALKERS[kind].params(), run: defaultRun })}>walker lab</a> (it opens with
+          the walker chosen in step 7, now the {WALKERS[kind].short}) has what this page leaves out: every parameter, phase
+          portraits and equilibria of the circuit, information theory measures of what each neuron encodes about the leg, and
+          evolution of your own walkers with any controller.
+        </p>
         <div className="xp-summary">
           <h3>What you built</h3>
           <ul>
             <li>Walking needs a timed cycle of stance and swing; you can feel how hard the timing is by doing it by hand.</li>
             <li>Evolution can find walking circuits without being told what a step is, though not always and not quickly.</li>
-            <li>Some evolved walkers have a rhythm of their own (CPGs); others need the body's feedback (reflexive).</li>
-            <li>A reflexive walker's rhythm exists only in the loop through neuron, leg and ground: Part 1's hysteresis, closed through the body.</li>
+            <li>Six legs must also take turns; the single leg is the same problem with the coordination taken away.</li>
+            <li>Evolved walkers come in three kinds: CPGs have a rhythm of their own, RPGs need the body's feedback, and MPGs have a rhythm that feedback tunes.</li>
+            <li>A CPG's fixed rhythm suffers when the body changes its timing; feedback adapts to the body it has, but also ties the controller to it.</li>
+            <li>An RPG's rhythm exists only in the loop through neuron, leg and ground: Part 1's hysteresis, closed through the body.</li>
             <li>Behavior belongs to the coupled brain–body–environment system, which is the core of Beer's computational neuroethology.</li>
           </ul>
         </div>

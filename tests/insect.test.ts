@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { grownBody, hullContains, Insect, insectCircuit, type InsectController } from '../src/sim/agents/hexapod/body';
-import { decodeInsect, defaultInsectRun, encodeInsect, evaluateInsect, insectGait, makeInsect, type InsectRun } from '../src/sim/agents/hexapod/insect';
+import { decodeInsect, defaultInsectRun, encodeInsect, evaluateInsect, insectFromWalker, insectGait, makeInsect, type InsectRun } from '../src/sim/agents/hexapod/insect';
 import insectJson from '../src/sim/agents/hexapod/insectWalker.json';
+import legsJson from '../src/sim/agents/hexapod/insectLegs.json';
 import { hillSlope } from '../src/sim/agents/hexapod/terrain';
 import { defaultRun, makeAgent } from '../src/sim/agents/legged/walker';
 import { RandomState } from '../src/sim/core/random';
-import { WALKERS } from '../src/ui/explore/walker/walkers';
+import { WALKERS, type WalkerId } from '../src/ui/explore/walker/walkers';
 
 const mixed = WALKERS.mixed.params();
 const uncoupled: InsectController = { leg: mixed.circuit, sensorWeights: mixed.sensorWeights, cross: [0, 0, 0, 0, 0], inter: [0, 0, 0, 0, 0] };
@@ -42,6 +43,23 @@ describe('six-legged insect', () => {
     const back = decodeInsect(g);
     expect(back.cross[3]).toBeCloseTo(-4, 9);
     expect(back.leg.weights[7]).toBeCloseTo(mixed.circuit.weights[7], 9);
+  });
+
+  it.each(['beer', 'cpg2', 'reflex1', 'reflex3', 'mixed'] as WalkerId[])('%s: six uncoupled copies of a walker leg, started alike, move the body exactly as that walker until the support rule matters', (id) => {
+    const p = WALKERS[id].params();
+    const ins = new Insect(insectFromWalker(p));
+    ins.resetLikeSingleLeg();
+    const one = makeAgent(p);
+    one.reset(0, 0, false, new RandomState(1));
+    let steps = 0;
+    for (let t = 0; t < defaultRun.duration; t += defaultRun.dt) {
+      ins.step(defaultRun.dt); one.step(p.controller, defaultRun.dt);
+      if (ins.legs[0].footState === 1 && !ins.stable) break;
+      expect(ins.cx).toBeCloseTo(one.cx, 9);
+      expect(ins.legs[4].angle).toBeCloseTo(one.leg.angle, 9);
+      steps++;
+    }
+    expect(steps).toBeGreaterThan(100);
   });
 
   it('"in every way analogous": six identical, uncoupled legs started alike move the body exactly as the one-legged walker, until the support rule first matters', () => {
@@ -117,5 +135,35 @@ describe('the evolved insect on the page (walking explorable, opening)', () => {
     const g = insectGait({ ...c, cross: [0, 0, 0, 0, 0], inter: [0, 0, 0, 0, 0] }, { ...defaultInsectRun, seed: 1 }, 1);
     for (let l = 0; l < 6; l++) expect(g.feet[l].slice(-500).every((f) => f === 1)).toBe(true);
     expect(avg({ sensorCut: true }).speed).toBeLessThan(0.1);
+  });
+});
+
+describe('the sandbox: six copies of each single leg, only the connections between legs evolved', () => {
+  const legs = legsJson as unknown as Record<WalkerId, { cross: number[]; inter: number[] }>;
+  const mean = (c: InsectController, o: Partial<InsectRun> = {}) => { let s = 0; for (const seed of [1, 2, 3]) s += evaluateInsect(c, { ...defaultInsectRun, ...o, seed }).speed / 3; return s; };
+  const six = (id: WalkerId) => insectFromWalker(WALKERS[id].params(), legs[id].cross, legs[id].inter);
+  const zero = (v: number[]) => v.map(() => 0);
+
+  it('six copies of any single leg walk at 0.53 to 0.58, about half the evolved insect (1.16)', () => {
+    for (const id of ['reflex1', 'cpg2', 'reflex3', 'beer', 'mixed'] as WalkerId[]) {
+      const v = mean(six(id));
+      expect(v).toBeGreaterThan(0.525);
+      expect(v).toBeLessThan(0.585);
+    }
+    const insect = (insectJson as unknown as { controller: InsectController }).controller;
+    expect(mean(insect)).toBeCloseTo(1.16, 2);
+    expect(mean({ ...insect, cross: zero(insect.cross) })).toBeLessThan(0.05);
+    expect(mean({ ...insect, inter: zero(insect.inter) })).toBeLessThan(0.05);
+  });
+
+  it('six 5-neuron CPGs: side connections cut 0.37, both cut 0.52, coupled 0.57', () => {
+    const c = six('beer');
+    expect(mean(c)).toBeCloseTo(0.57, 2);
+    expect(mean({ ...c, inter: zero(c.inter) })).toBeCloseTo(0.37, 2);
+    expect(mean({ ...c, cross: zero(c.cross), inter: zero(c.inter) })).toBeCloseTo(0.52, 2);
+  });
+
+  it('cutting the sensors stops six RPGs and six MPGs (about 0.06 or less)', () => {
+    for (const id of ['reflex1', 'reflex3', 'mixed'] as WalkerId[]) expect(mean(six(id), { sensorCut: true })).toBeLessThan(0.07);
   });
 });

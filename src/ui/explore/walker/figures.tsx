@@ -3,6 +3,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { defaultBody, type LegBodyParams } from '../../../sim/agents/legged/body';
+import { defaultRun, evaluateWalker, type WalkerParams } from '../../../sim/agents/legged/walker';
+import { RandomState } from '../../../sim/core/random';
 import { equilibriumCurve, foldInputs } from '../../../sim/analysis/neuron1d';
 import { sigmoid } from '../../../sim/core/ctrnn';
 import { useCanvas } from '../../hooks/useCanvas';
@@ -13,8 +15,9 @@ import { dot, PAD, polyline } from '../ctrnn/draw';
 import { LiveTrace, type TraceSeries } from '../views';
 import { Figure, HoldButton } from '../widgets';
 import { useLiveWalker, type LiveWalker, type ManualControls, type WalkerHistory } from './useLiveWalker';
-import { speedOf, WALKERS, type WalkerId } from './walkers';
+import { changedBody, NORMAL_BODY, standardSpeeds, WALKER_IDS, WALKERS, type BodyChange, type WalkerId } from './walkers';
 import { WalkerCircuit } from './circuit';
+import { WalkerRoster } from './roster';
 
 // ------------------------------------------------------------------ the scene
 
@@ -24,7 +27,8 @@ export function LegScene({ walker, body = defaultBody, height = 160, label }: { 
   const theme = useTheme();
   const { snapshot: sn, hist, time } = walker;
   const { boxRef, canvasRef } = useCanvas(height, (ctx, w, h) => {
-    const s = (h - 30) / VIEW_H, viewW = w / s;
+    // Zoom out for longer legs so the whole walker stays in view
+    const s = (h - 30) / (VIEW_H * Math.max(1, body.legLength / defaultBody.legLength)), viewW = w / s;
     const groundY = sn.jy + body.legLength;
     const sy0 = h - 26 - groundY * s;
     const X = (x: number) => w / 2 + (x - sn.cx) * s, Y = (y: number) => sy0 + y * s;
@@ -194,7 +198,7 @@ export function EvolveFigure() {
   );
 }
 
-// ------------------------------------------------------------------ 4. two ways to walk
+// ------------------------------------------------------------------ 7. three ways to walk
 
 export function KindsFigure({ id, setId, cut, setCut }: { id: WalkerId; setId: (id: WalkerId) => void; cut: boolean; setCut: (c: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -203,18 +207,21 @@ export function KindsFigure({ id, setId, cut, setCut }: { id: WalkerId; setId: (
   const walker = useLiveWalker(params, { box, speed: 25 });
   // Sized from the history actually held: it catches up with a newly chosen walker one render later
   const series = useFootSeries(Math.min(3, walker.hist.o.length));
-  const speeds = useMemo(() => ({ intact: speedOf({ ...w.params(), sensorCut: false }), cut: speedOf({ ...w.params(), sensorCut: true }) }), [w]);
+  const table = useMemo(() => standardSpeeds(), []);
   return (
     <Figure wide caption={<>
-      Walker: {(Object.keys(WALKERS) as WalkerId[]).map((k) => <button key={k} className="btn small" aria-pressed={id === k} onClick={() => setId(k)} style={{ marginRight: 4 }}>{WALKERS[k].short}</button>)}
-      <label className="chip" style={{ marginLeft: 6 }}><input type="checkbox" checked={cut} onChange={(e) => setCut(e.target.checked)} /> cut the leg-angle sensor</label>
+      <WalkerRoster id={id} setId={setId} columns={[
+        { label: 'speed', value: (k) => table[k].intact.toFixed(3) },
+        { label: 'sensor cut', value: (k) => (WALKERS[k].sensor ? table[k].cut.toFixed(3) : '–') },
+        { label: 'kind', value: (k) => <b>{WALKERS[k].kind}</b> },
+      ]} caption="Average speed over a standard run. Pick a walker:" />
+      <label className="chip"><input type="checkbox" checked={cut} onChange={(e) => setCut(e.target.checked)} /> cut the leg-angle sensor</label>
     </>}>
       <div ref={box} className="xp-fig-grid">
         <div>
           <h3 className="xp-panel-title">The walker</h3>
           <LegScene walker={walker} label={w.label} />
           <LiveTrace live={walker} series={series} range={[0, 1]} height={100} />
-          <p className="xp-readout">Average speed over a standard run: <b>{speeds.intact.toFixed(3)}</b> with its sensor, <b>{speeds.cut.toFixed(3)}</b> with the sensor cut{w.sensor ? '' : ' (it has no sensor to cut)'}.</p>
           <WalkerControls walker={walker} />
         </div>
         <div>
@@ -272,7 +279,7 @@ export function LoopFigure() {
     ctx.fillText('foot down', W - PAD.r - 58, y(0.5) - 6); ctx.fillText('foot up', W - PAD.r - 48, y(0.5) + 14);
   }, [curve, folds, walker.hist, walker.time, walker.inputs, walker.outputs, theme, c1]);
   return (
-    <Figure wide caption={<>The 1-neuron walker. Its single neuron excites itself with weight {w.toFixed(0)} and gets the leg angle as input: output above 0.5 puts the foot down and pushes. <i>Resting states</i> shows, for every fixed input, where the neuron would come to rest (solid stable, dashed unstable; shaded: two resting states). The dot is the neuron now, with its recent path. <i>From neuron to leg</i> shows the whole motor command: the sensor feeds the neuron, and where its output sits on the strip decides what the leg does.</>}>
+    <Figure wide caption={<>The 1-neuron RPG. Its single neuron excites itself with weight {w.toFixed(0)} and gets the leg angle as input: output above 0.5 puts the foot down and pushes. <i>Resting states</i> shows, for every fixed input, where the neuron would come to rest (solid stable, dashed unstable; shaded: two resting states). The dot is the neuron now, with its recent path. <i>From neuron to leg</i> shows the whole motor command: the sensor feeds the neuron, and where its output sits on the strip decides what the leg does.</>}>
       <div ref={box} className="xp-fig-grid">
         <div><h3 className="xp-panel-title">The walker</h3><LegScene walker={walker} height={150} /><WalkerControls walker={walker} />
           <h3 className="xp-panel-title" style={{ marginTop: 12 }}>From neuron to leg</h3><WalkerCircuit params={params} walker={walker} /></div>
@@ -284,34 +291,44 @@ export function LoopFigure() {
 
 // ------------------------------------------------------------------ 6. change the body
 
-export function BodyFigure({ force, setForce, torque, setTorque, range, setRange }: {
-  force: number; setForce: (v: number) => void; torque: number; setTorque: (v: number) => void; range: number; setRange: (v: number) => void;
-}) {
-  const body = useMemo<LegBodyParams>(() => ({ ...defaultBody, maxLegForce: defaultBody.maxLegForce * force, maxTorque: defaultBody.maxTorque * torque, forwardAngleLimit: range, backwardAngleLimit: -range }), [force, torque, range]);
-  const boxA = useRef<HTMLDivElement>(null), boxB = useRef<HTMLDivElement>(null), boxC = useRef<HTMLDivElement>(null);
-  const pa = useMemo(() => WALKERS.beer.params(body), [body]), pb = useMemo(() => WALKERS.reflex1.params(body), [body]), pc = useMemo(() => WALKERS.mixed.params(body), [body]);
-  const wa = useLiveWalker(pa, { box: boxA, speed: 25 }), wb = useLiveWalker(pb, { box: boxB, speed: 25 }), wc = useLiveWalker(pc, { box: boxC, speed: 25 });
-  const speeds = useMemo(() => ({
-    a: speedOf(pa), b: speedOf(pb), c: speedOf(pc), cCut: speedOf({ ...pc, sensorCut: true }),
-    a0: speedOf(WALKERS.beer.params()), b0: speedOf(WALKERS.reflex1.params()), c0: speedOf(WALKERS.mixed.params()),
-  }), [pa, pb, pc]);
-  const slider = (label: string, v: number, set: (v: number) => void, min: number, max: number, step: number, fmt: (v: number) => string) => (
-    <label className="xp-slider-row"><span>{label}</span><input type="range" min={min} max={max} step={step} value={v} onChange={(e) => set(Number(e.target.value))} /><b className="num">{fmt(v)}</b></label>
+export function BodyFigure({ change, setChange, id, setId }: { change: BodyChange; setChange: (c: BodyChange) => void; id: WalkerId; setId: (id: WalkerId) => void }) {
+  const body = useMemo(() => changedBody(change), [change]);
+  const box = useRef<HTMLDivElement>(null);
+  const params = useMemo(() => WALKERS[id].params(body), [id, body]);
+  const walker = useLiveWalker(params, { box, speed: 25 });
+  const normal = useMemo(() => standardSpeeds(), []);
+  // Every walker in this body, with its sensor and with it cut (fast: no recording)
+  const table = useMemo(() => Object.fromEntries(WALKER_IDS.map((k) => {
+    const p = WALKERS[k].params(body), run = (q: WalkerParams) => evaluateWalker(q, defaultRun, new RandomState(1));
+    return [k, { intact: run(p), cut: run({ ...p, sensorCut: true }) }];
+  })) as Record<WalkerId, { intact: number; cut: number }>, [body]);
+  const set = (k: keyof BodyChange) => (v: number) => setChange({ ...change, [k]: v });
+  const slider = (label: string, k: keyof BodyChange, min: number, max: number, step: number, fmt: (v: number) => string) => (
+    <label className="xp-slider-row"><span>{label}</span><input type="range" min={min} max={max} step={step} value={change[k]} onChange={(e) => set(k)(Number(e.target.value))} /><b className="num">{fmt(change[k])}</b></label>
   );
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
   return (
     <Figure wide caption={<>
-      {slider('muscle strength', force, setForce, 0.5, 1.5, 0.05, (v) => `${Math.round(v * 100)}%`)}
-      {slider('swing strength', torque, setTorque, 0.4, 2, 0.05, (v) => `${Math.round(v * 100)}%`)}
-      {slider('leg swing range', range, setRange, 0.35, 0.7, 0.01, (v) => `±${Math.round((v * 180) / Math.PI)}°`)}
-      <button className="btn small" onClick={() => { setForce(1); setTorque(1); setRange(defaultBody.forwardAngleLimit); }}>Normal body</button>
+      {slider('muscle strength', 'force', 0.3, 2, 0.05, pct)}
+      {slider('swing strength', 'torque', 0.2, 2, 0.05, pct)}
+      {slider('leg swing range', 'range', 0.35, 0.7, 0.01, (v) => `±${Math.round((v * 180) / Math.PI)}°`)}
+      {slider('leg length', 'legs', 0.5, 3, 0.05, pct)}
+      <span>
+        <button className="btn small" onClick={() => setChange(NORMAL_BODY)}>Normal body</button>{' '}
+        <button className="btn small" onClick={() => setChange({ ...NORMAL_BODY, force: 0.5, legs: 2 })}>Long legs, weak muscles</button>
+      </span>
     </>}>
-      <div className="xp-fig-grid three">
-        <div ref={boxA}><h3 className="xp-panel-title">CPG (no sensor)</h3><LegScene walker={wa} body={body} height={140} />
-          <p className="xp-readout">speed <b>{speeds.a.toFixed(2)}</b> ({Math.round((100 * speeds.a) / speeds.a0)}% of its speed with the normal body)</p></div>
-        <div ref={boxB}><h3 className="xp-panel-title">Reflexive (1 neuron + sensor)</h3><LegScene walker={wb} body={body} height={140} />
-          <p className="xp-readout">speed <b>{speeds.b.toFixed(2)}</b> ({Math.round((100 * speeds.b) / speeds.b0)}% of its speed with the normal body)</p></div>
-        <div ref={boxC}><h3 className="xp-panel-title">Mixed (5 neurons + sensor)</h3><LegScene walker={wc} body={body} height={140} />
-          <p className="xp-readout">speed <b>{speeds.c.toFixed(2)}</b> ({Math.round((100 * speeds.c) / speeds.c0)}% of its speed with the normal body); <b>{speeds.cCut.toFixed(2)}</b> with its sensor cut</p></div>
+      <div ref={box}>
+        <h3 className="xp-panel-title">The walker</h3>
+        <LegScene walker={walker} body={body} height={150} label={WALKERS[id].short} />
+        <WalkerControls walker={walker} />
+        <div className="xp-panel-caption">
+          <WalkerRoster id={id} setId={setId} caption="Every walker in this body (speed over a standard run). Pick one to watch:" columns={[
+            { label: 'speed', value: (k) => table[k].intact.toFixed(2) },
+            { label: 'of normal', value: (k) => <b>{pct(table[k].intact / normal[k].intact)}</b> },
+            { label: 'sensor cut', value: (k) => (WALKERS[k].sensor ? table[k].cut.toFixed(2) : '–') },
+          ]} />
+        </div>
       </div>
     </Figure>
   );

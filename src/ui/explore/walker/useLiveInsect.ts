@@ -16,28 +16,33 @@ export interface InsectOptions {
   /** Size relative to normal (all lengths scaled). */
   size?: number;
   sensorCut?: boolean;
-  /** Cut the connections between the legs' circuits. */
+  /** Cut the connections between the legs' circuits (both kinds). */
   uncoupled?: boolean;
+  /** Cut only the connections across the body / only those along each side. */
+  cutCross?: boolean;
+  cutInter?: boolean;
+  /** Muscle strength relative to normal. */
+  strength?: number;
   seed?: number;
   /** Time units of gait history kept. */
   window?: number;
 }
 
 export function useLiveInsect(controller: InsectController, opts: InsectOptions = {}) {
-  const { speed = 20, hills = 0, size = 1, sensorCut = false, uncoupled = false, seed = 1, window: win = 60 } = opts;
+  const { speed = 20, hills = 0, size = 1, sensorCut = false, uncoupled = false, cutCross = false, cutInter = false, strength = 1, seed = 1, window: win = 60 } = opts;
   const fallback = useRef<HTMLElement>(null);
   const visible = useVisible(opts.box ?? fallback);
   const [playing, setPlaying] = useState(true);
   const [, setFrame] = useState(0);
   const make = useCallback(() => {
-    const c = uncoupled ? { ...controller, cross: controller.cross.map(() => 0), inter: controller.inter.map(() => 0) } : controller;
-    const a = new Insect(c, grownBody(size));
+    const c = { ...controller, cross: uncoupled || cutCross ? controller.cross.map(() => 0) : controller.cross, inter: uncoupled || cutInter ? controller.inter.map(() => 0) : controller.inter };
+    const a = new Insect(c, grownBody(size, strength));
     if (sensorCut) a.sensorScale = 0;
     a.reset(new RandomState(seed));
     return { a, t: 0, gait: { t: [] as number[], feet: Array.from({ length: NUM_LEGS }, () => [] as number[]), stable: [] as number[] }, size };
   // Size changes are applied to the running insect (it grows); everything else starts over
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controller, sensorCut, uncoupled, seed]);
+  }, [controller, sensorCut, uncoupled, cutCross, cutInter, strength, seed]);
   const [sim] = useState(() => ({ cur: make() }));
   const restart = useCallback(() => { sim.cur = make(); setFrame((f) => f + 1); }, [sim, make]);
   useEffect(() => { restart(); }, [restart]);

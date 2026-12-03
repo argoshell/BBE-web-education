@@ -26,10 +26,19 @@ export const legIndex = (side: number, seg: number) => side * 3 + seg;
 export const sideOf = (l: number) => (l < 3 ? 0 : 1);
 export const segOf = (l: number) => l % 3;
 
+/**
+ * How a leg's neurons drive it, as in LeggedAgent.cpp: 'step' (Step and the sensor variant: neuron 1 foot, 2 push,
+ * 3 swing, any further neurons interneurons), 'two' (Step2: neuron 1 foot and push, 2 swing) or 'one' (Step1: one
+ * neuron does everything; above 0.5 the foot is down and it pushes, below it swings).
+ */
+export type LegMapping = 'step' | 'two' | 'one';
+
 export interface InsectController {
-  /** The leg circuit, shared by all six legs. */
+  /** The leg circuit, shared by all six legs (any size; Beer's insect used 5 neurons). */
   leg: CTRNNParams;
-  /** Leg-angle sensor weights, one per leg neuron. */
+  /** Defaults to 'step'. */
+  mapping?: LegMapping;
+  /** Leg-angle sensor weights, one per leg neuron (input = weight * angle / forward limit; the 1-neuron leg uses 5). */
   sensorWeights: number[];
   /** Neuron k of a leg <-> neuron k of the opposite leg in the same segment. */
   cross: number[];
@@ -47,19 +56,19 @@ export interface InsectBody {
 
 export const defaultInsectBody: InsectBody = { leg: defaultBody, segmentX: [18, 0, -18], halfWidth: 5 };
 
-/** Every length scaled by `g` (an insect that has grown); forces and angle limits unchanged. */
-export function grownBody(g: number, base = defaultInsectBody): InsectBody {
+/** Every length scaled by `g` (an insect that has grown); muscle strength scaled by `strength` (default 1). */
+export function grownBody(g: number, strength = 1, base = defaultInsectBody): InsectBody {
   const l = base.leg;
   return {
-    leg: { ...l, legLength: l.legLength * g, jointHeight: l.jointHeight * g, instabilityDistance: l.instabilityDistance * g },
+    leg: { ...l, legLength: l.legLength * g, jointHeight: l.jointHeight * g, instabilityDistance: l.instabilityDistance * g, maxLegForce: l.maxLegForce * strength, maxTorque: l.maxTorque * strength },
     segmentX: base.segmentX.map((x) => x * g) as [number, number, number],
     halfWidth: base.halfWidth * g,
   };
 }
 
-/** The 30-neuron circuit: six copies of the leg circuit plus the coupling. Neuron k of leg l is l * 5 + k. */
+/** The whole circuit: six copies of the leg circuit plus the coupling. Neuron k of leg l is l * m + k (m = leg size). */
 export function insectCircuit(c: InsectController): CTRNNParams {
-  const n = NUM_LEGS * LEG_NEURONS, m = LEG_NEURONS;
+  const m = c.leg.size, n = NUM_LEGS * m;
   const taus: number[] = [], biases: number[] = [], gains: number[] = [];
   const weights = new Array(n * n).fill(0);
   for (let l = 0; l < NUM_LEGS; l++) {
@@ -95,6 +104,9 @@ export class Insect {
   nervousSystem: CTRNN;
   body: InsectBody;
   sensorWeights: number[];
+  mapping: LegMapping;
+  /** Neurons per leg. */
+  legSize: number;
   /** 0 cuts all six leg-angle sensors. */
   sensorScale = 1;
   /** Slope of the ground in radians (uphill positive): a constant force of maxLegForce * sin(slope) * slopeGain. */
@@ -107,6 +119,8 @@ export class Insect {
   constructor(c: InsectController, body: InsectBody = defaultInsectBody) {
     this.nervousSystem = CTRNN.fromParams(insectCircuit(c));
     this.sensorWeights = c.sensorWeights;
+    this.mapping = c.mapping ?? 'step';
+    this.legSize = c.leg.size;
     this.body = body;
   }
 
@@ -146,7 +160,7 @@ export class Insect {
 
   /** Grow (or shrink) in place: every length scaled to `g` times normal; each leg keeps its angle. */
   resize(g: number): void {
-    const body = grownBody(g);
+    const body = grownBody(g, this.body.leg.maxLegForce / defaultInsectBody.leg.maxLegForce);
     this.body = body;
     for (let l = 0; l < NUM_LEGS; l++) {
       const leg = this.legs[l], s = this.side(l);
@@ -176,7 +190,7 @@ export class Insect {
    * hand-designed comparison gaits).
    */
   step(dt: number, motor?: (insect: Insect) => void): void {
-    const ns = this.nervousSystem, b = this.body.leg, m = LEG_NEURONS;
+    const ns = this.nervousSystem, b = this.body.leg, m = this.legSize;
     if (motor) motor(this);
     else {
       for (let l = 0; l < NUM_LEGS; l++) {
@@ -185,10 +199,17 @@ export class Insect {
       }
       ns.eulerStep(dt);
       for (let l = 0; l < NUM_LEGS; l++) {
-        const leg = this.legs[l], o = l * m;
-        if (ns.outputs[o] > 0.5) { leg.footState = 1; leg.omega = 0; } else leg.footState = 0;
-        leg.forwardForce = ns.outputs[o + 1] * b.maxLegForce;
-        leg.backwardForce = ns.outputs[o + 2] * b.maxLegForce;
+        const leg = this.legs[l], o = l * m, out = ns.outputs;
+        if (this.mapping === 'one') {
+          // Step1: the other force keeps its last value, as in the C++
+          const v = out[o];
+          if (v > 0.5) { leg.footState = 1; leg.omega = 0; leg.forwardForce = 2 * (v - 0.5) * b.maxLegForce; }
+          else { leg.footState = 0; leg.backwardForce = 2 * (0.5 - v) * b.maxLegForce; }
+          continue;
+        }
+        if (out[o] > 0.5) { leg.footState = 1; leg.omega = 0; } else leg.footState = 0;
+        if (this.mapping === 'two') { leg.forwardForce = out[o] * b.maxLegForce; leg.backwardForce = out[o + 1] * b.maxLegForce; }
+        else { leg.forwardForce = out[o + 1] * b.maxLegForce; leg.backwardForce = out[o + 2] * b.maxLegForce; }
       }
     }
     this.stable = this.supported();

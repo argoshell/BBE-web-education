@@ -183,16 +183,15 @@
 .xp-wcirc [role=button]:focus { outline: none; }
 .xp-wcirc [role=button]:focus-visible circle:nth-child(2) { stroke-width: 4; stroke-dasharray: 3 2; }
 
-/* A lab page embedded in an explorable: wider than the reading column on large screens, and laid out by its own
-   width (container queries) rather than the window's */
-.xp-lab { container-type: inline-size; margin: 8px 0 20px; font-size: 14px; line-height: 1.45; }
-@media (min-width: 1240px) { .xp-lab { margin-left: -90px; width: calc(100% + 90px + (100vw - 998px) / 2 - 32px); } }
-.xp-lab .page.embedded { padding: 0; }
-.xp-lab .sidebar { top: 64px; }
-@container (max-width: 900px) {
-  .xp-lab .page { grid-template-columns: minmax(0, 1fr); }
-  .xp-lab .sidebar { position: static; max-height: none; order: 2; }
-}
-@container (max-width: 1200px) { .xp-lab .row-2 { grid-template-columns: minmax(0, 1fr); } }
 .xp-fig-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .xp-fig-grid.three { grid-template-columns: minmax(0, 1fr); } }
+
+/* The walking explorable's walker table (a figure control: picking a row selects the walker) */
+.xp-roster { overflow-x: auto; margin: 0 0 6px; }
+.xp-roster table { border-collapse: collapse; font-size: 13px; width: 100%; min-width: 420px; }
+.xp-roster caption { text-align: left; font-size: 13px; color: var(--text-secondary); padding-bottom: 4px; }
+.xp-roster th, .xp-roster td { padding: 4px 8px; text-align: left; border-top: 1px solid var(--border); white-space: nowrap; }
+.xp-roster thead th { border-top: 0; font-weight: 600; color: var(--text-secondary); font-size: 12px; }
+.xp-roster tbody tr { cursor: pointer; }
+.xp-roster tbody tr.on { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.xp-roster td:first-child { padding-left: 2px; }
