@@ -62,3 +62,45 @@ a time, interactively, before the reader meets the all-in-one lab page. The over
   measurement (no task over 50 ms on load or while scrubbing, also at 4× CPU throttle).
 - Verify every claim the prose makes about the dynamics (counts of equilibria, which settings oscillate) with a
   script or test before publishing.
+
+## Lessons from review (CTRNN parts 1 and 2, 2026-12-02)
+
+What the user's review of the first two explorables taught; apply these to every new page.
+
+**Framing and content**
+- Frame questions around behavior and biology, not the author's background: "a circuit with no clock" came from
+  engineering habit; the better opening was a central pattern generator (a steady drive in, a rhythm out) set against
+  a stateless feedforward network.
+- Draw the contrasts that make the model's choices meaningful: feedforward vs. recurrent, discrete-time vs.
+  continuous-time (a discrete RNN is a CTRNN stepped with dt = tau), stateless vs. stateful.
+- Keep a helpful analogy even when it is only approximately true, and add a footnote stating exactly when it holds
+  (the leaky bucket is exact only for slow drainage through a narrow tube; a plain hole follows Torricelli's law).
+- End with the big-picture result and where it leads (universal approximation; a "part 2").
+- Explain how results are known: simulation vs. continuation vs. analysis, and check analysis against simulation on
+  the page. Analysis can catch simulation errors (slow rhythms missed near a fold on a loop).
+- Ground every claim about a paper in its text. Read the PDFs (`pdftotext` into gitignored `reference/papers/`),
+  quote briefly, cite figures, and say when a number is approximate or an asymptotic limit.
+- Verify every dynamical claim numerically before writing it (counts of equilibria, which weights oscillate,
+  thresholds), and keep the checks as tests.
+
+**Interaction**
+- Controls go in the caption closest to the plot they change (see layout rules); never in a separated paragraph.
+- On phones, inline scrubbable numbers must open a real slider on tap; drag only with a mouse. Popovers follow
+  their number and flip above it when there is no room below.
+- Prefer smooth, direct manipulation over jumps: click in a plot to place the system there; drag to sweep a
+  parameter that glides at a limited rate; leave a fading trail; use smooth (sin^2) pulses rather than steps.
+- Every checkbox must visibly change its plot (the first "show basins" drew watersheds hidden under nullclines; the
+  fix was shading each basin).
+
+**Visual conventions**
+- Neuron identity owns the categorical colors 1 and 2. Connections take the color of the sending neuron; the sign
+  is shown by a plus/minus badge on the connection and its end shape: filled circle for excitatory, bar for
+  inhibitory. External inputs are gray arrows.
+- Give every panel of a multi-panel figure a visible title, and refer to panels by name, never by position.
+- Labels on canvases must pick the side where they fit (and shorten on narrow screens); equations wrap on phones.
+- Translucent cell grids need integer, non-overlapping edges, or they show seams.
+
+**Process**
+- Check every section on desktop and an emulated phone with interactions, not just a static load, and measure
+  long tasks at 1x and 4x CPU throttle.
+- Push to `main` when a change is verified; the site deploys from it. The user reviews on a phone.

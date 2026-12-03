@@ -41,7 +41,8 @@ analysis and in-browser evolution. Plan and status: `docs/PLAN.md`.
 
 ## Adding an explorable
 
-Explorable explanations (`src/ui/explore/`, design notes and references in `docs/explorables.md`) build one
+Explorable explanations (`src/ui/explore/`; design notes, references and the lessons from review in
+`docs/explorables.md`, read before starting a new one) build one
 model system up an idea at a time. Add an entry to `src/ui/explore/catalog.ts`, a page under
 `src/ui/explore/<id>/` built from `Article`/`Section` and the widgets in `src/ui/explore/widgets.tsx`
 (`Scrub`, `Predict`, `Goal`, `Act`, `Aside`, `WhenNear`), live figures from `useLiveCircuit`, and a route in
