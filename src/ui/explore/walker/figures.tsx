@@ -200,7 +200,8 @@ export function KindsFigure({ id, setId, cut, setCut }: { id: WalkerId; setId: (
   const w = WALKERS[id];
   const params = useMemo(() => ({ ...w.params(), sensorCut: cut }), [w, cut]);
   const walker = useLiveWalker(params, { box, speed: 25 });
-  const series = useFootSeries(Math.min(3, params.circuit.size));
+  // Sized from the history actually held: it catches up with a newly chosen walker one render later
+  const series = useFootSeries(Math.min(3, walker.hist.o.length));
   const speeds = useMemo(() => ({ intact: speedOf({ ...w.params(), sensorCut: false }), cut: speedOf({ ...w.params(), sensorCut: true }) }), [w]);
   return (
     <Figure wide caption={<>

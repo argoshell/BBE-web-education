@@ -39,6 +39,8 @@ export function LiveTrace<H extends { t: number[] } = LiveHistory>({ live, serie
     ctx.beginPath(); ctx.rect(L, T, w - L - R, h - T - B); ctx.clip();
     for (const s of series) {
       const d = s.get(hist);
+      // A series can be briefly missing while a live view switches to a circuit of a different size
+      if (!d) continue;
       ctx.beginPath();
       let started = false;
       for (let k = 0; k < hist.t.length; k++) {
