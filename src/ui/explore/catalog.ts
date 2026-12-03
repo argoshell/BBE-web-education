@@ -21,7 +21,7 @@ export const explorables: ExplorableEntry[] = [
   },
   { id: 'walker', title: 'Learning to walk', ready: true, lab: 'walker', builds: 'CTRNN', question: 'A leg, a foot that can grip, and a few neurons. How does an evolved circuit turn rhythm into forward motion, with and without sensory feedback?' },
   { id: 'chemotaxis', title: 'Following a scent', ready: true, lab: 'chemotaxis', builds: 'CTRNN', question: 'A worm with one chemical sensor steers up a gradient by weaving. How do two neurons turn a single number into a heading?' },
-  { id: 'visual', title: 'Catch or avoid', ready: false, lab: 'visual', builds: 'CTRNN', question: 'An agent with seven eye rays must catch circles and avoid lines. Watch a decision form while it scans the falling object.' },
+  { id: 'visual', title: 'Catch or avoid', ready: true, lab: 'visual', builds: 'CTRNN', question: 'An agent with seven eye rays must catch circles and avoid lines. Watch a decision form while it scans the falling object.' },
   { id: 'guided', title: 'Size and affordances', ready: false, lab: 'guided', builds: 'Catch or avoid', question: 'Is the object bigger than me? Will I fit through the gap? Perceiving what the world affords through active movement.' },
   { id: 'relcat', title: 'Comparing two things', ready: false, lab: 'relcat', builds: 'Catch or avoid', question: 'Catch the second object only if it is smaller than the first. Where does a circuit keep the first size while it waits?' },
   { id: 'minimal', title: 'Minimal cognition', ready: false, lab: 'orientation', builds: 'Catch or avoid', question: 'Orientation, short-term memory and selective attention in the same simple body: what changes in the circuit as the task gets harder?' },

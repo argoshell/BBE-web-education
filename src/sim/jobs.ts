@@ -19,6 +19,8 @@ import { PlaneSlice, type PlaneSpec } from './analysis/phasePlane';
 import { lineDiagram, mapCurves, mapRows, sampleCircuits, type BiasPlaneSpec } from './analysis/biasMap';
 import { evolveWalkerDemo } from './agents/legged/evolveDemo';
 import { lesionScores, phaseCurves } from './agents/chemotaxis/explore';
+import { catchCurve, inertiaPerformance, switchGrid, trialPath, velocityField } from './agents/visual/explore';
+import type { ObjectShape } from './agents/visual/body';
 import type { WormParams } from './agents/chemotaxis/body';
 import { orientEvalTrials, orientPerformance, randomOrientTrials, runOrientTrials, type OrientState } from './agents/minimal/orientation';
 import { memoryEvalTrials, memoryPerformance, randomMemoryTrials, runMemoryTrials, type MemoryState } from './agents/minimal/memory';
@@ -119,6 +121,21 @@ export const jobs = {
   // ---- chemotaxis explorable
   'chemo.lesions': (w: WormParams) => lesionScores(w),
   'chemo.phase': (a: { worm: WormParams; step: number }) => phaseCurves(a.worm, a.step),
+
+  // ---- catch-or-avoid explorable
+  'visual.field': (a: { circuit: CTRNNParams; shape: ObjectShape }) => ({
+    field: velocityField(a.circuit, a.shape),
+    paths: [-40, -25, -12, 12, 25, 40].map((off) => trialPath(a.circuit, a.shape, off)),
+  }),
+  'visual.switch': (a: { circuit: CTRNNParams; start: ObjectShape }) => {
+    const offsets = Array.from({ length: 21 }, (_, k) => -40 + 4 * k), times = Array.from({ length: 45 }, (_, k) => k * 2);
+    return { offsets, times, caught: switchGrid(a.circuit, a.start, offsets, times) };
+  },
+  'visual.catchCurve': (a: { circuit: CTRNNParams }) => {
+    const sizes = Array.from({ length: 21 }, (_, k) => 10 + 2 * k);
+    return { sizes, circle: catchCurve(a.circuit, 'circle', sizes), line: catchCurve(a.circuit, 'line', sizes) };
+  },
+  'visual.inertia': (a: { circuit: CTRNNParams }) => [0.25, 0.5, 0.75, 1, 1.5, 2].map((k) => ({ scale: k, perf: inertiaPerformance(a.circuit, k) })),
 
   // ---- information panels (the ensemble or recording is the hook's context, sent to the worker once)
   'info.over': (a: { stim: number; opts: InfoOptions }, e: Ensemble) => infoOverTime(e, a.stim, a.opts),

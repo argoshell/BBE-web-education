@@ -15,6 +15,7 @@ const ExploreHome = lazy(() => import('./ui/explore/ExploreHome').then((m) => ({
 const MapsExplorable = lazy(() => import('./ui/explore/ctrnn2/MapsExplorable').then((m) => ({ default: m.MapsExplorable })));
 const WalkerExplorable = lazy(() => import('./ui/explore/walker/WalkerExplorable').then((m) => ({ default: m.WalkerExplorable })));
 const ScentExplorable = lazy(() => import('./ui/explore/scent/ScentExplorable').then((m) => ({ default: m.ScentExplorable })));
+const CatchExplorable = lazy(() => import('./ui/explore/catch/CatchExplorable').then((m) => ({ default: m.CatchExplorable })));
 const CtrnnExplorable = lazy(() => import('./ui/explore/ctrnn/CtrnnExplorable').then((m) => ({ default: m.CtrnnExplorable })));
 import { AboutPage } from './ui/AboutPage';
 import { parseHash } from './ui/urlState';
@@ -65,7 +66,7 @@ export default function App() {
         <span className="muted small app-tagline">Web port of Randall Beer's EvolutionaryAgents</span>
       </header>
       <Suspense fallback={<p className="muted" style={{ padding: 16 }}>Loading…</p>}>
-        {page === 'explore' ? <ExploreHome /> : page === 'explore/ctrnn' ? <CtrnnExplorable key="xp-ctrnn" /> : page === 'explore/ctrnn-maps' ? <MapsExplorable key="xp-ctrnn-maps" /> : page === 'explore/walker' ? <WalkerExplorable key="xp-walker" /> : page === 'explore/chemotaxis' ? <ScentExplorable key="xp-scent" /> : explore ? <ExploreHome /> : page === 'about' ? <AboutPage /> : page === 'visual' ? <VisualPage key="visual" /> : page === 'guided' ? <GuidedPage key="guided" /> : page === 'relcat' ? <RelcatPage key="relcat" /> : page === 'orientation' ? <OrientationPage key="orientation" /> : page === 'memory' ? <MemoryPage key="memory" /> : page === 'attention' ? <AttentionPage key="attention" /> : page === 'learning' ? <LearningPage key="learning" /> : page === 'chemotaxis' ? <ChemotaxisPage key="chemotaxis" /> : page === 'oscillator' ? <OscillatorPage key="oscillator" /> : <WalkerPage key="walker" />}
+        {page === 'explore' ? <ExploreHome /> : page === 'explore/ctrnn' ? <CtrnnExplorable key="xp-ctrnn" /> : page === 'explore/ctrnn-maps' ? <MapsExplorable key="xp-ctrnn-maps" /> : page === 'explore/walker' ? <WalkerExplorable key="xp-walker" /> : page === 'explore/chemotaxis' ? <ScentExplorable key="xp-scent" /> : page === 'explore/visual' ? <CatchExplorable key="xp-catch" /> : explore ? <ExploreHome /> : page === 'about' ? <AboutPage /> : page === 'visual' ? <VisualPage key="visual" /> : page === 'guided' ? <GuidedPage key="guided" /> : page === 'relcat' ? <RelcatPage key="relcat" /> : page === 'orientation' ? <OrientationPage key="orientation" /> : page === 'memory' ? <MemoryPage key="memory" /> : page === 'attention' ? <AttentionPage key="attention" /> : page === 'learning' ? <LearningPage key="learning" /> : page === 'chemotaxis' ? <ChemotaxisPage key="chemotaxis" /> : page === 'oscillator' ? <OscillatorPage key="oscillator" /> : <WalkerPage key="walker" />}
       </Suspense>
     </>
   );

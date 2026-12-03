@@ -133,3 +133,20 @@ describe('klinotaxis worm (explorable claims)', () => {
     expect(Math.max(...c.up)).toBeGreaterThan(0.5);
   }, 120000);
 });
+
+describe('catch-or-avoid agent (explorable claims)', () => {
+  it('needs slow interneurons, has a size boundary for circles, and commits partway down', async () => {
+    const v = await import('../src/sim/agents/visual/explore');
+    const c = v.categorizer;
+    // "Neuronal inertia": faster interneurons ruin discrimination (Beer 2003)
+    expect(v.inertiaPerformance(c, 0.5)).toBeLessThan(v.inertiaPerformance(c, 1) - 0.2);
+    // Circles below about 25 wide are avoided, above about 32 caught
+    const cc = v.catchCurve(c, 'circle', [20, 25, 32, 40]);
+    expect(cc[0]).toBeLessThan(0.1); expect(cc[1]).toBeLessThan(0.1); expect(cc[2]).toBeGreaterThan(0.85); expect(cc[3]).toBeGreaterThan(0.85);
+    // A circle switched to a line early is avoided; switched late it is still caught
+    expect(Math.abs(v.switchTrial(c, 'circle', 20, 5))).toBeGreaterThan(v.CATCH_DISTANCE);
+    expect(Math.abs(v.switchTrial(c, 'circle', 20, 80))).toBeLessThan(v.CATCH_DISTANCE);
+    // The frozen-object field: an object straight overhead and close by gives no horizontal motion
+    expect(Math.abs(v.steadyVelocity(c, 'circle', 0, 60).vx)).toBeLessThan(0.05);
+  }, 120000);
+});
