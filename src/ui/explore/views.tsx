@@ -7,17 +7,17 @@ import { drawYTicks, linear, niceTicks } from '../plot';
 import { useTheme, withAlpha } from '../theme';
 import type { Live, LiveHistory } from './useLive';
 
-export interface TraceSeries {
+export interface TraceSeries<H = LiveHistory> {
   label: string;
   color: string;
-  get: (h: LiveHistory) => number[];
+  get: (h: H) => number[];
   dashed?: boolean;
   /** Draw as a filled step (for inputs). */
   fill?: boolean;
 }
 
 /** The last `window` time units of a live circuit; "now" is at the right edge. */
-export function LiveTrace({ live, series, range, height = 160, yLabel }: { live: Live; series: TraceSeries[]; range: [number, number]; height?: number; yLabel?: string }) {
+export function LiveTrace<H extends { t: number[] } = LiveHistory>({ live, series, range, height = 160, yLabel }: { live: { hist: H; time: number; window: number }; series: TraceSeries<H>[]; range: [number, number]; height?: number; yLabel?: string }) {
   const theme = useTheme();
   const { hist, time, window: win } = live;
   const { boxRef, canvasRef } = useCanvas(height, (ctx, w, h) => {

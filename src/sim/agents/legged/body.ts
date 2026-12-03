@@ -64,6 +64,8 @@ export class LeggedAgent {
   body: LegBodyParams;
   /** Sensor weights for the 'sensor' controller, one per neuron. */
   sensorWeights: Float64Array;
+  /** Set to 0 to cut the leg-angle sensor (a lesion; the 'one' and 'sensor' controllers then get no angle input). */
+  sensorScale = 1;
 
   constructor(ns: CTRNN = new CTRNN(0), body: LegBodyParams = defaultBody) {
     this.nervousSystem = ns;
@@ -113,7 +115,7 @@ export class LeggedAgent {
   /** Step plus leg-angle sensory feedback to every neuron. */
   stepSensor(dt: number): void {
     const ns = this.nervousSystem;
-    const a = this.leg.angle / this.body.forwardAngleLimit;
+    const a = this.sensorScale === 1 ? this.leg.angle / this.body.forwardAngleLimit : (this.sensorScale * this.leg.angle) / this.body.forwardAngleLimit;
     for (let i = 0; i < ns.size; i++) ns.externalInputs[i] = this.sensorWeights[i] * a;
     this.stepCpg(dt);
   }
@@ -132,7 +134,7 @@ export class LeggedAgent {
   /** LeggedAgent::Step1 — 1 neuron with leg-angle input. */
   step1(dt: number): void {
     const ns = this.nervousSystem, leg = this.leg, b = this.body;
-    ns.externalInputs[0] = (leg.angle * 5.0) / b.forwardAngleLimit;
+    ns.externalInputs[0] = this.sensorScale === 1 ? (leg.angle * 5.0) / b.forwardAngleLimit : (this.sensorScale * leg.angle * 5.0) / b.forwardAngleLimit;
     ns.eulerStep(dt);
     const o = ns.outputs[0];
     if (o > 0.5) {
@@ -143,6 +145,19 @@ export class LeggedAgent {
       leg.footState = 0;
       leg.backwardForce = 2 * (0.5 - o) * b.maxLegForce;
     }
+    this.move(dt, this.supportForce(), leg.backwardForce - leg.forwardForce);
+  }
+
+  /**
+   * Manual control (for the explorable, not in the original code): the reader sets the foot and pushes the leg.
+   * legBack / legForward in [0, 1] move the leg backward / forward relative to the body: with the foot down,
+   * moving the leg backward pushes the body forward.
+   */
+  stepManual(footDown: boolean, legBack: number, legForward: number, dt: number): void {
+    const leg = this.leg, b = this.body;
+    if (footDown) { leg.footState = 1; leg.omega = 0; } else leg.footState = 0;
+    leg.forwardForce = legBack * b.maxLegForce;
+    leg.backwardForce = legForward * b.maxLegForce;
     this.move(dt, this.supportForce(), leg.backwardForce - leg.forwardForce);
   }
 

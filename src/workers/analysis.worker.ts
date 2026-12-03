@@ -8,14 +8,15 @@ export interface JobResponse { id: number; result?: unknown; error?: string; ms:
 
 let context: unknown;
 
-self.onmessage = (ev: MessageEvent<JobRequest>) => {
+self.onmessage = async (ev: MessageEvent<JobRequest>) => {
   const { id, job, args } = ev.data;
   if (ev.data.hasContext) context = ev.data.context;
   const t0 = performance.now();
   try {
     const fn = jobs[job] as (a: unknown, c: unknown) => unknown;
     if (!fn) throw new Error(`Unknown job ${job}`);
-    const result = fn(args, context);
+    // Jobs may be asynchronous (e.g. an evolutionary search)
+    const result = await fn(args, context);
     (self as unknown as Worker).postMessage({ id, result, ms: performance.now() - t0 } satisfies JobResponse);
   } catch (e) {
     (self as unknown as Worker).postMessage({ id, error: String(e), ms: performance.now() - t0 } satisfies JobResponse);

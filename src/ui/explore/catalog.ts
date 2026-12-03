@@ -19,7 +19,7 @@ export const explorables: ExplorableEntry[] = [
     id: 'ctrnn-maps', title: 'The map of all two-neuron circuits', ready: true, lab: 'oscillator', builds: 'What can a few neurons do?',
     question: "CTRNN part 2. Step back from single circuits to all of them: how do equilibria and rhythms appear and vanish as parameters change, and what does Beer's map of every two-neuron circuit look like?",
   },
-  { id: 'walker', title: 'Learning to walk', ready: false, lab: 'walker', builds: 'CTRNN', question: 'A leg, a foot that can grip, and a few neurons. How does an evolved circuit turn rhythm into forward motion, with and without sensory feedback?' },
+  { id: 'walker', title: 'Learning to walk', ready: true, lab: 'walker', builds: 'CTRNN', question: 'A leg, a foot that can grip, and a few neurons. How does an evolved circuit turn rhythm into forward motion, with and without sensory feedback?' },
   { id: 'chemotaxis', title: 'Following a scent', ready: false, lab: 'chemotaxis', builds: 'CTRNN', question: 'A worm with one chemical sensor steers up a gradient by weaving. How do two neurons turn a single number into a heading?' },
   { id: 'visual', title: 'Catch or avoid', ready: false, lab: 'visual', builds: 'CTRNN', question: 'An agent with seven eye rays must catch circles and avoid lines. Watch a decision form while it scans the falling object.' },
   { id: 'guided', title: 'Size and affordances', ready: false, lab: 'guided', builds: 'Catch or avoid', question: 'Is the object bigger than me? Will I fit through the gap? Perceiving what the world affords through active movement.' },

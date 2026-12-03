@@ -166,3 +166,10 @@
 .xp-table tbody th { font-size: 13px; color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
 /* Long equations wrap on phones instead of running off the screen */
 @media (max-width: 640px) { .xp-eq { font-size: 17px; white-space: normal; overflow-wrap: anywhere; } }
+
+/* Walker explorable */
+.xp-manual { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.xp-big { font-size: 16px; padding: 10px 16px; min-width: 120px; }
+.xp-slider-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 56px; gap: 8px; align-items: center; margin: 4px 0; }
+.xp-slider-row input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
+.xp-slider-row span { color: var(--text-secondary); }

@@ -17,6 +17,7 @@ import { effectiveCircuit, mapCell, refinedFitness, setParam as setOscParam, typ
 import { bifurcationCurves } from './analysis/bifurcation2';
 import { PlaneSlice, type PlaneSpec } from './analysis/phasePlane';
 import { lineDiagram, mapCurves, mapRows, sampleCircuits, type BiasPlaneSpec } from './analysis/biasMap';
+import { evolveWalkerDemo } from './agents/legged/evolveDemo';
 import { orientEvalTrials, orientPerformance, randomOrientTrials, runOrientTrials, type OrientState } from './agents/minimal/orientation';
 import { memoryEvalTrials, memoryPerformance, randomMemoryTrials, runMemoryTrials, type MemoryState } from './agents/minimal/memory';
 import { attentionPerformance, randomAttentionTrials, runAttentionTrials, type AttentionState } from './agents/minimal/attention';
@@ -110,6 +111,9 @@ export const jobs = {
   'map.line': (a: { weights: number[]; taus: number[]; from: [number, number]; to: [number, number] }) => lineDiagram(a, a.from, a.to),
   'map.sample': (a: { n: number; mode: 'uniform' | 'centered'; range: number; seed: number }) => sampleCircuits(a.n, a.mode, a.range, a.seed),
 
+  // ---- walker explorable: a short evolutionary run, with snapshots of the best walker
+  'walker.evolve': (a: { seed: number; gens: number; pop: number; size: number }) => evolveWalkerDemo(a),
+
   // ---- information panels (the ensemble or recording is the hook's context, sent to the worker once)
   'info.over': (a: { stim: number; opts: InfoOptions }, e: Ensemble) => infoOverTime(e, a.stim, a.opts),
   'info.detail': (a: { stim: number; a: number; b: number; opts: InfoOptions }, e: Ensemble) => detailOverTime(e, a.stim, a.a, a.b, a.opts),
@@ -183,4 +187,4 @@ export type JobName = keyof typeof jobs;
 export type JobArgs<K extends JobName> = Parameters<(typeof jobs)[K]>[0];
 /** Large data a job reads besides its arguments (sent to the worker only when it changes). */
 export type JobContext<K extends JobName> = Parameters<(typeof jobs)[K]> extends [unknown, infer C] ? C : undefined;
-export type JobResult<K extends JobName> = ReturnType<(typeof jobs)[K]>;
+export type JobResult<K extends JobName> = Awaited<ReturnType<(typeof jobs)[K]>>;

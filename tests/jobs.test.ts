@@ -56,9 +56,16 @@ describe('background analysis jobs', () => {
     }
   }, 60000);
 
+  it('walker.evolve improves the best walker and returns cloneable snapshots', async () => {
+    const r = await jobs['walker.evolve']({ seed: 1, gens: 10, pop: 16, size: 3 });
+    expect(r.best[r.best.length - 1]).toBeGreaterThanOrEqual(r.best[0]);
+    expect(r.snapshots.length).toBeGreaterThan(2);
+    expect(() => structuredClone(r)).not.toThrow();
+  }, 60000);
+
   it('covers every job except the slow ensembles and on-request analyses', () => {
     const tested = new Set(cases.map((c) => c[0]));
-    const skipped = ['info.over', 'info.detail', 'info.lagged', 'dynamics.cycles', 'chemotaxis.refined', 'chemotaxis.pinFits', 'orientation.ensemble', 'memory.ensemble', 'attention.ensemble'];
+    const skipped = ['walker.evolve', 'info.over', 'info.detail', 'info.lagged', 'dynamics.cycles', 'chemotaxis.refined', 'chemotaxis.pinFits', 'orientation.ensemble', 'memory.ensemble', 'attention.ensemble'];
     for (const k of Object.keys(jobs)) expect(tested.has(k as JobName) || skipped.includes(k)).toBe(true);
   });
 });

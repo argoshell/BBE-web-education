@@ -12,6 +12,8 @@ export interface WalkerParams {
   /** Angle-sensor weights, one per neuron (used by the 'sensor' controller). */
   sensorWeights: number[];
   body: LegBodyParams;
+  /** Cut the leg-angle sensor (a lesion experiment; not part of the original code). */
+  sensorCut?: boolean;
 }
 
 export interface RunOptions {
@@ -83,6 +85,7 @@ export function encodeGenome(p: WalkerParams, spec: WalkerGenomeSpec): Float64Ar
 export function makeAgent(p: WalkerParams): LeggedAgent {
   const a = new LeggedAgent(CTRNN.fromParams(p.circuit), p.body);
   a.sensorWeights = Float64Array.from(p.sensorWeights);
+  if (p.sensorCut) a.sensorScale = 0;
   return a;
 }
 
