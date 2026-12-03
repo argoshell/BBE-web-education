@@ -34,9 +34,10 @@ function defaultAxes(s: WalkerState): [string, string] {
   return ['o1', 'o2'];
 }
 
-export function WalkerPage() {
+/** The lab page; `initial` + `embedded` put it inside another page (the walking explorable) without touching the URL. */
+export function WalkerPage({ initial, embedded = false }: { initial?: WalkerState; embedded?: boolean } = {}) {
   const theme = useTheme();
-  const ex = useExplorer(agent, { fromUrl, defaultAxes });
+  const ex = useExplorer(agent, { fromUrl, defaultAxes, initial, syncUrl: !embedded });
   const { state, rec, cur, window } = ex;
   const [showStates, setShowStates] = useState(false);
   const [showInputs, setShowInputs] = useState<boolean | null>(null);
@@ -81,7 +82,7 @@ export function WalkerPage() {
   }, [state.body, state.run]);
 
   return (
-    <div className="page">
+    <div className={embedded ? 'page embedded' : 'page'}>
       <aside className="card sidebar">
         <div className="card-head"><h2>Parameters</h2><div className="spacer" />
           <button className="btn small" onClick={() => ex.resetTo(agent.defaultParams())}>Reset</button>

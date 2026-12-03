@@ -139,8 +139,8 @@ export function WalkerControls({ state, onChange, onPreset }: Props) {
 }
 
 function roleOf(kind: ControllerKind, i: number): string {
-  if (kind === 'cpg' || kind === 'sensor') return [' · foot', ' · forward swing', ' · backward swing'][i] ?? ' · interneuron';
-  if (kind === 'two') return [' · foot + forward', ' · backward'][i] ?? '';
+  if (kind === 'cpg' || kind === 'sensor') return [' · foot', ' · backward swing (push)', ' · forward swing'][i] ?? ' · interneuron';
+  if (kind === 'two') return [' · foot + push', ' · forward swing'][i] ?? '';
   if (kind === 'one') return i === 0 ? ' · foot + forces (angle input)' : ' · unused';
   return '';
 }

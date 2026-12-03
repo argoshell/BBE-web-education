@@ -1,7 +1,7 @@
 // "Learning to walk": the one-legged walker (Beer & Gallagher 1992; Beer 1995; Chiel, Beer & Gallagher 1999),
 // and with it the founding ideas of Beer's computational neuroethology.
 
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { defaultBody } from '../../../sim/agents/legged/body';
 import { defaultRun } from '../../../sim/agents/legged/walker';
 import { hashFor } from '../../urlState';
@@ -9,6 +9,9 @@ import { Article, Section, type SectionInfo } from '../Article';
 import { Act, Aside, Goal, Predict, WhenNear } from '../widgets';
 import { BodyFigure, CoupledDiagram, EvolveFigure, HookFigure, KindsFigure, LoopFigure, ManualFigure } from './figures';
 import { WALKERS, type WalkerId } from './walkers';
+
+// The full lab page, embedded in the last section (loaded only when the reader gets there)
+const WalkerLab = lazy(() => import('../../agents/legged/WalkerPage').then((m) => ({ default: m.WalkerPage })));
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'A leg, a foot and five neurons' },
@@ -234,11 +237,18 @@ export function WalkerExplorable() {
 
       <Section id="sandbox" n={8} title="Your turn">
         <p>
-          The lab page holds the full walker: every parameter, neuron traces, the phase portrait, equilibria as the leg angle
-          changes, and evolution with any controller.{' '}
-          <a href={hashFor('walker', { ...WALKERS[kind].params(), run: defaultRun })}>Open the {WALKERS[kind].short} walker in the lab →</a>{' '}
-          (choose a different walker in step 4 to change which one opens).
+          Below is the full walker lab, the same one as on the lab page: every parameter, neuron traces, the phase portrait,
+          equilibria as the leg angle changes, information measures, and evolution with any controller. It starts with the
+          walker chosen in step 4 (now the <b>{WALKERS[kind].short}</b> walker; choosing another there reloads it).{' '}
+          <a href={hashFor('walker', { ...WALKERS[kind].params(), run: defaultRun })}>Open it on its own page →</a>
         </p>
+        <WhenNear minHeight={900}>
+          <div className="xp-lab">
+            <Suspense fallback={<p className="muted">Loading the lab…</p>}>
+              <WalkerLab key={kind} embedded initial={{ ...WALKERS[kind].params(), run: defaultRun }} />
+            </Suspense>
+          </div>
+        </WhenNear>
         <ul>
           <li>In the lab, evolve a 3-neuron CPG several times. How often does it escape the one-push plateau?</li>
           <li>Give the 1-neuron walker a smaller self-weight. When does its hysteresis disappear, and what happens to walking?</li>

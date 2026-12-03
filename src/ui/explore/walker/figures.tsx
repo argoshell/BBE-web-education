@@ -14,6 +14,7 @@ import { LiveTrace, type TraceSeries } from '../views';
 import { Figure, HoldButton } from '../widgets';
 import { useLiveWalker, type LiveWalker, type ManualControls, type WalkerHistory } from './useLiveWalker';
 import { speedOf, WALKERS, type WalkerId } from './walkers';
+import { WalkerCircuit } from './circuit';
 
 // ------------------------------------------------------------------ the scene
 
@@ -91,7 +92,7 @@ export function HookFigure() {
   const walker = useLiveWalker(params, { box, speed: 25 });
   const series = useFootSeries(3);
   return (
-    <Figure wide caption="Beer's evolved walker: one leg, a foot that grips or lifts, and five neurons. The trace shows when the foot is down and the outputs of the three motor neurons (foot, forward swing, backward swing).">
+    <Figure wide caption="Beer's evolved walker: one leg, a foot that grips or lifts, and five neurons. The trace shows when the foot is down and the outputs of the three motor neurons (foot, push the leg back, swing it forward).">
       <div ref={box}>
         <LegScene walker={walker} />
         <LiveTrace live={walker} series={series} range={[0, 1]} height={110} />
@@ -208,11 +209,19 @@ export function KindsFigure({ id, setId, cut, setCut }: { id: WalkerId; setId: (
       Walker: {(Object.keys(WALKERS) as WalkerId[]).map((k) => <button key={k} className="btn small" aria-pressed={id === k} onClick={() => setId(k)} style={{ marginRight: 4 }}>{WALKERS[k].short}</button>)}
       <label className="chip" style={{ marginLeft: 6 }}><input type="checkbox" checked={cut} onChange={(e) => setCut(e.target.checked)} /> cut the leg-angle sensor</label>
     </>}>
-      <div ref={box}>
-        <LegScene walker={walker} label={w.label} />
-        <LiveTrace live={walker} series={series} range={[0, 1]} height={100} />
-        <p className="xp-readout">Average speed over a standard run: <b>{speeds.intact.toFixed(2)}</b> with its sensor, <b>{speeds.cut.toFixed(2)}</b> with the sensor cut{w.sensor ? '' : ' (it has no sensor to cut)'}.</p>
-        <WalkerControls walker={walker} />
+      <div ref={box} className="xp-fig-grid">
+        <div>
+          <h3 className="xp-panel-title">The walker</h3>
+          <LegScene walker={walker} label={w.label} />
+          <LiveTrace live={walker} series={series} range={[0, 1]} height={100} />
+          <p className="xp-readout">Average speed over a standard run: <b>{speeds.intact.toFixed(2)}</b> with its sensor, <b>{speeds.cut.toFixed(2)}</b> with the sensor cut{w.sensor ? '' : ' (it has no sensor to cut)'}.</p>
+          <WalkerControls walker={walker} />
+        </div>
+        <div>
+          <h3 className="xp-panel-title">Inside the walker</h3>
+          <WalkerCircuit key={id} params={params} walker={walker} />
+          <p className="xp-panel-caption">Neurons fill with their output. Connections take the sending neuron's color (⊕ ● excitatory, ⊖ ▮ inhibitory, thicker = stronger). {params.circuit.size >= 3 ? 'Tap a neuron to pick out its connections. ' : ''}The bars show what the leg is being told to do.</p>
+        </div>
       </div>
     </Figure>
   );
@@ -263,9 +272,10 @@ export function LoopFigure() {
     ctx.fillText('foot down', W - PAD.r - 58, y(0.5) - 6); ctx.fillText('foot up', W - PAD.r - 48, y(0.5) + 14);
   }, [curve, folds, walker.hist, walker.time, walker.inputs, walker.outputs, theme, c1]);
   return (
-    <Figure wide caption={<>The 1-neuron walker. Its single neuron excites itself with weight {w.toFixed(0)} and gets the leg angle as input: output above 0.5 puts the foot down and pushes. <i>Resting states</i> shows, for every fixed input, where the neuron would come to rest (solid stable, dashed unstable; shaded: two resting states). The dot is the neuron now, with its recent path.</>}>
+    <Figure wide caption={<>The 1-neuron walker. Its single neuron excites itself with weight {w.toFixed(0)} and gets the leg angle as input: output above 0.5 puts the foot down and pushes. <i>Resting states</i> shows, for every fixed input, where the neuron would come to rest (solid stable, dashed unstable; shaded: two resting states). The dot is the neuron now, with its recent path. <i>From neuron to leg</i> shows the whole motor command: the sensor feeds the neuron, and where its output sits on the strip decides what the leg does.</>}>
       <div ref={box} className="xp-fig-grid">
-        <div><h3 className="xp-panel-title">The walker</h3><LegScene walker={walker} height={150} /><WalkerControls walker={walker} /></div>
+        <div><h3 className="xp-panel-title">The walker</h3><LegScene walker={walker} height={150} /><WalkerControls walker={walker} />
+          <h3 className="xp-panel-title" style={{ marginTop: 12 }}>From neuron to leg</h3><WalkerCircuit params={params} walker={walker} /></div>
         <div><h3 className="xp-panel-title">Resting states</h3><div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Neuron output against leg-angle input, with the live state" /></div></div>
       </div>
     </Figure>

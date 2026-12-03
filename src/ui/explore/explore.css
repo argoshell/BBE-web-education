@@ -180,3 +180,17 @@
 .xp-rays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; height: 50px; margin-top: 6px; }
 .xp-rays span { position: relative; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
 .xp-rays i { position: absolute; left: 0; right: 0; bottom: 0; }
+.xp-wcirc [role=button]:focus { outline: none; }
+.xp-wcirc [role=button]:focus-visible circle:nth-child(2) { stroke-width: 4; stroke-dasharray: 3 2; }
+
+/* A lab page embedded in an explorable: wider than the reading column on large screens, and laid out by its own
+   width (container queries) rather than the window's */
+.xp-lab { container-type: inline-size; margin: 8px 0 20px; font-size: 14px; line-height: 1.45; }
+@media (min-width: 1240px) { .xp-lab { margin-left: -90px; width: calc(100% + 90px + (100vw - 998px) / 2 - 32px); } }
+.xp-lab .page.embedded { padding: 0; }
+.xp-lab .sidebar { top: 64px; }
+@container (max-width: 900px) {
+  .xp-lab .page { grid-template-columns: minmax(0, 1fr); }
+  .xp-lab .sidebar { position: static; max-height: none; order: 2; }
+}
+@container (max-width: 1200px) { .xp-lab .row-2 { grid-template-columns: minmax(0, 1fr); } }

@@ -27,10 +27,15 @@ export interface ExplorerOptions<P> {
   /** Restore state from the URL (merge into defaults); return null if invalid. */
   fromUrl: (s: unknown) => P | null;
   defaultAxes: (p: P) => [string, string];
+  /** Start from these parameters instead of the URL or the defaults (an explorer embedded in another page). */
+  initial?: P;
+  /** Mirror the parameters in the URL (default true; off when embedded, so the host page keeps its address). */
+  syncUrl?: boolean;
 }
 
 export function useExplorer<P, E>(agent: AgentModule<P, E>, opts: ExplorerOptions<P>) {
   const [state, setStateRaw] = useState<P>(() => {
+    if (opts.initial) return opts.initial;
     const { page, state } = parseHash();
     return (page === agent.id && state ? opts.fromUrl(state) : null) ?? agent.defaultParams();
   });
@@ -58,7 +63,8 @@ export function useExplorer<P, E>(agent: AgentModule<P, E>, opts: ExplorerOption
     setSelectedId(null);
   }, []);
 
-  useEffect(() => writeHash(agent.id, state), [agent.id, state]);
+  const syncUrl = opts.syncUrl ?? true;
+  useEffect(() => { if (syncUrl) writeHash(agent.id, state); }, [agent.id, state, syncUrl]);
 
   // The displayed trial is simulated in a background worker (latest wins), so editing a parameter never
   // waits for a simulation on the main thread. Channels and the circuit view follow the state the

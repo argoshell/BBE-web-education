@@ -36,9 +36,9 @@ export const beerCpg: CTRNNParams = {
 };
 
 export const controllerInfo: Record<ControllerKind, { label: string; description: string }> = {
-  cpg: { label: 'CTRNN CPG (Step)', description: 'No sensory feedback. Neuron 1 sets the foot (down when > 0.5), neuron 2 swings forward, neuron 3 swings backward.' },
+  cpg: { label: 'CTRNN CPG (Step)', description: 'No sensory feedback. Neuron 1 sets the foot (down when > 0.5), neuron 2 swings the leg backward (with the foot down, this pushes the body forward: ForwardForce), neuron 3 swings it forward (BackwardForce).' },
   sensor: { label: 'CTRNN + angle sensor', description: 'As Step, plus leg-angle feedback to every neuron: Iᵢ = sᵢ · angle / 30°. An extension of the original code.' },
-  two: { label: '2-neuron (Step2)', description: 'Neuron 1 sets the foot and forward force; neuron 2 the backward force.' },
+  two: { label: '2-neuron (Step2)', description: 'Neuron 1 sets the foot and pushes the leg back (forward force on the body); neuron 2 swings the leg forward.' },
   one: { label: '1-neuron (Step1)', description: 'A single neuron with leg-angle input (angle · 5/30°). Output > 0.5 puts the foot down and pushes.' },
   perfect: { label: 'PerfectStep (optimal)', description: 'The hand-designed optimal pattern: put the foot down at the front limit, lift when it falls too far behind.' },
 };

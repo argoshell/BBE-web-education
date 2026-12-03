@@ -104,7 +104,11 @@ export function useLiveWalker(params: WalkerParams | null, opts: LiveWalkerOptio
   const a = sim.agent;
   return {
     playing, setPlaying, time: sim.t, hist: sim.hist, window: win,
-    snapshot: { cx: a.cx, vx: a.vx, angle: a.leg.angle, down: a.leg.footState === 1, jx: a.leg.jointX, jy: a.leg.jointY, fx: a.leg.footX, fy: a.leg.footY },
+    snapshot: {
+      cx: a.cx, vx: a.vx, angle: a.leg.angle, down: a.leg.footState === 1, jx: a.leg.jointX, jy: a.leg.jointY, fx: a.leg.footX, fy: a.leg.footY,
+      /** Leg forces as fractions of the maximum: push = moves the leg back (the body forward when the foot is down), swing = moves it forward. */
+      push: a.leg.forwardForce / a.body.maxLegForce, swing: a.leg.backwardForce / a.body.maxLegForce,
+    },
     outputs: Array.from(a.nervousSystem.outputs), inputs: Array.from(a.nervousSystem.externalInputs),
     reset: useCallback(() => restart(params), [restart, params]),
   };
