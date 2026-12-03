@@ -18,6 +18,8 @@ import { bifurcationCurves } from './analysis/bifurcation2';
 import { PlaneSlice, type PlaneSpec } from './analysis/phasePlane';
 import { lineDiagram, mapCurves, mapRows, sampleCircuits, type BiasPlaneSpec } from './analysis/biasMap';
 import { evolveWalkerDemo } from './agents/legged/evolveDemo';
+import { lesionScores, phaseCurves } from './agents/chemotaxis/explore';
+import type { WormParams } from './agents/chemotaxis/body';
 import { orientEvalTrials, orientPerformance, randomOrientTrials, runOrientTrials, type OrientState } from './agents/minimal/orientation';
 import { memoryEvalTrials, memoryPerformance, randomMemoryTrials, runMemoryTrials, type MemoryState } from './agents/minimal/memory';
 import { attentionPerformance, randomAttentionTrials, runAttentionTrials, type AttentionState } from './agents/minimal/attention';
@@ -113,6 +115,10 @@ export const jobs = {
 
   // ---- walker explorable: a short evolutionary run, with snapshots of the best walker
   'walker.evolve': (a: { seed: number; gens: number; pop: number; size: number }) => evolveWalkerDemo(a),
+
+  // ---- chemotaxis explorable
+  'chemo.lesions': (w: WormParams) => lesionScores(w),
+  'chemo.phase': (a: { worm: WormParams; step: number }) => phaseCurves(a.worm, a.step),
 
   // ---- information panels (the ensemble or recording is the hook's context, sent to the worker once)
   'info.over': (a: { stim: number; opts: InfoOptions }, e: Ensemble) => infoOverTime(e, a.stim, a.opts),

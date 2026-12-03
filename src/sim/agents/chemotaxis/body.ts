@@ -194,6 +194,18 @@ export class WormAgent {
     this.timer += 1;
   }
 
+  /**
+   * Feed the sensors a concentration directly instead of reading it from the worm's position (for the
+   * explorable's stimulus experiments; not in the original code). Mirrors updateChemCon's bookkeeping.
+   */
+  pushConcentration(c: number): void {
+    this.distanceToCentre = Math.sqrt(this.px * this.px + this.py * this.py);
+    this.pastCon = this.chemCon;
+    this.chemCon = c;
+    this.hist[this.timer - 1] = this.chemCon;
+    this.timer += 1;
+  }
+
   updateSensors(): void {
     const h = this.hist, t = this.timer, n = this.iSensorN, m = this.iSensorM;
     // C++: chemConHistory(timer - 1) etc. (1-based)

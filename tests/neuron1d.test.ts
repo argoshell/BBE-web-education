@@ -113,3 +113,23 @@ describe('continuous vs discrete time for one neuron', () => {
     }
   });
 });
+
+describe('klinotaxis worm (explorable claims)', () => {
+  it('both sensory pathways matter, and a step in concentration turns the worm by an amount that depends sinusoidally on the head-sweep phase', async () => {
+    const { presetWorms, lesionScores, phaseCurves } = await import('../src/sim/agents/chemotaxis/explore');
+    const w = presetWorms[0].worm;
+    const s = lesionScores(w);
+    expect(s.intact).toBeGreaterThan(0.95);
+    expect(s.both).toBeLessThan(0.3);
+    expect(s.cutOn).toBeLessThan(s.intact - 0.2);
+    expect(s.cutOff).toBeLessThan(s.intact - 0.2);
+    const c = phaseCurves(w, 0.05, 12);
+    // Half a sweep later, the same step turns the worm the other way; steps down mostly turn it opposite to steps up
+    for (let k = 0; k < 6; k++) expect(c.up[k + 6]).toBeCloseTo(-c.up[k], 6);
+    const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+    const u = c.up.slice(0, 12), d = c.down.slice(0, 12), mu = mean(u), md = mean(d);
+    const r = u.reduce((acc, x, k) => acc + (x - mu) * (d[k] - md), 0) / Math.sqrt(u.reduce((a, x) => a + (x - mu) ** 2, 0) * d.reduce((a, x) => a + (x - md) ** 2, 0));
+    expect(r).toBeLessThan(-0.7);
+    expect(Math.max(...c.up)).toBeGreaterThan(0.5);
+  }, 120000);
+});
