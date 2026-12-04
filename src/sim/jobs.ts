@@ -11,6 +11,8 @@ import { runAllTrials as runAllVisualTrials, type VisualState } from './agents/v
 import { visualEnsemble } from './agents/visual/ensemble';
 import { meanScore, runAllGuidedTrials, type GuidedState, type TrialGrid } from './agents/visual/guided';
 import { guidedEnsemble } from './agents/visual/guidedEnsemble';
+import { approachCurve, boundary, correctFraction, CURVE_POSITIONS, guidedAgents, guidedTrial, type TrialOptions } from './agents/visual/guidedExplore';
+import type { GuidedTask } from './agents/visual/guided';
 import { relcatEnsemble, runAllRelcatTrials, type RelcatState } from './agents/relcat';
 import { refinedFitness as refinedChemoFitness, runAllTrials as runAllChemoTrials, trialSetFitness, type ChemoState } from './agents/chemotaxis';
 import { effectiveCircuit, mapCell, refinedFitness, setParam as setOscParam, type MapCell, type MapMetric, type OscState, type ParamKey } from './agents/oscillator';
@@ -135,6 +137,14 @@ export const jobs = {
     const sizes = Array.from({ length: 21 }, (_, k) => 10 + 2 * k);
     return { sizes, circle: catchCurve(a.circuit, 'circle', sizes), line: catchCurve(a.circuit, 'line', sizes) };
   },
+  // Size and affordances (explorable): the page's agents by name, so the worker builds them itself
+  'guided.curves': (a: { agent: 'size' | 'aperture' | 'both'; task: GuidedTask; sizes: number[]; opts?: TrialOptions }) => approachCurve(guidedAgents()[a.agent], a.task, a.sizes, a.opts),
+  'guided.correct': (a: { agents: ('size' | 'aperture' | 'both')[]; tasks: GuidedTask[]; opts?: TrialOptions }) =>
+    a.agents.map((ag) => a.tasks.map((t) => correctFraction(guidedAgents()[ag], t, a.opts))),
+  'guided.holds': (a: { holds: number[] }) => a.holds.map((h) => [correctFraction(guidedAgents().size, 'size', { hold: h }), correctFraction(guidedAgents().aperture, 'aperture', { hold: h })]),
+  'guided.bodies': (a: { bodies: number[]; sizes: number[] }) => a.bodies.map((b) => boundary(a.sizes, approachCurve(guidedAgents().aperture, 'aperture', a.sizes, { bodySize: b }))),
+  'guided.paths': (a: { agent: 'size' | 'aperture' | 'both'; task: GuidedTask; size: number; opts?: TrialOptions }) =>
+    CURVE_POSITIONS.map((pos) => guidedTrial(guidedAgents()[a.agent], a.task, pos, a.size, { ...a.opts, every: 4 }).path),
   'visual.inertia': (a: { circuit: CTRNNParams }) => [0.25, 0.5, 0.75, 1, 1.5, 2].map((k) => ({ scale: k, perf: inertiaPerformance(a.circuit, k) })),
 
   // ---- information panels (the ensemble or recording is the hook's context, sent to the worker once)
