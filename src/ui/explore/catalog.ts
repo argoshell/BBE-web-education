@@ -24,6 +24,6 @@ export const explorables: ExplorableEntry[] = [
   { id: 'visual', title: 'Catch or avoid', ready: true, lab: 'visual', builds: 'CTRNN', question: 'An agent with seven eye rays must catch circles and avoid lines. Watch a decision form while it scans the falling object.' },
   { id: 'guided', title: 'Size and affordances', ready: true, lab: 'guided', builds: 'Catch or avoid', question: 'Is the object bigger than me? Will I fit through the gap? Perceiving what the world affords through active movement.' },
   { id: 'relcat', title: 'Comparing two things', ready: true, lab: 'relcat', builds: 'Catch or avoid', question: 'Catch the second object only if it is smaller than the first. Where does a circuit keep the first size while it waits?' },
-  { id: 'minimal', title: 'Minimal cognition', ready: false, lab: 'orientation', builds: 'Catch or avoid', question: 'Orientation, short-term memory and selective attention in the same simple body: what changes in the circuit as the task gets harder?' },
+  { id: 'minimal', title: 'When the object is gone', ready: true, lab: 'orientation', builds: 'Catch or avoid', question: 'Orientation when the object leaves view, catching while blind, and catching two objects at once: how little does it take to act on what you can no longer see?' },
   { id: 'learning', title: 'Learning without changing weights', ready: false, lab: 'learning', builds: 'CTRNN', question: 'A circuit whose weights never change can still learn which temperature is rewarding. How can dynamics alone hold what was learned?' },
 ];

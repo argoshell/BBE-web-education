@@ -29,6 +29,7 @@ import { orientEvalTrials, orientPerformance, randomOrientTrials, runOrientTrial
 import { memoryEvalTrials, memoryPerformance, randomMemoryTrials, runMemoryTrials, type MemoryState } from './agents/minimal/memory';
 import { attentionPerformance, randomAttentionTrials, runAttentionTrials, type AttentionState } from './agents/minimal/attention';
 import { attentionEnsemble, memoryEnsemble, orientationEnsemble } from './agents/minimal/ensembles';
+import { attentionStats, memoryAccuracy, memoryVelocity, minimalAgents, persistenceStats, type MinimalAgentKey } from './agents/minimal/explore';
 import { agentModules } from './agents/registry';
 import type { Recording } from './core/recording';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
@@ -152,6 +153,11 @@ export const jobs = {
     return { first: f, caught: r.caught, gap: r.samples.filter((x) => x.phase === 2).map((x) => x.gap), outputs: r.samples.filter((x) => x.phase === 2).map((x) => x.outputs) };
   }),
   'relcat.accuracy': (a: { agent: 'A' | 'B'; n: number; minDiff: number }) => relAccuracy(relcatAgents()[a.agent], a.n, a.minDiff),
+  // When the object is gone (explorable): agents by name, built in the worker
+  'minimal.persistence': (a: { agent: MinimalAgentKey }) => persistenceStats(minimalAgents()[a.agent]),
+  'minimal.memoryVelocity': (a: { xs: number[] }) => a.xs.map((x) => memoryVelocity(minimalAgents().vertical, x)),
+  'minimal.memoryAccuracy': (a: { task: 'vertical' | 'diagonal' }) => memoryAccuracy(minimalAgents()[a.task], a.task),
+  'minimal.attention': (a: { n: number }) => attentionStats(minimalAgents().attention, a.n),
   'guided.paths': (a: { agent: 'size' | 'aperture' | 'both'; task: GuidedTask; size: number; opts?: TrialOptions }) =>
     CURVE_POSITIONS.map((pos) => guidedTrial(guidedAgents()[a.agent], a.task, pos, a.size, { ...a.opts, every: 4 }).path),
   'visual.inertia': (a: { circuit: CTRNNParams }) => [0.25, 0.5, 0.75, 1, 1.5, 2].map((k) => ({ scale: k, perf: inertiaPerformance(a.circuit, k) })),
