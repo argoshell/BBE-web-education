@@ -31,6 +31,7 @@ import { attentionPerformance, randomAttentionTrials, runAttentionTrials, type A
 import { attentionEnsemble, memoryEnsemble, orientationEnsemble } from './agents/minimal/ensembles';
 import { attentionStats, memoryAccuracy, memoryVelocity, minimalAgents, persistenceStats, type MinimalAgentKey } from './agents/minimal/explore';
 import { agentModules } from './agents/registry';
+import { ghostTest, ghostTouches, pair as pcePair, scores as pceScores, touchShares, type PairKey } from './agents/pce/explore';
 import { forgetting, LEARNERS, memoryCorrelation, type ForgetKind } from './agents/learning/explore';
 import type { Recording } from './core/recording';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
@@ -164,6 +165,13 @@ export const jobs = {
   'learning.map': (a: { steps: number }) => learningMap(LEARNERS.continuum.ctl, a.steps, 0.1).map((r) => Array.from(r)),
   'learning.corr': (a: { which: 'discrete' | 'continuum' }) => memoryCorrelation(a.which),
   'learning.forget': (a: { kinds: ForgetKind[]; tests: number; sequences: number }) => a.kinds.map((k) => forgetting(k, a.tests, a.sequences)),
+  // Finding each other (perceptual crossing explorable): published pairs by name
+  'pce.shares': (a: { pairs: PairKey[] }) => a.pairs.map((k) => touchShares(pcePair(k))),
+  'pce.ghost': (a: { key: PairKey; shifts: number[] }) => a.shifts.map((s) => ({ shift: s, ...ghostTest(pcePair(a.key), 1, s), touches: ghostTouches(pcePair(a.key), s) })),
+  'pce.swap': (_a: { trials: number }) => {
+    const [A, B] = pcePair('cs2_1n'), c3 = pcePair('cs1_3n')[0];
+    return { AB: pceScores([A, B]).mean, AA: pceScores([A, A]).mean, BB: pceScores([B, B]).mean, BA: pceScores([B, A]).mean, A3: pceScores([A, c3]).mean };
+  },
   'guided.paths': (a: { agent: 'size' | 'aperture' | 'both'; task: GuidedTask; size: number; opts?: TrialOptions }) =>
     CURVE_POSITIONS.map((pos) => guidedTrial(guidedAgents()[a.agent], a.task, pos, a.size, { ...a.opts, every: 4 }).path),
   'visual.inertia': (a: { circuit: CTRNNParams }) => [0.25, 0.5, 0.75, 1, 1.5, 2].map((k) => ({ scale: k, perf: inertiaPerformance(a.circuit, k) })),
