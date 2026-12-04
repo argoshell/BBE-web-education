@@ -14,6 +14,7 @@ import { guidedEnsemble } from './agents/visual/guidedEnsemble';
 import { approachCurve, boundary, correctFraction, CURVE_POSITIONS, guidedAgents, guidedTrial, type TrialOptions } from './agents/visual/guidedExplore';
 import type { GuidedTask } from './agents/visual/guided';
 import { relcatEnsemble, runAllRelcatTrials, type RelcatState } from './agents/relcat';
+import { relAccuracy, relcatAgents, relMatrix, relTrial } from './agents/relcat/explore';
 import { refinedFitness as refinedChemoFitness, runAllTrials as runAllChemoTrials, trialSetFitness, type ChemoState } from './agents/chemotaxis';
 import { effectiveCircuit, mapCell, refinedFitness, setParam as setOscParam, type MapCell, type MapMetric, type OscState, type ParamKey } from './agents/oscillator';
 import { bifurcationCurves } from './analysis/bifurcation2';
@@ -143,6 +144,14 @@ export const jobs = {
     a.agents.map((ag) => a.tasks.map((t) => correctFraction(guidedAgents()[ag], t, a.opts))),
   'guided.holds': (a: { holds: number[] }) => a.holds.map((h) => [correctFraction(guidedAgents().size, 'size', { hold: h }), correctFraction(guidedAgents().aperture, 'aperture', { hold: h })]),
   'guided.bodies': (a: { bodies: number[]; sizes: number[] }) => a.bodies.map((b) => boundary(a.sizes, approachCurve(guidedAgents().aperture, 'aperture', a.sizes, { bodySize: b }))),
+  // Comparing two things (explorable): agents by name, built in the worker
+  'relcat.matrix': (a: { agent: 'A' | 'B'; sizes: number[]; setStates?: Record<number, number> }) => relMatrix(relcatAgents()[a.agent], a.sizes, { setStates: a.setStates }),
+  'relcat.mid': (a: { agent: 'A' | 'B'; sizes: number[] }) => a.sizes.map((f) => { const r = relTrial(relcatAgents()[a.agent], f, 35); return { states: r.midStates, outputs: r.midOutputs }; }),
+  'relcat.traces': (a: { agent: 'A' | 'B'; firsts: number[]; second: number }) => a.firsts.map((f) => {
+    const r = relTrial(relcatAgents()[a.agent], f, a.second, { every: 4 });
+    return { first: f, caught: r.caught, gap: r.samples.filter((x) => x.phase === 2).map((x) => x.gap), outputs: r.samples.filter((x) => x.phase === 2).map((x) => x.outputs) };
+  }),
+  'relcat.accuracy': (a: { agent: 'A' | 'B'; n: number; minDiff: number }) => relAccuracy(relcatAgents()[a.agent], a.n, a.minDiff),
   'guided.paths': (a: { agent: 'size' | 'aperture' | 'both'; task: GuidedTask; size: number; opts?: TrialOptions }) =>
     CURVE_POSITIONS.map((pos) => guidedTrial(guidedAgents()[a.agent], a.task, pos, a.size, { ...a.opts, every: 4 }).path),
   'visual.inertia': (a: { circuit: CTRNNParams }) => [0.25, 0.5, 0.75, 1, 1.5, 2].map((k) => ({ scale: k, perf: inertiaPerformance(a.circuit, k) })),
