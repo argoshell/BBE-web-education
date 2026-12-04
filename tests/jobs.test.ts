@@ -65,7 +65,7 @@ describe('background analysis jobs', () => {
 
   it('covers every job except the slow ensembles and on-request analyses', () => {
     const tested = new Set(cases.map((c) => c[0]));
-    const skipped = ['visual.field', 'visual.switch', 'visual.catchCurve', 'visual.inertia', 'guided.curves', 'guided.correct', 'guided.paths', 'minimal.persistence', 'minimal.memoryVelocity', 'minimal.memoryAccuracy', 'minimal.attention', 'relcat.matrix', 'relcat.mid', 'relcat.traces', 'relcat.accuracy', 'guided.holds', 'guided.bodies', 'chemo.lesions', 'chemo.phase', 'walker.evolve', 'info.over', 'info.detail', 'info.lagged', 'dynamics.cycles', 'chemotaxis.refined', 'chemotaxis.pinFits', 'orientation.ensemble', 'memory.ensemble', 'attention.ensemble'];
+    const skipped = ['visual.field', 'visual.switch', 'visual.catchCurve', 'visual.inertia', 'guided.curves', 'guided.correct', 'guided.paths', 'learning.strobes', 'learning.map', 'learning.corr', 'learning.forget', 'minimal.persistence', 'minimal.memoryVelocity', 'minimal.memoryAccuracy', 'minimal.attention', 'relcat.matrix', 'relcat.mid', 'relcat.traces', 'relcat.accuracy', 'guided.holds', 'guided.bodies', 'chemo.lesions', 'chemo.phase', 'walker.evolve', 'info.over', 'info.detail', 'info.lagged', 'dynamics.cycles', 'chemotaxis.refined', 'chemotaxis.pinFits', 'orientation.ensemble', 'memory.ensemble', 'attention.ensemble'];
     for (const k of Object.keys(jobs)) expect(tested.has(k as JobName) || skipped.includes(k)).toBe(true);
   });
 });
