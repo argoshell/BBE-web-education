@@ -20,6 +20,7 @@ export const explorables: ExplorableEntry[] = [
     question: "CTRNN part 2. Step back from single circuits to all of them: how do equilibria and rhythms appear and vanish as parameters change, and what does Beer's map of every two-neuron circuit look like?",
   },
   { id: 'walker', title: 'Learning to walk', ready: true, lab: 'walker', builds: 'CTRNN', question: 'A leg, a foot that can grip, and a few neurons. How does an evolved circuit turn rhythm into forward motion, with and without sensory feedback?' },
+  { id: 'neuromod', title: 'Walking through a changing brain', ready: true, lab: 'walker', builds: 'Learning to walk', question: 'Neuromodulators turn every connection in a circuit up or down, all day long. Why do some walkers break under modulation, and how do others, especially those that feel their own leg, keep walking?' },
   { id: 'chemotaxis', title: 'Following a scent', ready: true, lab: 'chemotaxis', builds: 'CTRNN', question: 'A worm with one chemical sensor steers up a gradient by weaving. How do two neurons turn a single number into a heading?' },
   { id: 'visual', title: 'Catch or avoid', ready: true, lab: 'visual', builds: 'CTRNN', question: 'An agent with seven eye rays must catch circles and avoid lines. Watch a decision form while it scans the falling object.' },
   { id: 'guided', title: 'Size and affordances', ready: true, lab: 'guided', builds: 'Catch or avoid', question: 'Is the object bigger than me? Will I fit through the gap? Perceiving what the world affords through active movement.' },

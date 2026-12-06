@@ -8,6 +8,7 @@ import { makeAgent, type WalkerParams } from '../../../sim/agents/legged/walker'
 import { defaultBody, type LeggedAgent } from '../../../sim/agents/legged/body';
 import { CTRNN } from '../../../sim/core/ctrnn';
 import { useVisible } from '../useLive';
+import { modulationAt, NM_DURATION, type Modulation } from '../../../sim/agents/legged/neuromod';
 
 export interface WalkerHistory {
   t: number[];
@@ -31,6 +32,8 @@ export interface LiveWalkerOptions {
   box?: React.RefObject<HTMLElement | null>;
   /** When set, the leg is driven by hand instead of by the walker's nervous system. */
   manual?: React.RefObject<ManualControls>;
+  /** Neuromodulation (Yoder & Izquierdo 2018): M(t) multiplies every weight and the sensor input; a sine repeats every NM_DURATION time units. */
+  modulation?: Modulation;
 }
 
 const DT = 0.1;
@@ -51,7 +54,7 @@ export function useLiveWalker(params: WalkerParams | null, opts: LiveWalkerOptio
   const [, setFrame] = useState(0);
   const n = params?.circuit.size ?? 0;
   const emptyHist = (): WalkerHistory => ({ t: [], cx: [], angle: [], foot: [], o: Array.from({ length: n }, () => []), I: Array.from({ length: n }, () => []), plants: [] });
-  const [sim] = useState(() => ({ agent: freshAgent(params), t: 0, hist: emptyHist() }));
+  const [sim] = useState(() => { const agent = freshAgent(params); return { agent, t: 0, hist: emptyHist(), w0: Float64Array.from(agent.nervousSystem.weights), m: 1 }; });
 
   const record = useCallback(() => {
     const a = sim.agent, h = sim.hist, ns = a.nervousSystem;
@@ -66,7 +69,7 @@ export function useLiveWalker(params: WalkerParams | null, opts: LiveWalkerOptio
   }, [sim, win]);
 
   const restart = useCallback((p: WalkerParams | null) => {
-    sim.agent = freshAgent(p); sim.t = 0;
+    sim.agent = freshAgent(p); sim.t = 0; sim.w0 = Float64Array.from(sim.agent.nervousSystem.weights); sim.m = 1;
     const m = p?.circuit.size ?? 0;
     sim.hist = { t: [], cx: [], angle: [], foot: [], o: Array.from({ length: m }, () => []), I: Array.from({ length: m }, () => []), plants: [] };
     record();
@@ -77,17 +80,25 @@ export function useLiveWalker(params: WalkerParams | null, opts: LiveWalkerOptio
   const key = JSON.stringify(params);
   useEffect(() => { restart(params); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [key]);
 
-  const manual = opts.manual;
+  const manual = opts.manual, mod = opts.modulation;
   const advance = useCallback((T: number) => {
     const steps = Math.max(1, Math.round(T / DT));
     for (let k = 0; k < steps; k++) {
       if (manual?.current) sim.agent.stepManual(manual.current.footDown, manual.current.legBack, manual.current.legForward, DT);
-      else if (params) sim.agent.step(params.controller, DT);
+      else if (params) {
+        if (mod) {
+          const m = modulationAt(mod, sim.t % NM_DURATION), ns = sim.agent.nervousSystem;
+          for (let i = 0; i < sim.w0.length; i++) ns.weights[i] = sim.w0[i] * m;
+          sim.agent.sensorScale = params.sensorCut ? 0 : m;
+          sim.m = m;
+        }
+        sim.agent.step(params.controller, DT);
+      }
       sim.t += DT;
       record();
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sim, record, key, manual]);
+  }, [sim, record, key, manual, JSON.stringify(mod)]);
 
   useEffect(() => {
     if (!playing || !visible) return;
@@ -103,7 +114,7 @@ export function useLiveWalker(params: WalkerParams | null, opts: LiveWalkerOptio
 
   const a = sim.agent;
   return {
-    playing, setPlaying, time: sim.t, hist: sim.hist, window: win,
+    playing, setPlaying, time: sim.t, hist: sim.hist, window: win, modulation: sim.m,
     snapshot: {
       cx: a.cx, vx: a.vx, angle: a.leg.angle, down: a.leg.footState === 1, jx: a.leg.jointX, jy: a.leg.jointY, fx: a.leg.footX, fy: a.leg.footY,
       /** Leg forces as fractions of the maximum: push = moves the leg back (the body forward when the foot is down), swing = moves it forward. */

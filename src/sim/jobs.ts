@@ -35,6 +35,8 @@ import { pceTrialScores, type PceState } from './agents/pce';
 import { ghostTest, ghostTouches, pair as pcePair, scores as pceScores, touchShares, type PairKey } from './agents/pce/explore';
 import { forgetting, LEARNERS, memoryCorrelation, type ForgetKind } from './agents/learning/explore';
 import type { Recording } from './core/recording';
+import { constantCurve } from './agents/legged/neuromod';
+import type { WalkerParams } from './agents/legged/walker';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /** A one-parameter family that can cross to a worker: vary one parameter of a circuit, inputs fixed. */
@@ -123,6 +125,8 @@ export const jobs = {
   'map.sample': (a: { n: number; mode: 'uniform' | 'centered'; range: number; seed: number }) => sampleCircuits(a.n, a.mode, a.range, a.seed),
 
   // ---- walker explorable: a short evolutionary run, with snapshots of the best walker
+  // ---- neuromodulation explorable: speed at constant levels of modulation, one curve per walker
+  'nm.curves': (a: { walkers: WalkerParams[]; ms: number[] }): number[][] => a.walkers.map((p) => constantCurve(p, a.ms)),
   'walker.evolve': (a: { seed: number; gens: number; pop: number; size: number }) => evolveWalkerDemo(a),
 
   // ---- chemotaxis explorable
