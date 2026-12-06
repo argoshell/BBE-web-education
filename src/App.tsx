@@ -5,6 +5,7 @@ const WalkerPage = lazy(() => import('./ui/agents/legged/WalkerPage').then((m) =
 const VisualPage = lazy(() => import('./ui/agents/visual/VisualPage').then((m) => ({ default: m.VisualPage })));
 const GuidedPage = lazy(() => import('./ui/agents/visual/GuidedPage').then((m) => ({ default: m.GuidedPage })));
 const OscillatorPage = lazy(() => import('./ui/agents/oscillator/OscillatorPage').then((m) => ({ default: m.OscillatorPage })));
+const PcePage = lazy(() => import('./ui/agents/pce/PcePage').then((m) => ({ default: m.PcePage })));
 const RelcatPage = lazy(() => import('./ui/agents/relcat/RelcatPage').then((m) => ({ default: m.RelcatPage })));
 const OrientationPage = lazy(() => import('./ui/agents/minimal/OrientationPage').then((m) => ({ default: m.OrientationPage })));
 const MemoryPage = lazy(() => import('./ui/agents/minimal/MemoryPage').then((m) => ({ default: m.MemoryPage })));
@@ -31,6 +32,7 @@ const pages = [
   { id: 'visual', label: 'Visual categorizer', ready: true },
   { id: 'guided', label: 'Visually guided tasks', ready: true },
   { id: 'relcat', label: 'Relational categorization', ready: true },
+  { id: 'pce', label: 'Perceptual crossing', ready: true },
   { id: 'chemotaxis', label: 'Klinotaxis (C. elegans)', ready: true },
   { id: 'orientation', label: 'Orientation', ready: true },
   { id: 'memory', label: 'Delayed response', ready: true },
@@ -71,7 +73,7 @@ export default function App() {
         <span className="muted small app-tagline">Web port of Randall Beer's EvolutionaryAgents</span>
       </header>
       <Suspense fallback={<p className="muted" style={{ padding: 16 }}>Loading…</p>}>
-        {page === 'explore' ? <ExploreHome /> : page === 'explore/ctrnn' ? <CtrnnExplorable key="xp-ctrnn" /> : page === 'explore/ctrnn-maps' ? <MapsExplorable key="xp-ctrnn-maps" /> : page === 'explore/walker' ? <WalkerExplorable key="xp-walker" /> : page === 'explore/chemotaxis' ? <ScentExplorable key="xp-scent" /> : page === 'explore/visual' ? <CatchExplorable key="xp-catch" /> : page === 'explore/guided' ? <GuidedExplorable key="xp-guided" /> : page === 'explore/relcat' ? <RelcatExplorable key="xp-relcat" /> : page === 'explore/minimal' ? <MinimalExplorable key="xp-minimal" /> : page === 'explore/learning' ? <LearningExplorable key="xp-learning" /> : page === 'explore/pce' ? <PceExplorable key="xp-pce" /> : explore ? <ExploreHome /> : page === 'about' ? <AboutPage /> : page === 'visual' ? <VisualPage key="visual" /> : page === 'guided' ? <GuidedPage key="guided" /> : page === 'relcat' ? <RelcatPage key="relcat" /> : page === 'orientation' ? <OrientationPage key="orientation" /> : page === 'memory' ? <MemoryPage key="memory" /> : page === 'attention' ? <AttentionPage key="attention" /> : page === 'learning' ? <LearningPage key="learning" /> : page === 'chemotaxis' ? <ChemotaxisPage key="chemotaxis" /> : page === 'oscillator' ? <OscillatorPage key="oscillator" /> : <WalkerPage key="walker" />}
+        {page === 'explore' ? <ExploreHome /> : page === 'explore/ctrnn' ? <CtrnnExplorable key="xp-ctrnn" /> : page === 'explore/ctrnn-maps' ? <MapsExplorable key="xp-ctrnn-maps" /> : page === 'explore/walker' ? <WalkerExplorable key="xp-walker" /> : page === 'explore/chemotaxis' ? <ScentExplorable key="xp-scent" /> : page === 'explore/visual' ? <CatchExplorable key="xp-catch" /> : page === 'explore/guided' ? <GuidedExplorable key="xp-guided" /> : page === 'explore/relcat' ? <RelcatExplorable key="xp-relcat" /> : page === 'explore/minimal' ? <MinimalExplorable key="xp-minimal" /> : page === 'explore/learning' ? <LearningExplorable key="xp-learning" /> : page === 'explore/pce' ? <PceExplorable key="xp-pce" /> : explore ? <ExploreHome /> : page === 'about' ? <AboutPage /> : page === 'visual' ? <VisualPage key="visual" /> : page === 'guided' ? <GuidedPage key="guided" /> : page === 'relcat' ? <RelcatPage key="relcat" /> : page === 'pce' ? <PcePage key="pce" /> : page === 'orientation' ? <OrientationPage key="orientation" /> : page === 'memory' ? <MemoryPage key="memory" /> : page === 'attention' ? <AttentionPage key="attention" /> : page === 'learning' ? <LearningPage key="learning" /> : page === 'chemotaxis' ? <ChemotaxisPage key="chemotaxis" /> : page === 'oscillator' ? <OscillatorPage key="oscillator" /> : <WalkerPage key="walker" />}
       </Suspense>
     </>
   );

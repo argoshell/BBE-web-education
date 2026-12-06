@@ -31,6 +31,7 @@ import { attentionPerformance, randomAttentionTrials, runAttentionTrials, type A
 import { attentionEnsemble, memoryEnsemble, orientationEnsemble } from './agents/minimal/ensembles';
 import { attentionStats, memoryAccuracy, memoryVelocity, minimalAgents, persistenceStats, type MinimalAgentKey } from './agents/minimal/explore';
 import { agentModules } from './agents/registry';
+import { pceTrialScores, type PceState } from './agents/pce';
 import { ghostTest, ghostTouches, pair as pcePair, scores as pceScores, touchShares, type PairKey } from './agents/pce/explore';
 import { forgetting, LEARNERS, memoryCorrelation, type ForgetKind } from './agents/learning/explore';
 import type { Recording } from './core/recording';
@@ -166,6 +167,7 @@ export const jobs = {
   'learning.corr': (a: { which: 'discrete' | 'continuum' }) => memoryCorrelation(a.which),
   'learning.forget': (a: { kinds: ForgetKind[]; tests: number; sequences: number }) => a.kinds.map((k) => forgetting(k, a.tests, a.sequences)),
   // Finding each other (perceptual crossing explorable): published pairs by name
+  'pce.trials': (s: PceState) => pceTrialScores(s),
   'pce.shares': (a: { pairs: PairKey[] }) => a.pairs.map((k) => touchShares(pcePair(k))),
   'pce.ghost': (a: { key: PairKey; shifts: number[] }) => a.shifts.map((s) => ({ shift: s, ...ghostTest(pcePair(a.key), 1, s), touches: ghostTouches(pcePair(a.key), s) })),
   'pce.swap': (_a: { trials: number }) => {

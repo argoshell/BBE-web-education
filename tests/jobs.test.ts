@@ -38,6 +38,7 @@ const cases: [JobName, unknown][] = [
   ['memory.summary', p('memory')],
   ['attention.summary', { state: p('attention'), trials: 5, seed: 1 }],
   ['learning.summary', p('learning')],
+  ['pce.trials', p('pce')],
 ];
 
 describe('background analysis jobs', () => {
