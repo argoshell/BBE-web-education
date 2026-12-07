@@ -1,7 +1,8 @@
 // Neuromodulation of the one-legged walker, after Yoder & Izquierdo (2018), "Behavioral stability in the face of
-// neuromodulation in brain-body-environment systems" (ALIFE 2018). An extrinsic signal M(t) multiplies every
-// connection weight (including self-connections) and the leg-angle sensor input, but not the biases; M = 1 is the
-// unmodulated walker. The paper's signal is one slow sine period per evaluation: M(t) = 1 + A sin(2π t / D), with
+// neuromodulation in brain-body-environment systems" (ALIFE 2018). An extrinsic signal M(t) enters as in the paper's
+// equation (1): tau_i y_i' = -y_i + sum_j w_ji sigma(M y_j + theta_j) + M sw_i S. M scales every neuron's state before
+// its bias is added (so the signal it sends, including along its self-connection) and the leg-angle sensor input;
+// biases are not modulated. M = 1 is the unmodulated walker. The paper's signal is one slow sine period per evaluation: M(t) = 1 + A sin(2π t / D), with
 // D = 2200 time units (about 50 steps of a perfect walker).
 
 import { RandomState } from '../../core/random';
@@ -17,12 +18,25 @@ export const NM_DT = 0.1;
 export type Modulation = { kind: 'constant'; m: number } | { kind: 'sine'; amplitude: number };
 
 /**
- * Where M acts. 'weights' (the paper's text and analysis, used on the page): every weight, self-connections
- * included, is multiplied by M: input_i = sum_j M w_ji sigma(y_j + theta_j). 'state' (the paper's equation (1) as
- * typeset): input_i = sum_j w_ji sigma(M y_j + theta_j). Both multiply the sensor signal by M and leave biases alone.
- * 'state' is computed exactly with gain M g and bias theta / M: sigma(M g (y + theta / M)) = sigma(g (M y + theta)).
+ * Where M acts. 'state' (the paper's equation (1), the default and what the page uses): input_i = sum_j w_ji
+ * sigma(M y_j + theta_j), computed exactly with gain M g and bias theta / M: sigma(M g (y + theta / M)) =
+ * sigma(g (M y + theta)). 'weights' (an alternative reading of the paper's text): every weight, self-connections
+ * included, is multiplied by M: input_i = sum_j M w_ji sigma(y_j + theta_j). Both multiply the sensor signal by M and
+ * leave biases alone. Without a sensor the two are the same system (z = M y); with one, 'state' amounts to scaling
+ * the sensor by M^2 in z.
  */
 export type ModForm = 'weights' | 'state';
+
+/** The unmodulated parameters of a circuit, to modulate from. */
+export interface NmBase { w0: Float64Array; g0: Float64Array; b0: Float64Array }
+export const nmBase = (ns: { weights: Float64Array; gains: Float64Array; biases: Float64Array }): NmBase =>
+  ({ w0: Float64Array.from(ns.weights), g0: Float64Array.from(ns.gains), b0: Float64Array.from(ns.biases) });
+
+/** Set a circuit to modulation level m (from its unmodulated parameters). The sensor is scaled separately. */
+export function applyModulation(ns: { size: number; weights: Float64Array; gains: Float64Array; biases: Float64Array }, base: NmBase, m: number, form: ModForm = 'state') {
+  if (form === 'weights') for (let i = 0; i < base.w0.length; i++) ns.weights[i] = base.w0[i] * m;
+  else for (let i = 0; i < ns.size; i++) { ns.gains[i] = base.g0[i] * m; ns.biases[i] = base.b0[i] / m; }
+}
 
 export const modulationAt = (mod: Modulation, t: number, duration = NM_DURATION) =>
   mod.kind === 'constant' ? mod.m : 1 + mod.amplitude * Math.sin((2 * Math.PI * t) / duration);
@@ -43,18 +57,17 @@ export interface NmOptions {
 }
 
 export function runModulated(p: WalkerParams, mod: Modulation, opts: NmOptions = {}): NmRun {
-  const duration = opts.duration ?? NM_DURATION, every = opts.every ?? 0, form = opts.form ?? 'weights';
+  const duration = opts.duration ?? NM_DURATION, every = opts.every ?? 0, form = opts.form ?? 'state';
   const cut = opts.sensorCut ?? !!p.sensorCut;
   const a = makeAgent({ ...p, sensorCut: cut });
   a.reset(0, 0, false, new RandomState(1));
-  const ns = a.nervousSystem, w0 = Float64Array.from(ns.weights), g0 = Float64Array.from(ns.gains), b0 = Float64Array.from(ns.biases);
+  const ns = a.nervousSystem, base = nmBase(ns);
   if (opts.start) ns.randomizeCircuitOutput(0, 1, opts.start);
   const out: NmRun = { speed: 0, t: [], m: [], x: [], foot: [], outputs: Array.from({ length: ns.size }, () => []) };
   let k = 0;
   for (let t = 0; t < duration; t += NM_DT, k++) {
     const m = modulationAt(mod, t, duration);
-    if (form === 'weights') for (let i = 0; i < w0.length; i++) ns.weights[i] = w0[i] * m;
-    else for (let i = 0; i < ns.size; i++) { ns.gains[i] = g0[i] * m; ns.biases[i] = b0[i] / m; }
+    applyModulation(ns, base, m, form);
     // The sensor input is modulated too (sensorScale multiplies the leg-angle signal)
     a.sensorScale = cut ? 0 : m;
     a.step(p.controller, NM_DT);
@@ -93,14 +106,15 @@ export function robustness(p: WalkerParams, sensorCut?: boolean, count = 50, for
 export const NM_LEVELS = Array.from({ length: 41 }, (_, k) => 0.5 + k * 0.025);
 
 /**
- * The switch in a 2-neuron CPG (neuron 1 drives neuron 2, which excites itself): under modulation M, neuron 2 is
- * bistable for inputs between its two folds, and the input neuron 1 can give it ranges from 0 to M·w12. The rhythm
- * needs neuron 1 to push neuron 2 past its upper fold (switch on) and, once neuron 1 lets go, the lower fold to sit
- * above 0 (switch off again).
+ * The switch in a 2-neuron CPG under equation (1): neuron 2 rests where y = w22 sigma(M y + theta2) + I, and the input
+ * I = w12 sigma(M y1 + theta1) neuron 1 gives it ranges from 0 to w12 whatever M is. Neuron 2 is bistable for inputs
+ * between two folds, which move with M. The rhythm needs neuron 1 to push neuron 2 past the upper fold (switch on),
+ * and, once neuron 1 lets go, the lower fold to sit above 0 (switch off). In z = M y the folds are those of a neuron
+ * with self-weight M w22 at input M I, so they are those inputs divided by M.
  */
 export function switchWindow(c: CTRNNParams, m: number): { off: number; on: number; drive: number } | null {
   const f = foldInputs({ w: m * c.weights[3], theta: c.biases[1] });
-  return f ? { off: f[0], on: f[1], drive: m * c.weights[1] } : null;
+  return f ? { off: f[0] / m, on: f[1] / m, drive: c.weights[1] } : null;
 }
 
 export type NmKind = 'cpg' | 'rpg' | 'mpg';

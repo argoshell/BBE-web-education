@@ -1,5 +1,5 @@
 // Figures for "Walking through a changing brain": the one-legged walker under neuromodulation, after Yoder &
-// Izquierdo (2018). M multiplies every weight and the sensor input; the walkers are the walking explorable's five
+// Izquierdo (2018). M scales every neuron's state inside its sigmoid (the paper's equation (1)) and the sensor input; the walkers are the walking explorable's five
 // and 3-neuron walkers evolved with and without modulation (neuromodWalkers.json).
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -135,7 +135,7 @@ export function HookFigure() {
   return (
     <Figure wide caption={<>
       Both walkers feel the same slow modulation, M = 1 + <Scrub value={A} onChange={setA} min={0.1} max={0.5} step={0.05} label="amplitude A" /> · sin(2πt / 2200):
-      every weight in each circuit, and the sensor signal, is multiplied by M. One period of M is one "day".
+      every neuron's state, and the sensor signal, is multiplied by M. One period of M is one "day".
     </>}>
       <div ref={box} className="xp-fig-grid">
         <div>
@@ -226,7 +226,7 @@ export function SwitchFigure() {
     const x = linear(Ir[0], Ir[1], PAD.l, W - PAD.r), y = linear(0, 1, H - PAD.b, PAD.t);
     frame(ctx, theme, W, H, x, y, Ir, [0, 1], 'input to neuron 2 from neuron 1', 'neuron 2 output');
     ctx.save(); ctx.beginPath(); ctx.rect(PAD.l, PAD.t, W - PAD.l - PAD.r, H - PAD.t - PAD.b); ctx.clip();
-    // The inputs neuron 1 can give: from 0 (neuron 1 off) to M·w12 (fully on)
+    // The inputs neuron 1 can give: from 0 (neuron 1 off) to w12 (fully on)
     ctx.fillStyle = withAlpha(theme.accent, 0.12); ctx.fillRect(x(0), PAD.t, x(win.drive) - x(0), H - PAD.t - PAD.b);
     // Folds
     ctx.strokeStyle = theme.text2; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
@@ -237,12 +237,13 @@ export function SwitchFigure() {
       const st = curve[k].stable; let j = k;
       while (j < curve.length - 1 && curve[j + 1].stable === st) j++;
       ctx.strokeStyle = st ? c2 : theme.muted; ctx.lineWidth = st ? 2.5 : 1.5; ctx.setLineDash(st ? [] : [5, 4]);
-      polyline(ctx, curve.slice(k, j + 2).map((q): [number, number] => [x(q.I), y(sigmoid(q.y + c.biases[1]))])); ctx.stroke();
+      // The curve is computed in z = M y, where the input is M I
+      polyline(ctx, curve.slice(k, j + 2).map((q): [number, number] => [x(q.I / m), y(sigmoid(q.y + c.biases[1]))])); ctx.stroke();
       k = j + 1;
     }
     ctx.setLineDash([]);
-    // Recent path of neuron 2: its input is M·w12 times neuron 1's output
-    const h = walker.hist, t0 = walker.time - 25, w12 = m * c.weights[1];
+    // Recent path of neuron 2: its input is w12 times neuron 1's output
+    const h = walker.hist, t0 = walker.time - 25, w12 = c.weights[1];
     if (h.o.length >= 2) for (let i = 1; i < h.t.length; i++) {
       if (h.t[i] < t0) continue;
       ctx.strokeStyle = withAlpha(theme.text, 0.1 + 0.6 * ((h.t[i] - t0) / 25)); ctx.lineWidth = 2;
@@ -257,8 +258,8 @@ export function SwitchFigure() {
   const stuck = win.drive <= win.on ? 'never switches on: the leg never swings' : win.off <= 0 ? 'never switches off: the leg never plants' : 'switches on and off: the leg walks';
   return (
     <Figure wide caption={<>
-      Hold the modulation at M = <Scrub value={m} onChange={setM} min={0.8} max={1.4} step={0.01} digits={2} label="constant M" />. Neuron 1 can push neuron 2 up to {win.drive.toFixed(2)};
-      neuron 2 switches on above {win.on.toFixed(2)} and off below {win.off.toFixed(2)}. Neuron 2 {stuck}.
+      Hold the modulation at M = <Scrub value={m} onChange={setM} min={0.8} max={1.4} step={0.01} digits={2} label="constant M" />. Neuron 1 can push neuron 2 up to {win.drive.toFixed(2)}, whatever M is;
+      at this M, neuron 2 switches on above {win.on.toFixed(2)} and off below {win.off.toFixed(2)}. Neuron 2 {stuck}.
     </>}>
       <div ref={box} className="xp-fig-grid">
         <div>
@@ -424,7 +425,7 @@ export function EnsembleFigure() {
 
 const SANDBOX: { key: string; label: string; params: () => WalkerParams }[] = [
   ...WALKER_IDS.map((id) => ({ key: id, label: WALKERS[id].short, params: () => roster(id) })),
-  ...[['cpg', false, 9, 'brittle'], ['cpg', true, 2, 'robust'], ['rpg', true, 1, 'robust'], ['mpg', true, 1, 'robust']].map(([kind, withMod, seed, note]) => {
+  ...[['cpg', false, 9, 'brittle'], ['cpg', true, 12, 'robust'], ['rpg', true, 1, 'robust'], ['mpg', true, 1, 'robust']].map(([kind, withMod, seed, note]) => {
     const w = NM_WALKERS.find((x) => x.kind === kind && x.withMod === withMod && x.seed === seed)!;
     return { key: `${kind}${withMod ? 'm' : ''}${seed}`, label: `3-neuron ${String(kind).toUpperCase()}, evolved ${withMod ? 'with' : 'without'} M (${note})`, params: () => w.params };
   }),
@@ -462,7 +463,7 @@ export function SandboxFigure() {
         <div>
           <h3 className="xp-panel-title">Inside the walker</h3>
           <WalkerCircuit key={key} params={params} walker={walker} />
-          <p className="xp-panel-caption">The weights drawn are the unmodulated ones; every one of them is multiplied by M as the walker runs, and so is the sensor signal. The biases are not.</p>
+          <p className="xp-panel-caption">As the walker runs, M scales every neuron's state before its bias is added, making its output more sensitive (M above 1) or less (M below 1), and it scales the sensor signal. The weights and biases drawn don't change.</p>
         </div>
       </div>
     </Figure>
