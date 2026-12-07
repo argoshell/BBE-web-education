@@ -89,3 +89,30 @@ describe('evolving with and without modulation', () => {
     for (const w of rpgs) { expect(w.params.sensorWeights[1]).toBeGreaterThan(0); expect(w.params.sensorWeights[2]).toBeLessThan(0); }
   });
 });
+
+import { CHIEL_CPG3, footfalls } from '../src/sim/agents/legged/neuromod';
+
+describe("the paper's brittle walker and the two readings of its equation (1)", () => {
+  const run = (m: number, form: 'weights' | 'state') => runModulated(CHIEL_CPG3, { kind: 'constant', m }, { every: 1, form });
+  it('breaks where the paper says: no step at M ≤ 0.56, none after the first at M ≥ 1.1 (both readings)', () => {
+    for (const form of ['weights', 'state'] as const) {
+      expect(footfalls(run(1, form))).toBeGreaterThan(40);
+      expect(footfalls(run(0.56, form))).toBe(0);
+      expect(footfalls(run(0.57, form))).toBeGreaterThan(60);
+      expect(footfalls(run(1.1, form))).toBeLessThanOrEqual(1);
+    }
+  });
+  it('without a sensor the two readings are the same system (z = M y), so a CPG walks identically', () => {
+    for (const m of [0.7, 1.05, 1.3]) {
+      const a = run(m, 'weights'), b = run(m, 'state');
+      expect(b.speed).toBeCloseTo(a.speed, 9);
+    }
+    const s = (form: 'weights' | 'state') => nmSpeed(p('beer'), { kind: 'sine', amplitude: 0.4 }, undefined, form);
+    expect(Math.abs(s('state') - s('weights'))).toBeLessThan(0.01);
+  });
+  it('with a sensor they differ: equation (1) scales the sensor signal by M² in those coordinates', () => {
+    const r = (form: 'weights' | 'state') => nmSpeed(p('reflex3'), { kind: 'constant', m: 0.75 }, undefined, form);
+    expect(r('weights')).toBeGreaterThan(0.45);
+    expect(r('state')).toBeLessThan(0.05);
+  });
+});

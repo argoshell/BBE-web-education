@@ -16,6 +16,14 @@ export const NM_DT = 0.1;
 
 export type Modulation = { kind: 'constant'; m: number } | { kind: 'sine'; amplitude: number };
 
+/**
+ * Where M acts. 'weights' (the paper's text and analysis, used on the page): every weight, self-connections
+ * included, is multiplied by M: input_i = sum_j M w_ji sigma(y_j + theta_j). 'state' (the paper's equation (1) as
+ * typeset): input_i = sum_j w_ji sigma(M y_j + theta_j). Both multiply the sensor signal by M and leave biases alone.
+ * 'state' is computed exactly with gain M g and bias theta / M: sigma(M g (y + theta / M)) = sigma(g (M y + theta)).
+ */
+export type ModForm = 'weights' | 'state';
+
 export const modulationAt = (mod: Modulation, t: number, duration = NM_DURATION) =>
   mod.kind === 'constant' ? mod.m : 1 + mod.amplitude * Math.sin((2 * Math.PI * t) / duration);
 
@@ -27,17 +35,26 @@ export interface NmRun {
 }
 
 /** Simulate a walker for `duration` time units under modulation. */
-export function runModulated(p: WalkerParams, mod: Modulation, opts: { duration?: number; every?: number; sensorCut?: boolean } = {}): NmRun {
-  const duration = opts.duration ?? NM_DURATION, every = opts.every ?? 0;
+export interface NmOptions {
+  duration?: number; every?: number; sensorCut?: boolean;
+  form?: ModForm;
+  /** When given, the neuron outputs start at random in [0, 1] (as in the paper) instead of from the fixed state. */
+  start?: RandomState;
+}
+
+export function runModulated(p: WalkerParams, mod: Modulation, opts: NmOptions = {}): NmRun {
+  const duration = opts.duration ?? NM_DURATION, every = opts.every ?? 0, form = opts.form ?? 'weights';
   const cut = opts.sensorCut ?? !!p.sensorCut;
   const a = makeAgent({ ...p, sensorCut: cut });
   a.reset(0, 0, false, new RandomState(1));
-  const ns = a.nervousSystem, w0 = Float64Array.from(ns.weights);
+  const ns = a.nervousSystem, w0 = Float64Array.from(ns.weights), g0 = Float64Array.from(ns.gains), b0 = Float64Array.from(ns.biases);
+  if (opts.start) ns.randomizeCircuitOutput(0, 1, opts.start);
   const out: NmRun = { speed: 0, t: [], m: [], x: [], foot: [], outputs: Array.from({ length: ns.size }, () => []) };
   let k = 0;
   for (let t = 0; t < duration; t += NM_DT, k++) {
     const m = modulationAt(mod, t, duration);
-    for (let i = 0; i < w0.length; i++) ns.weights[i] = w0[i] * m;
+    if (form === 'weights') for (let i = 0; i < w0.length; i++) ns.weights[i] = w0[i] * m;
+    else for (let i = 0; i < ns.size; i++) { ns.gains[i] = g0[i] * m; ns.biases[i] = b0[i] / m; }
     // The sensor input is modulated too (sensorScale multiplies the leg-angle signal)
     a.sensorScale = cut ? 0 : m;
     a.step(p.controller, NM_DT);
@@ -50,24 +67,24 @@ export function runModulated(p: WalkerParams, mod: Modulation, opts: { duration?
   return out;
 }
 
-export const nmSpeed = (p: WalkerParams, mod: Modulation, sensorCut?: boolean) => runModulated(p, mod, { sensorCut }).speed;
+export const nmSpeed = (p: WalkerParams, mod: Modulation, sensorCut?: boolean, form?: ModForm) => runModulated(p, mod, { sensorCut, form }).speed;
 
 /** Speed at constant levels of modulation (the paper's Fig. 6). */
-export function constantCurve(p: WalkerParams, ms: number[], sensorCut?: boolean): number[] {
-  return ms.map((m) => nmSpeed(p, { kind: 'constant', m }, sensorCut));
+export function constantCurve(p: WalkerParams, ms: number[], sensorCut?: boolean, form?: ModForm): number[] {
+  return ms.map((m) => nmSpeed(p, { kind: 'constant', m }, sensorCut, form));
 }
 
 /**
  * Robustness to neuromodulation (the paper's definition): the fraction of 50 sinusoidal modulations with amplitude
  * A spread over [0.01, 0.5] under which the walker still covers more than 90% of its best (unmodulated) distance.
  */
-export function robustness(p: WalkerParams, sensorCut?: boolean, count = 50): number {
-  const best = nmSpeed(p, { kind: 'constant', m: 1 }, sensorCut);
+export function robustness(p: WalkerParams, sensorCut?: boolean, count = 50, form?: ModForm): number {
+  const best = nmSpeed(p, { kind: 'constant', m: 1 }, sensorCut, form);
   if (!(best > 0)) return 0;
   let ok = 0;
   for (let k = 0; k < count; k++) {
     const A = 0.01 + (0.49 * k) / (count - 1);
-    if (nmSpeed(p, { kind: 'sine', amplitude: A }, sensorCut) > 0.9 * best) ok++;
+    if (nmSpeed(p, { kind: 'sine', amplitude: A }, sensorCut, form) > 0.9 * best) ok++;
   }
   return ok / count;
 }
@@ -94,3 +111,19 @@ type RawWalker = Omit<NmWalker, 'params'> & { params: Omit<WalkerParams, 'body'>
 export const NM_WALKERS: NmWalker[] = (walkersJson as unknown as { walkers: RawWalker[] }).walkers
   .map((w) => ({ kind: w.kind, withMod: w.withMod, seed: w.seed, speed: w.speed, robustness: w.robustness, params: { ...w.params, body: defaultBody } }))
   .sort((a, b) => a.kind.localeCompare(b.kind) || Number(a.withMod) - Number(b.withMod) || a.seed - b.seed);
+
+/**
+ * The "brittle walker" of Yoder & Izquierdo (2018): the best three-neuron CPG of Chiel, Beer & Gallagher (1999),
+ * from their Table 1. Neurons: FT (foot), BS (backward swing), FS (forward swing); weights row-major by source.
+ */
+export const CHIEL_CPG3: WalkerParams = {
+  controller: 'cpg', sensorWeights: [0, 0, 0], body: defaultBody,
+  circuit: {
+    size: 3, taus: [2.926110, 7.277699, 2.304232], biases: [-7.014952, -9.573342, 12.322079], gains: [1, 1, 1],
+    //         FT→FT      FT→BS      FT→FS       BS→FT      BS→BS      BS→FS       FS→FT      FS→BS      FS→FS
+    weights: [6.167427, -3.208949, -12.919737, 13.606401, 15.546387, -12.697064, -3.227799, 11.594109, 1.562798],
+  },
+};
+
+/** Number of times the foot was put down in a run recorded with every = 1. */
+export const footfalls = (r: NmRun) => { let n = 0; for (let k = 1; k < r.foot.length; k++) if (r.foot[k] === 1 && r.foot[k - 1] !== 1) n++; return n; };

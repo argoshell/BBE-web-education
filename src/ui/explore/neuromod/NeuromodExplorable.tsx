@@ -59,6 +59,15 @@ export function NeuromodExplorable() {
             biases untouched ("biases are not modulated in our model"). This page follows the text: M multiplies the weights and
             the sensor signal.
           </p>
+          <p>
+            We ran both readings, and the paper's findings don't depend on the choice. For a circuit without a sensor, the two are
+            the same system: write z = M·y and equation (1) becomes the weight-scaled circuit, so a CPG walks identically under
+            both (exactly so at constant M; the slow drift of M adds only a tiny term). With a sensor, equation (1) amounts to
+            scaling the sensor signal by M² instead of M. That changes individual walkers: the 3-neuron RPG copes worse with
+            dampening, the 5-neuron MPG better with amplifying. We also evolved RPGs and MPGs under equation (1). All 24 evolved
+            under modulation scored maximally, their biases shrank, and every RPG had an excitatory sensor connection to BS and an
+            inhibitory one to FS, as with weight scaling.
+          </p>
         </Aside>
       </Section>
 
@@ -78,7 +87,8 @@ export function NeuromodExplorable() {
         <p>
           Yoder and Izquierdo saw the same. A well-studied 3-neuron CPG from Beer, Chiel and Gallagher (1999), which they called
           the <i>brittle walker</i>, "does not even take a single step when tested with M ≥ 1.1" and stops just as completely at
-          M ≤ 0.56. Across the ensembles they evolved, adding sensory feedback "drastically increases robustness to
+          M ≤ 0.56. Its parameters are published (Chiel, Beer and Gallagher 1999), and our port reproduces both numbers: it
+          takes no step at all at M = 0.56 and 66 at M = 0.57, and at M = 1.1 it freezes after its first step. Across the ensembles they evolved, adding sensory feedback "drastically increases robustness to
           neuromodulation", while adding neurons helped only moderately.
         </p>
       </Section>
