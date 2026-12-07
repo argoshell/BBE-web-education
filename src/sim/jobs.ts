@@ -36,6 +36,9 @@ import { ghostTest, ghostTouches, pair as pcePair, scores as pceScores, touchSha
 import { forgetting, LEARNERS, memoryCorrelation, type ForgetKind } from './agents/learning/explore';
 import type { Recording } from './core/recording';
 import { constantCurve } from './agents/legged/neuromod';
+import { landscape, learnPath } from './agents/rlctrnn/explore';
+import type { Circuit, RlParams } from './agents/rlctrnn/model';
+import type { TaskParams } from './agents/rlctrnn/task';
 import type { WalkerParams } from './agents/legged/walker';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
@@ -127,6 +130,9 @@ export const jobs = {
   // ---- walker explorable: a short evolutionary run, with snapshots of the best walker
   // ---- neuromodulation explorable: speed at constant levels of modulation, one curve per walker
   'nm.curves': (a: { walkers: WalkerParams[]; ms: number[] }): number[][] => a.walkers.map((p) => constantCurve(p, a.ms)),
+  // ---- RL-CTRNN explorable: one learning run in weight space, and a slice of the fitness landscape
+  'rl.path': (a: { start: Circuit; seed: number; duration: number; net?: Partial<RlParams>; task?: Partial<TaskParams> }) => learnPath(a.start, a.seed, a.duration, a.net, a.task),
+  'rl.landscape': (a: { base: Circuit; a: number; b: number; size: number; transients: boolean }) => landscape(a.base, a.a, a.b, a.size, a.transients),
   'walker.evolve': (a: { seed: number; gens: number; pop: number; size: number }) => evolveWalkerDemo(a),
 
   // ---- chemotaxis explorable
