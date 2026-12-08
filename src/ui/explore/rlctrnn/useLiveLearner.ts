@@ -143,11 +143,14 @@ export function useLiveSingle(target: number, box: React.RefObject<HTMLElement |
   return { learner: sim.cur.s, hist: sim.cur.hist, playing, setPlaying, reset };
 }
 
-/** The hot-or-cold game running at 2× real time; the reader holds a button to widen or narrow the wobble. */
-export function useHotCold(box: React.RefObject<HTMLElement | null>) {
+/**
+ * The hot-or-cold game; the reader holds a button to widen or narrow the wobble. `speed` is simulated seconds per real
+ * second; the buttons change the wobble at a fixed rate in real time, so slowing time gives the reader longer to react.
+ */
+export function useHotCold(box: React.RefObject<HTMLElement | null>, speed = 1) {
   const visible = useVisible(box);
   const [, setFrame] = useState(0);
-  const [sim] = useState(() => ({ g: new HotColdGame(6, 1), amp: 1, dir: 0, games: 1, trail: [] as number[] }));
+  const [sim] = useState(() => ({ g: new HotColdGame(6, 1), amp: 1, dir: 0, games: 1, trail: [] as number[], speed, acc: 0 }));
   const [won, setWon] = useState(false);
   const restart = useCallback(() => {
     sim.games++;
@@ -158,13 +161,17 @@ export function useHotCold(box: React.RefObject<HTMLElement | null>) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sim]);
   const setDir = useCallback((d: number) => { sim.dir = d; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [sim]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { sim.speed = speed; }, [sim, speed]);
   useEffect(() => {
     if (!visible || won) return;
     let raf = 0, last = performance.now();
     const loop = (now: number) => {
       const real = Math.min(0.05, (now - last) / 1000); last = now;
       sim.amp = Math.max(0, Math.min(4, sim.amp + sim.dir * 1.2 * real));
-      for (let k = Math.round((2 * real) / 0.01); k > 0; k--) sim.g.step(sim.amp);
+      // Simulated time accumulates so that slow speeds still advance smoothly
+      sim.acc += sim.speed * real;
+      for (; sim.acc >= 0.01; sim.acc -= 0.01) sim.g.step(sim.amp);
       sim.trail.push(sim.g.learner.value); if (sim.trail.length > 90) sim.trail.shift();
       if (sim.g.won) setWon(true);
       setFrame((f) => f + 1);

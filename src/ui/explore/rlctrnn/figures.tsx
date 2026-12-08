@@ -133,7 +133,8 @@ export function HookFigure() {
 export function GameFigure({ onWin }: { onWin?: () => void }) {
   const theme = useTheme();
   const box = useRef<HTMLDivElement>(null);
-  const g = useHotCold(box);
+  const [speed, setSpeed] = useState(1);
+  const g = useHotCold(box, speed);
   const [show, setShow] = useState(false);
   const reveal = show || g.won;
   const reported = useRef(false);
@@ -170,7 +171,8 @@ export function GameFigure({ onWin }: { onWin?: () => void }) {
       (the black line); you can't move the center yourself. It drifts on its own toward the side of the wobble that felt
       warmer and away from the side that felt colder. All you control is how widely it wobbles: hold <b>wobble less</b> or{' '}
       <b>wobble more</b>. You win when the center sits within 0.5 of the target and the wobble is narrower than ±0.5, for 2
-      seconds.
+      seconds. Time runs at <Scrub value={speed} onChange={setSpeed} min={0.25} max={4} step={0.25} digits={2} unit="×" label="time rate" /> real
+      time; slow it down to give yourself more time to react.
     </>}>
       <div ref={box} className="xp-fig-grid">
         <div>
