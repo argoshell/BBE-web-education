@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import pre from '../src/sim/agents/rlctrnn/precomputed.json';
 import { outputChange } from '../src/sim/agents/rlctrnn/model';
 import { BEST, landscape, learnPath, perturbed, REGIMES, START2 } from '../src/sim/agents/rlctrnn/explore';
-import { HotColdGame, SingleLearner } from '../src/sim/agents/rlctrnn/single';
+import { decoyLandscape, HotColdGame, SingleLearner } from '../src/sim/agents/rlctrnn/single';
 
 const P = pre as unknown as {
   compare: { startFit: number; rlFinal: number[]; settleFinal: number[]; hillFinal: number[]; walkFinal: number[]; settleConverged: number };
@@ -27,21 +27,41 @@ describe('one wobbling weight', () => {
   });
 });
 
-describe('the hot-or-cold game', () => {
-  const play = (target: number, policy: (g: HotColdGame, amp: number) => number, T = 120) => {
+describe('the hot-or-cold game (decoy and peak)', () => {
+  const TARGETS = [6, -5, 5, -6];
+  const play = (target: number, policy: (g: HotColdGame, amp: number, t: number) => number, T = 120) => {
     const g = new HotColdGame(target, 1); let amp = 1;
-    for (let t = 0; t < T && !g.won; t += 0.01) { amp = Math.max(0, Math.min(4, policy(g, amp))); g.step(amp); }
+    for (let t = 0; t < T && !g.won; t += 0.01) { amp = Math.max(0, Math.min(4, policy(g, amp, t))); g.step(amp); }
     return g;
   };
-  it('a small wobble gets nowhere', () => {
-    for (const target of [6, -5, 8]) expect(Math.abs(play(target, () => 0.3).learner.center)).toBeLessThan(1.5);
+  it('a small wobble feels nothing on the flat and gets nowhere', () => {
+    for (const target of TARGETS) expect(Math.abs(play(target, () => 0.3).learner.center)).toBeLessThan(0.5);
   });
-  it('a big wobble reaches the target but can never pin it down', () => {
-    for (const target of [6, -5, 8]) { const g = play(target, () => 2); expect(g.won).toBe(false); expect(Math.abs(g.learner.center - target)).toBeLessThan(0.5); }
+  it('a wide wobble carries the weight past the target, and narrowing once it stops moving loses', () => {
+    for (const target of TARGETS) {
+      const wide = play(target, () => 3);
+      expect(wide.won).toBe(false);
+      expect(Math.abs(wide.learner.center)).toBeGreaterThan(Math.abs(target) + 0.5);
+      expect(play(target, (_, __, t) => (t < 60 ? 3 : 0.3)).won).toBe(false);
+    }
   });
-  it('widening when colder and narrowing when warmer wins', () => {
-    const smart = (g: HotColdGame, a: number) => a + Math.sign(-g.signal) * 0.01 * (Math.abs(g.signal) > 0.0005 ? 1 : 0);
-    for (const target of [-5, 8, -7]) expect(play(target, smart).won).toBe(true);
+  it('exploring widely and narrowing fast when the signal turns strong wins', () => {
+    const watch = (g: HotColdGame, a: number) => a + (Math.abs(g.signal) > 0.3 ? -2 : 0.5) * 0.01;
+    for (const target of TARGETS) expect(play(target, watch).won).toBe(true);
+  });
+  it('the rule itself: from ±2 it never starts; from ±3 it hovers near the target with a wide wobble', () => {
+    for (const target of TARGETS) {
+      const from = (amp: number) => {
+        const l = new SingleLearner(target, 0, 1, 0.02, { initAmp: amp });
+        l.landscape = decoyLandscape(target).perf;
+        for (let k = 0; k < 12000; k++) l.step();
+        return l;
+      };
+      expect(Math.abs(from(2).center)).toBeLessThan(0.1);
+      const l3 = from(3);
+      expect(Math.abs(l3.center - target)).toBeLessThan(2);
+      expect(l3.amp).toBeGreaterThan(2.2); expect(l3.amp).toBeLessThan(2.9);
+    }
   });
 });
 

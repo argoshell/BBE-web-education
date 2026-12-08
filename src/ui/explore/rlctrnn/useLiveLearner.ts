@@ -151,8 +151,8 @@ export function useHotCold(box: React.RefObject<HTMLElement | null>) {
   const [won, setWon] = useState(false);
   const restart = useCallback(() => {
     sim.games++;
-    // A new hidden target, at least 4 away from the start
-    const t = [6, -5, 8, -7, 4, -4, 9, -6][sim.games % 8];
+    // A new hidden peak, 5 or 6 from the start on either side (its decoy lies beyond it)
+    const t = [6, -5, 5, -6][sim.games % 4];
     sim.g = new HotColdGame(t, sim.games); sim.amp = 1; sim.trail = [];
     setWon(false); setFrame((f) => f + 1);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -174,5 +174,5 @@ export function useHotCold(box: React.RefObject<HTMLElement | null>) {
     return () => cancelAnimationFrame(raf);
   }, [visible, won, sim]);
   const l = sim.g.learner;
-  return { won, restart, setDir, amp: sim.amp, center: l.center, value: l.value, signal: sim.g.signal, target: sim.g.target, time: l.t, held: sim.g.held, trail: sim.trail };
+  return { won, restart, setDir, amp: sim.amp, center: l.center, value: l.value, signal: sim.g.signal, target: sim.g.target, landscape: l.landscape, time: l.t, held: sim.g.held, trail: sim.trail };
 }

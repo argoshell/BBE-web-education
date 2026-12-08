@@ -138,33 +138,39 @@ export function GameFigure({ onWin }: { onWin?: () => void }) {
   const reveal = show || g.won;
   const reported = useRef(false);
   useEffect(() => { if (g.won && !reported.current) { reported.current = true; onWin?.(); } }, [g.won, onWin]);
-  const { boxRef, canvasRef } = useCanvas(130, (ctx, w, h) => {
-    const x = linear(-9, 11, 16, w - 16), y0 = h / 2;
+  const { boxRef, canvasRef } = useCanvas(150, (ctx, w, h) => {
+    const x = linear(-12, 12, 16, w - 16), y0 = h / 2 + 10;
     ctx.fillStyle = theme.surface2; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = theme.axis; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(-9), y0); ctx.lineTo(x(11), y0); ctx.stroke();
+    // Once revealed: the whole landscape, with its decoy
+    if (reveal && g.landscape) {
+      const f = g.landscape, top = 14, scale = (y0 - 34 - top) / 2.5;
+      ctx.fillStyle = withAlpha(theme.series[2] ?? theme.text2, 0.18); ctx.strokeStyle = theme.series[2] ?? theme.text2; ctx.lineWidth = 1.5;
+      const pts: [number, number][] = [];
+      for (let v = -12; v <= 12; v += 0.05) pts.push([x(v), y0 - 2 - f(v) * scale]);
+      ctx.beginPath(); ctx.moveTo(x(-12), y0); for (const [px, py] of pts) ctx.lineTo(px, py); ctx.lineTo(x(12), y0); ctx.closePath(); ctx.fill();
+      polyline(ctx, pts); ctx.stroke();
+    }
+    ctx.strokeStyle = theme.axis; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(-12), y0); ctx.lineTo(x(12), y0); ctx.stroke();
     ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    for (let v = -8; v <= 10; v += 2) { ctx.beginPath(); ctx.moveTo(x(v), y0 - 4); ctx.lineTo(x(v), y0 + 4); ctx.stroke(); ctx.fillText(String(v), x(v), y0 + 8); }
+    for (let v = -12; v <= 12; v += 2) { ctx.beginPath(); ctx.moveTo(x(v), y0 - 4); ctx.lineTo(x(v), y0 + 4); ctx.stroke(); if (v % 4 === 0) ctx.fillText(String(v), x(v), y0 + 8); }
     // How far the weight wobbles around its center
     ctx.fillStyle = withAlpha(theme.accent, 0.16); ctx.fillRect(x(g.center - g.amp), y0 - 26, x(g.center + g.amp) - x(g.center - g.amp), 52);
     g.trail.forEach((v, k) => { ctx.fillStyle = withAlpha(theme.accent, 0.05 + 0.4 * (k / g.trail.length)); ctx.beginPath(); ctx.arc(x(v), y0 - 14, 3, 0, Math.PI * 2); ctx.fill(); });
     ctx.strokeStyle = theme.text; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x(g.center), y0 - 30); ctx.lineTo(x(g.center), y0 + 30); ctx.stroke();
     ctx.fillStyle = theme.accent; ctx.beginPath(); ctx.arc(x(g.value), y0 - 14, 7, 0, Math.PI * 2); ctx.fill();
-    if (reveal) {
-      ctx.strokeStyle = theme.series[2] ?? theme.text2; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.moveTo(x(g.target), 6); ctx.lineTo(x(g.target), h - 6); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = theme.text2; ctx.textBaseline = 'top'; ctx.fillText('target', x(g.target), 6);
-    }
-  }, [g.center, g.value, g.amp, g.trail, reveal, g.target, theme]);
+    if (reveal) { ctx.fillStyle = theme.text2; ctx.textBaseline = 'top'; ctx.fillText('target', x(g.target), 2); }
+  }, [g.center, g.value, g.amp, g.trail, reveal, g.target, g.landscape, theme]);
   const s = g.signal, warm = theme.series[2] ?? theme.accent, cold = theme.series[7] ?? theme.text2;
-  const word = Math.abs(s) < 0.002 ? 'nothing to tell' : s > 0 ? 'warmer' : 'colder';
-  // The signal grows with the wobble; scale the bar to it so its length stays informative
-  const strength = Math.min(1, Math.abs(s) / (0.8 * Math.max(0.25, g.amp)));
+  const strong = Math.abs(s) > 0.25;
+  const word = Math.abs(s) < 0.002 ? 'nothing to tell' : s > 0 ? (strong ? 'much warmer!' : 'warmer') : (strong ? 'much colder!' : 'colder');
+  const strength = Math.min(1, Math.abs(s) / 0.4);
   return (
     <Figure wide caption={<>
-      Find the hidden target. The weight wobbles around its center (the black line); you can't move the center yourself.
-      It drifts on its own toward the side of the wobble that felt warmer and away from the side that felt colder. All you
-      control is how widely it wobbles: hold <b>wobble less</b> or <b>wobble more</b>. You win when the center sits within
-      0.5 of the target and the wobble is narrower than ±0.5, for 2 seconds.
+      Find the hidden target: a narrow spot, and the ground around it may mislead you. The weight wobbles around its center
+      (the black line); you can't move the center yourself. It drifts on its own toward the side of the wobble that felt
+      warmer and away from the side that felt colder. All you control is how widely it wobbles: hold <b>wobble less</b> or{' '}
+      <b>wobble more</b>. You win when the center sits within 0.5 of the target and the wobble is narrower than ±0.5, for 2
+      seconds.
     </>}>
       <div ref={box} className="xp-fig-grid">
         <div>
@@ -179,7 +185,7 @@ export function GameFigure({ onWin }: { onWin?: () => void }) {
         <div>
           <h3 className="xp-panel-title">What you can sense</h3>
           <div className="xp-meter" aria-live="off">
-            <p className="xp-readout" style={{ fontSize: 22, color: word === 'warmer' ? warm : word === 'colder' ? cold : undefined }}>{word === 'warmer' ? '🔥 ' : word === 'colder' ? '❄ ' : ''}{word}</p>
+            <p className="xp-readout" style={{ fontSize: 22, color: s > 0.002 ? warm : s < -0.002 ? cold : undefined }}>{s > 0.002 ? '🔥 ' : s < -0.002 ? '❄ ' : ''}{word}</p>
             <div className="xp-meter-bar"><span style={{ width: `${Math.max(2, 100 * strength)}%`, background: s > 0 ? warm : cold }} /></div>
             <p className="xp-readout">wobble ±<b>{g.amp.toFixed(2)}</b></p>
           </div>

@@ -69,12 +69,20 @@ export function RlctrnnExplorable() {
         <WhenNear minHeight={330}><GameFigure onWin={onWin} /></WhenNear>
         <Goal done={won}>Pin down the hidden target.</Goal>
         <p>
-          You probably found that a small wobble gets nowhere: the center barely moves, because it only ever moves as far as the
-          wobble reaches. A big wobble travels, but it can never settle on the target. So you widened the wobble while it was
-          getting colder and narrowed it while it was getting warmer. That is the other half of the rule (eq. 6: dA = −βR):
-          "when the reward is positive, the amplitude of the fluctuation shrinks; when the reward is negative, the amplitude of
-          fluctuation grows to explore a wider space." From here on the rule does both, and we'll just say a circuit is doing
-          better or worse.
+          You probably found that a small wobble gets nowhere: on flat ground nothing is warmer or colder, and the center only
+          ever moves as far as the wobble reaches. A wide wobble gets moving, but it blurs the narrow target away and carries
+          the weight straight past it, up the broad hill beyond. (Show the target to see the whole landscape.) The trick is to
+          explore widely until something is felt, and to narrow down in time when the signal suddenly turns strong, as the
+          wobble sweeps across the target.
+        </p>
+        <p>
+          The rule makes this decision on its own, with the other half of the rule (eq. 6: dA = −βR): "when the reward is
+          positive, the amplitude of the fluctuation shrinks; when the reward is negative, the amplitude of fluctuation grows
+          to explore a wider space." It has no sense of a sudden strong signal, only of whether things are getting better or
+          worse, and on this landscape that isn't enough. With the next figure's settings it never even starts: a ±2 wobble
+          from the start feels nothing. Started at ±3, it reaches the target's neighborhood but hovers there, still wobbling
+          about ±2.5, and never pins it down. From here on the rule does both jobs, and
+          we'll just say a circuit is doing better or worse.
         </p>
         <Predict question="If the reward were simply positive all the time, where would the center go?"
           options={[{ label: 'it would keep moving in one direction' }, { label: 'nowhere in particular: it would move back and forth with the wobble', correct: true }]}>
