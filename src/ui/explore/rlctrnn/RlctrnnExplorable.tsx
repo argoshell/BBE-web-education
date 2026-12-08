@@ -3,8 +3,9 @@
 // Numbers on the page are checked in tests/rlctrnnExplore.test.ts.
 
 import { Article, Section, type SectionInfo } from '../Article';
-import { Aside, Predict, WhenNear } from '../widgets';
-import { CompareFigure, GridFigure, HookFigure, MetaFigure, PathFigure, SandboxFigure, SingleFigure, SizesFigure, TaskFigure } from './figures';
+import { useCallback, useState } from 'react';
+import { Aside, Goal, Predict, WhenNear } from '../widgets';
+import { CompareFigure, GameFigure, GridFigure, HookFigure, MetaFigure, PathFigure, SandboxFigure, SingleFigure, SizesFigure, TaskFigure } from './figures';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Learning to oscillate' },
@@ -21,6 +22,8 @@ const sections: SectionInfo[] = [
 ];
 
 export function RlctrnnExplorable() {
+  const [won, setWon] = useState(false);
+  const onWin = useCallback(() => setWon(true), []);
   return (
     <Article title="Learning a rhythm by trial and error" kicker="Explorable explanation · Reinforcement learning in CTRNNs" sections={sections}>
       <Section id="hook" n={0} title="Learning to oscillate">
@@ -54,11 +57,24 @@ export function RlctrnnExplorable() {
 
       <Section id="wobble" n={2} title="A wobbling synapse">
         <p>
-          In the rule, every weight oscillates sinusoidally around a center, with an amplitude A shared by all weights and a
-          period of its own, drawn at random each time a cycle ends. The reward R does two things. It moves each center toward
-          where the weight is right now, scaled by R (eq. 5 in the paper: dC = α(p − C)R); a negative reward moves it the other
-          way. And it changes the amplitude (eq. 6: dA = −βR): "when the reward is positive, the amplitude of the fluctuation
-          shrinks; when the reward is negative, the amplitude of fluctuation grows to explore a wider space."
+          In the rule, every weight oscillates sinusoidally around a center, with a period of its own, drawn at random each time
+          a cycle ends. A reward R moves each center toward where the weight is right now, scaled by R (eq. 5 in the paper:
+          dC = α(p − C)R). A positive reward pulls the center toward the current wobble; a negative one pushes it away.
+        </p>
+        <p>
+          It is the children's game of hot or cold. The weight is never told where it should be, only "warmer" or "colder":
+          whether its latest wobble is doing better or worse than it has been doing lately. Try it. The center follows the rule
+          on its own; you only decide how widely the weight wobbles.
+        </p>
+        <WhenNear minHeight={330}><GameFigure onWin={onWin} /></WhenNear>
+        <Goal done={won}>Pin down the hidden target.</Goal>
+        <p>
+          You probably found that a small wobble gets nowhere: the center barely moves, because it only ever moves as far as the
+          wobble reaches. A big wobble travels, but it can never settle on the target. So you widened the wobble while it was
+          getting colder and narrowed it while it was getting warmer. That is the other half of the rule (eq. 6: dA = −βR):
+          "when the reward is positive, the amplitude of the fluctuation shrinks; when the reward is negative, the amplitude of
+          fluctuation grows to explore a wider space." From here on the rule does both, and we'll just say a circuit is doing
+          better or worse.
         </p>
         <Predict question="If the reward were simply positive all the time, where would the center go?"
           options={[{ label: 'it would keep moving in one direction' }, { label: 'nowhere in particular: it would move back and forth with the wobble', correct: true }]}>
@@ -67,11 +83,6 @@ export function RlctrnnExplorable() {
           weight happens to be on the better side. That is why the reward has to be about change.
         </Predict>
         <WhenNear minHeight={360}><SingleFigure /></WhenNear>
-        <p>
-          It is the children's game of hot or cold. The weight is never told where the target is, only "warmer" or
-          "colder": whether its latest wobble did better or worse than it has been doing lately. Warmer, and the center
-          follows the wobble; colder, and it moves the other way.
-        </p>
         <p>
           The target is a stand-in for whatever the synapse should be. As the weight closes in, the rewards are mostly positive
           and the wobble shrinks: the learner switches from exploring to exploiting. Move the target and the rewards turn

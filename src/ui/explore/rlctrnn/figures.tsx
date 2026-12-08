@@ -2,7 +2,7 @@
 // Wei & Webb's (2018) reward-modulated fluctuating synapses. Live figures run the port in src/sim/agents/rlctrnn;
 // ensemble figures read precomputed.json (scripts/rlctrnn-precompute.ts).
 
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { RlCtrnn, outputChange, type Circuit } from '../../../sim/agents/rlctrnn/model';
 import { OscillatorTask } from '../../../sim/agents/rlctrnn/task';
 import { BEST, perturbed, REGIMES, SCRATCH_NET, SCRATCH_TASK, START2, type LearnPath, type Regime } from '../../../sim/agents/rlctrnn/explore';
@@ -13,8 +13,8 @@ import { useJob } from '../../hooks/useJob';
 import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
 import { frame, PAD, polyline } from '../ctrnn/draw';
-import { Figure, Scrub } from '../widgets';
-import { useLiveLearner, useLiveSingle, type LearnerConfig, type LiveLearner } from './useLiveLearner';
+import { Figure, HoldButton, Scrub } from '../widgets';
+import { useHotCold, useLiveLearner, useLiveSingle, type LearnerConfig, type LiveLearner } from './useLiveLearner';
 
 const ORIG = outputChange(START2);
 /** Starting points: near and far from the evolved oscillator (the code's perturbation: seed, distance / 4). */
@@ -128,6 +128,71 @@ export function HookFigure() {
   );
 }
 
+// ------------------------------------------------------------------ 2a. the hot-or-cold game
+
+export function GameFigure({ onWin }: { onWin?: () => void }) {
+  const theme = useTheme();
+  const box = useRef<HTMLDivElement>(null);
+  const g = useHotCold(box);
+  const [show, setShow] = useState(false);
+  const reveal = show || g.won;
+  const reported = useRef(false);
+  useEffect(() => { if (g.won && !reported.current) { reported.current = true; onWin?.(); } }, [g.won, onWin]);
+  const { boxRef, canvasRef } = useCanvas(130, (ctx, w, h) => {
+    const x = linear(-9, 11, 16, w - 16), y0 = h / 2;
+    ctx.fillStyle = theme.surface2; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = theme.axis; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(-9), y0); ctx.lineTo(x(11), y0); ctx.stroke();
+    ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let v = -8; v <= 10; v += 2) { ctx.beginPath(); ctx.moveTo(x(v), y0 - 4); ctx.lineTo(x(v), y0 + 4); ctx.stroke(); ctx.fillText(String(v), x(v), y0 + 8); }
+    // How far the weight wobbles around its center
+    ctx.fillStyle = withAlpha(theme.accent, 0.16); ctx.fillRect(x(g.center - g.amp), y0 - 26, x(g.center + g.amp) - x(g.center - g.amp), 52);
+    g.trail.forEach((v, k) => { ctx.fillStyle = withAlpha(theme.accent, 0.05 + 0.4 * (k / g.trail.length)); ctx.beginPath(); ctx.arc(x(v), y0 - 14, 3, 0, Math.PI * 2); ctx.fill(); });
+    ctx.strokeStyle = theme.text; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x(g.center), y0 - 30); ctx.lineTo(x(g.center), y0 + 30); ctx.stroke();
+    ctx.fillStyle = theme.accent; ctx.beginPath(); ctx.arc(x(g.value), y0 - 14, 7, 0, Math.PI * 2); ctx.fill();
+    if (reveal) {
+      ctx.strokeStyle = theme.series[2] ?? theme.text2; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(x(g.target), 6); ctx.lineTo(x(g.target), h - 6); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = theme.text2; ctx.textBaseline = 'top'; ctx.fillText('target', x(g.target), 6);
+    }
+  }, [g.center, g.value, g.amp, g.trail, reveal, g.target, theme]);
+  const s = g.signal, warm = theme.series[2] ?? theme.accent, cold = theme.series[7] ?? theme.text2;
+  const word = Math.abs(s) < 0.002 ? 'nothing to tell' : s > 0 ? 'warmer' : 'colder';
+  // The signal grows with the wobble; scale the bar to it so its length stays informative
+  const strength = Math.min(1, Math.abs(s) / (0.8 * Math.max(0.25, g.amp)));
+  return (
+    <Figure wide caption={<>
+      Find the hidden target. The weight wobbles around its center (the black line); you can't move the center yourself.
+      It drifts on its own toward the side of the wobble that felt warmer and away from the side that felt colder. All you
+      control is how widely it wobbles: hold <b>wobble less</b> or <b>wobble more</b>. You win when the center sits within
+      0.5 of the target and the wobble is narrower than ±0.5, for 2 seconds.
+    </>}>
+      <div ref={box} className="xp-fig-grid">
+        <div>
+          <h3 className="xp-panel-title">The weight{reveal ? '' : ' (target hidden)'}</h3>
+          <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} role="img" aria-label="The wobbling weight on a number line" /></div>
+          <div className="xp-controls">
+            <button className="btn small" onClick={() => setShow(!show)}>{show ? 'hide the target' : 'show the target'}</button>
+            <button className="btn small" onClick={() => { g.restart(); setShow(false); }}>New target</button>
+            <span className="muted small num" style={{ marginLeft: 'auto' }}>{g.time.toFixed(0)} s{g.won ? ' · found it!' : ''}</span>
+          </div>
+        </div>
+        <div>
+          <h3 className="xp-panel-title">What you can sense</h3>
+          <div className="xp-meter" aria-live="off">
+            <p className="xp-readout" style={{ fontSize: 22, color: word === 'warmer' ? warm : word === 'colder' ? cold : undefined }}>{word === 'warmer' ? '🔥 ' : word === 'colder' ? '❄ ' : ''}{word}</p>
+            <div className="xp-meter-bar"><span style={{ width: `${Math.max(2, 100 * strength)}%`, background: s > 0 ? warm : cold }} /></div>
+            <p className="xp-readout">wobble ±<b>{g.amp.toFixed(2)}</b></p>
+          </div>
+          <div className="xp-manual">
+            <HoldButton className="xp-big" onHold={(d) => g.setDir(d ? -1 : 0)}>◀ wobble less</HoldButton>
+            <HoldButton className="xp-big" onHold={(d) => g.setDir(d ? 1 : 0)}>wobble more ▶</HoldButton>
+          </div>
+        </div>
+      </div>
+    </Figure>
+  );
+}
+
 // ------------------------------------------------------------------ 2. one fluctuating weight finding a target
 
 export function SingleFigure() {
@@ -164,14 +229,14 @@ export function SingleFigure() {
   }, [h, h.t.length, learner.t, theme]);
   return (
     <Figure wide caption={<>
-      One weight, wobbling around its center. Its performance is how close its current value is to a target at{' '}
-      <Scrub value={target} onChange={setTarget} min={-7} max={9} step={1} label="target" />; the reward is that performance
-      minus its recent average. Move the target and watch the wobble.
+      The same weight, now with the rule controlling the wobble too. Its performance is how close its current value is to a
+      target at <Scrub value={target} onChange={setTarget} min={-7} max={9} step={1} label="target" />; the reward is that
+      performance minus its recent average. Move the target and watch the wobble.
     </>}>
       <div ref={box}>
         <h3 className="xp-panel-title">A wobbling weight</h3>
         <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="A fluctuating weight, its center, the target and the reward over the last 30 seconds" /></div>
-        <p className="xp-panel-caption"><Legend items={[{ label: 'center', color: theme.text }, { label: 'current value', color: theme.accent }, { label: 'target', color: theme.text2, dash: true }]} /><span>Shaded: the size of the wobble. Bars: the reward, "warmer" (green, positive) when the weight has just moved toward the target, "colder" (red, negative) when away.</span></p>
+        <p className="xp-panel-caption"><Legend items={[{ label: 'center', color: theme.text }, { label: 'current value', color: theme.accent }, { label: 'target', color: theme.text2, dash: true }]} /><span>Shaded: the size of the wobble. Bars: the reward, positive (green) when the weight is doing better than it has lately, negative (red) when worse.</span></p>
         <div className="xp-controls">
           <button className="btn small" onClick={() => setPlaying(!playing)}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
           <button className="btn small" onClick={reset}>Restart from 0</button>

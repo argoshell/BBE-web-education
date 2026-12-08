@@ -8,7 +8,7 @@ import { NpRandom } from '../../../sim/core/npRandom';
 import { outputChange, RlCtrnn, type Circuit, type RlParams } from '../../../sim/agents/rlctrnn/model';
 import { OscillatorTask, type TaskParams } from '../../../sim/agents/rlctrnn/task';
 import { CODE_NET, CODE_TASK } from '../../../sim/agents/rlctrnn/explore';
-import { SingleLearner } from '../../../sim/agents/rlctrnn/single';
+import { HotColdGame, SingleLearner } from '../../../sim/agents/rlctrnn/single';
 import { useVisible } from '../useLive';
 
 export interface LearnerConfig {
@@ -141,4 +141,38 @@ export function useLiveSingle(target: number, box: React.RefObject<HTMLElement |
     return () => cancelAnimationFrame(raf);
   }, [playing, visible, sim]);
   return { learner: sim.cur.s, hist: sim.cur.hist, playing, setPlaying, reset };
+}
+
+/** The hot-or-cold game running at 2× real time; the reader holds a button to widen or narrow the wobble. */
+export function useHotCold(box: React.RefObject<HTMLElement | null>) {
+  const visible = useVisible(box);
+  const [, setFrame] = useState(0);
+  const [sim] = useState(() => ({ g: new HotColdGame(6, 1), amp: 1, dir: 0, games: 1, trail: [] as number[] }));
+  const [won, setWon] = useState(false);
+  const restart = useCallback(() => {
+    sim.games++;
+    // A new hidden target, at least 4 away from the start
+    const t = [6, -5, 8, -7, 4, -4, 9, -6][sim.games % 8];
+    sim.g = new HotColdGame(t, sim.games); sim.amp = 1; sim.trail = [];
+    setWon(false); setFrame((f) => f + 1);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sim]);
+  const setDir = useCallback((d: number) => { sim.dir = d; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [sim]);
+  useEffect(() => {
+    if (!visible || won) return;
+    let raf = 0, last = performance.now();
+    const loop = (now: number) => {
+      const real = Math.min(0.05, (now - last) / 1000); last = now;
+      sim.amp = Math.max(0, Math.min(4, sim.amp + sim.dir * 1.2 * real));
+      for (let k = Math.round((2 * real) / 0.01); k > 0; k--) sim.g.step(sim.amp);
+      sim.trail.push(sim.g.learner.value); if (sim.trail.length > 90) sim.trail.shift();
+      if (sim.g.won) setWon(true);
+      setFrame((f) => f + 1);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [visible, won, sim]);
+  const l = sim.g.learner;
+  return { won, restart, setDir, amp: sim.amp, center: l.center, value: l.value, signal: sim.g.signal, target: sim.g.target, time: l.t, held: sim.g.held, trail: sim.trail };
 }

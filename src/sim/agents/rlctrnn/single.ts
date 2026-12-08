@@ -35,3 +35,32 @@ export class SingleLearner {
     this.t += dt;
   }
 }
+
+/**
+ * The hot-or-cold game: the same single weight, but the reader sets the wobble's size; the center still moves by the
+ * rule (eq. 5). Won by holding the center within `tolerance` of the hidden target with a wobble below `tolerance`
+ * for `hold` seconds.
+ */
+export class HotColdGame {
+  readonly learner: SingleLearner;
+  target: number; tolerance: number; hold: number;
+  /** Smoothed reward, for a readable warmer/colder signal (the rule itself uses the raw reward). */
+  signal = 0;
+  held = 0;
+  won = false;
+  constructor(target: number, seed = 1, tolerance = 0.5, hold = 2) {
+    this.target = target; this.tolerance = tolerance; this.hold = hold;
+    // The center moves 10x more slowly than in the automatic figure, at a pace a person can steer
+    this.learner = new SingleLearner(target, 0, seed, 0.02, { convRate: 0, initAmp: 1, learnRate: 0.002 });
+  }
+  /** Advance by dt with the reader's wobble size. */
+  step(amp: number, dt = 0.01) {
+    const l = this.learner;
+    l.net.amp = Math.max(0, Math.min(l.net.p.maxAmp, amp));
+    l.step(dt);
+    this.signal += (l.reward - this.signal) * 0.03;
+    const close = Math.abs(l.center - this.target) < this.tolerance && l.net.amp < this.tolerance;
+    this.held = close ? this.held + dt : 0;
+    if (this.held >= this.hold) this.won = true;
+  }
+}

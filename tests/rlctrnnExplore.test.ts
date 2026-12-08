@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import pre from '../src/sim/agents/rlctrnn/precomputed.json';
 import { outputChange } from '../src/sim/agents/rlctrnn/model';
 import { BEST, landscape, learnPath, perturbed, REGIMES, START2 } from '../src/sim/agents/rlctrnn/explore';
-import { SingleLearner } from '../src/sim/agents/rlctrnn/single';
+import { HotColdGame, SingleLearner } from '../src/sim/agents/rlctrnn/single';
 
 const P = pre as unknown as {
   compare: { startFit: number; rlFinal: number[]; settleFinal: number[]; hillFinal: number[]; walkFinal: number[]; settleConverged: number };
@@ -24,6 +24,24 @@ describe('one wobbling weight', () => {
     s.target = -3;
     for (let k = 0; k < 3000; k++) s.step();
     expect(Math.abs(s.center + 3)).toBeLessThan(0.3);
+  });
+});
+
+describe('the hot-or-cold game', () => {
+  const play = (target: number, policy: (g: HotColdGame, amp: number) => number, T = 120) => {
+    const g = new HotColdGame(target, 1); let amp = 1;
+    for (let t = 0; t < T && !g.won; t += 0.01) { amp = Math.max(0, Math.min(4, policy(g, amp))); g.step(amp); }
+    return g;
+  };
+  it('a small wobble gets nowhere', () => {
+    for (const target of [6, -5, 8]) expect(Math.abs(play(target, () => 0.3).learner.center)).toBeLessThan(1.5);
+  });
+  it('a big wobble reaches the target but can never pin it down', () => {
+    for (const target of [6, -5, 8]) { const g = play(target, () => 2); expect(g.won).toBe(false); expect(Math.abs(g.learner.center - target)).toBeLessThan(0.5); }
+  });
+  it('widening when colder and narrowing when warmer wins', () => {
+    const smart = (g: HotColdGame, a: number) => a + Math.sign(-g.signal) * 0.01 * (Math.abs(g.signal) > 0.0005 ? 1 : 0);
+    for (const target of [-5, 8, -7]) expect(play(target, smart).won).toBe(true);
   });
 });
 
