@@ -171,7 +171,7 @@ export function SingleFigure() {
       <div ref={box}>
         <h3 className="xp-panel-title">A wobbling weight</h3>
         <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="A fluctuating weight, its center, the target and the reward over the last 30 seconds" /></div>
-        <p className="xp-panel-caption"><Legend items={[{ label: 'center', color: theme.text }, { label: 'current value', color: theme.accent }, { label: 'target', color: theme.text2, dash: true }]} /><span>Shaded: the size of the wobble. Bars: the reward, positive (green) when the weight has just moved toward the target, negative (red) when away.</span></p>
+        <p className="xp-panel-caption"><Legend items={[{ label: 'center', color: theme.text }, { label: 'current value', color: theme.accent }, { label: 'target', color: theme.text2, dash: true }]} /><span>Shaded: the size of the wobble. Bars: the reward, "warmer" (green, positive) when the weight has just moved toward the target, "colder" (red, negative) when away.</span></p>
         <div className="xp-controls">
           <button className="btn small" onClick={() => setPlaying(!playing)}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
           <button className="btn small" onClick={reset}>Restart from 0</button>

@@ -68,6 +68,11 @@ export function RlctrnnExplorable() {
         </Predict>
         <WhenNear minHeight={360}><SingleFigure /></WhenNear>
         <p>
+          It is the children's game of hot or cold. The weight is never told where the target is, only "warmer" or
+          "colder": whether its latest wobble did better or worse than it has been doing lately. Warmer, and the center
+          follows the wobble; colder, and it moves the other way.
+        </p>
+        <p>
           The target is a stand-in for whatever the synapse should be. As the weight closes in, the rewards are mostly positive
           and the wobble shrinks: the learner switches from exploring to exploiting. Move the target and the rewards turn
           negative; the wobble widens until the weight finds its way again.
