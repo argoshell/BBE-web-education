@@ -88,7 +88,7 @@ export function AboutPage() {
         <ul>
           <li>Ashby, W.R. (1960). <i>Design for a Brain: The Origin of Adaptive Behaviour</i>, 2nd edition. Chapman &amp; Hall. The walkthrough follows chapters 1 to 9 and cites his sections by his own numbers (S. 2/15 is chapter 2, section 15).</li>
           <li>The figures shown as "Ashby's original" are cropped from <a href="https://archive.org/details/designforbrainor00ashb" target="_blank" rel="noreferrer">the Internet Archive's scan of the book</a>, contributed by the MBLWHOI Library and marked by the scanning institution as having no known copyright restrictions. Each is shown with its caption, its page, and a link to that page of the scan.</li>
-          <li>The interactive figures are this site's. Where the book gives a table, the table is used as printed; where it gives a description and no equations (the pendulum, the bicycle and its rider), the page uses ordinary textbook equations and says so.</li>
+          <li>The interactive figures are this site's. Where the book gives a table, the table is used as printed; where it gives a description and no equations (the pendulum, the bicycle and its rider, and every system in part 2: the cube, the governor, the thermostat, body temperature, the cat by the fire), the page uses the simplest ordinary equations that do what his text describes and says so.</li>
         </ul>
         <h3>Differences from the original</h3>
         <ul>

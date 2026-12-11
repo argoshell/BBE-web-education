@@ -26,6 +26,7 @@ const routes: Record<string, Page> = {
   'explore/neuromod': page(() => import('./ui/explore/neuromod/NeuromodExplorable'), (m) => m.NeuromodExplorable),
   'explore/rlctrnn': page(() => import('./ui/explore/rlctrnn/RlctrnnExplorable'), (m) => m.RlctrnnExplorable),
   'explore/ashby1': page(() => import('./ui/explore/ashby/part1/AshbyPart1'), (m) => m.AshbyPart1),
+  'explore/ashby2': page(() => import('./ui/explore/ashby/part2/AshbyPart2'), (m) => m.AshbyPart2),
   oscillator: page(() => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),
   walker: page(() => import('./ui/agents/legged/WalkerPage'), (m) => m.WalkerPage),
   visual: page(() => import('./ui/agents/visual/VisualPage'), (m) => m.VisualPage),
