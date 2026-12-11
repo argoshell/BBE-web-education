@@ -105,6 +105,12 @@
 .xp-goal-mark { font-weight: 700; color: var(--text-muted); }
 .xp-goal.done { background: color-mix(in srgb, var(--series-3) 14%, transparent); }
 .xp-goal.done .xp-goal-mark { color: var(--series-3); }
+.xp-hint-btn {
+  font: inherit; font-size: 13px; line-height: 1.5; margin-left: 4px; padding: 0 10px; cursor: pointer;
+  color: var(--accent); background: none; border: 1px solid var(--border); border-radius: 999px;
+}
+.xp-hint-btn:hover { border-color: var(--accent); }
+.xp-hint { display: block; margin-top: 6px; font-size: 15px; color: var(--text-secondary); }
 
 /* Asides */
 .xp-aside { border: 1px solid var(--border); border-radius: 8px; margin: 18px 0; background: var(--surface-1); }

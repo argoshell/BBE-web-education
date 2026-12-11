@@ -134,7 +134,11 @@ export function AshbyPart3() {
           part has one state at which it would stay, and the two coloured lines show those states.
         </p>
         <WhenNear minHeight={440}><VetoFigure onSeen={mark} /></WhenNear>
-        <Goal done={!!seen['a-only']}>Put the whole in a state where part A would stay and part B would not.</Goal>
+        <Goal done={!!seen['a-only']} hint={<>
+          Click on the line labelled "A rests", anywhere away from where it crosses the "B rests" line. A click near a
+          line snaps onto it. While the point is held, the figure's caption should say that part A would stay where it is
+          and part B would move.
+        </>}>Put the whole in a state where part A would stay and part B would not.</Goal>
         <Goal done={!!seen.low && !!seen.high}>Bring the whole to rest in each of the two places where it can rest.</Goal>
         <p>
           Put the point on part A's line and A, taken alone, has no reason to move. But B is not on its own line there,

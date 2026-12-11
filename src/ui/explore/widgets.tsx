@@ -153,12 +153,17 @@ export function Sym({ c, children }: { c?: string; children: ReactNode }) {
   return <span className="xp-sym" style={c ? { color: c } : undefined}>{children}</span>;
 }
 
-/** A goal for the reader, with a check mark once the widget reports it reached. */
-export function Goal({ done, children }: { done: boolean; children: ReactNode }) {
+/** A goal for the reader, with a check mark once the widget reports it reached, and an optional hint to reveal. */
+export function Goal({ done, hint, children }: { done: boolean; hint?: ReactNode; children: ReactNode }) {
+  const [showHint, setShowHint] = useState(false);
   return (
     <div className={`xp-goal${done ? ' done' : ''}`} aria-live="polite">
       <span className="xp-goal-mark" aria-hidden>{done ? '✓' : '○'}</span>
-      <span>{children}</span>
+      <span>
+        {children}
+        {hint && !done && !showHint && <> <button className="xp-hint-btn" onClick={() => setShowHint(true)}>Hint</button></>}
+        {hint && showHint && <span className="xp-hint">{hint}</span>}
+      </span>
     </div>
   );
 }

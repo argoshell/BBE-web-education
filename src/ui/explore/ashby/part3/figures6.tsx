@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lineOfBehaviour } from '../../../../sim/analysis/ashby';
 import { catRestingDistance, FIRE, SKIN_LIMITS, type FireAnimal } from '../../../../sim/analysis/ashby2';
 import {
-  LearningKitten, parameterEquilibrium, parameterFlow, partARests, partBRests, smallSwingFlow, TABLE_6_3_1, vetoFlow, vetoSpeeds,
+  LearningKitten, parameterEquilibrium, parameterFlow, partARests, partBRests, smallSwingFlow, TABLE_6_3_1, vetoEquilibria, vetoFlow, vetoSpeeds,
 } from '../../../../sim/analysis/ashby3';
 import { useCanvas } from '../../../hooks/useCanvas';
 import { linear } from '../../../plot';
@@ -116,6 +116,27 @@ export function ParameterFieldFigure({ onSeen }: { onSeen?: (v: 'returned' | 'no
 // ------------------------------------------------------------------ 3. every part has a veto (S. 6/8 to 6/10)
 
 const VETO_RANGE = 3;
+// Each part's line of rest, sampled finely enough that a state snapped onto a sample is on the line
+const LINE_A = Array.from({ length: 1201 }, (_, k): [number, number] => { const v = -VETO_RANGE + k * 0.005; return [partARests(v), v]; });
+const LINE_B = Array.from({ length: 1201 }, (_, k): [number, number] => { const v = -VETO_RANGE + k * 0.005; return [v, partBRests(v)]; });
+const VETO_EQUILIBRIA = vetoEquilibria();
+
+/**
+ * Where a click lands: a click within a finger's width of a part's line goes onto that line exactly, and one near
+ * where the lines cross goes onto the equilibrium there. A part's line is a few pixels wide, and a part only
+ * stays put on the line itself, so without this hardly any click lands where a part would stay.
+ */
+function snapVeto(px: number, py: number, sc: { x: Scale; y: Scale }): [number, number] {
+  const tol = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 20 : 12;
+  const cx = sc.x(px), cy = sc.y(py);
+  const d = (p: [number, number]) => Math.hypot(sc.x(p[0]) - cx, sc.y(p[1]) - cy);
+  const nearest = (pts: [number, number][]) => pts.reduce((best, p) => (d(p) < d(best) ? p : best));
+  const eq = nearest(VETO_EQUILIBRIA);
+  if (d(eq) < tol * 1.5) return [...eq];
+  const a = nearest(LINE_A), b = nearest(LINE_B);
+  if (Math.min(d(a), d(b)) > tol) return [px, py];
+  return [...(d(a) <= d(b) ? a : b)];
+}
 
 export function VetoFigure({ onSeen }: { onSeen?: (v: 'a-only' | 'low' | 'high') => void }) {
   const theme = useTheme();
@@ -140,9 +161,11 @@ export function VetoFigure({ onSeen }: { onSeen?: (v: 'a-only' | 'low' | 'high')
   const trail = useMemo<PlaneLine[]>(() => [{ line: live.hist.s[0].map((v, k) => [v, live.hist.s[1][k]]), kind: 'plain' }],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [live.hist, live.time]);
-  const pick = (px: number, py: number) => {
+  const pick = (cx: number, cy: number, sc: { x: Scale; y: Scale }) => {
+    const [px, py] = snapVeto(cx, cy, sc);
+    // The same test as the caption's: part A would stay, part B would move
     const [pa, pb] = vetoSpeeds(px, py);
-    if (pa < 0.15 && pb > 0.5) onSeen?.('a-only');
+    if (pa < 0.04 && pb >= 0.04) onSeen?.('a-only');
     live.set([px, py]); live.setPlaying(false); setHeld(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => { setHeld(false); live.setPlaying(true); }, 1600);
@@ -150,7 +173,8 @@ export function VetoFigure({ onSeen }: { onSeen?: (v: 'a-only' | 'low' | 'high')
   const say = (rests: boolean) => (held ? (rests ? 'would stay where it is' : 'would move') : rests ? 'is at rest' : 'is moving');
   return (
     <Figure caption={<>
-      Click the plot to put the whole in a state. It is held there for a moment and then let go.
+      Click the plot to put the whole in a state; a click close to either line snaps onto it. It is held there for a
+      moment and then let go.
       <span style={{ display: 'block', marginTop: 4 }} aria-live="polite">
         <b style={{ color: colA }}>Part A</b> (the variable x) {say(aRests)}. <b style={{ color: colB }}>Part B</b> (the variable y) {say(bRests)}.{' '}
         {!held && <b>{aRests && bRests ? 'The whole is at rest.' : 'The whole is not at rest.'}</b>}

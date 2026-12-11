@@ -20,7 +20,8 @@ export function FieldPlane({ lines, faint = [], starts = [], marker, xr, yr, xLa
   xr: [number, number]; yr: [number, number]; xLabel: string; yLabel: string;
   /** Multiplies each state variable to give the axis units (for example radians to degrees). */
   unit?: [number, number];
-  onPick?: (x: number, y: number) => void;
+  /** A click inside the plot, in axis units, with the plot's scales (for snapping to things drawn in it). */
+  onPick?: (x: number, y: number, scale: { x: Scale; y: Scale }) => void;
   /** Drawn under the lines, inside the plot: limits, guide lines. */
   overlay?: (ctx: Ctx, x: Scale, y: Scale, theme: Theme) => void;
   label: string; height?: number | ((w: number) => number);
@@ -58,7 +59,7 @@ export function FieldPlane({ lines, faint = [], starts = [], marker, xr, yr, xLa
           const sc = scale.current; if (!sc || !onPick) return;
           const r = e.currentTarget.getBoundingClientRect(), px = sc.x.invert(e.clientX - r.left), py = sc.y.invert(e.clientY - r.top);
           if (px < xr[0] || px > xr[1] || py < yr[0] || py > yr[1]) return;
-          onPick(px, py);
+          onPick(px, py, sc);
         }} />
     </div>
   );
