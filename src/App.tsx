@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { FeedbackFooter, FeedbackLink } from './ui/Feedback';
+import { StaleBuildBanner } from './ui/StaleBuildBanner';
+import { loadFresh } from './ui/staleBuild';
 import { parseHash } from './ui/urlState';
 
 type Page = LazyExoticComponent<ComponentType>;
 
-/** Each page is loaded on demand so the first page loads quickly. */
+/** Each page is loaded on demand so the first page loads quickly (and reloads the site if it was deployed again since). */
 function page<M>(load: () => Promise<M>, pick: (m: M) => ComponentType): Page {
-  return lazy(() => load().then((m) => ({ default: pick(m) })));
+  return lazy(() => loadFresh(load).then((m) => ({ default: pick(m) })));
 }
 
 /** Pages by the route in the URL hash (`#/<route>`). */
@@ -102,6 +104,7 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <FeedbackFooter />
+      <StaleBuildBanner />
     </>
   );
 }

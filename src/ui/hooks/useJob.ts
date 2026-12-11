@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { JobArgs, JobContext, JobName, JobResult } from '../../sim/jobs';
 import type { JobRequest, JobResponse } from '../../workers/analysis.worker';
+import { checkForNewBuild } from '../staleBuild';
 
 export interface JobState<T> {
   /** Latest result (possibly for older inputs); undefined until the first one arrives. */
@@ -99,6 +100,8 @@ export function useJob<K extends JobName>(job: K, args: JobArgs<K> | null, opts:
           release();
           const error = ev.message || 'The analysis worker failed';
           console.error(`Job ${job} failed: ${error}`);
+          // Its file may be gone because the site was deployed again since the page was opened
+          checkForNewBuild();
           setDone((d) => (sent ? { ...d, lastArgs: sent.args, lastContext: sent.context, error } : { ...d, error }));
           next();
         };

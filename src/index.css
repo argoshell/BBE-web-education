@@ -93,6 +93,12 @@ a { color: var(--accent); }
 @media (max-width: 1200px) { .row-2 { grid-template-columns: minmax(0, 1fr); } }
 
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; min-width: 0; }
+.stale-build {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 100;
+  width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.18);
+}
+.stale-build span { flex: 1; }
 .card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 .card-head .spacer { flex: 1; }
 .muted { color: var(--text-muted); }
