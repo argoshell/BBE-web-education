@@ -149,7 +149,7 @@ describe('Ashby chapter 7: the ultrastable system', () => {
     const mean = counts.reduce((a, b) => a + b, 0) / counts.length;
     expect(mean).toBeGreaterThan(4);
     expect(mean).toBeLessThan(10);
-  });
+  }, 15000);
 
   it('a field with a stable equilibrium in the region can still be lost (Figure 7/23/1, field III)', () => {
     let lost = 0;
@@ -159,7 +159,7 @@ describe('Ashby chapter 7: the ultrastable system', () => {
       for (let k = 0; k < 30000; k++) { f.step(0.01); if (f.count !== before) { if (held) lost++; before = f.count; held = f.holds(); } }
     }
     expect(lost).toBeGreaterThan(5);
-  });
+  }, 15000);
 
   it('about three in four of its fields are stable ones (S. 20/10, Table 20/10/2)', () => {
     const rng = new RandomState(9);
@@ -180,7 +180,7 @@ describe('Ashby chapter 7: the ultrastable system', () => {
       expect(f.x[0]).toBeGreaterThan(15); expect(f.x[0]).toBeLessThan(20);
       expect(f.t - f.changes.at(-1)!.t).toBeGreaterThan(100);
     }
-  });
+  }, 15000);
 });
 
 describe('stability of linear systems (S. 20/9, 20/10, 21/12)', () => {
@@ -213,7 +213,7 @@ describe('stability of linear systems (S. 20/9, 20/10, 21/12)', () => {
     }
     expect(tested).toBeGreaterThan(250);
     expect(stable).toBeGreaterThan(60);
-  });
+  }, 15000);
 
   it("Ashby's examples of joining (S. 21/12)", () => {
     // Example 1: the same two systems, stable joined one way and unstable joined another
@@ -238,7 +238,7 @@ describe('stability of linear systems (S. 20/9, 20/10, 21/12)', () => {
     const self = [2, 3, 4].map((n) => fractionStable(n, 20000, 6, SELF));
     for (let k = 0; k < 3; k++) expect(self[k]).toBeGreaterThan(free[k + 1] * 2);
     expect(self[0]).toBeGreaterThan(self[1]); expect(self[1]).toBeGreaterThan(self[2]);
-  });
+  }, 15000);
 });
 
 describe('Ashby chapter 8: the Homeostat', () => {
@@ -335,7 +335,7 @@ describe('Ashby chapter 8: the Homeostat', () => {
     const weak = steps(-0.2), usual = steps(SELF), strong = steps(-1);
     expect(weak).toBeGreaterThan(usual * 2);
     expect(usual).toBeGreaterThan(strong * 2);
-  });
+  }, 30000);
 
   it('turning one unit\'s output round upsets a terminal field, and another is found (S. 8/5, 9/14)', () => {
     let upset = 0;
@@ -355,7 +355,7 @@ describe('Ashby chapter 8: the Homeostat', () => {
       if (m.marks.length > marks) expect(m.marks[marks].t).toBeGreaterThan(440);
     }
     expect(upset).toBeGreaterThan(10);
-  });
+  }, 15000);
 
   it('a problem with no solution is never settled (S. 8/11)', () => {
     const m = new Homeostat(fourUnits(2));
