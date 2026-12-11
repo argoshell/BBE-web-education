@@ -8,10 +8,10 @@ import {
   type FireAnimal,
 } from '../../../../sim/analysis/ashby2';
 import { useCanvas } from '../../../hooks/useCanvas';
-import { linear } from '../../../plot';
 import { useTheme, withAlpha, type Theme } from '../../../theme';
 import { dot } from '../../ctrnn/draw';
 import { Figure, Scrub } from '../../widgets';
+import { drawHearth } from '../hearthDraw';
 import { drawTraces, type Scale } from '../plotDraw';
 import { FieldPlane, type PlaneLine } from '../plots';
 import { useLiveFlow } from '../useLiveFlow';
@@ -85,21 +85,9 @@ const FIRE_LAG = 6;
 
 const ANIMALS: { id: FireAnimal; label: string }[] = [
   { id: 'cat', label: 'the cat' },
-  { id: 'kitten-reversed', label: 'a kitten that goes toward warmth' },
+  { id: 'kitten-reversed', label: 'a kitten that moves the wrong way' },
   { id: 'kitten-still', label: 'a kitten that takes no notice' },
 ];
-
-function drawAnimal(ctx: CanvasRenderingContext2D, px: number, gy: number, small: boolean, color: string) {
-  const k = small ? 0.7 : 1;
-  ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 3 * k; ctx.lineCap = 'round';
-  // Sitting, facing the fire: body, head, ears, tail
-  ctx.beginPath(); ctx.ellipse(px + 4 * k, gy - 15 * k, 13 * k, 15 * k, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px - 7 * k, gy - 34 * k, 9 * k, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(px - 15 * k, gy - 38 * k); ctx.lineTo(px - 13 * k, gy - 49 * k); ctx.lineTo(px - 7 * k, gy - 42 * k); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(px - 6 * k, gy - 42 * k); ctx.lineTo(px - 1 * k, gy - 49 * k); ctx.lineTo(px + 2 * k, gy - 38 * k); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(px + 15 * k, gy - 4 * k); ctx.quadraticCurveTo(px + 30 * k, gy - 4 * k, px + 28 * k, gy - 20 * k); ctx.stroke();
-  ctx.lineCap = 'butt';
-}
 
 export function FireFigure({ onSeen }: { onSeen?: (v: 'cat-held' | 'kitten-out') => void }) {
   const theme = useTheme();
@@ -129,26 +117,10 @@ export function FireFigure({ onSeen }: { onSeen?: (v: 'cat-held' | 'kitten-out')
     if (animal !== 'cat' && !inside) onSeen?.('kitten-out');
   }, [animal, atRest, inside, fire, burning, onSeen]);
   const scale = useRef<Scale | null>(null);
-  const good = theme.series[2], bad = theme.series[7], flame = theme.series[1], skinColor = theme.series[0];
+  const good = theme.series[2], bad = theme.series[7], skinColor = theme.series[0];
   const { boxRef: sceneBox, canvasRef: sceneCanvas } = useCanvas(170, (ctx, w, h) => {
-    const sx = linear(0, 5.4, 34, w - 10), gy = h - 34;
-    scale.current = sx;
-    // Where on the floor the skin would be neither burned nor chilled
-    const near = Math.sqrt(burning / (SKIN_LIMITS[1] - FIRE.room)), far = Math.min(FIRE_ROOM[1], Math.sqrt(burning / (SKIN_LIMITS[0] - FIRE.room)));
-    ctx.fillStyle = withAlpha(good, 0.2); ctx.fillRect(sx(near), gy, sx(far) - sx(near), 10);
-    ctx.strokeStyle = theme.axis; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(4, gy); ctx.lineTo(w - 4, gy); ctx.stroke();
-    // The far wall
-    ctx.beginPath(); ctx.moveTo(sx(FIRE_ROOM[1]) + 14, gy); ctx.lineTo(sx(FIRE_ROOM[1]) + 14, 20); ctx.stroke();
-    // The fire: bigger when fiercer
-    const fh = 22 + burning * 0.75, fw = 12 + burning * 0.18, fx = 18;
-    ctx.fillStyle = flame; ctx.beginPath(); ctx.moveTo(fx - fw, gy); ctx.quadraticCurveTo(fx - fw, gy - fh * 0.5, fx, gy - fh); ctx.quadraticCurveTo(fx + fw, gy - fh * 0.5, fx + fw, gy); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = theme.series[3]; ctx.beginPath(); ctx.moveTo(fx - fw * 0.5, gy); ctx.quadraticCurveTo(fx - fw * 0.5, gy - fh * 0.3, fx, gy - fh * 0.55); ctx.quadraticCurveTo(fx + fw * 0.5, gy - fh * 0.3, fx + fw * 0.5, gy); ctx.closePath(); ctx.fill();
-    // A coal that has fallen beside the animal, while it is still hot
-    if (coalHeat > 0.7) dot(ctx, sx(coalAt), gy - 4, 4.5, withAlpha(flame, Math.min(1, 0.25 + coalHeat / 10)), theme.surface);
-    drawAnimal(ctx, sx(x), gy, animal !== 'cat', inside ? theme.text : bad);
-    ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    for (let m = 1; m <= 5; m++) { ctx.fillText(`${m} m`, sx(m), gy + 14); ctx.strokeStyle = theme.axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx(m), gy); ctx.lineTo(sx(m), gy + 4); ctx.stroke(); }
-  }, [x, burning, animal, inside, coalHeat, coalAt, theme, good, bad, flame]);
+    scale.current = drawHearth(ctx, theme, w, h, { x, burning, coalHeat, coalAt, small: animal !== 'cat', inside });
+  }, [x, burning, animal, inside, coalHeat, coalAt, theme]);
   const { boxRef: skinBox, canvasRef: skinCanvas } = useCanvas(200, (ctx, w, h) => {
     const t1 = Math.max(live.window, live.time), hst = live.hist;
     drawTraces(ctx, theme, w, h, [t1 - live.window, t1], [10, 60], [{ t: hst.t, v: hst.s[5].map((v) => Math.min(62, v)), color: skinColor, width: 2.4 }], {
@@ -156,7 +128,8 @@ export function FireFigure({ onSeen }: { onSeen?: (v: 'cat-held' | 'kitten-out')
       bands: [{ from: SKIN_LIMITS[0], to: SKIN_LIMITS[1], color: withAlpha(good, 0.14) }],
     });
   }, [live.time, live.hist, theme, skinColor, good]);
-  // The kitten that goes toward warmth is put down a little off the cat's spot, so that it has somewhere to go
+  // The kitten that moves the wrong way (nearer the fire when too warm, further off when too cool) is put down a little
+  // off the cat's spot, so that it has somewhere to go
   const choose = (a: FireAnimal) => { setAnimal(a); seen.current = { low: false, high: false }; live.set([a === 'kitten-reversed' ? rest + 0.3 : a === 'kitten-still' ? rest : x, 0, 0, 0, burning, skin], true); };
   const place = (d: number) => live.set([d, live.s[1], live.s[2], live.s[3], burning, skin], true);
   return (
