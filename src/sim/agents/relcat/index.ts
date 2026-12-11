@@ -102,9 +102,8 @@ export function relcatEnsemble(s: RelcatState, sizes: number[], samplesPerPhase 
   for (const first of sizes)
     for (const second of sizes) {
       if (first === second) continue;
-      const ph: number[][] = [[], []], vals: number[][][] = [[], []];
+      const vals: number[][][] = [[], []];
       runTrial(p, agent, first, second, (a, b, phase) => {
-        ph[phase - 1].push(phase - 1);
         vals[phase - 1].push([...Array.from(a.ns.outputs), a.x - b.cx]);
       });
       // Resample each phase to samplesPerPhase points (nearest sample by progress)

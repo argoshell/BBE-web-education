@@ -1,0 +1,16 @@
+name: Suggest an improvement
+description: An idea for a page, a figure, an explanation, or something new.
+labels: ["enhancement"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The page the idea is about, if any. It is filled in when you come from a feedback link on the site.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+      description: What you were trying to do or understand, and what would have helped.
+    validations:
+      required: true

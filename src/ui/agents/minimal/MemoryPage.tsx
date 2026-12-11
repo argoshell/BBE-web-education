@@ -13,6 +13,7 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt, fmtPct } from '../../plot';
 import { useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { EMPTY, useStateWith } from '../stateArgs';
 import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
@@ -26,8 +27,12 @@ const agent = memoryAgent;
 function fromUrl(s: unknown): MemoryState | null {
   if (!s || typeof s !== 'object' || !('circuit' in s) || !('task' in s)) return null;
   const d = agent.defaultParams(), v = s as MemoryState;
-  return { ...d, ...v, trial: { ...d.trial, ...v.trial } };
+  // The step and the blinding threshold must be positive
+  return { ...d, ...v, dt: v.dt > 0 ? v.dt : d.dt, blindAfter: v.blindAfter > 0 ? v.blindAfter : d.blindAfter, trial: { ...d.trial, ...v.trial } };
 }
+
+// The summary and the information ensemble use their own trials, not the one shown
+const anyTrial = { trial: agent.defaultParams().trial };
 
 const defaultAxes = (s: MemoryState): [string, string] => [`o${s.circuit.size - 1}`, `o${s.circuit.size}`];
 const taskName: Record<MemoryTask, string> = { vertical: 'Vertical falls', diagonal: 'Diagonal falls' };
@@ -37,11 +42,15 @@ export function MemoryPage() {
   const ex = useExplorer(agent, { fromUrl, defaultAxes });
   const { state, rec, cur, window } = ex;
   // Performance, evaluation and random trials run in the background
-  const summary = useJob('memory.summary', state);
+  const jobState = useStateWith(state, anyTrial);
+  const summary = useJob('memory.summary', jobState);
   const evalTrials = useMemo(() => memoryEvalTrials(state.task), [state.task]);
   const evalPerf = summary.value?.evalPerf ?? NaN, randomPerf = summary.value?.randomPerf ?? NaN;
-  const results = summary.value?.results ?? [], randomResults = summary.value?.randomResults ?? [];
-  const objColor = [theme.series[0]];
+  const results = summary.value?.results ?? EMPTY, randomResults = summary.value?.randomResults ?? EMPTY;
+  const objColor = useMemo(() => [theme.series[0]], [theme]);
+  const pathItems = useMemo(() => results.map((r) => ({ paths: r.paths, label: `x ${fmt(r.trial.x, 1)}${state.task === 'diagonal' ? `, vx ${fmt(r.trial.vx, 2)}` : ''}: miss ${fmt(Math.abs(r.dx), 1)}`, selected: r.trial.x === state.trial.x && r.trial.vx === state.trial.vx })),
+    [results, state.task, state.trial.x, state.trial.vx]);
+  const accuracyPoints = useMemo(() => randomResults.map((r) => ({ object: r.finalObjectX, agent: r.finalAgentX })), [randomResults]);
   const setTrial = (patch: Partial<MemoryState['trial']>) => { ex.setState({ ...state, trial: { ...state.trial, ...patch } }); ex.setIdx(0); };
   const switchTask = (t: MemoryTask) => {
     if (t === state.task) return;
@@ -73,7 +82,7 @@ export function MemoryPage() {
               options={[{ value: '', label: agent.presets.length ? 'Load a preset…' : 'No presets yet' }, ...agent.presets.map((p, i) => ({ value: String(i), label: p.name }))]} />
             <NumberField label="start offset" value={state.trial.x} min={-55} max={55} step={1} onChange={(x) => setTrial({ x })} />
             {state.task === 'diagonal' && <NumberField label="horizontal velocity" value={state.trial.vx} min={-1} max={1} step={0.05} onChange={(vx) => setTrial({ vx })} />}
-            <NumberField label="blind after moving" value={state.blindAfter} min={0.01} max={5} step={0.01} onChange={(blindAfter) => ex.setState({ ...state, blindAfter })} />
+            <NumberField label="blind after moving" value={state.blindAfter} min={0.01} max={5} step={0.01} onChange={(blindAfter) => ex.setState({ ...state, blindAfter: Math.max(0.01, blindAfter) })} />
             <p className="note">{state.arch.sensors} ray neurons, {state.arch.inter} interneurons and 2 motor neurons ({agent.genomeSize(agent.defaultEvoConfig(state))} genes). Objects fall at speed 2.</p>
           </div>
         </details>
@@ -123,7 +132,7 @@ export function MemoryPage() {
           <div className="card">
             <div className="card-head"><h2>Evaluation trials</h2><span className="muted small">object paths relative to the agent; click to load</span><div className="spacer" /><Busy pending={summary.pending} ms={summary.ms} /></div>
             <Stale pending={summary.pending}>
-            <RelativePaths items={results.map((r) => ({ paths: r.paths, label: `x ${fmt(r.trial.x, 1)}${state.task === 'diagonal' ? `, vx ${fmt(r.trial.vx, 2)}` : ''}: miss ${fmt(Math.abs(r.dx), 1)}`, selected: r.trial.x === state.trial.x && r.trial.vx === state.trial.vx }))}
+            <RelativePaths items={pathItems}
               colors={objColor} onSelect={(k) => setTrial(results[k].trial)} />
             </Stale>
             <p className="small muted">Slocum et al. Figures 10 and 12. Lines bend where the agent starts to move, which is also when it goes blind.</p>
@@ -131,13 +140,13 @@ export function MemoryPage() {
           <div className="card">
             <div className="card-head"><h2>Accuracy</h2><span className="muted small">200 random trials</span><div className="spacer" /><Busy pending={summary.pending} /></div>
             <Stale pending={summary.pending}>
-            <AccuracyPlot points={randomResults.map((r) => ({ object: r.finalObjectX, agent: r.finalAgentX }))} color={theme.series[0]} range={state.task === 'vertical' ? 60 : 120} />
+            <AccuracyPlot points={accuracyPoints} color={theme.series[0]} range={state.task === 'vertical' ? 60 : 120} />
             </Stale>
             <p className="small muted">Slocum et al. Figures 9 and 11. A perfect blind catcher ends on the dashed diagonal. Errors cluster near the midline (the object reaches the outer ray too late) and at the periphery (every far object looks the same).</p>
           </div>
         </div>
 
-        <MinimalInfoCard job="memory.ensemble" state={state} defaultPair={['relX1', `o${state.circuit.size - 1}`]}
+        <MinimalInfoCard job="memory.ensemble" state={jobState} defaultPair={['relX1', `o${state.circuit.size - 1}`]}
           time={rec.t[cur]} onSeekTime={(t) => ex.setIdx(Math.max(0, Math.round(t / state.dt)))}
           summary="what each neuron knows about the object, before and after the agent goes blind, across 200 random trials"
           description={<>Runs 200 random trials and measures the mutual information between where the object will land (and, for diagonal falls, its drift)

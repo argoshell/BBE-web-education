@@ -7,7 +7,7 @@ import { findEquilibria } from '../../analysis/equilibria';
 import { cycleStats, MIN_AMPLITUDE, totalVariation } from '../../analysis/oscillation';
 import { CTRNN, type CTRNNParams } from '../../core/ctrnn';
 import { RandomState } from '../../core/random';
-import { Recorder, type ChannelSpec, type Recording } from '../../core/recording';
+import type { ChannelSpec, Recording } from '../../core/recording';
 import { mapSearchParameter } from '../../core/tsearch';
 import evolvedPresets from './evolvedPresets.json';
 
@@ -77,7 +77,7 @@ export function effectiveCircuit(s: Pick<OscState, 'circuit' | 'centerCrossing'>
 
 /**
  * Run the circuit. Like SimpleCTRNNMain, the initial state is randomized and then the circuit is
- * integrated for floor(duration / dt) steps. Sample 0 is the initial state.
+ * integrated for round(duration / dt) steps. Sample 0 is the initial state.
  */
 export function runCircuit(c: CTRNNParams, run: OscRun, onSample?: (t: number, ns: CTRNN) => void): void {
   const ns = CTRNN.fromParams(c);
@@ -135,18 +135,23 @@ export function refinedFitness(s: OscState): number {
 
 export function simulateOsc(s: OscState): Recording {
   const c = effectiveCircuit(s), n = c.size;
-  const keys: string[] = [];
-  for (let i = 1; i <= n; i++) keys.push(`o${i}`, `y${i}`, `I${i}`);
-  const rec = new Recorder(keys);
+  // The sample count is known, so fill typed arrays directly (a Recorder is about 10 times slower here)
+  const samples = Math.round(s.run.duration / s.run.dt) + 1;
+  const t = new Float64Array(samples);
+  const channels: Record<string, Float64Array> = {};
+  const outs: Float64Array[] = [], ys: Float64Array[] = [];
+  for (let i = 0; i < n; i++) {
+    channels[`o${i + 1}`] = outs[i] = new Float64Array(samples);
+    channels[`y${i + 1}`] = ys[i] = new Float64Array(samples);
+    channels[`I${i + 1}`] = new Float64Array(samples);
+  }
+  let k = 0;
   runCircuit(c, s.run, (time, ns) => {
-    const v: Record<string, number> = {};
-    for (let i = 0; i < n; i++) { v[`o${i + 1}`] = ns.outputs[i]; v[`y${i + 1}`] = ns.states[i]; v[`I${i + 1}`] = 0; }
-    rec.push(time, v);
+    t[k] = time;
+    for (let i = 0; i < n; i++) { outs[i][k] = ns.outputs[i]; ys[i][k] = ns.states[i]; }
+    k++;
   });
-  const r = rec.finish();
-  const outs = Array.from({ length: n }, (_, i) => r.channels[`o${i + 1}`]);
-  r.summary.fitness = oscFitness(r.t, outs, s.run, s.fitness);
-  return r;
+  return { t, channels, summary: { fitness: oscFitness(t, outs, s.run, s.fitness) } };
 }
 
 // ------------------------------------------------------------------ genome
@@ -182,10 +187,19 @@ export interface MapCell {
   stable: number;
 }
 
-/** Behavior of the circuit with two parameters set to (x, y). Bias axes override center-crossing. */
+/**
+ * The circuit at (x, y) of a two-parameter map: the one the page loads when that cell is picked. With center-crossing
+ * on, the biases follow the changed weights; a bias axis turns center-crossing off and keeps the other biases.
+ */
+export function mapCircuit(s: Pick<OscState, 'circuit' | 'centerCrossing'>, xKey: ParamKey, x: number, yKey: ParamKey, y: number): CTRNNParams {
+  const biasAxis = xKey.startsWith('bias') || yKey.startsWith('bias');
+  if (s.centerCrossing && !biasAxis) return effectiveCircuit({ centerCrossing: true, circuit: setParam(setParam(s.circuit, xKey, x), yKey, y) });
+  return setParam(setParam(effectiveCircuit(s), xKey, x), yKey, y);
+}
+
+/** Behavior of the circuit with two parameters set to (x, y) (see mapCircuit). */
 export function mapCell(s: OscState, xKey: ParamKey, x: number, yKey: ParamKey, y: number, metric: MapMetric): MapCell {
-  let c = effectiveCircuit(s);
-  c = setParam(setParam(c, xKey, x), yKey, y);
+  const c = mapCircuit(s, xKey, x, yKey, y);
   if (metric === 'stable') {
     const eqs = findEquilibria(c, new Array(c.size).fill(0), [], 12, 1);
     return { amplitude: NaN, period: NaN, stable: eqs.filter((e) => e.stable).length };

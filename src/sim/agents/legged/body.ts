@@ -115,7 +115,7 @@ export class LeggedAgent {
   /** Step plus leg-angle sensory feedback to every neuron. */
   stepSensor(dt: number): void {
     const ns = this.nervousSystem;
-    const a = this.sensorScale === 1 ? this.leg.angle / this.body.forwardAngleLimit : (this.sensorScale * this.leg.angle) / this.body.forwardAngleLimit;
+    const a = (this.sensorScale * this.leg.angle) / this.body.forwardAngleLimit; // scale 1 is exact
     for (let i = 0; i < ns.size; i++) ns.externalInputs[i] = this.sensorWeights[i] * a;
     this.stepCpg(dt);
   }
@@ -134,7 +134,7 @@ export class LeggedAgent {
   /** LeggedAgent::Step1 — 1 neuron with leg-angle input. */
   step1(dt: number): void {
     const ns = this.nervousSystem, leg = this.leg, b = this.body;
-    ns.externalInputs[0] = this.sensorScale === 1 ? (leg.angle * 5.0) / b.forwardAngleLimit : (this.sensorScale * leg.angle * 5.0) / b.forwardAngleLimit;
+    ns.externalInputs[0] = (this.sensorScale * leg.angle * 5.0) / b.forwardAngleLimit; // scale 1 is exact
     ns.eulerStep(dt);
     const o = ns.outputs[0];
     if (o > 0.5) {

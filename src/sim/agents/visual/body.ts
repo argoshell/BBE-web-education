@@ -90,32 +90,34 @@ export class VisualObject {
   }
 }
 
-function resetRay(ray: Ray, theta: number, cx: number, cy: number): void {
-  if (Math.abs(theta) < 0.0000001) ray.m = Infinity;
-  else ray.m = 1 / Math.tan(theta);
-  ray.b = cy - ray.m * cx;
-  ray.length = MaxRayLength;
-  if (ray.m === Infinity) {
-    ray.startX = cx;
-    ray.startY = cy + BodySize / 2;
-    return;
-  }
-  ray.startX = cx + (BodySize / 2) * Math.sin(theta);
-  ray.startY = cy + (BodySize / 2) * Math.cos(theta);
-}
+/** A ray of a fan. Its slope and its start offset from the body's center depend only on its angle, so makeRays
+ *  computes them once (VisualAgent::ResetRays recomputes the same values every step). */
+export interface FanRay extends Ray { dx: number; dy: number }
 
-/** Fan the rays evenly over the visual angle, as VisualAgent::ResetRays does. */
-export function resetRays(rays: Ray[], cx: number, cy: number): void {
-  const n = rays.length;
+/** Rays fanned evenly over the visual angle, starting on a circle of the given radius, as VisualAgent::ResetRays does. */
+export function makeRays(n: number, radius = BodySize / 2): FanRay[] {
+  const rays: FanRay[] = [];
   let theta = -VisualAngle / 2;
   for (let i = 0; i < n; i++) {
-    resetRay(rays[i], theta, cx, cy);
+    const vertical = Math.abs(theta) < 0.0000001;
+    rays.push({
+      m: vertical ? Infinity : 1 / Math.tan(theta), b: 0, startX: 0, startY: 0, length: MaxRayLength,
+      dx: vertical ? 0 : radius * Math.sin(theta), dy: vertical ? radius : radius * Math.cos(theta),
+    });
     theta += VisualAngle / (n - 1);
   }
+  return rays;
 }
 
-export function makeRays(n: number): Ray[] {
-  return Array.from({ length: n }, () => ({ m: 0, b: 0, startX: 0, startY: 0, length: MaxRayLength }));
+/** The position-dependent part of VisualAgent::ResetRays. */
+export function resetRays(rays: FanRay[], cx: number, cy: number): void {
+  for (let i = 0; i < rays.length; i++) {
+    const ray = rays[i];
+    ray.b = cy - ray.m * cx;
+    ray.length = MaxRayLength;
+    ray.startX = ray.m === Infinity ? cx : cx + ray.dx;
+    ray.startY = cy + ray.dy;
+  }
 }
 
 export class VisualAgent {
@@ -123,7 +125,7 @@ export class VisualAgent {
   cy = 0;
   vx = 0;
   nervousSystem: CTRNN;
-  rays: Ray[] = makeRays(NumRays);
+  rays: FanRay[] = makeRays(NumRays);
 
   constructor(ns: CTRNN) {
     this.nervousSystem = ns;
@@ -221,7 +223,7 @@ export class GuidedAgent {
   sensorWeights: Float64Array;
   /** Ray inputs used on the last step. */
   inputs: Float64Array;
-  rays: Ray[];
+  rays: FanRay[];
 
   constructor(ns: CTRNN, sensorWeights: ArrayLike<number>, numRays: number, numInter: number) {
     this.nervousSystem = ns;

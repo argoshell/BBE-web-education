@@ -1,22 +1,39 @@
 // Generic evolution views: fitness over generations, ancestor chain, population explorer,
 // and a genome difference heatmap. All work on RunData from any agent.
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { pca } from '../../sim/analysis/pca';
 import type { IndividualRecord } from '../../sim/core/tsearch';
 import { useCanvas } from '../hooks/useCanvas';
 import { drawXAxis, drawYTicks, fmt, linear, niceTicks, padExtent } from '../plot';
-import { divergingColor, useTheme } from '../theme';
+import { divergingColor, useTheme, type Theme } from '../theme';
 import { ancestry, type RunData } from './controller';
 
 const PAD = { l: 52, r: 70, t: 10, b: 34 };
 
+// Generation records are only ever appended, so the extent of a run's fitness values is extended by the new
+// generations instead of being rescanned (population x generations values) on every render
+const extents = new WeakMap<RunData, { n: number; lo: number; hi: number }>();
+
 function perfRange(run: RunData): [number, number] {
-  let lo = Infinity, hi = -Infinity;
-  for (const g of run.generations) for (const p of g.perfs) { if (p < lo) lo = p; if (p > hi) hi = p; }
+  let e = extents.get(run);
+  if (!e || e.n > run.generations.length) { e = { n: 0, lo: Infinity, hi: -Infinity }; extents.set(run, e); }
+  for (; e.n < run.generations.length; e.n++) for (const p of run.generations[e.n].perfs) { if (p < e.lo) e.lo = p; if (p > e.hi) e.hi = p; }
+  const { lo, hi } = e;
   if (!Number.isFinite(lo)) return [0, 1];
   if (lo === hi) return [lo - 0.5, hi + 0.5];
   return padExtent([Math.min(0, lo), hi], 0.05);
+}
+
+/** `value`, passed on at most every `ms` (the latest value always arrives). */
+function useThrottled<T>(value: T, ms: number): T {
+  const [shown, setShown] = useState(value);
+  const last = useRef(0);
+  useEffect(() => {
+    const id = window.setTimeout(() => { last.current = performance.now(); setShown(value); }, Math.max(0, last.current + ms - performance.now()));
+    return () => clearTimeout(id);
+  }, [value, ms]);
+  return shown;
 }
 
 interface ViewProps {
@@ -32,10 +49,8 @@ export function FitnessChart({ run, version, selectedId, onSelect }: ViewProps) 
   const [hover, setHover] = useState<{ g: number; px: number; py: number } | null>(null);
   const gens = run.generations;
   const selGen = selectedId !== null ? run.archive.get(selectedId)?.born : undefined;
-  const geom = useRef({ w: 0, h: 0 });
 
   const { boxRef, canvasRef, width } = useCanvas(240, (ctx, w, h) => {
-    geom.current = { w, h };
     if (gens.length === 0) return;
     const gmax = Math.max(1, gens[gens.length - 1].gen);
     let lo = Infinity, hi = -Infinity;
@@ -81,12 +96,12 @@ export function FitnessChart({ run, version, selectedId, onSelect }: ViewProps) 
       ctx.lineTo(px, h - PAD.b);
       ctx.stroke();
     }
-  }, [version, gens.length, theme, hover, selectedId]);
+  }, [run, version, gens.length, theme, hover?.g, selectedId]);
 
   const genAt = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const gmax = Math.max(1, gens[gens.length - 1]?.gen ?? 1);
-    const x = linear(0, gmax, PAD.l, geom.current.w - PAD.r);
+    const x = linear(0, gmax, PAD.l, width - PAD.r);
     return Math.max(0, Math.min(gens.length - 1, Math.round(x.invert(e.clientX - r.left))));
   };
   const hg = hover ? gens[hover.g] : null;
@@ -98,7 +113,7 @@ export function FitnessChart({ run, version, selectedId, onSelect }: ViewProps) 
         <span className="muted small">click a generation to load its best individual</span>
       </div>
       <div ref={boxRef} className="canvas-box">
-        <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+        <canvas ref={canvasRef} style={{ cursor: 'pointer' }} role="img" aria-label="Best and mean fitness of each generation"
           onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHover({ g: genAt(e), px: e.clientX - r.left, py: e.clientY - r.top }); }}
           onMouseLeave={() => setHover(null)}
           onClick={(e) => { const g = gens[genAt(e)]; if (g) onSelect(g.bestId); }} />
@@ -124,16 +139,13 @@ function distance(a: Float64Array, b: Float64Array): number {
 export function AncestorChain({ run, version, selectedId, onSelect, onPin }: ViewProps & { onPin: (id: number) => void }) {
   const theme = useTheme();
   const rootId = selectedId ?? run.generations[run.generations.length - 1]?.bestSoFarId ?? null;
-  const chain = useMemo(() => (rootId === null ? [] : ancestry(run, rootId)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [run, rootId, version]);
+  // An individual's ancestors never change, so the chain follows the run and the root, not every generation
+  const chain = useMemo(() => (rootId === null ? [] : ancestry(run, rootId)), [run, rootId]);
   const [hover, setHover] = useState<{ k: number; px: number; py: number } | null>(null);
-  const geom = useRef({ w: 0 });
   const gmax = Math.max(1, run.generations[run.generations.length - 1]?.gen ?? 1);
   const [y0, y1] = perfRange(run);
 
-  const { boxRef, canvasRef } = useCanvas(200, (ctx, w, h) => {
-    geom.current.w = w;
+  const { boxRef, canvasRef, width } = useCanvas(200, (ctx, w, h) => {
     const x = linear(0, gmax, PAD.l, w - PAD.r), y = linear(y0, y1, h - PAD.b, PAD.t);
     drawYTicks(ctx, y, PAD.l - 6, niceTicks(y0, y1, 4), theme.grid, theme.muted, PAD.l, w - PAD.r);
     drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(0, gmax, 8).filter((t) => Number.isInteger(t)), theme.axis, theme.muted, 'generation born');
@@ -165,22 +177,22 @@ export function AncestorChain({ run, version, selectedId, onSelect, onPin }: Vie
       const a = chain[hover.k];
       if (a) { ctx.beginPath(); ctx.arc(x(a.born), y(a.perf), 7, 0, Math.PI * 2); ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; ctx.stroke(); }
     }
-  }, [chain, theme, hover, gmax, y0, y1]);
+  }, [run, version, chain, theme, hover?.k, gmax, y0, y1]);
 
   const nearest = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const x = linear(0, gmax, PAD.l, geom.current.w - PAD.r), y = linear(y0, y1, 200 - PAD.b, PAD.t);
+    const x = linear(0, gmax, PAD.l, width - PAD.r), y = linear(y0, y1, 200 - PAD.b, PAD.t);
     let best = -1, bd = 400;
     chain.forEach((a, k) => { const d = (x(a.born) - (e.clientX - r.left)) ** 2 + (y(a.perf) - (e.clientY - r.top)) ** 2; if (d < bd) { bd = d; best = k; } });
     return best;
   };
 
-  const rows = chain.map((a, k) => ({
+  const rows = useMemo(() => chain.map((a, k) => ({
     a,
     dPerf: k ? a.perf - chain[k - 1].perf : 0,
     step: k ? distance(a.genome, chain[k - 1].genome) : 0,
     cross: a.parents.length > 1,
-  }));
+  })).reverse(), [chain]);
 
   return (
     <div>
@@ -190,12 +202,12 @@ export function AncestorChain({ run, version, selectedId, onSelect, onPin }: Vie
         <span className="muted small">{chain.length} ancestors (first parent) · click to load</span>
       </div>
       <div ref={boxRef} className="canvas-box">
-        <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+        <canvas ref={canvasRef} style={{ cursor: 'pointer' }} role="img" aria-label="Fitness of the selected individual's ancestors by the generation they were born in"
           onMouseMove={(e) => { const k = nearest(e); const r = e.currentTarget.getBoundingClientRect(); setHover(k >= 0 ? { k, px: e.clientX - r.left, py: e.clientY - r.top } : null); }}
           onMouseLeave={() => setHover(null)}
           onClick={(e) => { const k = nearest(e); if (k >= 0) onSelect(chain[k].id); }} />
         {hover && chain[hover.k] && (
-          <div className="tooltip num" style={{ left: Math.min(hover.px + 12, geom.current.w - 150), top: hover.py + 10 }}>
+          <div className="tooltip num" style={{ left: Math.min(hover.px + 12, width - 150), top: hover.py + 10 }}>
             #{chain[hover.k].id} · gen {chain[hover.k].born}<br />fitness {fmt(chain[hover.k].perf, 4)}
           </div>
         )}
@@ -204,7 +216,7 @@ export function AncestorChain({ run, version, selectedId, onSelect, onPin }: Vie
         <table className="data">
           <thead><tr><th>id</th><th>born</th><th>parents</th><th className="num">fitness</th><th className="num">Δ fitness</th><th className="num">mutation size</th><th></th></tr></thead>
           <tbody>
-            {[...rows].reverse().map(({ a, dPerf, step, cross }) => (
+            {rows.map(({ a, dPerf, step, cross }) => (
               <tr key={a.id} className={`clickable${a.id === selectedId ? ' sel' : ''}`} onClick={() => onSelect(a.id)}>
                 <td className="num">#{a.id}</td>
                 <td className="num">{a.born}</td>
@@ -226,16 +238,12 @@ export function AncestorChain({ run, version, selectedId, onSelect, onPin }: Vie
 export function PopulationScatter({ run, version, selectedId, onSelect }: ViewProps) {
   const theme = useTheme();
   const [hover, setHover] = useState<{ id: number; gen: number; perf: number; px: number; py: number } | null>(null);
-  const geom = useRef({ w: 0 });
   const H = 300;
   const gmax = Math.max(1, run.generations[run.generations.length - 1]?.gen ?? 1);
   const [y0, y1] = perfRange(run);
-  const lineage = useMemo(() => new Set(selectedId === null ? [] : ancestry(run, selectedId).map((a) => a.id)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [run, selectedId, version]);
+  const lineage = useMemo(() => new Set(selectedId === null ? [] : ancestry(run, selectedId).map((a) => a.id)), [run, selectedId]);
 
-  const { boxRef, canvasRef } = useCanvas(H, (ctx, w, h) => {
-    geom.current.w = w;
+  const { boxRef, canvasRef, width } = useCanvas(H, (ctx, w, h) => {
     const x = linear(-0.5, gmax + 0.5, PAD.l, w - PAD.r), y = linear(y0, y1, h - PAD.b, PAD.t);
     drawYTicks(ctx, y, PAD.l - 6, niceTicks(y0, y1, 5), theme.grid, theme.muted, PAD.l, w - PAD.r);
     drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(0, gmax, 8).filter((t) => Number.isInteger(t)), theme.axis, theme.muted, 'generation');
@@ -255,12 +263,12 @@ export function PopulationScatter({ run, version, selectedId, onSelect }: ViewPr
       if (a) { ctx.beginPath(); ctx.arc(x(a.born), y(a.perf), 5, 0, Math.PI * 2); ctx.fillStyle = theme.text; ctx.fill(); ctx.strokeStyle = theme.surface; ctx.lineWidth = 2; ctx.stroke(); }
     }
     if (hover) { ctx.beginPath(); ctx.arc(x(hover.gen), y(hover.perf), 6, 0, Math.PI * 2); ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; ctx.stroke(); }
-  }, [version, theme, hover, selectedId, lineage, gmax, y0, y1]);
+  }, [run, version, theme, hover?.id, hover?.gen, selectedId, lineage, gmax, y0, y1]);
 
   const nearest = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    const x = linear(-0.5, gmax + 0.5, PAD.l, geom.current.w - PAD.r), y = linear(y0, y1, H - PAD.b, PAD.t);
+    const x = linear(-0.5, gmax + 0.5, PAD.l, width - PAD.r), y = linear(y0, y1, H - PAD.b, PAD.t);
     const g0 = Math.round(x.invert(mx));
     let best: { id: number; gen: number; perf: number } | null = null, bd = 150;
     for (let gi = Math.max(0, g0 - 2); gi <= Math.min(run.generations.length - 1, g0 + 2); gi++) {
@@ -281,14 +289,14 @@ export function PopulationScatter({ run, version, selectedId, onSelect }: ViewPr
         <span className="muted small">hover to inspect · click to load</span>
       </div>
       <div ref={boxRef} className="canvas-box">
-        <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+        <canvas ref={canvasRef} style={{ cursor: 'pointer' }} role="img" aria-label="Fitness of every individual in every generation"
           onMouseMove={(e) => setHover(nearest(e))}
           onMouseLeave={() => setHover(null)}
           onClick={(e) => { const n = nearest(e); if (n) onSelect(n.id); }} />
         {hover && (() => {
           const a = run.archive.get(hover.id);
           return (
-            <div className="tooltip num" style={{ left: Math.min(hover.px + 12, geom.current.w - 160), top: hover.py + 10 }}>
+            <div className="tooltip num" style={{ left: Math.min(hover.px + 12, width - 160), top: hover.py + 10 }}>
               #{hover.id} · in gen {hover.gen}<br />
               fitness {fmt(hover.perf, 4)}<br />
               {a && <>born gen {a.born}{a.parents.length ? ` from ${a.parents.map((p) => '#' + p).join(' × ')}` : ''}</>}
@@ -338,7 +346,7 @@ export function GenomeDiff({ items, labels }: { items: { label: string; color: s
 }
 
 /** Light-to-dark sequential ramp (one hue), flipped on dark surfaces so early generations recede. */
-function sequential(theme: ReturnType<typeof useTheme>, t: number): string {
+function sequential(theme: Theme, t: number): string {
   const light = [205, 226, 251], dark = [13, 54, 107];
   const surfaceIsDark = parseInt(theme.surface.replace('#', '').slice(0, 2), 16) < 128;
   const [a, b] = surfaceIsDark ? [dark, light] : [light, dark];
@@ -355,6 +363,9 @@ export function GenomeMap({ run, version, selectedId, onSelect }: ViewProps) {
   const theme = useTheme();
   const [hover, setHover] = useState<{ id: number; px: number; py: number } | null>(null);
   const H = 320;
+  // The projection takes tens of milliseconds for long genomes: while a run is going, refit it once a second
+  // rather than on every update
+  const tick = useThrottled(version, 1000);
   const proj = useMemo(() => {
     const recs = [...run.archive.values()].filter((r) => Number.isFinite(r.perf));
     if (recs.length < 3) return null;
@@ -366,11 +377,9 @@ export function GenomeMap({ run, version, selectedId, onSelect }: ViewProps) {
     for (const q of pts) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
     return { pts, explained: p.explained, xr: padExtent([x0, x1], 0.05), yr: padExtent([y0, y1], 0.05), byId: new Map(pts.map((q) => [q.id, q])) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run, version]);
+  }, [run, tick]);
   const gmax = Math.max(1, run.generations[run.generations.length - 1]?.gen ?? 1);
-  const chain = useMemo(() => (selectedId === null ? [] : ancestry(run, selectedId)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [run, selectedId, version]);
+  const chain = useMemo(() => (selectedId === null ? [] : ancestry(run, selectedId)), [run, selectedId]);
 
   const { boxRef, canvasRef, width } = useCanvas(H, (ctx, w, h) => {
     if (!proj) return;
@@ -378,8 +387,10 @@ export function GenomeMap({ run, version, selectedId, onSelect }: ViewProps) {
     drawYTicks(ctx, y, PAD.l - 6, niceTicks(proj.yr[0], proj.yr[1], 5), theme.grid, theme.muted, PAD.l, w - PAD.r);
     drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(proj.xr[0], proj.xr[1], 6), theme.axis, theme.muted,
       `PC1 (${Math.round(proj.explained[0] * 100)}% of variance) · PC2 (${Math.round((proj.explained[1] ?? 0) * 100)}%) vertical`);
+    // One color per generation, not one string per point
+    const shade = Array.from({ length: gmax + 1 }, (_, g) => sequential(theme, g / gmax));
     for (const q of proj.pts) {
-      ctx.fillStyle = sequential(theme, q.born / gmax);
+      ctx.fillStyle = shade[Math.min(q.born, gmax)];
       ctx.fillRect(x(q.x) - 1.5, y(q.y) - 1.5, 3, 3);
     }
     if (chain.length) {
@@ -401,7 +412,7 @@ export function GenomeMap({ run, version, selectedId, onSelect }: ViewProps) {
       }
     }
     if (hover) { const q = proj.byId.get(hover.id); if (q) { ctx.beginPath(); ctx.arc(x(q.x), y(q.y), 6, 0, Math.PI * 2); ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; ctx.stroke(); } }
-  }, [proj, chain, theme, hover, gmax, selectedId]);
+  }, [proj, chain, theme, hover?.id, gmax, selectedId]);
 
   const nearest = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!proj) return null;
@@ -423,7 +434,7 @@ export function GenomeMap({ run, version, selectedId, onSelect }: ViewProps) {
         <span className="muted small">click to load</span>
       </div>
       <div ref={boxRef} className="canvas-box">
-        <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+        <canvas ref={canvasRef} style={{ cursor: 'pointer' }} role="img" aria-label="Every genome projected onto its first two principal components"
           onMouseMove={(e) => setHover(nearest(e))} onMouseLeave={() => setHover(null)}
           onClick={(e) => { const n = nearest(e); if (n) onSelect(n.id); }} />
         {hq && hover && (

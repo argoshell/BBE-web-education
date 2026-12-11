@@ -18,6 +18,7 @@ import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
 import { useExplorer } from '../useExplorer';
+import { useSimulations } from '../useSimulations';
 import { GaitRaster, WalkerBody } from './WalkerBody';
 import { WalkerControls, WalkerEvoConfigPanel } from './WalkerControls';
 
@@ -38,7 +39,7 @@ function defaultAxes(s: WalkerState): [string, string] {
 export function WalkerPage({ initial, embedded = false }: { initial?: WalkerState; embedded?: boolean } = {}) {
   const theme = useTheme();
   const ex = useExplorer(agent, { fromUrl, defaultAxes, initial, syncUrl: !embedded });
-  const { state, rec, cur, window } = ex;
+  const { state, rec, cur, window, setState } = ex;
   const [showStates, setShowStates] = useState(false);
   const [showInputs, setShowInputs] = useState<boolean | null>(null);
   const [compareInPhase, setCompareInPhase] = useState(true);
@@ -61,25 +62,37 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
   const sweep = useMemo(() => agent.inputSweep?.(state) ?? null, [state]);
   const fitness = rec.summary.avgVelocity;
   const nn = state.controller === 'perfect' ? 0 : state.circuit.size;
-  const inputsNow = useMemo(() => Array.from({ length: nn }, (_, i) => rec.channels[`I${i + 1}`][cur]), [rec, nn, cur]);
+  // Keep the same array while the values are the same (no sensor: all zeros), so analyses that
+  // only depend on the inputs are not requested again at every time step
+  const inputsRaw = Array.from({ length: nn }, (_, i) => rec.channels[`I${i + 1}`][cur]);
+  const inputsKey = inputsRaw.join();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const inputsNow = useMemo(() => inputsRaw, [inputsKey]);
+  // The leg-angle family as plain data (the sensor input is proportional to the angle), so it is analyzed in a worker
+  const angleSpec = useMemo(() => (sweep && nn > 0 ? { circuit: state.circuit, inputsPer: sweep.inputs(1) } : null), [sweep, nn, state.circuit]);
+  const angleNow = rec.channels.angle[cur];
   const yNow = useMemo(() => Array.from({ length: nn }, (_, i) => rec.channels[`y${i + 1}`][cur]), [rec, nn, cur]);
   const families: FamilyOption[] = useMemo(() => {
     if (nn === 0) return [];
     const c = state.circuit;
     const out: FamilyOption[] = [];
-    if (sweep) out.push({ key: 'angle', label: 'leg angle (via the angle sensor)', value: rec.channels.angle[cur], range: sweep.range, family: { circuit: () => c, inputs: sweep.inputs } });
+    if (sweep && angleSpec) out.push({ key: 'angle', label: 'leg angle (via the angle sensor)', value: angleNow, range: sweep.range, family: { circuit: () => c, inputs: sweep.inputs }, spec: angleSpec });
     for (const key of paramKeys(nn)) out.push({
       key, label: paramLabel(key), value: getParam(c, key), range: rangeAround(key, getParam(c, key)),
       family: { circuit: (l: number) => setParam(c, key, l), inputs: () => inputsNow },
-      spec: { circuit: c, key, inputs: Array.from(inputsNow) },
-      apply: (v: number) => ex.setState({ ...state, circuit: setParam(c, key, v) }),
+      spec: { circuit: c, key, inputs: inputsNow },
+      apply: (v: number) => setState({ ...state, circuit: setParam(c, key, v) }),
     });
     return out;
-  }, [state, nn, sweep, inputsNow, ex, rec, cur]);
-  const perfectVel = useMemo(() => {
-    const p = agent.presets[1].params();
-    return agent.simulate({ ...p, body: state.body, run: state.run }).summary.avgVelocity;
-  }, [state.body, state.run]);
+  }, [state, nn, sweep, angleSpec, angleNow, inputsNow, setState]);
+  // PerfectStep on the same body and run, simulated in the background
+  const perfectStates = useMemo(() => [{ ...agent.presets[1].params(), body: state.body, run: state.run }], [state.body, state.run]);
+  const perfectVel = useSimulations(agent, perfectStates).recs?.[0].summary.avgVelocity ?? NaN;
+  const lagChannels = useMemo(() => Array.from({ length: state.circuit.size }, (_, i) => ({ key: `o${i + 1}`, label: `o${i + 1}`, color: neuronColor(theme, i + 1) })), [state.circuit.size, theme]);
+  const lagTargets = useMemo(() => [
+    { key: 'angle', label: 'leg angle' }, { key: 'footState', label: 'foot state (stance / swing)' }, { key: 'vx', label: 'body velocity' },
+    ...Array.from({ length: state.circuit.size }, (_, i) => ({ key: `o${i + 1}`, label: `neuron o${i + 1}` })),
+  ], [state.circuit.size]);
 
   return (
     <div className={embedded ? 'page embedded' : 'page'}>
@@ -142,11 +155,7 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
         {state.controller !== 'perfect' && (
           <LaggedInfoCard rec={rec} fromTime={Math.min(20, state.run.duration / 4)}
             description="Lagged mutual information between each neuron and the leg (angle, foot state, velocity) or another neuron, pooled over the run. Shows which neurons encode the leg's state and which anticipate it."
-            channels={Array.from({ length: state.circuit.size }, (_, i) => ({ key: `o${i + 1}`, label: `o${i + 1}`, color: neuronColor(theme, i + 1) }))}
-            targets={[
-              { key: 'angle', label: 'leg angle' }, { key: 'footState', label: 'foot state (stance / swing)' }, { key: 'vx', label: 'body velocity' },
-              ...Array.from({ length: state.circuit.size }, (_, i) => ({ key: `o${i + 1}`, label: `neuron o${i + 1}` })),
-            ]} />
+            channels={lagChannels} targets={lagTargets} />
         )}
 
         {nn > 0 && (

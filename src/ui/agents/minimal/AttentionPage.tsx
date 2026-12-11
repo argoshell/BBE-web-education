@@ -13,6 +13,7 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt, fmtPct } from '../../plot';
 import { useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { EMPTY, useStateWith } from '../stateArgs';
 import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
@@ -26,8 +27,13 @@ const agent = attentionAgent;
 function fromUrl(s: unknown): AttentionState | null {
   if (!s || typeof s !== 'object' || !('circuit' in s) || !('arch' in s)) return null;
   const d = agent.defaultParams(), v = s as AttentionState;
-  return { ...d, ...v, trial: { ...d.trial, ...v.trial } };
+  const trial = { ...d.trial, ...v.trial };
+  // Fall speeds and the step must be positive, or a trial never ends
+  return { ...d, ...v, dt: v.dt > 0 ? v.dt : d.dt, trial: { ...trial, vy1: trial.vy1 > 0 ? trial.vy1 : d.trial.vy1, vy2: trial.vy2 > 0 ? trial.vy2 : d.trial.vy2 } };
 }
+
+// The summary and the information ensemble use their own trials, not the one shown
+const anyTrial = { trial: agent.defaultParams().trial };
 
 const defaultAxes = (s: AttentionState): [string, string] => [`o${s.circuit.size - 1}`, `o${s.circuit.size}`];
 const paperBreakdown = ['97.5%', '97.3%', '93.6%', '90.7%'];
@@ -37,17 +43,18 @@ export function AttentionPage() {
   const ex = useExplorer(agent, { fromUrl, defaultAxes });
   const { state, rec, cur, window } = ex;
   // Performance and the 300 test trials run in the background
-  const summaryArgs = useMemo(() => ({ state, trials: ex.evoConfig.trials, seed: ex.evoConfig.seed }), [state, ex.evoConfig.trials, ex.evoConfig.seed]);
+  const jobState = useStateWith(state, anyTrial);
+  const summaryArgs = useMemo(() => ({ state: jobState, trials: ex.evoConfig.trials, seed: ex.evoConfig.seed }), [jobState, ex.evoConfig.trials, ex.evoConfig.seed]);
   const summary = useJob('attention.summary', summaryArgs);
   const evalPerf = summary.value?.evalPerf ?? NaN;
-  const tests = useMemo(() => summary.value?.tests ?? [], [summary.value]);
+  const tests = summary.value?.tests ?? EMPTY;
   const testPerf = tests.length ? tests.reduce((a, r) => a + r.score, 0) / tests.length : NaN;
-  const byCategory = categoryNames.map((_, k) => {
+  const byCategory = useMemo(() => categoryNames.map((_, k) => {
     const rs = tests.filter((r) => categoryIndex(r.category) === k);
     return { n: rs.length, perf: rs.length ? rs.reduce((a, r) => a + r.score, 0) / rs.length : NaN };
-  });
+  }), [tests]);
   const worst = useMemo(() => [...tests].sort((a, b) => a.score - b.score).slice(0, 12), [tests]);
-  const colors = [theme.series[0], theme.series[1]];
+  const colors = useMemo(() => [theme.series[0], theme.series[1]], [theme]);
   const trialCat = categorize(state.trial);
   const setTrial = (t: AttentionTrial) => { ex.setState({ ...state, trial: t }); ex.setIdx(0); };
   const patch = (p: Partial<AttentionTrial>) => setTrial({ ...state.trial, ...p });
@@ -74,11 +81,11 @@ export function AttentionPage() {
             <div className="small secondary" style={{ borderLeft: `3px solid ${colors[0]}`, paddingLeft: 6 }}>Fast object (lands first)</div>
             <NumberField label="start x" value={state.trial.x1} min={-70} max={70} step={1} onChange={(x1) => patch({ x1 })} />
             <NumberField label="horizontal v" value={state.trial.vx1} min={-2} max={2} step={0.05} onChange={(vx1) => patch({ vx1 })} />
-            <NumberField label="fall speed" value={state.trial.vy1} min={3} max={4} step={0.05} onChange={(vy1) => patch({ vy1 })} />
+            <NumberField label="fall speed" value={state.trial.vy1} min={3} max={4} step={0.05} onChange={(vy1) => patch({ vy1: Math.max(0.1, vy1) })} />
             <div className="small secondary" style={{ borderLeft: `3px solid ${colors[1]}`, paddingLeft: 6 }}>Slow object</div>
             <NumberField label="start x" value={state.trial.x2} min={-70} max={70} step={1} onChange={(x2) => patch({ x2 })} />
             <NumberField label="horizontal v" value={state.trial.vx2} min={-2} max={2} step={0.05} onChange={(vx2) => patch({ vx2 })} />
-            <NumberField label="fall speed" value={state.trial.vy2} min={1} max={2} step={0.05} onChange={(vy2) => patch({ vy2 })} />
+            <NumberField label="fall speed" value={state.trial.vy2} min={1} max={2} step={0.05} onChange={(vy2) => patch({ vy2: Math.max(0.1, vy2) })} />
             <button className="btn small" onClick={() => setTrial(randomAttentionTrials(1, Math.floor(Math.random() * 1e6) + 1)[0])}>Random trial</button>
             <p className="note">
               {trialCat.po ? 'Passing objects: the farther object lands first. ' : 'The nearer object lands first. '}
@@ -112,7 +119,7 @@ export function AttentionPage() {
             <FallArena rec={rec} idx={cur} eye={attentionEye} objects={2} colors={colors} />
             <PositionsOverTime rec={rec} idx={cur} objects={2} colors={colors} onSeek={ex.setIdx} height={250} />
           </div>
-          <p className="small muted" style={{ margin: '4px 0' }}>Right: positions over time (Slocum et al. Figure 14). Each object&apos;s path is shaded while the agent can see it; the agent is the dark line.</p>
+          <p className="small muted" style={{ margin: '4px 0' }}>Positions over time (Slocum et al. Figure 14), with time running down. Each object&apos;s path is shaded while the agent can see it; the agent is the dark line.</p>
           <Transport t={rec.t} idx={cur} onSeek={ex.setIdx} playing={ex.playing} onPlaying={ex.setPlaying}
             speed={ex.speed} onSpeed={ex.setSpeed} window={window} onWindow={ex.setWin} />
         </div>
@@ -151,7 +158,7 @@ export function AttentionPage() {
             Object permanence: when the first object is caught, the second is out of view, so the agent must remember where it went.</p>
         </div>
 
-        <MinimalInfoCard job="attention.ensemble" state={state} defaultPair={['relX2', `o${state.circuit.size - 1}`]}
+        <MinimalInfoCard job="attention.ensemble" state={jobState} defaultPair={['relX2', `o${state.circuit.size - 1}`]}
           summary="what each neuron knows about the two objects, before and after the first catch, across 300 random trials"
           description={<>Runs 300 random trials and measures the mutual information between properties of the two objects and each neuron&apos;s output,
             following Williams &amp; Beer (2010) and Beer &amp; Williams (2015). Time is in two phases: 0–1 until the fast object lands, 1–2 until the slow

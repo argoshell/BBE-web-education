@@ -2,6 +2,7 @@
 // the numerics the explorable's text relies on.
 
 import { describe, expect, it } from 'vitest';
+import { bifurcationCurves } from '../src/sim/analysis/bifurcation2';
 import { activeBiasRange, centerCrossingBiases, circuitAt, classifyTwoNeuron, defaultBox, lineDiagram, mapRows, sampleCircuits } from '../src/sim/analysis/biasMap';
 
 const spec = (w: number[]) => ({ weights: w, taus: [1, 1] });
@@ -109,5 +110,33 @@ describe('analysis behind the maps (Beer 1995, section 3)', () => {
       expect(dist(curves.n1, J)).toBeLessThan(0.02);
       expect(dist(curves.n2, J)).toBeLessThan(0.02);
     }
+  });
+});
+
+describe('closed bifurcation curves', () => {
+  it('traces the closed Hopf curve of w = [7, -5, 5, 7] once', () => {
+    const w = [7, -5, 5, 7], box = defaultBox(w);
+    const { curves, codim2 } = bifurcationCurves({ circuit: (a, b) => circuitAt(spec(w), a, b), inputs: () => [0, 0] }, { l1: box.t1, l2: box.t2 });
+    const hopf = curves.filter((c) => c.kind === 'hopf');
+    expect(hopf.length).toBe(1);
+    // Around once: the polyline is about as long as the loop (15.6), not a multiple of it
+    const p = hopf[0].points;
+    let len = 0;
+    for (let k = 1; k < p.length; k++) len += Math.hypot(p[k].l1 - p[k - 1].l1, p[k].l2 - p[k - 1].l2);
+    expect(len).toBeGreaterThan(14);
+    expect(len).toBeLessThan(18);
+    // It changes between Hopf and neutral saddle eight times, each reported once
+    expect(codim2.filter((q) => q.kind === 'bt').length).toBe(8);
+    expect(codim2.filter((q) => q.kind === 'cusp').length).toBe(4);
+  });
+
+  it('a rhythm too slow to time still reports the range it swings through', () => {
+    const w = [7, -5, 5, 7], box = defaultBox(w), cc = centerCrossingBiases(w);
+    let slow = 0;
+    for (let k = 0; k <= 4000; k++) {
+      const cl = classifyTwoNeuron(circuitAt(spec(w), box.t1[0] + (k / 4000) * (box.t1[1] - box.t1[0]), cc[1]));
+      if (cl.rhythm && !Number.isFinite(cl.period)) { slow++; expect(Number.isFinite(cl.min) && Number.isFinite(cl.max)).toBe(true); }
+    }
+    expect(slow).toBeGreaterThan(0);
   });
 });

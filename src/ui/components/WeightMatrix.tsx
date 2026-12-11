@@ -1,5 +1,6 @@
 // Editable connection-weight heatmap. Rows = from, columns = to. Drag a cell up/down
-// to change its weight, or click to select it and edit the value precisely.
+// to change its weight, or click to select it and edit the value precisely. With the keyboard:
+// Enter selects a cell, the up and down arrows change its weight.
 
 import { useRef, useState } from 'react';
 import { divergingColor, neuronColor, useTheme } from '../theme';
@@ -10,16 +11,22 @@ interface Props {
   weights: number[];
   range: number;
   onChange: (weights: number[]) => void;
+  /** Color of neuron i (0-based) in the headers: the page's own neuron colors (default: categorical slot i + 1). */
+  color?: (i: number) => string;
+  /** Name of neuron i (0-based) in headers and labels (default: its number). */
+  name?: (i: number) => string;
 }
 
-export function WeightMatrix({ size, weights, range, onChange }: Props) {
+export function WeightMatrix({ size, weights, range, onChange, color, name }: Props) {
   const theme = useTheme();
   const [sel, setSel] = useState<number | null>(null);
   const drag = useRef<{ k: number; y: number; w0: number; moved: boolean } | null>(null);
+  const colorOf = (i: number) => (color ? color(i) : neuronColor(theme, i + 1));
+  const nameOf = (i: number) => (name ? name(i) : String(i + 1));
 
   const set = (k: number, v: number) => {
     const w = weights.slice();
-    w[k] = v;
+    w[k] = Math.round(v * 100) / 100;
     onChange(w);
   };
 
@@ -28,31 +35,40 @@ export function WeightMatrix({ size, weights, range, onChange }: Props) {
       <div className="matrix" style={{ gridTemplateColumns: `22px repeat(${size}, minmax(0, 44px))` }}>
         <div className="hdr" title="from \ to">↓→</div>
         {Array.from({ length: size }, (_, j) => (
-          <div key={j} className="hdr" style={{ color: neuronColor(theme, j + 1) }}>{j + 1}</div>
+          <div key={j} className="hdr" style={{ color: colorOf(j) }}>{nameOf(j)}</div>
         ))}
         {Array.from({ length: size }, (_, i) => [
-          <div key={`h${i}`} className="hdr" style={{ color: neuronColor(theme, i + 1) }}>{i + 1}</div>,
+          <div key={`h${i}`} className="hdr" style={{ color: colorOf(i) }}>{nameOf(i)}</div>,
           ...Array.from({ length: size }, (_, j) => {
-            const k = i * size + j, v = weights[k];
+            const k = i * size + j, v = weights[k] ?? 0;
+            const label = `w ${nameOf(i)}→${nameOf(j)} = ${v.toFixed(3)}`;
             return (
               <div key={k} className={`cell num${sel === k ? ' sel' : ''}`}
                 style={{ background: divergingColor(theme, v / range) }}
-                title={`w ${i + 1}→${j + 1} = ${v.toFixed(3)}`}
+                title={label} role="button" tabIndex={0} aria-label={label} aria-pressed={sel === k}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(sel === k ? null : k); }
+                  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); set(k, v + (e.key === 'ArrowUp' ? 0.1 : -0.1)); }
+                }}
                 onPointerDown={(e) => {
-                  (e.target as HTMLElement).setPointerCapture(e.pointerId);
+                  if (e.button !== 0) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
                   drag.current = { k, y: e.clientY, w0: v, moved: false };
                 }}
                 onPointerMove={(e) => {
                   const d = drag.current;
-                  if (!d || d.k !== k) return;
+                  // Only while the button is held: a drag whose release never arrived must not follow the pointer
+                  if (!d || d.k !== k || !(e.buttons & 1)) return;
                   const dy = d.y - e.clientY;
                   if (Math.abs(dy) > 2) d.moved = true;
-                  if (d.moved) set(k, Math.round((d.w0 + (dy * range) / 100) * 100) / 100);
+                  if (d.moved) set(k, d.w0 + (dy * range) / 100);
                 }}
                 onPointerUp={() => {
                   if (drag.current && !drag.current.moved) setSel(sel === k ? null : k);
                   drag.current = null;
                 }}
+                onPointerCancel={() => { drag.current = null; }}
+                onLostPointerCapture={() => { drag.current = null; }}
               >
                 {size <= 6 ? (Math.abs(v) >= 10 ? v.toFixed(0) : v.toFixed(1)) : ''}
               </div>
@@ -68,8 +84,8 @@ export function WeightMatrix({ size, weights, range, onChange }: Props) {
       </div>
       {sel !== null && sel < weights.length && (
         <div style={{ marginTop: 6 }}>
-          <NumberField label={`w ${Math.floor(sel / size) + 1}→${(sel % size) + 1}`} value={weights[sel]}
-            min={-range} max={range} step={0.01} onChange={(v) => set(sel, v)} />
+          <NumberField label={`w ${nameOf(Math.floor(sel / size))}→${nameOf(sel % size)}`} value={weights[sel]}
+            min={-range} max={range} step={0.01} onChange={(v) => { const w = weights.slice(); w[sel] = v; onChange(w); }} />
         </div>
       )}
     </div>

@@ -16,11 +16,14 @@ import { useJob } from '../../hooks/useJob';
 import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { EMPTY, useStateWith } from '../stateArgs';
 import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { PceRing, PceStrip, PceTrialBars } from './PceViews';
 
 const agent = pceAgent;
+// The scores of all trial setups do not depend on which one is shown
+const anyTrial = { trial: 0 };
 
 function fromUrl(s: unknown): PceState | null {
   if (!s || typeof s !== 'object' || !('agents' in s)) return null;
@@ -34,8 +37,8 @@ export function PcePage() {
   const { state, rec, cur, window } = ex;
   const [edit, setEdit] = useState<0 | 1>(0);
   const [showStates, setShowStates] = useState(false);
-  const trialsJob = useJob('pce.trials', state);
-  const scores = trialsJob.value ?? [];
+  const trialsJob = useJob('pce.trials', useStateWith(state, anyTrial));
+  const scores = trialsJob.value ?? EMPTY;
   const p = state.agents[edit], n = p.n, clones = state.mode === 'clones';
 
   const setAgent = (patch: Partial<PceAgentParams>) => {

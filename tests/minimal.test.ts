@@ -73,7 +73,15 @@ describe('minimal tasks: definitions', () => {
   it('the memory agent goes blind once it moves', () => {
     const s = memoryAgent.defaultParams();
     const o = runFalls(CTRNN.fromParams(s.circuit), { rays: 9, length: 205, angle: Pi / 6 }, 5, [{ x: 40, vx: 0, vy: -2 }], 0.1, { blindAfter: 0.1 });
-    if (!Number.isNaN(o.blindT)) expect(o.blindT).toBeGreaterThan(0);
+    // NaN (it never moved, so never went blind) fails this too
+    expect(o.blindT).toBeGreaterThan(0);
+  });
+
+  it('a trial whose object does not fall ends at the step cap instead of running forever', () => {
+    const s = orientationAgent.defaultParams();
+    const o = runFalls(CTRNN.fromParams(s.circuit), { rays: 5, length: 220, angle: Pi / 6 }, 5, [{ x: 0, vx: 0, vy: -0 }], 0.1);
+    expect(o.dx[0]).toBeNaN();
+    expect(o.landT[0]).toBeNaN();
   });
 
   it('random attention trials are solvable and their categories occur at about the paper\'s rates', () => {

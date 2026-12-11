@@ -27,10 +27,6 @@ const sections: SectionInfo[] = [
 ];
 
 export function WalkerExplorable() {
-  // 0. An insect walks by
-  const [hills, setHills] = useState(10);
-  const [size, setSize] = useState(1);
-  const [growing, setGrowing] = useState(false);
   // 2. Six legs take turns
   const [uncoupled, setUncoupled] = useState(false);
   // 2. Be the nervous system
@@ -55,7 +51,7 @@ export function WalkerExplorable() {
           while it grows, its legs getting longer and longer. Nobody retunes it. How does it keep walking while so much about
           its situation changes?
         </p>
-        <InsectHookFigure hills={hills} setHills={setHills} size={size} setSize={setSize} growing={growing} setGrowing={setGrowing} />
+        <InsectHookFigure />
         <p>
           Randall Beer put the problem this way: an animal moving through its environment must keep "adjusting its posture
           and leg movements to the constantly changing terrain which it is traversing" (Beer 1995). And its body changes

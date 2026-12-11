@@ -3,7 +3,7 @@
 
 import type { AgentModule } from '../../agent';
 import { Recorder, type ChannelSpec, type Recording } from '../../core/recording';
-import { decodePce, genomeSize, PceWorld, RING, ringDist, runPce, STEPS, type PceAgentParams } from './body';
+import { decodePce, genomeSize, PceWorld, RING, ringDist, runPce, SHADOW_DELTA, STEPS, wrap, type PceAgentParams } from './body';
 import presets from './presets.json';
 
 export type PceMode = 'clones' | 'pair';
@@ -27,7 +27,6 @@ export interface PceEvoConfig {
 
 interface PresetFile { trials: { positions: number[][]; objects: number[][] }; agents: Record<string, { neurons: number; genotypes: number[][]; performance: number }> }
 const P = presets as unknown as PresetFile;
-export const PCE_TRIALS = P.trials;
 export const trialSetup = (t: number) => ({ pos: P.trials.positions[t] as [number, number], obj: P.trials.objects[t] as [number, number] });
 
 const NAMES: Record<string, { name: string; mode: PceMode; note: string }> = {
@@ -78,7 +77,7 @@ export function simulatePce(s: PceState): Recording {
       x1: prev[0], x2: prev[1], dist: ringDist(prev[0], prev[1]),
       v1: ((w.pos[0] - prev[0] + RING * 1.5) % RING) - RING / 2, v2: ((w.pos[1] - prev[1] + RING * 1.5) % RING) - RING / 2,
       sig1: w.signal[0], sig2: w.signal[1], src1: w.touch[0] ? SRC[w.touch[0]] : 0, src2: w.touch[1] ? SRC[w.touch[1]] : 0,
-      sh1: (prev[0] - 75 + RING) % RING, sh2: (prev[1] - 75 + RING) % RING, ob1: obj[0], ob2: obj[1],
+      sh1: wrap(prev[0] - SHADOW_DELTA), sh2: wrap(prev[1] - SHADOW_DELTA), ob1: obj[0], ob2: obj[1],
     };
     for (let a = 0; a < 2; a++) {
       const ag = w.agents[a];
@@ -93,7 +92,7 @@ export function simulatePce(s: PceState): Recording {
 
 /** Score on every trial setup. */
 export function pceTrialScores(s: PceState, trials = 30): number[] {
-  return Array.from({ length: trials }, (_, t) => { const { pos, obj } = trialSetup(t); return runPce(s.agents, pos, obj, { noShadow: s.noShadow }).score; });
+  return Array.from({ length: trials }, (_, t) => { const { pos, obj } = trialSetup(t); return runPce(s.agents, pos, obj, { noShadow: s.noShadow, record: false }).score; });
 }
 
 function decodeState(g: ArrayLike<number>, e: PceEvoConfig): PceState {

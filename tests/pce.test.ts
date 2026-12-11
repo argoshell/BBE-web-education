@@ -1,9 +1,9 @@
 // The perceptual crossing port against the original PCE Simulation Toolkit (fixtures: native/harness/pce_harness.py).
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/pce.json';
-import { decodePce, genomeSize, runPce, type PceAgentParams } from '../src/sim/agents/pce/body';
+import { decodePce, genomeSize, PceWorld, runPce, type PceAgentParams } from '../src/sim/agents/pce/body';
 
-type Case = { neurons: number; genotypes: number[][]; phenotypes: Record<string, number[] | number[][]>[]; performances: number[]; performance: number; perf_no_shadow: number[]; records: Record<string, { pos: number[][]; signal: number[][]; states: number[][][] }> };
+type Case = { neurons: number; genotypes: number[][]; phenotypes: Record<string, number[] | number[][]>[]; performances: number[]; performance: number; perf_no_shadow: number[]; records: Record<string, { pos: number[][]; signal: number[][]; states: number[][][]; motors: number[][][] }> };
 const F = fixture as unknown as { positions: number[][]; objects: number[][]; cases: Record<string, Case> };
 
 describe('perceptual crossing port', () => {
@@ -22,11 +22,20 @@ describe('perceptual crossing port', () => {
     it(`${key}: trajectories, signals and neural states match the original (trials 1 and 23)`, () => {
       for (const t of ['0', '22']) {
         const rec = c.records[t], ti = Number(t);
-        const r = runPce(params, F.positions[ti] as [number, number], F.objects[ti] as [number, number]);
-        rec.pos.forEach((p, k) => {
-          expect(r.p0[k * 10]).toBeCloseTo(p[0], 6);
-          expect(r.p1[k * 10]).toBeCloseTo(p[1], 6);
-        });
+        // The toolkit records every tenth step: positions, signals and states before the step, motors after it
+        const w = new PceWorld(params, F.positions[ti] as [number, number], F.objects[ti] as [number, number]);
+        for (let s = 0; s < 2000; s++) {
+          const before = w.agents.map((a) => Array.from(a.states));
+          const pos = w.step();
+          if (s % 10) continue;
+          const k = s / 10;
+          for (const a of [0, 1]) {
+            expect(pos[a]).toBeCloseTo(rec.pos[k][a], 9);
+            expect(w.signal[a]).toBe(rec.signal[k][a]);
+            before[a].forEach((y, i) => expect(y).toBeCloseTo(rec.states[k][a][i], 9));
+            w.agents[a].motors.forEach((m, i) => expect(m).toBeCloseTo(rec.motors[k][a][i], 9));
+          }
+        }
       }
     });
 
@@ -53,6 +62,9 @@ describe('Finding each other (explorable claims)', () => {
   it('ghost: a recording, started elsewhere, loses the live agent (1-neuron pair to chance) while live partners still meet', async () => {
     const { ghostTest, ghostTouches, pair } = await import('../src/sim/agents/pce/explore');
     const g0 = ghostTest(pair('cs2_1n'), 1, 0), g = ghostTest(pair('cs2_1n'), 1, 40);
+    // The job's single pass gives the same numbers as the two separate analyses
+    const { ghostCompare } = await import('../src/sim/agents/pce/explore');
+    expect(ghostCompare(pair('cs2_1n'), 40)).toEqual({ ...g, touches: ghostTouches(pair('cs2_1n'), 40) });
     expect(g0.ghost).toBeCloseTo(g0.live, 12);
     expect(g.live).toBeGreaterThan(0.95); expect(g.ghost).toBeLessThan(0.5);
     expect(ghostTest(pair('cs1_3n'), 1, 40).ghost).toBeLessThan(0.7);

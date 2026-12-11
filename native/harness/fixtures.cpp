@@ -1,5 +1,5 @@
 // Generates regression fixtures from Randall Beer's original C++ code.
-// Built with emscripten and run under node (see scripts/build-fixtures.mjs).
+// Built with emscripten and run under node (see native/build-fixtures.sh).
 // Output: one JSON document on stdout.
 
 #include "CTRNN.h"
@@ -31,7 +31,7 @@ static void arr(const vector<double> &v) {
 // ---------- Walker evaluation used for search fixtures ----------
 // Genome layout for an N-neuron "general" (Step) walker:
 //   taus[N], biases[N], weights[N*N] (row-major, from i to j); gains fixed at 1.
-// Must match src/sim/agents/legged/genome.ts.
+// Must match decodeGenome in src/sim/agents/legged/walker.ts.
 
 const int WalkN = 3;
 const double WalkDuration = 220, WalkStep = 0.1;

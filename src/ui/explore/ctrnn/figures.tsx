@@ -125,7 +125,7 @@ export function LeakyFigure({ tau, setTau, input, setInput }: { tau: number; set
         <LiveTrace live={live} series={series} range={[-0.5, 5]} height={150} />
       </div>
       <LiveControls live={live}>
-        <HoldButton onHold={setHeld}>Hold to apply input</HoldButton>
+        <HoldButton onHold={(h) => { setHeld(h); if (h) live.setPlaying(true); }}>Hold to apply input</HoldButton>
       </LiveControls>
     </Figure>
   );
@@ -234,7 +234,7 @@ export function SigmoidFigure({ theta, setTheta }: { theta: number; setTheta: (v
           <p className="xp-readout" style={{ textAlign: 'center' }}>state <b>y = {yPos.toFixed(1)}</b><br />output <b>o = {o.toFixed(3)}</b></p>
         </div>
         <div ref={boxRef} className="canvas-box">
-          <canvas ref={canvasRef} style={{ cursor: 'ew-resize', touchAction: 'none' }} role="img" aria-label={`Sigmoid with bias ${theta}; state ${yPos}, output ${o.toFixed(3)}`}
+          <canvas ref={canvasRef} style={{ cursor: 'ew-resize', touchAction: 'pan-y' }} role="img" aria-label={`Sigmoid with bias ${theta}; state ${yPos}, output ${o.toFixed(3)}`}
             onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setFromPointer(e); }}
             onPointerMove={(e) => { if (e.buttons) setFromPointer(e); }} />
         </div>
@@ -314,7 +314,7 @@ export function SelfLoopFigure({ w, theta, I, setW, setTheta, onEquilibria }: {
       <div ref={boxRef} className="canvas-box">
         <canvas ref={canvasRef} style={{ cursor: 'pointer' }} role="img"
           aria-label={`Self-connected neuron with w ${w} and bias ${theta}: ${eq.length} equilibria (${eq.map((e) => `${e.y.toFixed(2)} ${e.stable ? 'stable' : 'unstable'}`).join(', ')})`}
-          onPointerDown={(e) => { const x = scales.current; if (!x) return; const r = e.currentTarget.getBoundingClientRect(); setBall(Math.max(xr[0], Math.min(xr[1], x.invert(e.clientX - r.left)))); }} />
+          onClick={(e) => { const x = scales.current; if (!x) return; const r = e.currentTarget.getBoundingClientRect(); setBall(Math.max(xr[0], Math.min(xr[1], x.invert(e.clientX - r.left)))); }} />
       </div>
       <p className="xp-readout" style={{ marginTop: 6 }}>
         <b>{eq.length}</b> equilibri{eq.length === 1 ? 'um' : 'a'}: {eq.map((e) => `${e.y.toFixed(2)} (${e.stable ? 'stable' : 'unstable'})`).join(', ')}
@@ -395,7 +395,7 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
     <Figure wide caption={<><i>Over time</i>: the neuron's input and state. <i>Resting states</i>: every resting state for each steady input (solid stable, dashed unstable); the dot is the neuron now, with its recent path. Self-weight {w.toFixed(1)}, bias {theta.toFixed(2)}.</>}>
       <div ref={box} className="xp-fig-grid">
         <div><h3 className="xp-panel-title">Over time</h3><LiveTrace live={live} series={series} range={yr} height={230} /></div>
-        <div ref={boxRef} className="canvas-box"><h3 className="xp-panel-title">Resting states</h3><canvas ref={canvasRef} role="img" style={{ cursor: 'crosshair', touchAction: 'none' }}
+        <div ref={boxRef} className="canvas-box"><h3 className="xp-panel-title">Resting states</h3><canvas ref={canvasRef} role="img" style={{ cursor: 'crosshair', touchAction: 'pan-y' }}
           aria-label={`Resting states against input; now input ${INow.toFixed(2)}, state ${yNow.toFixed(2)}`}
           onPointerDown={(e) => {
             const q = fromPointer(e); if (!q) return;
@@ -406,9 +406,9 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
           <div className="xp-panel-caption"><span><b>Click</b> to put the neuron at that input and state; <b>drag</b> across to sweep the input.</span></div></div>
       </div>
       <LiveControls live={live}>
-        <button className="btn" onClick={() => live.pulse(0, 3, 2, true)}>Pulse +3</button>
-        <button className="btn" onClick={() => live.pulse(0, -3, 2, true)}>Pulse −3</button>
-        <span className="xp-readout">steady input I = <Scrub label="steady input" value={base} onChange={setBase} min={-5} max={5} step={0.1} /></span>
+        <button className="btn" onClick={() => { live.pulse(0, 3, 2, true); setPlaying(true); }}>Pulse +3</button>
+        <button className="btn" onClick={() => { live.pulse(0, -3, 2, true); setPlaying(true); }}>Pulse −3</button>
+        <span className="xp-readout">steady input I = <Scrub label="steady input" value={base} onChange={(v) => { setBase(v); setPlaying(true); }} min={-5} max={5} step={0.1} /></span>
       </LiveControls>
     </Figure>
   );

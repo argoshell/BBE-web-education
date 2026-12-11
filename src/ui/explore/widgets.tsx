@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { reducedMotion } from './useLive';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -178,14 +179,14 @@ export function WhenNear({ minHeight, children }: { minHeight: number; children:
 
 /** A footnote mark that scrolls to its note (buttons, not #links, because the URL hash is the router). */
 export function FnRef({ id, n }: { id: string; n: number }) {
-  return <button className="xp-fn" id={`fnref-${id}`} aria-label={`Footnote ${n}`} onClick={() => document.getElementById(`fn-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>{n}</button>;
+  return <button className="xp-fn" id={`fnref-${id}`} aria-label={`Footnote ${n}`} onClick={() => document.getElementById(`fn-${id}`)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' })}>{n}</button>;
 }
 
 export function FnText({ id, n, children }: { id: string; n: number; children: ReactNode }) {
   return (
     <p id={`fn-${id}`} style={{ margin: '4px 0' }}>
       {n}. {children}{' '}
-      <button className="xp-fn" style={{ verticalAlign: 'baseline' }} aria-label="Back to the text" onClick={() => document.getElementById(`fnref-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>↩</button>
+      <button className="xp-fn" style={{ verticalAlign: 'baseline' }} aria-label="Back to the text" onClick={() => document.getElementById(`fnref-${id}`)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' })}>↩</button>
     </p>
   );
 }

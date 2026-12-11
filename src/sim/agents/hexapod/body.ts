@@ -97,6 +97,40 @@ export function hullContains(pts: [number, number][], px: number, py: number): b
   return true;
 }
 
+// Buffers for the per-step support test, so it does not allocate
+const sx = new Float64Array(NUM_LEGS), sy = new Float64Array(NUM_LEGS), hx = new Float64Array(2 * NUM_LEGS), hy = new Float64Array(2 * NUM_LEGS);
+const fx = new Float64Array(NUM_LEGS), fy = new Float64Array(NUM_LEGS);
+const crossAt = (ox: number, oy: number, ax: number, ay: number, bx: number, by: number) => (ax - ox) * (by - oy) - (ay - oy) * (bx - ox);
+
+/** hullContains for the first n points of (xs, ys), n <= NUM_LEGS: the same chain and cross products, on the buffers. */
+function hullContainsXY(xs: ArrayLike<number>, ys: ArrayLike<number>, n: number, px: number, py: number): boolean {
+  if (n < 3) return false;
+  for (let i = 0; i < n; i++) { // insertion sort by (x, y)
+    const x = xs[i], y = ys[i];
+    let j = i - 1;
+    while (j >= 0 && (sx[j] > x || (sx[j] === x && sy[j] > y))) { sx[j + 1] = sx[j]; sy[j + 1] = sy[j]; j--; }
+    sx[j + 1] = x; sy[j + 1] = y;
+  }
+  let k = 0;
+  for (let i = 0; i < n; i++) { // lower chain
+    while (k >= 2 && crossAt(hx[k - 2], hy[k - 2], hx[k - 1], hy[k - 1], sx[i], sy[i]) <= 0) k--;
+    hx[k] = sx[i]; hy[k] = sy[i]; k++;
+  }
+  const base = k - 1; // drop the lower chain's last point; the upper chain starts there
+  k = base;
+  for (let i = n - 1; i >= 0; i--) {
+    while (k - base >= 2 && crossAt(hx[k - 2], hy[k - 2], hx[k - 1], hy[k - 1], sx[i], sy[i]) <= 0) k--;
+    hx[k] = sx[i]; hy[k] = sy[i]; k++;
+  }
+  const h = k - 1; // drop the repeated first point
+  if (h < 3) return false;
+  for (let i = 0; i < h; i++) {
+    const j = i + 1 === h ? 0 : i + 1;
+    if (crossAt(hx[i], hy[i], hx[j], hy[j], px, py) < -1e-12) return false;
+  }
+  return true;
+}
+
 export class Insect {
   cx = 0;
   vx = 0;
@@ -109,7 +143,7 @@ export class Insect {
   legSize: number;
   /** 0 cuts all six leg-angle sensors. */
   sensorScale = 1;
-  /** Slope of the ground in radians (uphill positive): a constant force of maxLegForce * sin(slope) * slopeGain. */
+  /** Slope of the ground in radians (uphill positive): a constant force of maxLegForce * sin(slope). */
   slope = 0;
   /** Whether the body was supported on the last step. */
   stable = false;
@@ -180,9 +214,12 @@ export class Insect {
   }
 
   supported(): boolean {
-    const feet: [number, number][] = [];
-    for (const leg of this.legs) if (leg.footState === 1) feet.push([leg.footX, leg.footY]);
-    return hullContains(feet, this.cx, 0);
+    let n = 0;
+    for (let l = 0; l < NUM_LEGS; l++) {
+      const leg = this.legs[l];
+      if (leg.footState === 1) { fx[n] = leg.footX; fy[n] = leg.footY; n++; }
+    }
+    return hullContainsXY(fx, fy, n, this.cx, 0);
   }
 
   /**

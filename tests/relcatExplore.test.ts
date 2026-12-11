@@ -37,6 +37,15 @@ describe('Comparing two things', () => {
     expect(relTrial(A, 35, 40, { setStates: { 1: y2(50) } }).caught).toBe(true);
   });
 
+  it('an edited state changes that neuron\'s output before the next step', () => {
+    const r = relTrial(B, 20, 35, { setStates: { 1: relTrial(B, 50, 35).midStates[1] }, every: 1 });
+    const first = r.samples.find((x) => x.phase === 2)!;
+    // One step after the edit the other neurons have already been driven by the new output of N2
+    const ref = relTrial(B, 50, 35, { every: 1 }).samples.find((x) => x.phase === 2)!;
+    expect(Math.abs(r.midOutputs[1] - relTrial(B, 50, 35).midOutputs[1])).toBeLessThan(1e-12);
+    expect(first.outputs[1]).toBeCloseTo(ref.outputs[1], 1);
+  });
+
   it('N2 is the whole memory: other neurons reset keeps 42/42 right; N2 pinned (as after 35) drops to 33/42', () => {
     const ref = relTrial(A, 35, 30).midStates;
     let others = 0, pinned = 0;

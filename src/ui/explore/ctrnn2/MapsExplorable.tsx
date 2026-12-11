@@ -106,7 +106,7 @@ export function MapsExplorable() {
           blank: drag the dot and watch the circuit change.
         </p>
         <WhenNear minHeight={520}><MapFigure weights={MAIN} point={p1} setPoint={setP1} classes={false}
-          caption="Left: the plane of the two biases, with the center-crossing circuit marked +. Right: the circuit at the dot, live." /></WhenNear>
+          caption={<><i>Every circuit with these weights</i> is the plane of the two biases, with the center-crossing circuit marked +. <i>The circuit at the dot</i> shows that circuit, live.</>} /></WhenNear>
         <Goal done={found.has('1') && found.has('3') && found.has('rhythm')}>
           Find a circuit with <b>one</b> equilibrium {found.has('1') ? '✓' : ''}, one with <b>three</b> {found.has('3') ? '✓' : ''},
           and one with a <b>rhythm</b> {found.has('rhythm') ? '✓' : ''}.
@@ -318,7 +318,7 @@ export function MapsExplorable() {
           of a random circuit having some saturated neurons <i>exponentially overwhelms</i> the chance of all of them being
           active. This matters for evolution, which starts from random circuits: it mostly explores saturated, simpler ones.
           Beer (1995) suggested focusing the search near center-crossing circuits, either by seeding the first generation
-          with them (like the second button above) or by evolving offsets from center-crossing biases, which the lab's
+          with them (like the <i>Biases near center-crossing</i> button) or by evolving offsets from center-crossing biases, which the lab's
           oscillator page offers as an option. Saturated circuits aren't useless, though: a large circuit with some neurons saturated
           can still have rich dynamics in the rest, and inputs can switch which neurons are active.
         </p>

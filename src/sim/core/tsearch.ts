@@ -352,7 +352,9 @@ export class TSearch {
         this.fitness[i] = m * (this.perf[i] - this.avgPerf) + this.avgPerf;
         total = total + this.fitness[i];
       }
-      for (let i = 0; i < n; i++) this.fitness[i] = this.fitness[i] / total;
+      // All performances zero gives 0/0 here, and selection would then pick no parents (undefined in the C++ too)
+      if (!(total > 0)) this.fitness.fill(1 / n);
+      else for (let i = 0; i < n; i++) this.fitness[i] = this.fitness[i] / total;
     } else {
       const E = c.maxExpectedOffspring;
       for (let i = 0; i < n; i++) this.fitness[i] = (E + (2.0 - 2.0 * E) * (i / (n - 1))) / n;

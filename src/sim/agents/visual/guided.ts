@@ -265,7 +265,8 @@ function channelKeys(): string[] {
 }
 
 export function simulateGuided(s: GuidedState): Recording {
-  const rec = new Recorder(channelKeys());
+  const keys = channelKeys();
+  const rec = new Recorder(keys), v = new Float64Array(keys.length);
   const { task } = s;
   const { pos, size } = s.trial;
   // Stimulus at a given height, for computing the ray lengths the agent sees there
@@ -275,19 +276,21 @@ export function simulateGuided(s: GuidedState): Recording {
     return [ap.left, ap.right];
   };
   const d = runGuidedTrial(s, { task, pos, size }, s.dt, (a, y, t) => {
-    const v: Record<string, number> = { agentX: a.cx, objectX: pos, objectY: y, relX: a.cx - pos, vx: a.vx };
+    // One row per sample, in the order of channelKeys
+    v[0] = a.cx; v[1] = pos; v[2] = y; v[3] = a.cx - pos; v[4] = a.vx;
+    let k = 5;
     // Ray lengths as seen from this position (what the agent will sense on its next step)
     a.resetRays();
     const objs = probe(y);
-    a.rays.forEach((r, i) => {
-      const c = { ...r };
+    for (let i = 0; i < a.rays.length; i++) {
+      const c = { ...a.rays[i] };
       for (const o of objs) o.rayIntersection(c);
-      v[`ray${i + 1}`] = c.length;
-      v[`in${i + 1}`] = a.inputs[i];
-    });
+      v[k++] = c.length;
+      v[k++] = a.inputs[i];
+    }
     const ns = a.nervousSystem;
-    for (let i = 0; i < CIRCUITSIZE; i++) { v[`o${i + 1}`] = ns.outputs[i]; v[`y${i + 1}`] = ns.states[i]; v[`I${i + 1}`] = ns.externalInputs[i]; }
-    rec.push(t, v);
+    for (let i = 0; i < CIRCUITSIZE; i++) { v[k++] = ns.outputs[i]; v[k++] = ns.states[i]; v[k++] = ns.externalInputs[i]; }
+    rec.pushRow(t, v);
   });
   return rec.finish({ finalDistance: d, score: guidedScore(task, size, d, s.maxDistance) });
 }

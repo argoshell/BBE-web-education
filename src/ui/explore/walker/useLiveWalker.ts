@@ -7,7 +7,7 @@ import { RandomState } from '../../../sim/core/random';
 import { makeAgent, type WalkerParams } from '../../../sim/agents/legged/walker';
 import { defaultBody, type LeggedAgent } from '../../../sim/agents/legged/body';
 import { CTRNN } from '../../../sim/core/ctrnn';
-import { useVisible } from '../useLive';
+import { reducedMotion, useVisible } from '../useLive';
 import { applyModulation, modulationAt, nmBase, NM_DURATION, type Modulation } from '../../../sim/agents/legged/neuromod';
 
 export interface WalkerHistory {
@@ -37,7 +37,6 @@ export interface LiveWalkerOptions {
 }
 
 const DT = 0.1;
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function freshAgent(p: WalkerParams | null): LeggedAgent {
   const a = p ? makeAgent(p) : makeAgent({ controller: 'perfect', circuit: { size: 0, taus: [], biases: [], gains: [], weights: [] }, sensorWeights: [], body: defaultBody });

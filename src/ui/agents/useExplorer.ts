@@ -2,10 +2,10 @@
 // the simulated recording, playback, phase-portrait axes, the selected evolved
 // individual and up to three pinned individuals for comparison.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { AgentModule } from '../../sim/agent';
 import type { Recording } from '../../sim/core/recording';
-import { useEvolution } from '../evolution/useEvolution';
+import { controllerFor } from '../evolution/controller';
 import { useJob } from '../hooks/useJob';
 import { parseHash, writeHash } from '../urlState';
 
@@ -48,7 +48,19 @@ export function useExplorer<P, E>(agent: AgentModule<P, E>, opts: ExplorerOption
   const [evoConfig, setEvoConfig] = useState<E>(() => agent.defaultEvoConfig(state));
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [pins, setPins] = useState<Pin<P>[]>([]);
-  const { ctl } = useEvolution(agent.id);
+  // Follow which run the controller holds, not its progress: the evolution panel re-renders on every
+  // generation, the rest of the page only when a run is started, loaded or discarded
+  const ctl = controllerFor(agent.id);
+  const run = useSyncExternalStore(ctl.subscribe, () => ctl.run);
+  // Ids belong to one run, so a selection or pins from the run that was replaced would point at other individuals
+  const lastRun = useRef(run);
+  useEffect(() => {
+    if (lastRun.current === run) return;
+    lastRun.current = run;
+    setSelectedId(null);
+    setLoaded(null);
+    setPins([]);
+  }, [run]);
 
   /** Edit the parameters (marks a loaded individual as modified). */
   const setState = useCallback((s: P) => {
@@ -64,7 +76,7 @@ export function useExplorer<P, E>(agent: AgentModule<P, E>, opts: ExplorerOption
   }, []);
 
   const syncUrl = opts.syncUrl ?? true;
-  useEffect(() => { if (syncUrl) writeHash(agent.id, state); }, [agent.id, state, syncUrl]);
+  useEffect(() => (syncUrl ? writeHash(agent.id, state) : undefined), [agent.id, state, syncUrl]);
 
   // The displayed trial is simulated in a background worker (latest wins), so editing a parameter never
   // waits for a simulation on the main thread. Channels and the circuit view follow the state the
@@ -95,11 +107,10 @@ export function useExplorer<P, E>(agent: AgentModule<P, E>, opts: ExplorerOption
   }, [channels]);
 
   const decodeFromRun = useCallback((id: number): { params: P; born: number; perf: number } | null => {
-    const run = ctl.run;
     const a = run?.archive.get(id);
     if (!run || !a) return null;
     return { params: agent.decode(a.genome, run.evoConfig as E), born: a.born, perf: a.perf };
-  }, [ctl, agent]);
+  }, [run, agent]);
 
   const selectIndividual = useCallback((id: number) => {
     const d = decodeFromRun(id);
@@ -110,11 +121,12 @@ export function useExplorer<P, E>(agent: AgentModule<P, E>, opts: ExplorerOption
   }, [decodeFromRun]);
 
   const pin = useCallback((id: number) => {
+    if (pins.some((p) => p.id === id)) return;
     const d = decodeFromRun(id);
     if (!d) return;
-    setPins((ps) => (ps.some((p) => p.id === id) ? ps
-      : [...ps, { id, label: `#${id} (gen ${d.born})`, params: d.params, rec: agent.simulate(d.params) }].slice(-3)));
-  }, [decodeFromRun, agent]);
+    const added: Pin<P> = { id, label: `#${id} (gen ${d.born})`, params: d.params, rec: agent.simulate(d.params) };
+    setPins((ps) => (ps.some((p) => p.id === id) ? ps : [...ps, added].slice(-3)));
+  }, [pins, decodeFromRun, agent]);
 
   const unpin = useCallback((id: number) => setPins((ps) => ps.filter((p) => p.id !== id)), []);
 

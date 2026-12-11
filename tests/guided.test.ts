@@ -7,14 +7,9 @@ import {
   decodeGuided, defaultGrid, GENOME_SIZE, gridTrials, guidedAgent, guidedFitness, guidedGenomeLabels, guidedPresetList,
   guidedTaskFitness, runAllGuidedTrials, runGuidedTrial, CIRCUITSIZE, NUMRAYS, type GuidedTask,
 } from '../src/sim/agents/visual/guided';
+import { maxRelErr } from './helpers';
 
 const ref = JSON.parse(readFileSync(new URL('./fixtures/visual-tasks.json', import.meta.url), 'utf8'));
-
-function maxRelErr(a: ArrayLike<number>, b: ArrayLike<number>): number {
-  let m = 0;
-  for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i]) / Math.max(1, Math.abs(b[i])));
-  return m;
-}
 
 describe('guided genome', () => {
   it('has the C++ genome size and one label per gene', () => {

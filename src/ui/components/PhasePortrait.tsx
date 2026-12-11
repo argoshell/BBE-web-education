@@ -31,6 +31,10 @@ interface Props {
 }
 
 const PAD = { l: 44, r: 12, t: 10, b: 34 };
+// One empty list for "not comparing", so a page passing a new [] each render does not redo ranges, slice and drawing
+const NO_OVERLAYS: PhaseOverlay[] = [];
+// Long trajectories are drawn every few samples: more points than this add nothing at this size
+const MAX_POINTS = 6000;
 
 function colorOf(theme: Theme, cv: CircuitView | null, i: number): string {
   const slot = cv?.colorSlot ? cv.colorSlot(i) : i + 1;
@@ -50,7 +54,8 @@ function neuronOf(cv: CircuitView | null, key: string): { i: number; space: Plan
   return null;
 }
 
-export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1], xKey, yKey, onAxes, overlays = [], stanceKey }: Props) {
+export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1], xKey, yKey, onAxes, overlays: overlaysProp, stanceKey }: Props) {
+  const overlays = overlaysProp && overlaysProp.length > 0 ? overlaysProp : NO_OVERLAYS;
   const theme = useTheme();
   const [showField, setShowField] = useState(true);
   const [showNull, setShowNull] = useState(true);
@@ -82,6 +87,14 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rec, xKey, yKey, i0, end, overlays, plane?.space]);
 
+  // The slice depends on the other neurons' outputs and on the two neurons' inputs only. Keyed on those values,
+  // it (and the analysis job) is not redone at each time step while they stay the same.
+  const frozen = plane && circuitView
+    ? [
+      ...Array.from({ length: circuitView.circuit.size }, (_, k) => (k === plane.i || k === plane.j ? 0 : rec.channels[circuitView.outputKey(k)]?.[idx] ?? 0)),
+      rec.channels[circuitView.inputKey(plane.i)]?.[idx] ?? 0, rec.channels[circuitView.inputKey(plane.j)]?.[idx] ?? 0,
+    ].join()
+    : '';
   const slice = useMemo(() => {
     if (!plane || !circuitView) return null;
     const n = circuitView.circuit.size;
@@ -89,7 +102,7 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
     const inputs = Array.from({ length: n }, (_, k) => rec.channels[circuitView.inputKey(k)]?.[idx] ?? 0);
     return new PlaneSlice({ circuit: circuitView.circuit, i: plane.i, j: plane.j, space: plane.space, outputs, inputs, xRange: ranges.x, yRange: ranges.y });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [circuitView, plane?.i, plane?.j, plane?.space, rec, idx, ranges]);
+  }, [circuitView?.circuit, plane?.i, plane?.j, plane?.space, frozen, ranges]);
 
   // Nullclines, fixed points and manifolds run in a background worker (they took most of each time step's
   // redraw); the last result stays drawn until the new one arrives, if it is for the same pair of neurons.
@@ -117,6 +130,8 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
       ctx.fillStyle = withAlpha(theme.muted, 0.7);
       ctx.lineWidth = 1;
       const cell = (w - PAD.l - PAD.r) / G;
+      // All shafts in one path and all heads in another: two draw calls instead of two per arrow
+      const shafts = new Path2D(), heads = new Path2D();
       for (let a = 0; a < G; a++)
         for (let b = 0; b < G; b++) {
           const px = PAD.l + (a + 0.5) * cell, py = PAD.t + (b + 0.5) * ((h - PAD.t - PAD.b) / G);
@@ -128,18 +143,16 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
           if (!(m > 0)) continue;
           const len = Math.min(cell * 0.42, 3 + 4 * Math.log1p(m));
           ux = (ux / m) * len; uy = (uy / m) * len;
-          ctx.beginPath();
-          ctx.moveTo(px - ux, py - uy);
-          ctx.lineTo(px + ux, py + uy);
-          ctx.stroke();
+          shafts.moveTo(px - ux, py - uy);
+          shafts.lineTo(px + ux, py + uy);
           const ang = Math.atan2(uy, ux);
-          ctx.beginPath();
-          ctx.moveTo(px + ux, py + uy);
-          ctx.lineTo(px + ux - 4 * Math.cos(ang - 0.45), py + uy - 4 * Math.sin(ang - 0.45));
-          ctx.lineTo(px + ux - 4 * Math.cos(ang + 0.45), py + uy - 4 * Math.sin(ang + 0.45));
-          ctx.closePath();
-          ctx.fill();
+          heads.moveTo(px + ux, py + uy);
+          heads.lineTo(px + ux - 4 * Math.cos(ang - 0.45), py + uy - 4 * Math.sin(ang - 0.45));
+          heads.lineTo(px + ux - 4 * Math.cos(ang + 0.45), py + uy - 4 * Math.sin(ang + 0.45));
+          heads.closePath();
         }
+      ctx.stroke(shafts);
+      ctx.fill(heads);
     }
 
     // Nullclines
@@ -170,6 +183,7 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
       ctx.setLineDash([]);
     }
 
+    const stride = Math.max(1, Math.floor((end - i0) / MAX_POINTS));
     // Overlay trajectories (compare mode)
     for (const o of overlays) {
       const ox = o.rec.channels[xKey], oy = o.rec.channels[yKey];
@@ -178,13 +192,15 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       const oe = Math.min(end, ox.length - 1);
-      for (let k = i0; k <= oe; k++) (k === i0 ? ctx.moveTo : ctx.lineTo).call(ctx, x(ox[k]), y(oy[k]));
+      for (let k = i0; k <= oe; k += stride) (k === i0 ? ctx.moveTo : ctx.lineTo).call(ctx, x(ox[k]), y(oy[k]));
       ctx.stroke();
     }
 
     // Main trajectory (plain ink while comparing)
     if (xs && ys) {
       const stance = stanceKey && overlays.length === 0 ? rec.channels[stanceKey] : undefined;
+      // Every sample when the line style follows stance, so that the style changes at the right sample
+      const step = byStance && stance ? 1 : stride;
       ctx.lineWidth = 1.5;
       ctx.lineJoin = 'round';
       let k = i0;
@@ -195,7 +211,7 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
         ctx.setLineDash(s === 1 ? [] : [4, 3]);
         ctx.beginPath();
         ctx.moveTo(x(xs[k]), y(ys[k]));
-        while (k < end && (!byStance || !stance || stance[k + 1] === s)) { k++; ctx.lineTo(x(xs[k]), y(ys[k])); }
+        while (k < end && (!byStance || !stance || stance[k + 1] === s)) { k = Math.min(end, k + step); ctx.lineTo(x(xs[k]), y(ys[k])); }
         ctx.stroke();
       }
       ctx.setLineDash([]);
@@ -246,8 +262,8 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
   }, [rec, xKey, yKey, idx, i0, end, ranges, slice, analysis, showField, showNull, showFixed, showManifolds, byStance, theme, overlays, stanceKey]);
 
   const groups = [...new Set(channels.map((c) => c.group))];
-  const select = (value: string, on: (v: string) => void) => (
-    <select value={value} onChange={(e) => on(e.target.value)}>
+  const select = (label: string, value: string, on: (v: string) => void) => (
+    <select aria-label={label} value={value} onChange={(e) => on(e.target.value)}>
       {groups.map((g) => (
         <optgroup key={g} label={g}>
           {channels.filter((c) => c.group === g).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
@@ -260,12 +276,14 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
   return (
     <div>
       <div className="inline small" style={{ marginBottom: 6 }}>
-        <span className="muted">x</span>{select(xKey, (v) => onAxes(v, yKey))}
-        <span className="muted">y</span>{select(yKey, (v) => onAxes(xKey, v))}
+        <span className="muted">x</span>{select('Horizontal axis', xKey, (v) => onAxes(v, yKey))}
+        <span className="muted">y</span>{select('Vertical axis', yKey, (v) => onAxes(xKey, v))}
       </div>
       <div ref={boxRef} className="canvas-box">
         <canvas
           ref={canvasRef}
+          role="img"
+          aria-label={`Phase portrait: ${specOf(yKey)?.label ?? yKey} against ${specOf(xKey)?.label ?? xKey}`}
           onMouseMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             const px = e.clientX - r.left, py = e.clientY - r.top;

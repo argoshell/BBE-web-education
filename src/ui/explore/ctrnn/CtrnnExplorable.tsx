@@ -263,7 +263,7 @@ export function CtrnnExplorable() {
           neuron 2, they are three vertical lines: its low, middle and high resting states. The orange nullcline does the same
           for neuron 2. Where blue meets orange, <i>both</i> neurons are at rest: an equilibrium of the circuit.
         </p>
-        <WhenNear minHeight={560}><PlaneFigure circuit={plane} y0={Y0_PLANE} showBasins={basins} onSettled={onSettled}
+        <WhenNear minHeight={560}><PlaneFigure circuit={plane} y0={Y0_PLANE} showBasins={basins} onSettled={planeIsSwitches ? onSettled : undefined}
           caption={<>The phase plane of two neurons. Blue and orange curves are the nullclines; the dark line is the path the circuit has taken in the last 60 time units.{basins && ' Dashed lines divide the plane into the regions (basins) that lead to each stable state.'}</>}
           planeControls={<label className="chip"><input type="checkbox" checked={basins} onChange={(e) => setBasins(e.target.checked)} /> show basins (the region that leads to each stable state)</label>} /></WhenNear>
         {planeIsSwitches && (

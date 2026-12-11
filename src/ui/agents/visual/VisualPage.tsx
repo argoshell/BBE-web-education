@@ -1,7 +1,7 @@
 // Explorer for the visual categorization agent (Beer 2003).
 
 import { useMemo, useState } from 'react';
-import { runAllTrials, visualAgent, type VisualState } from '../../../sim/agents/visual';
+import { visualAgent, type VisualState } from '../../../sim/agents/visual';
 import { PhasePortrait, type PhaseOverlay } from '../../components/PhasePortrait';
 import { TraceStack, type TraceRow } from '../../components/TraceStack';
 import { Transport } from '../../components/Transport';
@@ -9,6 +9,7 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { EMPTY, useStateWith } from '../stateArgs';
 import { AgentDynamicsCard } from '../../components/AgentDynamicsCard';
 import { useSimulations, usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
@@ -29,11 +30,8 @@ function fromUrl(s: unknown): VisualState | null {
 
 const defaultAxes = (): [string, string] => ['o13', 'o14'];
 
-function scores(s: VisualState) {
-  const r = runAllTrials(s);
-  const mean = (a: typeof r) => a.reduce((t, x) => t + x.score, 0) / Math.max(1, a.length);
-  return { all: mean(r), circles: mean(r.filter((x) => x.shape === 'circle')), lines: mean(r.filter((x) => x.shape === 'line')) };
-}
+// The trial set and the information ensemble do not depend on the trial shown
+const anyTrial = { trial: agent.defaultParams().trial };
 
 export function VisualPage() {
   const theme = useTheme();
@@ -42,8 +40,9 @@ export function VisualPage() {
   const [showSensors, setShowSensors] = useState(true);
   const [showStates, setShowStates] = useState(false);
   const [compareInPhase, setCompareInPhase] = useState(true);
-  const resultsJob = useJob('visual.trials', state);
-  const results = resultsJob.value ?? [];
+  const trialSetState = useStateWith(state, anyTrial);
+  const resultsJob = useJob('visual.trials', trialSetState);
+  const results = resultsJob.value ?? EMPTY;
   // The same start with the other shape, so catch and avoid can be watched side by side
   const pairStates = useMemo(() => (['circle', 'line'] as const).map((shape) => ({ ...state, trial: { ...state.trial, shape } })), [state]);
   const pairRecs = useSimulations(agent, pairStates).recs!;
@@ -62,7 +61,9 @@ export function VisualPage() {
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
   // Compare pinned individuals on the trial currently shown
   const pinRecs = usePinRecordings(agent, ex.pins, { trial: state.trial });
-  const pinScores = useMemo(() => ex.pins.map((p) => scores({ ...p.params, trials: state.trials, maxDistance: state.maxDistance })), [ex.pins, state.trials, state.maxDistance]);
+  // Scored in the background, like the other pages' pinned fitnesses
+  const pinScoresJob = useJob('visual.pinScores', useMemo(() => (ex.pins.length ? ex.pins.map((p) => ({ ...p.params, trials: state.trials, maxDistance: state.maxDistance })) : null), [ex.pins, state.trials, state.maxDistance]));
+  const pinScores = pinScoresJob.pending ? EMPTY : pinScoresJob.value ?? EMPTY;
   const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
 
   return (
@@ -91,7 +92,8 @@ export function VisualPage() {
               {(['circle', 'line'] as const).map((shape) => {
                 const r = pair[shape], active = state.trial.shape === shape;
                 return (
-                  <div key={shape} onClick={() => !active && ex.setState({ ...state, trial: { ...state.trial, shape } })}
+                  <div key={shape} role="button" tabIndex={active ? -1 : 0} aria-pressed={active} onClick={() => !active && ex.setState({ ...state, trial: { ...state.trial, shape } })}
+                    onKeyDown={(e) => { if (!active && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ex.setState({ ...state, trial: { ...state.trial, shape } }); } }}
                     style={{ cursor: active ? 'default' : 'pointer', outline: active ? `2px solid ${theme.text}` : 'none', outlineOffset: 2, borderRadius: 6 }}>
                     <div className="inline small" style={{ marginBottom: 4 }}>
                       <span className="swatch" style={{ background: shape === 'circle' ? theme.series[0] : theme.series[1] }} />
@@ -152,7 +154,7 @@ export function VisualPage() {
           </p>
         </div>
 
-        <VisualInfoCard state={state} time={rec.t[cur]} onSeekTime={(t) => ex.setIdx(Math.max(0, Math.round(t / state.dt)))} />
+        <VisualInfoCard state={trialSetState} time={rec.t[cur]} onSeekTime={(t) => ex.setIdx(Math.max(0, Math.round(t / state.dt)))} />
 
         {ex.circuitView && <AgentDynamicsCard view={ex.circuitView} rec={rec} idx={cur} onCircuit={(circuit) => ex.setState({ ...state, circuit })} />}
 

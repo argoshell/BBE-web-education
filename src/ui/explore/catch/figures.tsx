@@ -12,6 +12,26 @@ import { PAD, polyline } from '../ctrnn/draw';
 import { Figure } from '../widgets';
 import { useLiveVisual, type LiveVisual, type VisualTrial } from './useLiveVisual';
 
+/**
+ * Paints the unchanging part of a plot once into an offscreen canvas and copies it on later draws, so a moving
+ * marker does not repaint a whole heatmap every frame. `key` lists what the static part depends on.
+ */
+function useStaticLayer() {
+  const cache = useRef<{ key: unknown[]; canvas: HTMLCanvasElement } | null>(null);
+  return (ctx: CanvasRenderingContext2D, w: number, h: number, key: unknown[], paint: (c: CanvasRenderingContext2D) => void) => {
+    const dpr = window.devicePixelRatio || 1, full = [w, h, dpr, ...key], old = cache.current;
+    if (!old || old.key.length !== full.length || old.key.some((v, i) => v !== full[i])) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      const c = canvas.getContext('2d')!;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paint(c);
+      cache.current = { key: full, canvas };
+    }
+    ctx.drawImage(cache.current!.canvas, 0, 0, w, h);
+  };
+}
+
 // ------------------------------------------------------------------ the arena
 
 const VIEW = { xr: 110, yTop: 290 };
@@ -98,7 +118,7 @@ export function SeeFigure() {
   const bars = (shape: ObjectShape) => {
     const inp = rayInputs(shape, pos[0], pos[1]);
     return (
-      <div className="xp-rays" aria-label={`${shape} ray inputs`}>
+      <div className="xp-rays" role="img" aria-label={`${shape} ray inputs`}>
         {inp.map((v, i) => <span key={i} title={`ray ${i + 1}: ${v.toFixed(2)}`}><i style={{ height: `${(v / 10) * 100}%`, background: theme.accent }} /></span>)}
       </div>
     );
@@ -140,7 +160,7 @@ export function DecideFigure() {
     // The live trial
     ctx.strokeStyle = theme.accent; ctx.lineWidth = 2.5;
     polyline(ctx, v.path.map(([ax, oy]): [number, number] => [x(v.object.x - ax), y(oy)])); ctx.stroke();
-  }, [paths, v.path, v.object.x, theme]);
+  }, [paths, v.path, v.path.length, v.object.x, theme]);
   return (
     <Figure wide caption={<>
       Object: <button className="btn small" aria-pressed={trial.shape === 'circle'} onClick={() => setTrial({ ...trial, shape: 'circle' })}>circle</button>{' '}
@@ -175,8 +195,10 @@ export function FreezeFigure() {
     const x = v.agentX + (e.clientX - r.left - r.width / 2) / sc, y = (r.height - 10 - (e.clientY - r.top)) / sc;
     v.moveObject(x, Math.max(25, Math.min(270, y)));
   };
-  const { boxRef: fieldBox, canvasRef: fieldCanvas } = useCanvas(260, (ctx, w, h) => {
+  const fieldLayer = useStaticLayer();
+  const { boxRef: fieldBox, canvasRef: fieldCanvas } = useCanvas(260, (canvasCtx, w, h) => {
     const x = linear(-70, 70, PAD.l, w - PAD.r), y = linear(0, START_Y, h - PAD.b, PAD.t);
+    fieldLayer(canvasCtx, w, h, [field, theme], (ctx) => {
     ctx.fillStyle = theme.surface2; ctx.fillRect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b);
     drawYTicks(ctx, y, PAD.l - 4, niceTicks(0, START_Y, 5), theme.grid, theme.muted, PAD.l, w - PAD.r);
     drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(-70, 70, 6), theme.axis, theme.muted, 'object position relative to the agent');
@@ -192,10 +214,11 @@ export function FreezeFigure() {
         ctx.fillRect(xa, ya, xb - xa, yb - ya);
       }
     } else { ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('computing…', PAD.l + 8, PAD.t + 16); }
+    });
     // The frozen object's current position relative to the agent
-    const ox = v.object.x - v.agentX, oy = v.object.y;
+    const ctx = canvasCtx, ox = v.object.x - v.agentX, oy = v.object.y;
     ctx.strokeStyle = theme.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x(ox), y(oy), 6, 0, Math.PI * 2); ctx.stroke();
-  }, [field, v.object, v.agentX, theme]);
+  }, [field, v.object.x, v.object.y, v.agentX, theme]);
   return (
     <Figure wide caption={<>
       Object: <button className="btn small" aria-pressed={shape === 'circle'} onClick={() => setShape('circle')}>circle</button>{' '}
@@ -231,9 +254,11 @@ export function SwitchFigure() {
   const g = job.value;
   const trial = useMemo<VisualTrial>(() => ({ shape: start, offset: 20 }), [start]);
   const v = useLiveVisual(categorizer, trial, { box, speed: 12 });
+  const gridLayer = useStaticLayer();
   const { boxRef, canvasRef } = useCanvas(260, (ctx, w, h) => {
     if (!g) { ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('computing…', PAD.l + 8, PAD.t + 16); return; }
     const tmax = g.times[g.times.length - 1], x = linear(0, tmax, PAD.l, w - PAD.r), y = linear(-42, 42, h - PAD.b, PAD.t);
+    gridLayer(ctx, w, h, [g, theme], (ctx) => {
     drawYTicks(ctx, y, PAD.l - 4, [-40, -20, 0, 20, 40], theme.grid, theme.muted, PAD.l, w - PAD.r);
     drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(0, tmax, 6), theme.axis, theme.muted, 'time of the switch (the object lands at about 87)');
     ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -243,6 +268,7 @@ export function SwitchFigure() {
       ctx.fillStyle = g.caught[i][j] ? withAlpha(theme.series[2], 0.75) : withAlpha(theme.series[4], 0.6);
       ctx.fillRect(Math.round(x(t) - cw / 2), Math.round(y(off) - chh / 2), Math.ceil(cw), Math.ceil(chh));
     }));
+    });
     ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(x(Math.min(tmax, v.time)), PAD.t); ctx.lineTo(x(Math.min(tmax, v.time)), h - PAD.b); ctx.stroke(); ctx.setLineDash([]);
   }, [g, v.time, theme]);

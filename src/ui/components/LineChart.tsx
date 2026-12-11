@@ -116,7 +116,8 @@ export function LineChart({ x, series, band, yRange, xLabel, yLabel, marker, hei
         {band && <span className="chip"><span className="swatch" style={{ background: theme.stance, border: `1px solid ${theme.axis}` }} />{band.label}</span>}
       </div>
       <div ref={boxRef} className="canvas-box">
-        <canvas ref={canvasRef} style={{ cursor: onClickX ? 'pointer' : 'crosshair' }}
+        <canvas ref={canvasRef} style={{ cursor: onClickX ? 'pointer' : 'crosshair' }} role="img"
+          aria-label={`${series.map((s) => s.label).join(', ')}${xLabel ? ` against ${xLabel}` : ''}`}
           onMouseMove={(e) => setHover(indexAt(e))} onMouseLeave={() => setHover(null)}
           onClick={(e) => onClickX?.(x[indexAt(e).i])} />
         {hover && (

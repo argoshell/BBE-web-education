@@ -26,12 +26,15 @@ export function Scatter({ groups, xLabel, yLabel, height = 300, radius = 2.2 }: 
   const theme = useTheme();
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const shown = groups.filter((g) => !hidden.has(g.label));
-  const all = (k: 'x' | 'y') => Float64Array.from(shown.flatMap((g) => Array.from(g[k])));
-  const xs = all('x'), ys = all('y');
 
   const { boxRef, canvasRef } = useCanvas(height, (ctx, w) => {
-    const [x0, x1] = xs.length ? padExtent(extent(xs)) : [0, 1];
-    const [y0, y1] = ys.length ? padExtent(extent(ys)) : [0, 1];
+    // Extent over the shown groups (found here, when drawing, and not on every render)
+    const span = (k: 'x' | 'y'): [number, number] => {
+      let lo = Infinity, hi = -Infinity;
+      for (const g of shown) if (g[k].length) { const [a, b] = extent(g[k]); lo = Math.min(lo, a); hi = Math.max(hi, b); }
+      return lo <= hi ? padExtent([lo, hi]) : [0, 1];
+    };
+    const [x0, x1] = span('x'), [y0, y1] = span('y');
     const x = linear(x0, x1, LEFT, w - RIGHT), y = linear(y0, y1, height - AXIS, TOP);
     drawYTicks(ctx, y, LEFT - 4, niceTicks(y0, y1, 5), theme.grid, theme.muted, LEFT, w - RIGHT);
     drawXAxis(ctx, x, height - AXIS, LEFT, w - RIGHT, niceTicks(x0, x1, 6), theme.axis, theme.muted, xLabel);
@@ -51,7 +54,7 @@ export function Scatter({ groups, xLabel, yLabel, height = 300, radius = 2.2 }: 
     ctx.textAlign = 'center';
     ctx.fillText(yLabel, 0, 0);
     ctx.restore();
-  }, [groups, hidden, theme, height]);
+  }, [groups, hidden, theme, height, radius, xLabel, yLabel]);
 
   return (
     <div>
@@ -67,7 +70,7 @@ export function Scatter({ groups, xLabel, yLabel, height = 300, radius = 2.2 }: 
           </label>
         ))}
       </div>
-      <div ref={boxRef}><canvas ref={canvasRef} /></div>
+      <div ref={boxRef}><canvas ref={canvasRef} role="img" aria-label={`Scatter plot of ${yLabel} against ${xLabel}`} /></div>
     </div>
   );
 }

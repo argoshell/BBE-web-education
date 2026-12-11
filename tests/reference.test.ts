@@ -8,17 +8,9 @@ import { RandomState } from '../src/sim/core/random';
 import { localEvaluator, mapSearchParameter, TSearch, type SearchConfig } from '../src/sim/core/tsearch';
 import { defaultBody, LeggedAgent, type ControllerKind } from '../src/sim/agents/legged/body';
 import { decodeGenome, defaultRanges, evaluateWalker } from '../src/sim/agents/legged/walker';
+import { maxRelErr } from './helpers';
 
 const ref: any = JSON.parse(readFileSync(new URL('./fixtures/reference.json', import.meta.url), 'utf8'));
-
-function maxRelErr(a: ArrayLike<number>, b: ArrayLike<number>): number {
-  let m = 0;
-  for (let i = 0; i < a.length; i++) {
-    const d = Math.abs(a[i] - b[i]) / Math.max(1, Math.abs(b[i]));
-    if (d > m) m = d;
-  }
-  return m;
-}
 
 describe('RandomState', () => {
   for (const r of ref.random) {
@@ -44,13 +36,15 @@ describe('CTRNN', () => {
       c.biases[0] = -2.75; c.biases[1] = -1.75;
       c.setWeight(0, 0, 4.5); c.setWeight(0, 1, -1); c.setWeight(1, 0, 1); c.setWeight(1, 1, 4.5);
       c.randomizeCircuitState(-0.5, 0.5, new RandomState(1));
-      const o1 = [c.outputs[0]], o2 = [c.outputs[1]];
+      const o1 = [c.outputs[0]], o2 = [c.outputs[1]], y1 = [c.states[0]], y2 = [c.states[1]];
       for (let i = 0; i < 2500; i++) {
         if (method === 'euler') c.eulerStep(0.01); else c.rk4Step(0.01);
-        o1.push(c.outputs[0]); o2.push(c.outputs[1]);
+        o1.push(c.outputs[0]); o2.push(c.outputs[1]); y1.push(c.states[0]); y2.push(c.states[1]);
       }
       expect(maxRelErr(o1, f.o1)).toBeLessThan(1e-9);
       expect(maxRelErr(o2, f.o2)).toBeLessThan(1e-9);
+      expect(maxRelErr(y1, f.y1)).toBeLessThan(1e-9);
+      expect(maxRelErr(y2, f.y2)).toBeLessThan(1e-9);
     });
   }
 
@@ -64,16 +58,18 @@ function runFixtureWalker(f: { duration: number; dt: number; randomize: number; 
   const ns = circuit ? CTRNN.fromParams(circuit) : new CTRNN(1);
   const a = new LeggedAgent(ns, defaultBody);
   a.reset(0, 0, !!f.randomize, new RandomState(f.seed));
-  const out: Record<string, number[]> = { cx: [], angle: [], footState: [], vx: [] };
-  const outputs: number[][] = Array.from({ length: ns.size }, () => []);
+  const out: Record<string, number[]> = { cx: [], angle: [], footState: [], vx: [], omega: [], forwardForce: [], backwardForce: [], footX: [], jointX: [] };
+  const outputs: number[][] = Array.from({ length: ns.size }, () => []), states: number[][] = Array.from({ length: ns.size }, () => []);
   let steps = 0;
   for (let t = 0; t < f.duration; t += f.dt) {
     a.step(kind, f.dt);
     steps++;
     out.cx.push(a.cx); out.angle.push(a.leg.angle); out.footState.push(a.leg.footState); out.vx.push(a.vx);
-    for (let i = 0; i < ns.size; i++) outputs[i].push(ns.outputs[i]);
+    out.omega.push(a.leg.omega); out.forwardForce.push(a.leg.forwardForce); out.backwardForce.push(a.leg.backwardForce);
+    out.footX.push(a.leg.footX); out.jointX.push(a.leg.jointX);
+    for (let i = 0; i < ns.size; i++) { outputs[i].push(ns.outputs[i]); states[i].push(ns.states[i]); }
   }
-  return { a, out, outputs, steps };
+  return { a, out, outputs, states, steps };
 }
 
 describe('LeggedAgent', () => {
@@ -88,12 +84,14 @@ describe('LeggedAgent', () => {
     it(`matches ${name}`, () => {
       const f = ref[name];
       const circuit = circuitName ? ref[circuitName] : null;
-      const { a, out, outputs, steps } = runFixtureWalker(f, circuit, kind);
+      const { a, out, outputs, states, steps } = runFixtureWalker(f, circuit, kind);
       expect(steps).toBe(f.steps);
       expect(out.footState).toEqual(f.footState);
-      expect(maxRelErr(out.cx, f.cx)).toBeLessThan(1e-9);
-      expect(maxRelErr(out.angle, f.angle)).toBeLessThan(1e-9);
-      for (let i = 0; i < outputs.length; i++) expect(maxRelErr(outputs[i], f.outputs[i])).toBeLessThan(1e-9);
+      for (const key of ['cx', 'vx', 'angle', 'omega', 'forwardForce', 'backwardForce', 'footX', 'jointX']) expect(maxRelErr(out[key], f[key]), key).toBeLessThan(1e-9);
+      for (let i = 0; i < outputs.length; i++) {
+        expect(maxRelErr(outputs[i], f.outputs[i])).toBeLessThan(1e-9);
+        expect(maxRelErr(states[i], f.states[i])).toBeLessThan(1e-9);
+      }
       expect(a.cx / f.duration).toBeCloseTo(f.avgVelocity, 10);
     });
   }
@@ -145,6 +143,8 @@ describe('TSearch', () => {
       expect(best.length).toBe(f.best.length);
       expect(maxRelErr(best, f.best)).toBeLessThan(1e-9);
       expect(maxRelErr(avg, f.avg)).toBeLessThan(1e-9);
+      expect(maxRelErr(s.generations.map((g) => g.variance), f.var)).toBeLessThan(1e-9);
+      expect(maxRelErr([s.bestPerf], [f.bestPerf])).toBeLessThan(1e-9);
       expect(maxRelErr(s.bestVector, f.bestVector)).toBeLessThan(1e-9);
     });
   }

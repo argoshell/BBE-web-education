@@ -1,5 +1,6 @@
 // Sidebar controls and evolution genome settings for the klinotaxis worm.
 
+import { memo } from 'react';
 import {
   chemoGenomeSize, chemotaxisAgent, neuronName, neuronSlot, wormRoles, type ChemoEvoConfig, type ChemoState, type WormParams,
 } from '../../../sim/agents/chemotaxis';
@@ -16,7 +17,7 @@ interface Props {
 const deg = (r: number) => (r * 180) / Math.PI;
 const rad = (d: number) => (d * Math.PI) / 180;
 
-export function ChemotaxisControls({ state, onChange, onPreset }: Props) {
+function ChemotaxisControlsImpl({ state, onChange, onPreset }: Props) {
   const theme = useTheme();
   const w = state.worm, c = w.circuit, n = c.size, roles = wormRoles(n);
   const setWorm = (patch: Partial<WormParams>) => onChange({ ...state, worm: { ...w, ...patch } });
@@ -127,3 +128,6 @@ export function ChemoEvoConfigPanel({ config, onChange, current }: { config: Che
     </>
   );
 }
+
+/** Its props keep their identity during playback, so it is not rendered again at every time step. */
+export const ChemotaxisControls = memo(ChemotaxisControlsImpl);

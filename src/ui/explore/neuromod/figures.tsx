@@ -116,7 +116,7 @@ function DayPlot({ runs, mod, height = 200 }: { runs: DayRun[]; mod: Modulation;
 }
 
 function Legend({ items }: { items: { label: string; color: string }[] }) {
-  return <div className="xp-legend">{items.map((it) => <span key={it.label}><i style={{ display: 'inline-block', width: 16, height: 3, background: it.color }} />{it.label}</span>)}</div>;
+  return <span className="xp-legend">{items.map((it) => <span key={it.label}><i style={{ background: it.color }} />{it.label}</span>)}</span>;
 }
 
 // ------------------------------------------------------------------ 0. hook: two walkers through the same day
@@ -349,7 +349,7 @@ function drawStrip(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: nu
     const cy = 8 + rowH * (i + 0.5);
     if (i % 2 === 0) { ctx.fillStyle = theme.surface2; ctx.fillRect(0, 8 + rowH * i, w, rowH * 2); }
     ctx.fillStyle = theme.text2; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(g.kind.toUpperCase(), 6, cy - (g.withMod ? 0 : 0)); ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif';
+    ctx.fillText(g.kind.toUpperCase(), 6, cy); ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif';
     ctx.fillText(g.withMod ? 'with M' : 'without M', 40, cy);
     const ds = placeDots(inGroup(g), x, cy, 4);
     for (const d of ds) {
@@ -378,6 +378,9 @@ export function EnsembleFigure() {
     for (const d of dotsRef.current) { const dd = Math.hypot(d.px - mx, d.py - my); if (dd < bd) { bd = dd; best = d.w; } }
     if (best) setSel(best);
   };
+  // A way to pick without a pointer: step through the walkers in the order of the rows
+  const ordered = useMemo(() => GROUPS.flatMap((g) => inGroup(g)), []);
+  const stepSel = (d: number) => setSel(ordered[(ordered.indexOf(sel) + d + ordered.length) % ordered.length]);
   const walkers = useMemo(() => [sel.params], [sel]);
   const curves = useCurves(walkers);
   const box = useRef<HTMLDivElement>(null);
@@ -403,7 +406,8 @@ export function EnsembleFigure() {
       <div ref={box}>
         <h3 className="xp-panel-title">Robustness of every evolved walker</h3>
         <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Robustness of each evolved walker, by group; tap a dot to pick a walker" onClick={pick} style={{ cursor: 'pointer' }} /></div>
-        <p className="xp-panel-caption">Each dot is one walker: the fraction of 50 day-long modulations (amplitudes from 0.01 to 0.5) under which it still covers 90% of its unmodulated distance. Tap a dot to pick a walker.</p>
+        <p className="xp-panel-caption"><span>Each dot is one walker: the fraction of 50 day-long modulations (amplitudes from 0.01 to 0.5) under which it still covers 90% of its unmodulated distance. Tap a dot to pick a walker, or step through them.</span>
+          <span><button className="btn small" onClick={() => stepSel(-1)} aria-label="previous walker">◀ previous</button>{' '}<button className="btn small" onClick={() => stepSel(1)} aria-label="next walker">next ▶</button></span></p>
         <div className="xp-fig-grid" style={{ marginTop: 8 }}>
           <div>
             <h3 className="xp-panel-title">The chosen walker</h3>
@@ -448,8 +452,8 @@ export function SandboxFigure() {
   return (
     <Figure wide caption={<div className="xp-controls" style={{ flexWrap: 'wrap', gap: 8 }}>
       <select value={key} onChange={(e) => setKey(e.target.value)} aria-label="walker">{SANDBOX.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</select>
-      <label className="chip"><input type="radio" checked={kind === 'sine'} onChange={() => setKind('sine')} /> a day of modulation, A = <Scrub value={A} onChange={setA} min={0} max={0.9} step={0.05} label="amplitude A" /></label>
-      <label className="chip"><input type="radio" checked={kind === 'constant'} onChange={() => setKind('constant')} /> constant M = <Scrub value={m} onChange={setM} min={0.3} max={2} step={0.01} digits={2} label="constant M" /></label>
+      <label className="chip"><input type="radio" name="nm-sandbox-modulation" checked={kind === 'sine'} onChange={() => setKind('sine')} /> a day of modulation, A = <Scrub value={A} onChange={setA} min={0} max={0.9} step={0.05} label="amplitude A" /></label>
+      <label className="chip"><input type="radio" name="nm-sandbox-modulation" checked={kind === 'constant'} onChange={() => setKind('constant')} /> constant M = <Scrub value={m} onChange={setM} min={0.3} max={2} step={0.01} digits={2} label="constant M" /></label>
       {hasSensor && <label className="chip"><input type="checkbox" checked={cut} onChange={(e) => setCut(e.target.checked)} /> cut the sensor</label>}
     </div>}>
       <div ref={box} className="xp-fig-grid">

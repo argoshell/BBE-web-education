@@ -13,6 +13,8 @@ interface Props {
   state: GuidedState;
   onChange: (s: GuidedState) => void;
   onPreset: (s: GuidedState) => void;
+  /** Switch task the way the page's tabs do (default: only change the task). */
+  onTask?: (t: GuidedTask) => void;
 }
 
 const taskOptions: { value: GuidedTask; label: string }[] = [
@@ -33,7 +35,7 @@ function GridFields({ grid, onChange }: { grid: TrialGrid; onChange: (g: TrialGr
   );
 }
 
-export function GuidedControls({ state, onChange, onPreset }: Props) {
+export function GuidedControls({ state, onChange, onPreset, onTask }: Props) {
   const theme = useTheme();
   const c = state.circuit;
   const setArr = (key: 'taus' | 'biases' | 'gains', ids: number[], v: number) => {
@@ -63,7 +65,7 @@ export function GuidedControls({ state, onChange, onPreset }: Props) {
         <div className="section-body">
           <SelectField label="preset" value="" onChange={(v) => { const p = guidedAgent.presets[Number(v)]; if (p) onPreset(p.params()); }}
             options={[{ value: '', label: 'Load a preset…' }, ...guidedAgent.presets.map((p, i) => ({ value: String(i), label: p.name }))]} />
-          <SelectField label="task" value={state.task} onChange={(v) => onChange({ ...state, task: v })} options={taskOptions} />
+          <SelectField label="task" value={state.task} onChange={(v) => (onTask ? onTask(v) : onChange({ ...state, task: v }))} options={taskOptions} />
           <NumberField label={state.task === 'size' ? 'circle x' : 'gap center x'} value={state.trial.pos} min={-80} max={80} step={0.5}
             onChange={(v) => setTrial({ pos: v })} title="Initial horizontal position relative to the agent" />
           <NumberField label={state.task === 'size' ? 'diameter' : 'gap width'} value={state.trial.size} min={2} max={80} step={0.5}
@@ -105,8 +107,8 @@ export function GuidedEvoConfigPanel({ config, onChange }: { config: GuidedEvoCo
   const pair = (label: string, k: 'tau' | 'gain') => (
     <div className="field" style={{ gridTemplateColumns: '74px 1fr 1fr' }}>
       <label>{label}</label>
-      <input type="number" className="num" value={r[k][0]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [Number(e.target.value), r[k][1]] } })} />
-      <input type="number" className="num" value={r[k][1]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [r[k][0], Number(e.target.value)] } })} />
+      <input type="number" aria-label={`${label} minimum`} className="num" value={r[k][0]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [Number(e.target.value), r[k][1]] } })} />
+      <input type="number" aria-label={`${label} maximum`} className="num" value={r[k][1]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [r[k][0], Number(e.target.value)] } })} />
     </div>
   );
   return (

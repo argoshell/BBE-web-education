@@ -1,14 +1,14 @@
 // An RL-CTRNN learning in (scaled) real time, for "Learning a rhythm by trial and error". It keeps the last few
 // seconds of neuron outputs and fluctuating weights, and a coarse record of the whole run (running performance,
-// fluctuation amplitude, weight centers, and the 10 s fitness of the centers). It pauses off screen and starts
-// paused for readers who prefer reduced motion.
+// fluctuation amplitude, and the 10 s fitness of the weight centers). It pauses off screen and starts paused for
+// readers who prefer reduced motion.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NpRandom } from '../../../sim/core/npRandom';
 import { outputChange, RlCtrnn, type Circuit, type RlParams } from '../../../sim/agents/rlctrnn/model';
 import { OscillatorTask, type TaskParams } from '../../../sim/agents/rlctrnn/task';
 import { CODE_NET, CODE_TASK } from '../../../sim/agents/rlctrnn/explore';
-import { HotColdGame, SingleLearner } from '../../../sim/agents/rlctrnn/single';
+import { HotColdGame, SingleLearner, type GameRule } from '../../../sim/agents/rlctrnn/single';
 import { useVisible } from '../useLive';
 
 export interface LearnerConfig {
@@ -25,7 +25,7 @@ export interface LearnerHistory {
   /** Recent: every 5 steps over the last `window` time units. */
   t: number[]; o: number[][]; wf: number[][]; w: number[][]; perf: number[]; avg: number[];
   /** Whole run: every second. */
-  T: number[]; A: number[]; AVG: number[]; W: number[][]; WF: number[][]; B: number[][];
+  T: number[]; A: number[]; AVG: number[];
   /** 10 s fitness of the weight centers, every 10 s. */
   FT: number[]; FIT: number[];
 }
@@ -39,7 +39,7 @@ function make(cfg: LearnerConfig) {
   const n = net.n, n2 = n * n;
   const hist: LearnerHistory = {
     t: [], o: Array.from({ length: n }, () => []), wf: Array.from({ length: n2 }, () => []), w: Array.from({ length: n2 }, () => []), perf: [], avg: [],
-    T: [0], A: [net.amp], AVG: [0], W: [Array.from(net.weights)], WF: [Array.from(net.weights)], B: [Array.from(net.biases)],
+    T: [0], A: [net.amp], AVG: [0],
     FT: [0], FIT: [outputChange(cfg.start)],
   };
   return { net, task, hist };
@@ -68,10 +68,7 @@ export function useLiveLearner(cfg: LearnerConfig, opts: { speed?: number; windo
         for (let i = 0; i < n; i++) h.o[i].push(net.outputs[i]);
         for (let q = 0; q < n2; q++) { h.wf[q].push(net.effectiveWeight(q)); h.w[q].push(net.weights[q]); }
       }
-      if (k % 100 === 0) {
-        h.T.push(t); h.A.push(net.amp); h.AVG.push(task.avg); h.W.push(Array.from(net.weights)); h.B.push(Array.from(net.biases));
-        h.WF.push(Array.from({ length: n2 }, (_, q) => net.effectiveWeight(q)));
-      }
+      if (k % 100 === 0) { h.T.push(t); h.A.push(net.amp); h.AVG.push(task.avg); }
       if (k % 1000 === 0) { h.FT.push(t); h.FIT.push(outputChange(net.circuit())); }
     }
     // Trim the recent window
@@ -87,8 +84,10 @@ export function useLiveLearner(cfg: LearnerConfig, opts: { speed?: number; windo
     const loop = (now: number) => {
       const dt = sim.cur.task.p.dt;
       acc += Math.min(0.05, (now - last) / 1000) * sim.speed; last = now;
+      // A finished run banks no time: otherwise the next run (Restart, a new start or setting) would be played in one frame
+      if (sim.cur.task.done) acc = 0;
       const steps = Math.floor(acc / dt);
-      if (steps > 0 && !sim.cur.task.done) { acc -= steps * dt; advance(steps); setFrame((f) => f + 1); }
+      if (steps > 0) { acc -= steps * dt; advance(steps); setFrame((f) => f + 1); }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -146,40 +145,71 @@ export function useLiveSingle(target: number, box: React.RefObject<HTMLElement |
 /**
  * The hot-or-cold game; the reader holds a button to widen or narrow the wobble. `speed` is simulated seconds per real
  * second; the buttons change the wobble at a fixed rate in real time, so slowing time gives the reader longer to react.
+ * Like the other live figures it pauses off screen and starts paused for readers who prefer reduced motion.
  */
-export function useHotCold(box: React.RefObject<HTMLElement | null>, speed = 1) {
+/**
+ * The hot-or-cold game. With `rule` (pass a memoized object) the rule sets the wobble's size itself, a history of the
+ * center and the wobble is kept for plotting, and the run ends after `limit` simulated seconds if the target isn't held.
+ */
+export function useHotCold(box: React.RefObject<HTMLElement | null>, speed = 1, rule: GameRule | null = null, limit = Infinity) {
   const visible = useVisible(box);
+  const [playing, setPlaying] = useState(() => !reducedMotion());
   const [, setFrame] = useState(0);
-  const [sim] = useState(() => ({ g: new HotColdGame(6, 1), amp: 1, dir: 0, games: 1, trail: [] as number[], speed, acc: 0 }));
-  const [won, setWon] = useState(false);
-  const restart = useCallback(() => {
-    sim.games++;
-    // A new hidden peak, 5 or 6 from the start on either side (its decoy lies beyond it)
-    const t = [6, -5, 5, -6][sim.games % 4];
-    sim.g = new HotColdGame(t, sim.games); sim.amp = 1; sim.trail = [];
-    setWon(false); setFrame((f) => f + 1);
+  const [sim] = useState(() => ({
+    g: new HotColdGame(6, 1), amp: 1, dir: 0, games: 1, seed: 1, target: 6, rule: null as GameRule | null, trail: [] as number[], speed, acc: 0,
+    hist: { t: [] as number[], c: [] as number[], a: [] as number[] },
+  }));
+  const [over, setOver] = useState(false);
+  const build = useCallback(() => {
+    sim.g = new HotColdGame(sim.target, sim.seed, 0.5, 2, sim.rule); sim.amp = 1; sim.trail = [];
+    sim.hist = { t: [], c: [], a: [] };
+    setOver(false); setFrame((f) => f + 1);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sim]);
+  const restart = useCallback(() => {
+    sim.games++; sim.seed = sim.games;
+    // A new hidden peak, 5 or 6 from the start on either side (its decoy lies beyond it)
+    sim.target = [6, -5, 5, -6][sim.games % 4];
+    build();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sim, build]);
+  /** The same board again, with a different wobble. */
+  const again = useCallback(() => { sim.seed += 101; build(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [sim, build]);
+  // Handing the wobble to the rule, or changing its settings, starts the same board again
+  useEffect(() => {
+    if (sim.rule === rule) return;
+    sim.rule = rule;
+    build();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sim, rule, build]);
   const setDir = useCallback((d: number) => { sim.dir = d; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [sim]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { sim.speed = speed; }, [sim, speed]);
   useEffect(() => {
-    if (!visible || won) return;
+    if (!playing || !visible || over) return;
     let raf = 0, last = performance.now();
     const loop = (now: number) => {
       const real = Math.min(0.05, (now - last) / 1000); last = now;
-      sim.amp = Math.max(0, Math.min(4, sim.amp + sim.dir * 1.2 * real));
+      if (!sim.rule) sim.amp = Math.max(0, Math.min(4, sim.amp + sim.dir * 1.2 * real));
       // Simulated time accumulates so that slow speeds still advance smoothly
       sim.acc += sim.speed * real;
-      for (; sim.acc >= 0.01; sim.acc -= 0.01) sim.g.step(sim.amp);
-      sim.trail.push(sim.g.learner.value); if (sim.trail.length > 90) sim.trail.shift();
-      if (sim.g.won) setWon(true);
+      const l = sim.g.learner, h = sim.hist;
+      for (; sim.acc >= 0.01 && !sim.g.won && l.t < limit; sim.acc -= 0.01) {
+        sim.g.step(sim.amp);
+        // Ten samples a second of simulated time
+        if (sim.rule && l.t >= h.t.length * 0.1) { h.t.push(l.t); h.c.push(l.center); h.a.push(l.amp); }
+      }
+      sim.trail.push(l.value); if (sim.trail.length > 90) sim.trail.shift();
+      if (sim.g.won || l.t >= limit) { sim.acc = 0; setOver(true); }
       setFrame((f) => f + 1);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [visible, won, sim]);
+  }, [playing, visible, over, sim, limit]);
   const l = sim.g.learner;
-  return { won, restart, setDir, amp: sim.amp, center: l.center, value: l.value, signal: sim.g.signal, target: sim.g.target, landscape: l.landscape, time: l.t, held: sim.g.held, trail: sim.trail };
+  return {
+    playing, setPlaying, won: sim.g.won, over, restart, again, setDir, amp: sim.rule ? l.amp : sim.amp, center: l.center, value: l.value, signal: sim.g.signal,
+    target: sim.g.target, decoy: sim.g.decoy, landscape: l.landscape, time: l.t, held: sim.g.held, trail: sim.trail, hist: sim.hist,
+  };
 }

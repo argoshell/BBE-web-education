@@ -217,16 +217,44 @@ export function detailOverTime(e: Ensemble, stimulus: number, a: number, b: numb
  * I(X(t); Y(t + lag)) pooled over t >= from. Positive lag: X leads Y.
  */
 export function laggedMI(x: ArrayLike<number>, y: ArrayLike<number>, lags: number[], bins: number, from = 0, binning: Binning = 'quantile'): Float64Array {
+  // Quantile bins: sort each series once, then bin every lag's window in one pass over that order
+  const ox = binning === 'quantile' ? sortedOrder(x, from) : null, oy = binning === 'quantile' ? sortedOrder(y, from) : null;
   return Float64Array.from(lags, (lag) => {
-    const a: number[] = [], b: number[] = [];
-    for (let t = from; t < x.length; t++) {
-      const u = t + lag;
-      if (u < from || u >= y.length) continue;
-      a.push(x[t]);
-      b.push(y[u]);
-    }
-    const da = binning === 'quantile' ? binQuantile(a, bins) : binWidth(a, bins, Math.min(...a), Math.max(...a) + 1e-12);
-    const db = binning === 'quantile' ? binQuantile(b, bins) : binWidth(b, bins, Math.min(...b), Math.max(...b) + 1e-12);
+    // x[t] pairs with y[t + lag] for t0 <= t < t1
+    const t0 = Math.max(from, from - lag), t1 = Math.min(x.length, y.length - lag);
+    if (t1 <= t0) return 0;
+    const da = ox ? binQuantileWindow(x, ox, t0, t1, bins) : binWidthWindow(x, t0, t1, bins);
+    const db = oy ? binQuantileWindow(y, oy, t0 + lag, t1 + lag, bins) : binWidthWindow(y, t0 + lag, t1 + lag, bins);
     return mutualInformation(da, bins, db, bins);
   });
+}
+
+/** Indices [from, x.length) ordered by value. */
+function sortedOrder(x: ArrayLike<number>, from: number): Int32Array {
+  const idx = new Int32Array(Math.max(0, x.length - from));
+  for (let i = 0; i < idx.length; i++) idx[i] = from + i;
+  return idx.sort((a, b) => x[a] - x[b]);
+}
+
+/** binQuantile of the window x[t0, t1), given the value order of a superset of its indices. */
+function binQuantileWindow(x: ArrayLike<number>, order: Int32Array, t0: number, t1: number, bins: number): Int32Array {
+  const n = t1 - t0, out = new Int32Array(n);
+  let k = 0, runStart = 0, runValue = NaN;
+  for (let m = 0; m < order.length; m++) {
+    const i = order[m];
+    if (i < t0 || i >= t1) continue;
+    // Ties share the bin of the first of their run
+    if (k === 0 || x[i] !== runValue) { runStart = k; runValue = x[i]; }
+    out[i - t0] = Math.min(bins - 1, Math.floor((runStart * bins) / n));
+    k++;
+  }
+  return out;
+}
+
+/** binWidth of the window x[t0, t1) over its own range. */
+function binWidthWindow(x: ArrayLike<number>, t0: number, t1: number, bins: number): Int32Array {
+  const w = new Float64Array(t1 - t0);
+  let lo = Infinity, hi = -Infinity;
+  for (let i = t0; i < t1; i++) { const v = x[i]; w[i - t0] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
+  return binWidth(w, bins, lo, hi + 1e-12);
 }

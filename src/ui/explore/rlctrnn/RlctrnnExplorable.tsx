@@ -5,7 +5,7 @@
 import { Article, Section, type SectionInfo } from '../Article';
 import { useCallback, useState } from 'react';
 import { Aside, Goal, Predict, WhenNear } from '../widgets';
-import { CompareFigure, GameFigure, GridFigure, HookFigure, MetaFigure, PathFigure, SandboxFigure, SingleFigure, SizesFigure, TaskFigure } from './figures';
+import { CompareFigure, GameFigure, GridFigure, HookFigure, MetaFigure, PathFigure, RuleGameFigure, SandboxFigure, SingleFigure, SizesFigure, TaskFigure } from './figures';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Learning to oscillate' },
@@ -18,6 +18,7 @@ const sections: SectionInfo[] = [
   { id: 'stop', title: 'When to stop learning' },
   { id: 'scale', title: 'Everything at once' },
   { id: 'meaning', title: 'What it suggests' },
+  { id: 'rule-game', title: 'Hot or cold, without you' },
   { id: 'sandbox', title: 'Your turn' },
 ];
 
@@ -81,8 +82,8 @@ export function RlctrnnExplorable() {
           to explore a wider space." It has no sense of a sudden strong signal, only of whether things are getting better or
           worse, and on this landscape that isn't enough. With the next figure's settings it never even starts: a ±2 wobble
           from the start feels nothing. Started at ±3, it reaches the target's neighborhood but hovers there, still wobbling
-          about ±2.5, and never pins it down. From here on the rule does both jobs, and
-          we'll just say a circuit is doing better or worse.
+          about ±2.5, and never pins it down. (You can watch it try, and change its settings, <button className="xp-link" onClick={() => document.getElementById('rule-game')?.scrollIntoView({ block: 'start' })}>near
+          the end of this page</button>.) From here on the rule does both jobs, and we'll just say a circuit is doing better or worse.
         </p>
         <Predict question="If the reward were simply positive all the time, where would the center go?"
           options={[{ label: 'it would keep moving in one direction' }, { label: 'nowhere in particular: it would move back and forth with the wobble', correct: true }]}>
@@ -231,7 +232,22 @@ export function RlctrnnExplorable() {
         </Aside>
       </Section>
 
-      <Section id="sandbox" n={10} title="Your turn">
+      <Section id="rule-game" n={10} title="Hot or cold, without you">
+        <p>
+          Now that you have seen what the settings do to a whole circuit, go back to the game from the start of the page and
+          hand over the one job you kept. The rule sets the wobble itself here, on the same boards, and it fails in several
+          different ways.
+        </p>
+        <WhenNear minHeight={420}><RuleGameFigure /></WhenNear>
+        <ul>
+          <li>With the settings it starts with, it reaches the target's neighborhood and never settles. Which setting has to change?</li>
+          <li>Start it at ±2. Why does nothing happen, whatever the rates?</li>
+          <li>Raise β to 0.01, then to 0.02. One finds the target; the other stops just short of it. Why?</li>
+          <li>Find settings that work on every board (press <i>New target</i>), then make α much larger. Does it still hold on?</li>
+        </ul>
+      </Section>
+
+      <Section id="sandbox" n={11} title="Your turn">
         <p>Start a learner anywhere, with any settings, at any size up to 10 neurons.</p>
         <WhenNear minHeight={560}><SandboxFigure /></WhenNear>
         <ul>

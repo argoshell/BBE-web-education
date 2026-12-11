@@ -109,20 +109,20 @@ export function simulateWalker(p: WalkerParams, run: RunOptions): Recording {
   const rs = new RandomState(run.seed);
   a.reset(0, 0, run.randomize, rs);
   const n = p.circuit.size;
-  const rec = new Recorder(walkerChannelKeys(n));
+  const keys = walkerChannelKeys(n);
+  const rec = new Recorder(keys), v = new Float64Array(keys.length);
+  // One row per sample, in the order of walkerChannelKeys
   const sample = (t: number) => {
     const leg = a.leg, ns = a.nervousSystem;
-    const v: Record<string, number> = {
-      cx: a.cx, vx: a.vx, angle: leg.angle, omega: leg.omega, footState: leg.footState,
-      forwardForce: leg.forwardForce, backwardForce: leg.backwardForce,
-      footX: leg.footX, footY: leg.footY, jointX: leg.jointX, jointY: leg.jointY,
-    };
-    for (let i = 0; i < n; i++) {
-      v[`o${i + 1}`] = ns.outputs[i];
-      v[`y${i + 1}`] = ns.states[i];
-      v[`I${i + 1}`] = ns.externalInputs[i];
+    v[0] = a.cx; v[1] = a.vx; v[2] = leg.angle; v[3] = leg.omega; v[4] = leg.footState;
+    v[5] = leg.forwardForce; v[6] = leg.backwardForce;
+    v[7] = leg.footX; v[8] = leg.footY; v[9] = leg.jointX; v[10] = leg.jointY;
+    for (let i = 0, k = 11; i < n; i++) {
+      v[k++] = ns.outputs[i];
+      v[k++] = ns.states[i];
+      v[k++] = ns.externalInputs[i];
     }
-    rec.push(t, v);
+    rec.pushRow(t, v);
   };
   sample(0);
   let t = 0;

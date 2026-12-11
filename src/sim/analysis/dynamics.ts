@@ -10,7 +10,7 @@
 
 import { sigmoid, type CTRNNParams } from '../core/ctrnn';
 import { findEquilibria } from './equilibria';
-import { eigenvalues, solveLinear, type Complex } from './linalg';
+import { determinant, eigenvalues, solveLinear, type Complex } from './linalg';
 
 export type Stability = 'stable' | 'unstable' | 'saddle' | 'nonhyperbolic';
 export type EPType = 'node' | 'spiral' | 'mixed';
@@ -148,23 +148,6 @@ export class Integrator {
   }
 }
 
-
-/** One RK4 step of the state. */
-export function rk4(c: CTRNNParams, I: ArrayLike<number>, y: Float64Array, h: number): Float64Array {
-  const n = c.size;
-  const k1 = field(c, I, y);
-  const t = new Float64Array(n);
-  for (let i = 0; i < n; i++) t[i] = y[i] + 0.5 * h * k1[i];
-  const k2 = field(c, I, t);
-  for (let i = 0; i < n; i++) t[i] = y[i] + 0.5 * h * k2[i];
-  const k3 = field(c, I, t);
-  for (let i = 0; i < n; i++) t[i] = y[i] + h * k3[i];
-  const k4 = field(c, I, t);
-  const out = new Float64Array(n);
-  for (let i = 0; i < n; i++) out[i] = y[i] + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
-  return out;
-}
-
 /** Integrate state and variational equations dM/dt = J M over time T with ~h steps (RK4). */
 export function flowWithMonodromy(c: CTRNNParams, I: ArrayLike<number>, y0: Float64Array, T: number, h: number): { y: Float64Array; M: Float64Array } {
   const n = c.size, y = y0.slice(), M = new Float64Array(n * n);
@@ -209,14 +192,17 @@ export function findLimitCycle(c: CTRNNParams, I: ArrayLike<number>, y0: ArrayLi
   if (nn < 1e-9) return null; // at an equilibrium
   const side = (p: Float64Array) => { let s = 0; for (let i = 0; i < n; i++) s += normal[i] * (p[i] - ref[i]); return s; };
   const maxT = opts.maxPeriod ?? 500;
-  let t = 0, prev = 0, T0 = NaN;
+  let t = 0, prev = 0, T0 = NaN, far = 0;
   const p: Float64Array = y.slice(), q = new Float64Array(n);
+  const dist = (a: Float64Array) => { let d = 0; for (let i = 0; i < n; i++) d += (a[i] - ref[i]) ** 2; return Math.sqrt(d); };
   while (t < maxT) {
     q.set(p);
     integ.run(q, null, h, h);
     t += Math.abs(h);
-    const s = side(q);
-    if (t > 5 * Math.abs(h) && prev < 0 && s >= 0) {
+    const s = side(q), dq = dist(q);
+    if (dq > far) far = dq;
+    // A return is a crossing close to the starting point: an orbit can cross the section elsewhere too
+    if (t > 5 * Math.abs(h) && prev < 0 && s >= 0 && dq < 0.25 * far) {
       // Linear interpolation of the crossing time
       T0 = t - Math.abs(h) + (Math.abs(h) * -prev) / (s - prev);
       break;
@@ -255,7 +241,8 @@ export function findLimitCycle(c: CTRNNParams, I: ArrayLike<number>, y0: ArrayLi
   let closure = 0;
   for (let i = 0; i < n; i++) closure = Math.max(closure, Math.abs(xT[i] - x[i]));
   if (closure > 1e-6) return null;
-  // Exclude a degenerate "cycle" that is really an equilibrium
+  // Exclude a degenerate "cycle" that is really an equilibrium: the flow barely moves in one "period"
+  if (Math.hypot(...field(c, I, x)) * T < 1e-6) return null;
   const multipliers = eigenvalues(M, n).sort((a, b) => Math.hypot(b.re, b.im) - Math.hypot(a.re, a.im));
   // Remove the trivial multiplier (closest to 1) when judging stability
   let trivial = 0;
@@ -412,10 +399,7 @@ function detectBifurcations(fam: ParamFamily, pts: BranchPoint[]): Bifurcation[]
 }
 
 function detJ(fam: ParamFamily, y: Float64Array, lambda: number): number {
-  const ev = eigenvalues(jacobian(fam.circuit(lambda), y), y.length);
-  let re = 1, im = 0;
-  for (const e of ev) { const r = re * e.re - im * e.im; im = re * e.im + im * e.re; re = r; }
-  return re;
+  return determinant(jacobian(fam.circuit(lambda), y), y.length);
 }
 
 /** Real part of the complex eigenvalue pair nearest the imaginary axis (Hopf test function). */
@@ -462,7 +446,8 @@ function locateBifurcation(fam: ParamFamily, a: BranchPoint, b: BranchPoint, kin
   let pLo = { y: a.y, lambda: a.lambda }, pHi = { y: b.y, lambda: b.lambda };
   let tLo = test(pLo);
   const tHi = test(pHi);
-  if (!(Math.sign(tLo) !== Math.sign(tHi))) return { y: Float64Array.from(a.y, (v, i) => (v + b.y[i]) / 2), lambda: (a.lambda + b.lambda) / 2 };
+  // No sign change to bisect on (or no complex pair at an end, for the Hopf test)
+  if (!Number.isFinite(tLo) || !Number.isFinite(tHi) || Math.sign(tLo) === Math.sign(tHi)) return { y: Float64Array.from(a.y, (v, i) => (v + b.y[i]) / 2), lambda: (a.lambda + b.lambda) / 2 };
   for (let it = 0; it < 60; it++) {
     const mid = (lo + hi) / 2, p = at(mid);
     if (!p) break;

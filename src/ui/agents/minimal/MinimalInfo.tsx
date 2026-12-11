@@ -46,7 +46,7 @@ export function MinimalInfoCard<K extends EnsembleJob>({ job, state, summary, de
       </div>
       {!open || !ens.value ? <p className="small muted">{description}</p> : (
         <Stale pending={ens.pending}>
-          <InfoPanel ensemble={ens.value} colorOf={colorOf} time={time} onSeekTime={onSeekTime} defaultPair={defaultPair} />
+          <InfoPanel key={state.circuit.size} ensemble={ens.value} colorOf={colorOf} time={time} onSeekTime={onSeekTime} defaultPair={defaultPair} />
         </Stale>
       )}
     </div>

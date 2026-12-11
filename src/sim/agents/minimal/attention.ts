@@ -49,6 +49,8 @@ export function validTrial(t: AttentionTrial): boolean {
 }
 
 const trialCache = new Map<string, AttentionTrial[]>();
+/** Evaluation asks for the same few sets again and again. Single trials (fresh seeds from the pages) are not kept. */
+const TRIAL_CACHE_SIZE = 8;
 
 /** Random trials as in Goldenberg et al. (2004), rejecting those the agent could not solve. */
 export function randomAttentionTrials(count: number, seed: number): AttentionTrial[] {
@@ -62,6 +64,8 @@ export function randomAttentionTrials(count: number, seed: number): AttentionTri
     };
     if (validTrial(t)) out.push(t);
   }
+  if (count === 1) return out;
+  if (trialCache.size >= TRIAL_CACHE_SIZE) trialCache.delete(trialCache.keys().next().value!);
   trialCache.set(key, out);
   return out;
 }

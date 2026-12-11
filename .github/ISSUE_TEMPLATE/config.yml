@@ -1,0 +1,2 @@
+# The site's feedback links (src/ui/Feedback.tsx) open the forms in this folder with the `page` field filled in.
+blank_issues_enabled: true

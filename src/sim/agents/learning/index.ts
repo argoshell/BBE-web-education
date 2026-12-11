@@ -121,7 +121,7 @@ export function runSequence(c: LearningController, plan: EnvPlan[], dt: number, 
   let time = 0;
   const info: StepInfo = { T: 0, F: 0, phase: 'rest', target: NaN, env: 0 };
   onStep?.(ns, 0, info);
-  /** Same loop shape as the C++ integrators: `for (t = 0; t < d; t += dt)`. */
+  /** d / dt steps: the small margin keeps rounding in the running sum from adding a step. */
   const run = (d: number, T: number, F: number, phase: Phase, target: number, each?: (u: number) => void) => {
     info.T = T; info.F = F; info.phase = phase; info.target = target;
     for (let i = 0; i < n; i++) ns.externalInputs[i] = c.tw[i] * T + c.fw[i] * F;
@@ -231,19 +231,21 @@ export interface Strobe { kind: StrobeKind; state: Float64Array; pair: number; t
 /** States strobed at the end of each pairing, delay, test signal and reward (Figures 5 and 13). */
 export function strobes(c: LearningController, mode: LearnMode, sequences: number, dt: number, seed = 1): Strobe[] {
   const rs = new RandomState(seed), ns = makeNetwork(c), out: Strobe[] = [];
+  // The latest state, copied only when a strobe is taken
+  const last = new Float64Array(c.circuit.size);
   for (let r = 0; r < sequences; r++) {
     const plan = drawSequence(rs, mode, 3, [1, 3]);
-    let prev: Phase = 'rest', prevF = 0, pair = 0, temp = 0, same = false, last: Float64Array | null = null;
+    let prev: Phase = 'rest', prevF = 0, pair = 0, temp = 0, same = false, have = false;
     const flush = () => {
-      if (!last) return;
+      if (!have) return;
       const kind: StrobeKind | null = prev === 'pair' ? 'pairing' : prev === 'delay' ? 'delay' : prev === 'test' ? 'test' : prev === 'reward' ? (prevF > 0 ? 'reward+' : 'reward−') : null;
-      if (kind) out.push({ kind, state: last, pair, temp, same });
+      if (kind) out.push({ kind, state: last.slice(), pair, temp, same });
     };
     runSequence(c, plan, dt, (net, _t, info) => {
       if (info.phase !== prev) flush();
       if (info.phase === 'pair') { pair = info.T; temp = NaN; }
       if (info.phase === 'test') { temp = info.T; same = info.T === pair; }
-      prev = info.phase; prevF = info.F; last = Float64Array.from(net.states);
+      prev = info.phase; prevF = info.F; last.set(net.states); have = true;
     }, ns);
     flush();
   }

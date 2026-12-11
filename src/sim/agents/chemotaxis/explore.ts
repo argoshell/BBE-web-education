@@ -2,7 +2,7 @@
 // on the ported model (WormAgent).
 
 import { RandomState } from '../../core/random';
-import { HSP, HST, MaxDist, StepSize, WormAgent, type WormParams } from './body';
+import { HSP, HST, StepSize, WormAgent, type WormParams } from './body';
 import evolvedPresets from './evolvedPresets.json';
 import { decodeWorm, defaultRun, defaultTrials, evaluateWorm } from './index';
 
@@ -26,9 +26,9 @@ export function placeWorm(w: WormParams, x: number, y: number, orient: number, s
   const a = new WormAgent(w);
   a.initialiseAgent(seconds, StepSize, 10);
   a.resetAgentsBody(orient);
+  // resetChemCon fills the history from distanceToCentre; make it the true concentration at (x, y)
   a.px = x; a.py = y; a.distanceToCentre = Math.hypot(x, y);
   a.resetChemCon(gradSteep);
-  // resetChemCon fills the history from distanceToCentre; make it the true concentration at (x, y)
   a.resetAgentIntState(new RandomState(1));
   a.updateChemCon(gradSteep);
   return a;
@@ -46,19 +46,16 @@ export function phaseResponse(w: WormParams, phase: number, step: number, settle
     const rs = new RandomState(1);
     const tStep = settle + (((phase % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / HSP;
     let o0 = 0;
-    for (let t = StepSize, k = 1; t <= tStep + 2 * HST + 1e-9; t += StepSize, k++) {
+    for (let t = StepSize; t <= tStep + 2 * HST + 1e-9; t += StepSize) {
       a.updateSensors();
       a.step(StepSize, rs, t, 'taxis');
       a.pushConcentration(withStep && t >= tStep ? step : 0);
       if (Math.abs(t - tStep) < StepSize / 2) o0 = a.orient;
-      void k;
     }
     return a.orient - o0;
   };
   return run(true) - run(false);
 }
-
-export { HST, HSP, MaxDist };
 
 /** Scores of the worm intact and with each sensory lesion (main.cpp's fitness). */
 export function lesionScores(w: WormParams): { intact: number; cutOn: number; cutOff: number; both: number } {

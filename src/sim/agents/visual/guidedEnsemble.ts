@@ -4,7 +4,7 @@
 import type { Ensemble } from '../../analysis/information';
 import { CTRNN } from '../../core/ctrnn';
 import { BodySize } from './body';
-import { CIRCUITSIZE, guidedNeuronName, runGuidedTrial, taskInfo, type GuidedState, type TrialGrid } from './guided';
+import { CIRCUITSIZE, gridTrials, guidedNeuronName, runGuidedTrial, taskInfo, type GuidedState, type TrialGrid } from './guided';
 
 /** The task's own grid, or a denser one (every integer position and size) over the same ranges. */
 export function ensembleGrid(g: TrialGrid, dense: boolean): TrialGrid {
@@ -22,26 +22,23 @@ export function guidedEnsemble(s: Pick<GuidedState, 'circuit' | 'sensorWeights' 
   const relX: Float64Array[] = [];
   const outs: Float64Array[][] = Array.from({ length: CIRCUITSIZE }, () => []);
   let t: number[] = [];
+  const trials = gridTrials(grid);
   let posLo = Infinity, posHi = -Infinity;
-  for (let pos = grid.posMin; pos <= grid.posMax; pos += grid.posStep) if (pos !== 0) { posLo = Math.min(posLo, pos); posHi = Math.max(posHi, pos); }
-  for (let pos = grid.posMin; pos <= grid.posMax; pos += grid.posStep) {
-    if (pos === 0) continue;
-    for (let size = grid.sizeMin; size <= grid.sizeMax; size += grid.sizeStep) {
-      if (size === BodySize) continue;
-      const times: number[] = [], rel: number[] = [];
-      const o: number[][] = Array.from({ length: CIRCUITSIZE }, () => []);
-      runGuidedTrial(s, { task: s.task, pos, size }, s.dt, (a, _y, time) => {
-        times.push(time);
-        rel.push(a.cx - pos);
-        for (let i = 0; i < CIRCUITSIZE; i++) o[i].push(a.nervousSystem.outputs[i]);
-      }, ns);
-      if (times.length > t.length) t = times;
-      category.push(size < BodySize ? 0 : 1);
-      sizeQ.push(quartile(size, grid.sizeMin, grid.sizeMax));
-      posQ.push(quartile(pos, posLo, posHi));
-      relX.push(Float64Array.from(rel));
-      o.forEach((v, i) => outs[i].push(Float64Array.from(v)));
-    }
+  for (const { pos } of trials) { posLo = Math.min(posLo, pos); posHi = Math.max(posHi, pos); }
+  for (const { pos, size } of trials) {
+    const times: number[] = [], rel: number[] = [];
+    const o: number[][] = Array.from({ length: CIRCUITSIZE }, () => []);
+    runGuidedTrial(s, { task: s.task, pos, size }, s.dt, (a, _y, time) => {
+      times.push(time);
+      rel.push(a.cx - pos);
+      for (let i = 0; i < CIRCUITSIZE; i++) o[i].push(a.nervousSystem.outputs[i]);
+    }, ns);
+    if (times.length > t.length) t = times;
+    category.push(size < BodySize ? 0 : 1);
+    sizeQ.push(quartile(size, grid.sizeMin, grid.sizeMax));
+    posQ.push(quartile(pos, posLo, posHi));
+    relX.push(Float64Array.from(rel));
+    o.forEach((v, i) => outs[i].push(Float64Array.from(v)));
   }
   const what = s.task === 'size' ? 'circle diameter' : 'aperture width';
   return {

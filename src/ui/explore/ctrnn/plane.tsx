@@ -106,9 +106,9 @@ export function PhasePlane({ circuit, live, showBasins = false, planeControls, o
   const nStable = analysis.fixed.filter((f) => f.stable).length;
   return (
     <div ref={boxRef} className="canvas-box">
-      <canvas ref={canvasRef} style={{ cursor: 'crosshair', touchAction: 'none' }} role="img"
+      <canvas ref={canvasRef} style={{ cursor: 'crosshair' }} role="img"
         aria-label={`Phase plane: ${analysis.fixed.length} equilibria, ${nStable} stable; state (${o1.toFixed(2)}, ${o2.toFixed(2)})`}
-        onPointerDown={(e) => {
+        onClick={(e) => {
           const s = size.current; if (!s) return;
           const r = e.currentTarget.getBoundingClientRect();
           const u = s.x.invert(e.clientX - r.left), v = s.y.invert(e.clientY - r.top);

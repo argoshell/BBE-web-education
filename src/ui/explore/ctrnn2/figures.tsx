@@ -59,8 +59,11 @@ interface MapCanvasProps {
   lines?: MapLine[];
 }
 
+// One shared empty list: a new array per render would redraw the whole map every time the article re-renders
+const NO_LINES: MapLine[] = [];
+
 /** The plane of the two biases: each point is a circuit; drag or click to choose one. */
-function MapCanvas({ spec, codes, done, point, setPoint, classes = true, curves = false, saturation = false, lines = [] }: MapCanvasProps) {
+function MapCanvas({ spec, codes, done, point, setPoint, classes = true, curves = false, saturation = false, lines = NO_LINES }: MapCanvasProps) {
   const theme = useTheme();
   const curvesJob = useJob('map.curves', curves ? spec : null);
   const curveData = curves && curvesJob.args === spec ? curvesJob.value : undefined;
@@ -79,10 +82,12 @@ function MapCanvas({ spec, codes, done, point, setPoint, classes = true, curves 
     ctx.save(); ctx.beginPath(); ctx.rect(x(t1[0]), y(t2[1]), x(t1[1]) - x(t1[0]), y(t2[0]) - y(t2[1])); ctx.clip();
     if (codes) {
       const cw = (x(t1[1]) - x(t1[0])) / RES, ch = (y(t2[0]) - y(t2[1])) / RES;
+      const colors = new Map<number, string | null>();
       for (let b = 0; b < RES; b++) for (let k = 0; k < RES; k++) {
         const code = codes[b * RES + k];
         if (code < 0) continue;
-        const col = classInfo(theme, code).color;
+        let col = colors.get(code);
+        if (col === undefined) { col = classInfo(theme, code).color ?? null; colors.set(code, col); }
         if (!col) continue;
         const xa = Math.round(x(t1[0]) + k * cw), xb = Math.round(x(t1[0]) + (k + 1) * cw);
         const ya = Math.round(y(t2[0]) - (b + 1) * ch), yb = Math.round(y(t2[0]) - b * ch);
@@ -293,7 +298,7 @@ function LineCanvas({ data, s, setS, line }: { data: LineDiagram | undefined; s:
   };
   return (
     <div ref={boxRef} className="canvas-box">
-      <canvas ref={canvasRef} style={{ cursor: 'ew-resize', touchAction: 'none' }} role="img" aria-label={`Bifurcation diagram along ${line.param}`}
+      <canvas ref={canvasRef} style={{ cursor: 'ew-resize', touchAction: 'pan-y' }} role="img" aria-label={`Bifurcation diagram along ${line.param}`}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); pick(e); }}
         onPointerMove={(e) => { if (e.buttons) pick(e); }} />
     </div>
@@ -304,7 +309,7 @@ export function LineFigure({ weights, line, s, setS, caption, lineControls }: { 
   const args = useMemo(() => ({ weights: weights.w, taus: weights.taus, from: line.from, to: line.to }), [weights, line]);
   const job = useJob('map.line', args);
   const data = job.args === args ? job.value : undefined;
-  const point: Point = [line.from[0] + s * (line.to[0] - line.from[0]), line.from[1] + s * (line.to[1] - line.from[1])];
+  const point = useMemo<Point>(() => [line.from[0] + s * (line.to[0] - line.from[0]), line.from[1] + s * (line.to[1] - line.from[1])], [line, s]);
   const spec = useMemo(() => ({ weights: weights.w, taus: weights.taus }), [weights]);
   return (
     <Figure wide caption={caption}>
@@ -313,7 +318,7 @@ export function LineFigure({ weights, line, s, setS, caption, lineControls }: { 
           <h3 className="xp-panel-title">Along the line</h3>
           <LineCanvas data={data} s={s} setS={setS} line={line} />
           <div className="xp-panel-caption">
-            <span>Top: neuron 1's output at each equilibrium (solid stable, dashed unstable); the green band is the range it swings through when the circuit oscillates. Bottom: the rhythm's period.</span>
+            <span>The <i>neuron 1 output</i> plot shows that output at each equilibrium (solid stable, dashed unstable); the green band is the range it swings through when the circuit oscillates. The <i>period</i> plot shows the rhythm's period.</span>
             {lineControls && <div className="xp-panel-controls">{lineControls}</div>}
             <span className="xp-canvas-hint">Drag along the diagram to move the circuit along the line.</span>
           </div>
@@ -331,7 +336,9 @@ export function SampleFigure() {
   const [req, setReq] = useState<{ n: number; mode: 'uniform' | 'centered'; range: number; seed: number } | null>(null);
   const job = useJob('map.sample', req);
   const counts = job.value;
-  const n = req?.n ?? 0;
+  // Label the bars with the request they were computed for (a new request may still be running)
+  const shown = (job.args ?? req) as typeof req;
+  const n = shown?.n ?? 0;
   const keys = counts ? Object.keys(counts).sort((a, b) => parseInt(a) - parseInt(b) || a.length - b.length) : [];
   const codeOf = (k: string) => 2 * parseInt(k) + (k.endsWith('lc') ? 1 : 0);
   return (
@@ -341,7 +348,7 @@ export function SampleFigure() {
       {!counts && <p className="xp-readout">{job.pending ? 'Sampling…' : 'Choose how to draw the biases.'}</p>}
       {counts && (
         <div className="xp-bars" aria-live="polite">
-          <div className="xp-readout" style={{ marginBottom: 6 }}>{req?.mode === 'uniform' ? 'Random biases' : 'Biases near center-crossing'}: {n} circuits{job.pending ? ' (updating…)' : ''}</div>
+          <div className="xp-readout" style={{ marginBottom: 6 }}>{shown?.mode === 'uniform' ? 'Random biases' : 'Biases near center-crossing'}: {n} circuits{job.pending ? ' (updating…)' : ''}</div>
           {keys.map((k) => {
             const v = counts[k], frac = v / n, col = classInfo(theme, codeOf(k)).color ?? theme.surface2;
             return (
@@ -366,8 +373,10 @@ export function InputSpaceFigure({ w, theta, setTheta, controls, onCount }: { w:
   const curves = useMemo(() => inputSpaceCurves(w, theta), [w, theta]);
   const fixed = useMemo(() => new PlaneSlice({ circuit: circuitAt({ weights: w, taus: [1, 1] }, theta[0], theta[1]), i: 0, j: 1, space: 'output', outputs: [0, 0], inputs: [0, 0], xRange: [0, 1], yRange: [0, 1] }).fixedPoints(10), [w, theta]);
   useEffect(() => { onCount?.(fixed.length); }, [fixed.length, onCount]);
-  const pad = (a: number): [number, number] => { const lo = Math.min(0, a), hi = Math.max(0, a), m = 0.35 * Math.max(0.5, hi - lo); return [lo - m, hi + m]; };
-  const xr = pad(w[2]), yr = pad(w[1]);
+  const [xr, yr] = useMemo(() => {
+    const pad = (a: number): [number, number] => { const lo = Math.min(0, a), hi = Math.max(0, a), m = 0.35 * Math.max(0.5, hi - lo); return [lo - m, hi + m]; };
+    return [pad(w[2]), pad(w[1])];
+  }, [w]);
   const { boxRef, canvasRef } = useCanvas((wd) => Math.min(wd, 400), (ctx, W, H) => {
     const S = Math.min(W, H);
     const x = linear(xr[0], xr[1], PAD.l, S - PAD.r), y = linear(yr[0], yr[1], H - PAD.b, H - PAD.b - (S - PAD.l - PAD.r));
@@ -423,11 +432,16 @@ export function InputSpaceFigure({ w, theta, setTheta, controls, onCount }: { w:
 
 // ------------------------------------------------------------------ analysis: exact answers at the center
 
+const CENTER_WS = Array.from({ length: 57 }, (_, k) => 2 + k * 0.25);
+
 export function CenterFigure({ c, controls }: { c: number; controls?: React.ReactNode }) {
   const theme = useTheme();
-  const ws = useMemo(() => Array.from({ length: 57 }, (_, k) => 2 + k * 0.25), []);
-  // Simulation (plus the analytical guarantee for a lone unstable equilibrium) at each center-crossing circuit
-  const sim = useMemo(() => ws.map((w) => { const ww = [w, -c, c, w], [a, b] = centerCrossingBiases(ww); return classifyTwoNeuron(circuitAt({ weights: ww, taus: [1, 1] }, a, b)); }), [ws, c]);
+  const ws = CENTER_WS;
+  // Simulation (plus the analytical guarantee for a lone unstable equilibrium) at each center-crossing circuit,
+  // in a worker: 57 classifications take 20 to 40 ms
+  const args = useMemo(() => ({ c, ws: CENTER_WS }), [c]);
+  const job = useJob('map.center', args);
+  const sim = job.args === args ? job.value : undefined;
   const wFold = useMemo(() => { let w = 4; while (foldWidth(w) < c && w < 40) w += 0.01; return w; }, [c]);
   const { boxRef, canvasRef } = useCanvas(250, (ctx, W, H) => {
     const top = PAD.t + 26;
@@ -440,7 +454,7 @@ export function CenterFigure({ c, controls }: { c: number; controls?: React.Reac
     ctx.translate(11, (y(yr[0]) + y(yr[1])) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('growth rate at center', 0, 0); ctx.restore();
     // Simulation strip along the top
     const cw = (x(16) - x(2)) / (ws.length - 1);
-    sim.forEach((k, i) => {
+    sim?.forEach((k, i) => {
       ctx.fillStyle = k.rhythm ? withAlpha(theme.series[2], 0.75) : k.equilibria > 1 ? withAlpha(theme.series[7], 0.55) : theme.grid;
       ctx.fillRect(x(ws[i]) - cw / 2, PAD.t, cw + 0.5, 16);
     });

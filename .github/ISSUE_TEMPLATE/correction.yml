@@ -1,0 +1,24 @@
+name: Correct the science or the text
+description: A claim, number, quotation, reference or explanation on the site is wrong or misleading.
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page. It is filled in when you come from a feedback link on the site.
+      placeholder: https://argoshell.github.io/BBE-web-education/#/explore/ctrnn
+  - type: textarea
+    id: claim
+    attributes:
+      label: What does the page say?
+      description: Quote the sentence, or name the section and figure.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should it say?
+      description: A source (paper, page, equation) makes the correction quick to check.
+    validations:
+      required: true

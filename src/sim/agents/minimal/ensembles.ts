@@ -19,29 +19,29 @@ export function rankGroups(values: number[], groups: number): Int32Array {
   return out;
 }
 
-interface Sampled { segments: number[][][] }
+/** One trial's samples: per segment, rows of `width` values (neuron outputs, then each object's agent x minus object x) stored flat. */
+interface Sampled { width: number; segments: number[][] }
 
-/**
- * Run one trial, recording every neuron's output and each object's Δx (held at its landing value
- * afterwards). A new segment starts when an object lands, so segment k ends with the k-th landing.
- */
 function sampleTrial(c: MinimalController, body: Body, falls: Fall[], dt: number, opts: TrialOptions = {}): Sampled {
   const ns = CTRNN.fromParams(c.circuit), n = c.circuit.size;
-  const segments: number[][][] = [[]];
+  const segments: number[][] = [[]];
   const rel = falls.map(() => 0);
   let landed = 0;
   runFalls(ns, body.eye, body.velGain, falls, dt, opts, (a, objs, active) => {
-    objs.forEach((o, k) => { if (active[k]) rel[k] = a.cx - o.cx; });
-    segments[segments.length - 1].push([...Array.from(a.nervousSystem.outputs.subarray(0, n)), ...rel]);
-    const nowLanded = active.filter((v) => !v).length;
+    const seg = segments[segments.length - 1], out = a.nervousSystem.outputs;
+    let nowLanded = 0;
+    for (let k = 0; k < objs.length; k++) { if (active[k]) rel[k] = a.cx - objs[k].cx; else nowLanded++; }
+    for (let i = 0; i < n; i++) seg.push(out[i]);
+    for (let k = 0; k < rel.length; k++) seg.push(rel[k]);
     if (nowLanded > landed && nowLanded < falls.length) segments.push([]);
     landed = nowLanded;
   });
-  return { segments };
+  return { width: n + falls.length, segments };
 }
 
-function resample(seg: number[][], samples: number): number[][] {
-  return Array.from({ length: samples }, (_, k) => seg[Math.min(seg.length - 1, Math.round((k / (samples - 1)) * (seg.length - 1)))]);
+/** Row indices (nearest sample) that resample a segment of `rows` rows to `samples` points. */
+function resampleRows(rows: number, samples: number): number[] {
+  return Array.from({ length: samples }, (_, k) => Math.min(rows - 1, Math.round((k / (samples - 1)) * (rows - 1))));
 }
 
 function build(c: MinimalController, runs: Sampled[], samples: number, objects: number, t: Float64Array,
@@ -49,8 +49,11 @@ function build(c: MinimalController, runs: Sampled[], samples: number, objects: 
   const n = c.circuit.size, nch = n + objects;
   const data: Float64Array[][] = Array.from({ length: nch }, () => []);
   for (const r of runs) {
-    const rows = r.segments.flatMap((seg) => resample(seg, samples));
-    for (let ch = 0; ch < nch; ch++) data[ch].push(Float64Array.from(rows, (row) => row[ch]));
+    const series = Array.from({ length: nch }, () => new Float64Array(r.segments.length * samples));
+    r.segments.forEach((seg, q) => {
+      resampleRows(seg.length / nch, samples).forEach((row, k) => { for (let ch = 0; ch < nch; ch++) series[ch][q * samples + k] = seg[row * nch + ch]; });
+    });
+    for (let ch = 0; ch < nch; ch++) data[ch].push(series[ch]);
   }
   return {
     t,
@@ -85,7 +88,8 @@ export function memoryEnsemble(s: MemoryState, count: number): Ensemble {
   const trials = randomMemoryTrials(s.task, count, 5150);
   const runs = trials.map((t) => sampleTrial(s, memoryBody, [{ x: t.x, vx: t.vx, vy: -FALL_SPEED, y: MEMORY_START_Y }], s.dt, { blindAfter: s.blindAfter }));
   // Every trial lasts the same time, so keep real time (one sample per step)
-  const len = Math.min(...runs.map((r) => r.segments[0].length));
+  const n = s.circuit.size, w = n + 1;
+  const len = Math.min(...runs.map((r) => r.segments[0].length / w));
   const t = Float64Array.from({ length: len }, (_, k) => k * s.dt);
   const T = (MEMORY_START_Y - 15) / FALL_SPEED;
   const stimuli: Ensemble['stimuli'] = [
@@ -94,12 +98,12 @@ export function memoryEnsemble(s: MemoryState, count: number): Ensemble {
   ];
   if (s.task === 'diagonal')
     stimuli.push({ key: 'vx', label: 'horizontal drift (4 groups)', values: rankGroups(trials.map((x) => x.vx), 4), categories: ['fast left', 'left', 'right', 'fast right'] });
-  const n = s.circuit.size;
+  const column = (r: Sampled, ch: number) => Float64Array.from({ length: len }, (_, k) => r.segments[0][k * w + ch]);
   return {
     t, trials: runs.length, stimuli,
     channels: [
-      ...Array.from({ length: n }, (_, i) => ({ key: `o${i + 1}`, label: neuronName(s.arch, i), range: [0, 1] as [number, number], data: runs.map((r) => Float64Array.from(r.segments[0].slice(0, len), (row) => row[i])) })),
-      { key: 'relX1', label: 'Δx (agent − object)', data: runs.map((r) => Float64Array.from(r.segments[0].slice(0, len), (row) => row[n])) },
+      ...Array.from({ length: n }, (_, i) => ({ key: `o${i + 1}`, label: neuronName(s.arch, i), range: [0, 1] as [number, number], data: runs.map((r) => column(r, i)) })),
+      { key: 'relX1', label: 'Δx (agent − object)', data: runs.map((r) => column(r, n)) },
     ],
   };
 }

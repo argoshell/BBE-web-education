@@ -9,6 +9,7 @@ import { drawXAxis, drawYTicks, linear } from '../../plot';
 import { useTheme, withAlpha, type Theme } from '../../theme';
 import { dot, PAD, polyline } from '../ctrnn/draw';
 import { LiveTrace, type TraceSeries } from '../views';
+import { useVisible } from '../useLive';
 import { Figure, HoldButton, Scrub } from '../widgets';
 import { useLiveWorm, type LiveWorm, type WormHistory } from './useLiveWorm';
 
@@ -38,7 +39,7 @@ function drawWorm(ctx: CanvasRenderingContext2D, theme: Theme, X: (x: number) =>
   dot(ctx, X(head.x), Y(head.y), 4, theme.text, theme.surface);
 }
 
-export function Dish({ worm, height = 300, half = 5.5, showField = true, follow = false }: { worm: { path: [number, number][]; head: { x: number; y: number; orient: number } }; height?: number; half?: number; showField?: boolean; follow?: boolean }) {
+function Dish({ worm, height = 300, half = 5.5, showField = true, follow = false }: { worm: { path: [number, number][]; head: { x: number; y: number; orient: number } }; height?: number; half?: number; showField?: boolean; follow?: boolean }) {
   const theme = useTheme();
   const { boxRef, canvasRef } = useCanvas((wd) => Math.min(wd, height), (ctx, w, h) => {
     // Centered on the peak, or following the worm's head
@@ -87,32 +88,36 @@ export function SteerFigure({ onArrive }: { onArrive?: () => void }) {
   const [s, setSnap] = useState(() => ({ ...fresh() }));
   const [show, setShow] = useState(false);
   const [done, setDone] = useState(false);
+  // The worm waits for the first Left or Right press, so it has not crawled away before the reader arrives
+  const [started, setStarted] = useState(false);
+  const peeked = useRef(false);
   const box = useRef<HTMLDivElement>(null);
+  const visible = useVisible(box);
   useEffect(() => {
+    if (!visible || !started || done) return;
     let raf = 0, last = performance.now();
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const s = st.current;
-      if (!done) {
-        s.h += dt * 1.2 * s.turn;
-        s.x += dt * 0.35 * Math.cos(s.h); s.y += dt * 0.35 * Math.sin(s.h); s.t += dt;
-        const pl = s.path[s.path.length - 1];
-        if (Math.hypot(s.x - pl[0], s.y - pl[1]) > 0.02) s.path.push([s.x, s.y]);
-        s.cs.push(-0.5 * Math.hypot(s.x, s.y)); if (s.cs.length > 120) s.cs.shift();
-        if (Math.hypot(s.x, s.y) < 0.3) { setDone(true); setShow(true); onArrive?.(); }
-      }
+      s.h += dt * 1.2 * s.turn;
+      s.x += dt * 0.35 * Math.cos(s.h); s.y += dt * 0.35 * Math.sin(s.h); s.t += dt;
+      const pl = s.path[s.path.length - 1];
+      if (Math.hypot(s.x - pl[0], s.y - pl[1]) > 0.02) s.path.push([s.x, s.y]);
+      s.cs.push(-0.5 * Math.hypot(s.x, s.y)); if (s.cs.length > 120) s.cs.shift();
+      // The goal is to get there blind: an arrival after looking at the map does not count
+      if (Math.hypot(s.x, s.y) < 0.3) { setDone(true); setShow(true); if (!peeked.current) onArrive?.(); }
       setSnap({ ...s, path: s.path, cs: s.cs });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [done, onArrive]);
+  }, [visible, started, done, onArrive]);
   const c = -0.5 * Math.hypot(s.x, s.y), past = s.cs.length > 30 ? s.cs[s.cs.length - 31] : c;
   const trend = c - past;
-  const reset = () => { st.current = fresh(); setDone(false); setShow(false); };
-  const setTurn = useCallback((v: number) => { st.current.turn = v; }, []);
+  const reset = () => { st.current = fresh(); setSnap(fresh()); peeked.current = false; setStarted(false); setDone(false); setShow(false); };
+  const setTurn = useCallback((v: number) => { st.current.turn = v; if (v) setStarted(true); }, []);
   return (
-    <Figure wide caption={<>You are the worm. You crawl forward on your own; hold <b>◀ Left</b> or <b>Right ▶</b> to turn. All you can sense is the concentration at your head, shown by the meter. The map is hidden until you reach the peak (or until you give up and press <i>show the map</i>).</>}>
+    <Figure wide caption={<>You are the worm. You crawl forward on your own once you first press a button; hold <b>◀ Left</b> or <b>Right ▶</b> to turn. All you can sense is the concentration at your head, shown by the meter. The map is hidden until you reach the peak (or until you give up and press <i>show the map</i>).</>}>
       <div ref={box} className="xp-fig-grid">
         <div>
           <h3 className="xp-panel-title">The dish{show ? '' : ' (hidden)'}</h3>
@@ -130,9 +135,9 @@ export function SteerFigure({ onArrive }: { onArrive?: () => void }) {
             <HoldButton className="xp-big" onHold={(h) => setTurn(h ? -1 : 0)}>Right ▶</HoldButton>
           </div>
           <div className="xp-controls">
-            <button className="btn small" onClick={() => setShow(!show)}>{show ? 'hide the map' : 'show the map'}</button>
+            <button className="btn small" onClick={() => { if (!show) peeked.current = true; setShow(!show); }}>{show ? 'hide the map' : 'show the map'}</button>
             <button className="btn small" onClick={reset}>Start again</button>
-            <span className="muted small num" style={{ marginLeft: 'auto' }}>{s.t.toFixed(0)} s{done ? ' · you made it!' : ''}</span>
+            <span className="muted small num" style={{ marginLeft: 'auto' }}>{s.t.toFixed(0)} s{done ? ' · you made it!' : started ? '' : ' · press Left or Right to start'}</span>
           </div>
         </div>
       </div>
@@ -142,14 +147,19 @@ export function SteerFigure({ onArrive }: { onArrive?: () => void }) {
 
 // ------------------------------------------------------------------ 3. ON and OFF cells
 
-export function SensorFigure({ n, setN, m, setM }: { n: number; setN: (v: number) => void; m: number; setM: (v: number) => void }) {
+export function SensorFigure() {
   const theme = useTheme();
+  const [n, setN] = useState(1.5);
+  const [m, setM] = useState(0.2);
+  const box = useRef<HTMLDivElement>(null);
+  const visible = useVisible(box);
   const [level, setLevel] = useState(0.5);
   const emptyHist = () => ({ t: [] as number[], c: [] as number[], on: [] as number[], off: [] as number[] });
   const st = useRef({ t: 0, level: 0.5, buf: [] as number[], hist: emptyHist() });
   const [live, setLive] = useState(() => ({ hist: emptyHist(), time: 0, window: 12 }));
   const dtS = 0.02;
   useEffect(() => {
+    if (!visible) return;
     let raf = 0, last = performance.now(), acc = 0;
     const loop = (now: number) => {
       acc += Math.min(0.05, (now - last) / 1000); last = now;
@@ -171,7 +181,7 @@ export function SensorFigure({ n, setN, m, setM }: { n: number; setN: (v: number
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [n, m]);
+  }, [n, m, visible]);
   const setLevelLive = useCallback((v: number) => { setLevel(v); st.current.level = v; }, []);
   type H = typeof live.hist;
   const series: TraceSeries<H>[] = useMemo(() => [
@@ -184,7 +194,7 @@ export function SensorFigure({ n, setN, m, setM }: { n: number; setN: (v: number
       <label className="xp-slider-row" style={{ gridTemplateColumns: '150px minmax(0,1fr) 50px' }}><span>concentration</span>
         <input type="range" min={0} max={1} step={0.01} value={level} onChange={(e) => setLevelLive(Number(e.target.value))} />
         <b className="num">{level.toFixed(2)}</b></label>
-      <LiveTrace live={live} series={series} range={[0, 1]} height={170} />
+      <div ref={box}><LiveTrace live={live} series={series} range={[0, 1]} height={170} /></div>
     </Figure>
   );
 }
@@ -217,8 +227,9 @@ export function WeaveFigure() {
 
 // ------------------------------------------------------------------ 5. the evolved worm, with lesions
 
-export function KlinoFigure({ lesion, setLesion }: { lesion: Lesion; setLesion: (l: Lesion) => void }) {
+export function KlinoFigure() {
   const theme = useTheme();
+  const [lesion, setLesion] = useState<Lesion>({});
   const box = useRef<HTMLDivElement>(null);
   const params = useMemo(() => lesioned(WORM_A, lesion), [lesion]);
   const worm = useLiveWorm(params, { box, speed: 25, start: { x: -4.5, y: 0, orient: Math.PI / 2 } });
@@ -256,8 +267,8 @@ export function PhaseFigure() {
   const data = job.value;
   const flat = useRef(0);
   const box = useRef<HTMLDivElement>(null);
-  const worm = useLiveWorm(WORM_A, { box, speed: 4, window: 20, flat, start: { x: 0, y: 0, orient: 0 } });
   const [steps, setSteps] = useState<{ phase: number; up: boolean }[]>([]);
+  const worm = useLiveWorm(WORM_A, { box, speed: 4, window: 20, flat, start: { x: 0, y: 0, orient: 0 }, onRestart: () => setSteps((s) => (s.length ? [] : s)) });
   const deliver = (up: boolean) => { flat.current += up ? 0.05 : -0.05; setSteps((s) => [...s.slice(-5), { phase: worm.phase, up }]); };
   const { boxRef, canvasRef } = useCanvas(230, (ctx, W, H) => {
     // Phase shown as a fraction of one head sweep (0 to 1)

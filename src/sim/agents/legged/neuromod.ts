@@ -48,21 +48,19 @@ export interface NmRun {
   t: number[]; m: number[]; x: number[]; foot: number[]; outputs: number[][];
 }
 
-/** Simulate a walker for `duration` time units under modulation. */
 export interface NmOptions {
-  duration?: number; every?: number; sensorCut?: boolean;
+  every?: number; sensorCut?: boolean;
   form?: ModForm;
-  /** When given, the neuron outputs start at random in [0, 1] (as in the paper) instead of from the fixed state. */
-  start?: RandomState;
 }
 
+/** Simulate a walker for NM_DURATION time units under modulation. */
+
 export function runModulated(p: WalkerParams, mod: Modulation, opts: NmOptions = {}): NmRun {
-  const duration = opts.duration ?? NM_DURATION, every = opts.every ?? 0, form = opts.form ?? 'state';
+  const duration = NM_DURATION, every = opts.every ?? 0, form = opts.form ?? 'state';
   const cut = opts.sensorCut ?? !!p.sensorCut;
   const a = makeAgent({ ...p, sensorCut: cut });
   a.reset(0, 0, false, new RandomState(1));
   const ns = a.nervousSystem, base = nmBase(ns);
-  if (opts.start) ns.randomizeCircuitOutput(0, 1, opts.start);
   const out: NmRun = { speed: 0, t: [], m: [], x: [], foot: [], outputs: Array.from({ length: ns.size }, () => []) };
   let k = 0;
   for (let t = 0; t < duration; t += NM_DT, k++) {

@@ -52,5 +52,7 @@ describe('When the object is gone', () => {
     expect(s.scores[0]).toBeGreaterThan(s.scores[2]);
     expect(s.scores[1]).toBeGreaterThan(s.scores[2]);
     expect(s.scores[2]).toBeGreaterThan(s.scores[3]);
+    // Not floored per trial (as the papers and the lab page score it): five bad misses count below zero
+    expect(s.scores.map((v) => Number((100 * v).toFixed(1)))).toEqual([95.6, 95.4, 91.6, 86.3]);
   });
 });

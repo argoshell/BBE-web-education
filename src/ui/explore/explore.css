@@ -41,12 +41,11 @@
   text-align: center; margin: 18px 0 22px; overflow-x: auto; white-space: nowrap;
 }
 .xp-sym { font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; font-style: italic; font-weight: 600; }
-.xp-eq .xp-term { padding: 1px 4px; border-radius: 4px; }
 
 /* Scrubbable numbers */
 .xp-scrub {
   color: var(--accent); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; padding: 0 3px; margin: 0 1px;
-  user-select: none; touch-action: none; font-weight: 600; border-radius: 3px 3px 0 0; white-space: nowrap;
+  user-select: none; touch-action: pan-y; font-weight: 600; border-radius: 3px 3px 0 0; white-space: nowrap;
 }
 .xp-scrub:hover, .xp-scrub:focus-visible { background: var(--stance); outline: none; }
 .xp-scrub.open { background: var(--stance); }
@@ -203,3 +202,6 @@
 
 /* A chosen option among small toggle buttons in a figure */
 .xp-fig .btn.small[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); color: var(--text-primary); }
+
+/* A jump within the page that reads as a link (an href would replace the route in the address) */
+.xp-link { background: none; border: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }

@@ -108,7 +108,7 @@ export function EyeFigure() {
   const b = useCanvas(210, draw(32), [height, x, theme]);
   const bars = (size: number) => {
     const inp = guidedView('aperture', x, height, size).inputs;
-    return <div className="xp-rays" style={{ gridTemplateColumns: `repeat(${inp.length}, 1fr)`, gap: 2 }} aria-label={`ray inputs for a gap of ${size}`}>{inp.map((v, i) => <span key={i} title={`ray ${i + 1}: ${v.toFixed(2)}`}><i style={{ height: `${v * 100}%`, background: theme.accent }} /></span>)}</div>;
+    return <div className="xp-rays" style={{ gridTemplateColumns: `repeat(${inp.length}, 1fr)`, gap: 2 }} role="img" aria-label={`ray inputs for a gap of ${size}`}>{inp.map((v, i) => <span key={i} title={`ray ${i + 1}: ${v.toFixed(2)}`}><i style={{ height: `${v * 100}%`, background: theme.accent }} /></span>)}</div>;
   };
   const panel = (c: ReturnType<typeof useCanvas>, title: string, size: number) => (
     <div><h3 className="xp-panel-title">{title}</h3><div ref={c.boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={c.canvasRef} role="img" aria-label={title} /></div>{bars(size)}</div>
@@ -217,15 +217,14 @@ export function BothFigure() {
   const [trial, setTrial] = useState<GuidedTrialSpec>({ task: 'size', pos: 10, size: 26 });
   const g = useLiveGuided(AGENTS.both, trial, { box, speed: 25 });
   const pct = (v: number | undefined) => (v === undefined ? '…' : `${Math.round(v * 100)}%`);
+  // Memoized so the static curves are not redrawn on every frame of the live trial
+  const curves = useMemo(() => [{ values: circles.value, color: neuronColor(theme, 1), label: 'circles' }, { values: gaps.value, color: neuronColor(theme, 2), label: 'gaps', dash: true }], [circles.value, gaps.value, theme]);
   return (
-    <Figure wide caption={<>
-      <span>Live trial for the both-tasks agent: {(['size', 'aperture'] as const).map((t) => <button key={t} className="btn small" aria-pressed={trial.task === t} onClick={() => setTrial({ ...trial, task: t })} style={{ marginRight: 4 }}>{t === 'size' ? 'a circle' : 'a gap'}</button>)}</span>
-      <label className="xp-slider-row"><span>{trial.task === 'size' ? 'diameter' : 'gap width'}</span><input type="range" min={20} max={40} step={1} value={trial.size} onChange={(e) => setTrial({ ...trial, size: Number(e.target.value) })} /><b className="num">{trial.size}</b></label>
-    </>}>
+    <Figure wide caption="The agent evolved on both tasks: its answers over all sizes, and one live trial.">
       <div className="xp-fig-grid" ref={box}>
         <div>
           <h3 className="xp-panel-title">One agent, both tasks</h3>
-          <CurvePlot curves={[{ values: circles.value, color: neuronColor(theme, 1), label: 'circles' }, { values: gaps.value, color: neuronColor(theme, 2), label: 'gaps', dash: true }]} xLabel="circle diameter or gap width" />
+          <CurvePlot curves={curves} xLabel="circle diameter or gap width" />
           <p className="xp-panel-caption"><Legend items={[{ color: neuronColor(theme, 1), label: 'circles: catch the small ones' }, { color: neuronColor(theme, 2), label: 'gaps: pass the wide ones', dash: true }]} /></p>
           <div className="xp-table-wrap" style={{ margin: '8px 0 0' }}>
             <table className="xp-table" style={{ minWidth: 0 }}>
@@ -234,7 +233,12 @@ export function BothFigure() {
             </table>
           </div>
         </div>
-        <div><h3 className="xp-panel-title">Watch it</h3><World g={g} height={260} /><Controls g={g} /></div>
+        <div><h3 className="xp-panel-title">Watch it</h3><World g={g} height={260} /><Controls g={g} />
+          <div className="xp-panel-caption">
+            <span>Live trial for the both-tasks agent: {(['size', 'aperture'] as const).map((t) => <button key={t} className="btn small" aria-pressed={trial.task === t} onClick={() => setTrial({ ...trial, task: t })} style={{ marginRight: 4 }}>{t === 'size' ? 'a circle' : 'a gap'}</button>)}</span>
+            <label className="xp-slider-row"><span>{trial.task === 'size' ? 'diameter' : 'gap width'}</span><input type="range" min={20} max={40} step={1} value={trial.size} onChange={(e) => setTrial({ ...trial, size: Number(e.target.value) })} /><b className="num">{trial.size}</b></label>
+          </div>
+        </div>
       </div>
     </Figure>
   );

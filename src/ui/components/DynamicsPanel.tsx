@@ -13,6 +13,7 @@ import { Busy, Stale } from './Busy';
 import type { Complex } from '../../sim/analysis/linalg';
 import type { CTRNNParams } from '../../sim/core/ctrnn';
 import { useCanvas } from '../hooks/useCanvas';
+import { DraftNumberInput } from './controls';
 import { drawXAxis, drawYTicks, fmt, linear, niceTicks } from '../plot';
 import { useTheme } from '../theme';
 
@@ -23,6 +24,8 @@ export interface FamilyOption {
   value: number;
   /** Default range to scan. */
   range: [number, number];
+  /** Smallest value the scan may start from (time constants must stay positive). */
+  min?: number;
   family: ParamFamily;
   /** The same family as plain data (vary one parameter, inputs fixed), so it can be analyzed in a worker. */
   spec?: FamilySpec;
@@ -42,9 +45,14 @@ interface Props {
   note?: string;
 }
 
+// Stable empty results, so that a job that has not answered yet does not redraw the diagram on every render
+const NO_BRANCHES: Branch[] = [];
+const NO_CYCLES: CycleBranch[] = [];
+const NO_ENVELOPE: { l: number; lo: number; hi: number }[] = [];
+
 const fmtC = (c: Complex, d = 3) => (Math.abs(c.im) < 1e-9 ? fmt(c.re, d) : `${fmt(c.re, d)} ${c.im < 0 ? '−' : '+'} ${fmt(Math.abs(c.im), d)}i`);
 
-export function DynamicsPanel({ circuit, inputs, state, neuronName, neuronColor, families, note }: Props) {
+function DynamicsPanel({ circuit, inputs, state, neuronName, neuronColor, families, note }: Props) {
   const n = circuit.size;
   // Equilibria and the limit cycle run in a worker: they follow the time cursor without blocking it
   const pointArgs = useMemo(() => ({ circuit, inputs: Array.from(inputs), state: Array.from(state) }), [circuit, inputs, state]);
@@ -127,7 +135,7 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
     if (spec) return [];
     try { return equilibriumBranches(deferredFam.family, range[0], range[1]); } catch { return []; }
   }, [spec, deferredFam, range]);
-  const branches = spec ? branchJob.value ?? [] : syncBranches;
+  const branches = spec ? branchJob.value ?? NO_BRANCHES : syncBranches;
   // Limit-cycle branches by continuation (on request: slower)
   const stateArr = useMemo(() => Array.from(state), [state]);
   const cycleJob = useJob('dynamics.cycles', useMemo(() => (spec && showCycles && branchJob.value ? { family: spec, range, branches: branchJob.value, state: stateArr } : null),
@@ -136,7 +144,7 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
     if (spec || !showCycles) return [];
     try { return cycleBranches(deferredFam.family, range[0], range[1], syncBranches, state); } catch { return []; }
   }, [spec, showCycles, deferredFam, range, syncBranches, state]);
-  const cycles = spec ? (showCycles ? cycleJob.value ?? [] : []) : syncCycles;
+  const cycles = spec ? (showCycles ? cycleJob.value ?? NO_CYCLES : NO_CYCLES) : syncCycles;
   // Simulated attractor envelope: min / max of the output after a transient, from the current state
   const envJob = useJob('dynamics.envelope', useMemo(() => (spec && !showCycles ? { family: spec, range, state: stateArr, neuron: k } : null), [spec, showCycles, range, stateArr, k]));
   const syncEnvelope = useMemo(() => {
@@ -158,7 +166,7 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
     }
     return out;
   }, [spec, deferredFam, range, state, k, showCycles]);
-  const envelope = spec ? (showCycles ? [] : envJob.value ?? []) : syncEnvelope;
+  const envelope = spec ? (showCycles ? NO_ENVELOPE : envJob.value ?? NO_ENVELOPE) : syncEnvelope;
   const diagramPending = spec ? branchJob.pending || (showCycles ? cycleJob.pending : envJob.pending) : false;
 
   const H = 300;
@@ -233,7 +241,8 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
       }
     // Current value
     if (fam.value >= range[0] && fam.value <= range[1]) {
-      ctx.strokeStyle = theme.series[1];
+      // Secondary ink, not a neuron color
+      ctx.strokeStyle = theme.text2;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(Math.round(x(fam.value)) + 0.5, PAD.t);
@@ -253,8 +262,10 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
   const valueAt = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const px = e.clientX - r.left, py = e.clientY - r.top;
-    const x = linear(range[0], range[1], PAD.l, geom.current.w - PAD.r);
-    return { px, py, l: x.invert(px) };
+    const { w, h } = geom.current;
+    // Only inside the plot area: a click on the axis labels must not set a value outside the range
+    if (px < PAD.l || px > w - PAD.r || py < PAD.t || py > h - PAD.b) return null;
+    return { px, py, l: linear(range[0], range[1], PAD.l, w - PAD.r).invert(px) };
   };
   const bifs = branches.flatMap((b) => b.bifurcations).sort((a, b) => a.lambda - b.lambda);
   const cycleBifs = cycles.flatMap((c) => c.bifurcations);
@@ -264,13 +275,15 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
     <div>
       <div className="inline small" style={{ marginBottom: 6 }}>
         <span className="muted">vary</span>
-        <select value={fam.key} onChange={(e) => { const f = families.find((q) => q.key === e.target.value)!; setFk(f.key); setRange(f.range); }}>
+        <select aria-label="Parameter to vary" value={fam.key} onChange={(e) => { const f = families.find((q) => q.key === e.target.value)!; setFk(f.key); setRange(f.range); }}>
           {families.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
         </select>
-        <input type="number" className="num" style={{ width: 64 }} value={range[0]} step={0.5} onChange={(e) => setRange([Number(e.target.value), range[1]])} />
-        <input type="number" className="num" style={{ width: 64 }} value={range[1]} step={0.5} onChange={(e) => setRange([range[0], Number(e.target.value)])} />
+        <DraftNumberInput aria-label="Range from" style={{ width: 64 }} value={range[0]} step={0.5}
+          accept={(v) => v < range[1] && v >= (fam.min ?? -Infinity)} onChange={(v) => setRange([v, range[1]])} />
+        <DraftNumberInput aria-label="Range to" style={{ width: 64 }} value={range[1]} step={0.5}
+          accept={(v) => v > range[0]} onChange={(v) => setRange([range[0], v])} />
         <span className="muted">show</span>
-        <select value={k} onChange={(e) => setNeuron(Number(e.target.value))}>{Array.from({ length: n }, (_, i) => <option key={i} value={i}>{neuronName(i)} output</option>)}</select>
+        <select aria-label="Neuron output shown" value={k} onChange={(e) => setNeuron(Number(e.target.value))}>{Array.from({ length: n }, (_, i) => <option key={i} value={i}>{neuronName(i)} output</option>)}</select>
         <label className="chip"><input type="checkbox" checked={showCycles} onChange={(e) => setShowCycles(e.target.checked)} />follow limit-cycle branches (slower)</label>
         <Busy pending={diagramPending} />
       </div>
@@ -281,12 +294,13 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
         {showCycles
           ? <span className="chip"><svg width="18" height="8"><line x1="1" y1="4" x2="17" y2="4" stroke={neuronColor(k)} strokeWidth="2.2" /></svg>limit cycle max / min (dashed: unstable) · △ cycle bifurcation</span>
           : <span className="chip"><span className="swatch" style={{ background: neuronColor(k), borderRadius: 5 }} />simulated limit-cycle min / max</span>}
-        <span className="chip"><span className="swatch" style={{ background: theme.series[1] }} />current value</span>
+        <span className="chip"><span className="swatch" style={{ width: 2, background: theme.text2 }} />current value</span>
       </div>
       <div ref={boxRef} className="canvas-box" style={{ opacity: diagramPending ? 0.6 : 1, transition: 'opacity 0.2s' }}>
-        <canvas ref={canvasRef} style={{ cursor: fam.apply ? 'pointer' : 'crosshair' }}
+        <canvas ref={canvasRef} style={{ cursor: fam.apply ? 'pointer' : 'crosshair' }} role="img"
+          aria-label={`Bifurcation diagram: ${neuronName(k)} output against ${fam.label}`}
           onMouseMove={(e) => setHover(valueAt(e))} onMouseLeave={() => setHover(null)}
-          onClick={(e) => fam.apply?.(Number(valueAt(e).l.toFixed(3)))} />
+          onClick={(e) => { const v = valueAt(e); if (v) fam.apply?.(Number(v.l.toFixed(3))); }} />
         {hover && (
           <div className="tooltip num" style={{ left: Math.min(hover.px + 12, width - 160), top: 8 }}>
             {fam.label} = {fmt(hover.l, 3)}{fam.apply ? <><br /><span className="muted">click to set</span></> : null}
@@ -312,7 +326,7 @@ export function DynamicsCard(props: Props) {
         <h2>Dynamics</h2>
         <span className="muted small">equilibria, limit cycles and bifurcations, in the spirit of Beer&apos;s Dynamica</span>
         <div className="spacer" />
-        <button className="btn small" onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Analyze'}</button>
+        <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Analyze'}</button>
       </div>
       {open ? <DynamicsPanel {...props} /> : (
         <p className="small muted">

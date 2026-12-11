@@ -176,12 +176,12 @@ export function PairsFigure() {
   const swap = useJob('pce.swap', useMemo(() => ({ trials: 30 }), []));
   return (
     <Figure wide caption={<>
-      <label className="chip"><input type="checkbox" checked={copies} onChange={(e) => setCopies(e.target.checked)} /> give the 1-neuron agent a copy of itself instead of its partner</label>
       <span>{swap.value ? <>Mean score over 30 trials (0.5 is no better than chance): the evolved pair {swap.value.AB.toFixed(2)}; with sides swapped {swap.value.BA.toFixed(2)}; each agent with a copy of itself {swap.value.AA.toFixed(2)} and {swap.value.BB.toFixed(2)}.</> : '…'}</span>
     </>}>
       <div className="xp-fig-grid">
         <div ref={boxA}><h3 className="xp-panel-title">Clones (3 neurons)</h3><Ring g={a} height={230} /><Strip g={a} height={110} /><Controls g={a} /></div>
-        <div ref={boxB}><h3 className="xp-panel-title">{copies ? 'One agent and its copy (1 neuron)' : 'A complementary pair (1 neuron each)'}</h3><Ring g={b} height={230} /><Strip g={b} height={110} /><Controls g={b} /></div>
+        <div ref={boxB}><h3 className="xp-panel-title">{copies ? 'One agent and its copy (1 neuron)' : 'A complementary pair (1 neuron each)'}</h3><Ring g={b} height={230} /><Strip g={b} height={110} /><Controls g={b} />
+          <div className="xp-panel-caption"><label className="chip"><input type="checkbox" checked={copies} onChange={(e) => setCopies(e.target.checked)} /> give the 1-neuron agent a copy of itself instead of its partner</label></div></div>
       </div>
     </Figure>
   );

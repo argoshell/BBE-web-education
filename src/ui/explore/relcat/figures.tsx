@@ -229,7 +229,7 @@ export function SandboxFigure() {
     ctx.fillStyle = theme.surface2; ctx.fillRect(PAD.l, 8, w - PAD.l - PAD.r, h - 34);
     drawYTicks(ctx, y, PAD.l - 4, [0, 1], theme.grid, theme.muted, PAD.l, w - PAD.r);
     for (let i = 0; i < 5; i++) { ctx.strokeStyle = neuronColor(theme, i + 1); ctx.lineWidth = 2; polyline(ctx, g.trace.map((o, k): [number, number] => [x(k), y(o[i])])); ctx.stroke(); }
-  }, [g.trace.length, theme, g.pair]);
+  }, [g.trace.length, g.trace[g.trace.length - 1], theme, g.pair]);
   const slider = (label: string, v: number, set: (v: number) => void) => (
     <label className="xp-slider-row"><span>{label}</span><input type="range" min={15} max={55} step={1} value={v} onChange={(e) => set(Number(e.target.value))} /><b className="num">{v}</b></label>
   );

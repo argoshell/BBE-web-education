@@ -2,7 +2,6 @@
 // 2010; Izquierdo & Beer 2013, 2016), and the place of empirically grounded models in Beer's program.
 
 import { useCallback, useState } from 'react';
-import type { Lesion } from '../../../sim/agents/chemotaxis/explore';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Goal, Predict, WhenNear } from '../widgets';
 import { HookFigure, KlinoFigure, PhaseFigure, SensorFigure, SteerFigure, WeaveFigure } from './figures';
@@ -22,9 +21,6 @@ const sections: SectionInfo[] = [
 export function ScentExplorable() {
   const [arrived, setArrived] = useState(false);
   const onArrive = useCallback(() => setArrived(true), []);
-  const [n, setN] = useState(1.5);
-  const [m, setM] = useState(0.2);
-  const [lesion, setLesion] = useState<Lesion>({});
 
   return (
     <Article title="Following a scent" kicker="Explorable explanation · Klinotaxis in a model worm" sections={sections}>
@@ -99,7 +95,7 @@ export function ScentExplorable() {
           concentration over the last N seconds with the average over the M seconds before that: the ON cell reports the
           difference when it is positive, the OFF cell when it is negative. Both N and M were evolved.
         </p>
-        <WhenNear minHeight={300}><SensorFigure n={n} setN={setN} m={m} setM={setM} /></WhenNear>
+        <WhenNear minHeight={300}><SensorFigure /></WhenNear>
         <Predict question="Hold the concentration steady at a high value for a few seconds. The ON cell will…"
           options={[{ label: 'stay high, because the concentration is high' }, { label: 'fall back to zero', correct: true }, { label: 'switch to OFF' }]}>
           The cells report change, not level: once both windows hold the same concentration, the difference is zero.
@@ -135,7 +131,7 @@ export function ScentExplorable() {
           (2013) report that ablating either ASE neuron in their models gives deficits qualitatively similar to experiments on
           real worms.
         </Predict>
-        <WhenNear minHeight={360}><KlinoFigure lesion={lesion} setLesion={setLesion} /></WhenNear>
+        <WhenNear minHeight={360}><KlinoFigure /></WhenNear>
       </Section>
 
       <Section id="timing" n={6} title="When to turn">

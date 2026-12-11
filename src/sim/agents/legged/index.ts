@@ -43,7 +43,7 @@ export const controllerInfo: Record<ControllerKind, { label: string; description
   perfect: { label: 'PerfectStep (optimal)', description: 'The hand-designed optimal pattern: put the foot down at the front limit, lift when it falls too far behind.' },
 };
 
-/** A blank circuit of size n with the given controller kind (a small center-crossing start). */
+/** A blank circuit of size n: unit time constants and gains, zero biases and weights. */
 export function blankCircuit(n: number): CTRNNParams {
   return {
     size: n,

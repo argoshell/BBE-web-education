@@ -43,6 +43,8 @@ describe('six-legged insect', () => {
     const back = decodeInsect(g);
     expect(back.cross[3]).toBeCloseTo(-4, 9);
     expect(back.leg.weights[7]).toBeCloseTo(mixed.circuit.weights[7], 9);
+    const again = encodeInsect(back);
+    for (let k = 0; k < 50; k++) expect(again[k], `gene ${k}`).toBeCloseTo(g[k], 12);
   });
 
   it.each(['beer', 'cpg2', 'reflex1', 'reflex3', 'mixed'] as WalkerId[])('%s: six uncoupled copies of a walker leg, started alike, move the body exactly as that walker until the support rule matters', (id) => {
@@ -99,6 +101,12 @@ describe('the evolved insect on the page (walking explorable, opening)', () => {
     expect(agree(0, 4)).toBeGreaterThan(0.85); // L1 with R2
     expect(agree(3, 5)).toBeGreaterThan(0.9); // R1 with R3
     expect(agree(0, 3)).toBeLessThan(0.5); // L1 against R1
+  });
+
+  it('the gait recording runs over the same hills as the evaluation', () => {
+    const run = { ...defaultInsectRun, seed: 1, hills: 20 };
+    expect(insectGait(c, run).speed).toBe(evaluateInsect(c, run).speed);
+    expect(insectGait(c, run).speed).not.toBe(insectGait(c, { ...run, hills: undefined }).speed);
   });
 
   it('keeps its support and keeps walking over hills up to 20 degrees and at sizes from 70% to 140%', () => {

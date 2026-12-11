@@ -4,10 +4,10 @@
 
 import { CTRNN, type CTRNNParams } from '../../core/ctrnn';
 import attentionPresets from './attentionPresets.json';
-import { BODY_SIZE, ENV_HEIGHT, MovingCircle, ProximityAgent, type Eye, type Fall, type TrialOptions } from './body';
+import { BODY_SIZE, ENV_HEIGHT, MAX_FALL_STEPS, MovingCircle, ProximityAgent, type Eye, type Fall, type TrialOptions } from './body';
 import type { MinimalController } from './common';
 import memoryPresets from './memoryPresets.json';
-import { attentionArch, attentionBody, categorize, categoryIndex, randomAttentionTrials, START_Y as ATT_START_Y, type AttentionTrial } from './attention';
+import { attentionArch, attentionBody, categorize, categoryIndex, randomAttentionTrials, START_Y as ATT_START_Y, trialPerformance, type AttentionTrial } from './attention';
 import { FALL_SPEED, MEMORY_START_Y, memoryArchs, memoryBody, randomMemoryTrials, slocumRanges } from './memory';
 import { decode } from './network';
 import orientationPresets from './orientationPresets.json';
@@ -45,6 +45,7 @@ export class MinimalRun {
   t = 0;
   dx: number[];
   blindT = NaN;
+  private steps = 0;
   private opts: TrialOptions;
   constructor(circuit: CTRNNParams, eye: Eye, velGain: number, falls: Fall[], opts: TrialOptions = {}) {
     this.agent = new ProximityAgent(CTRNN.fromParams(circuit), eye, velGain);
@@ -54,7 +55,7 @@ export class MinimalRun {
     this.dx = this.objects.map(() => NaN);
     this.opts = opts;
   }
-  get done(): boolean { return !this.active.some(Boolean); }
+  get done(): boolean { return this.steps >= MAX_FALL_STEPS || !this.active.some(Boolean); }
   step(dt = 0.1): void {
     if (this.done) return;
     const a = this.agent;
@@ -66,6 +67,7 @@ export class MinimalRun {
       if (o.cy <= BODY_SIZE / 2) { this.active[k] = false; this.dx[k] = a.cx - o.cx; }
     });
     this.t += dt;
+    this.steps++;
   }
   /** Whether any ray touches object k now (and the agent isn't blind). */
   sees(k: number): boolean { return !this.agent.blind && this.active[k] && this.agent.sees(this.objects[k]); }
@@ -91,24 +93,9 @@ export function runPath(p: PageAgent, falls: Fall[], every = 3): { path: Path; d
 
 const orientFall = (t: OrientTrial): Fall => ({ x: t.x, vx: t.vx, vy: t.vy, y: ORIENT_START_Y });
 
-/** Orientation outcome on random trials: mean miss, catches (|dx| < 15), and catches among trials in which the object
- *  left the field of view before landing ("persistence" trials). */
-export function orientStats(p: PageAgent, n = 200, seed = 7) {
-  let miss = 0, caught = 0, lost = 0, caughtLost = 0;
-  for (const t of randomOrientTrials(n, seed)) {
-    const { path, dx } = runPath(p, [orientFall(t)], 1);
-    const s = path.seen[0];
-    const first = s.indexOf(true), wasLost = first >= 0 && s.slice(first).some((v, i) => !v && Number.isFinite(path.ox[0][first + i]));
-    miss += Math.abs(dx[0]) / n;
-    const c = Math.abs(dx[0]) < 15;
-    if (c) caught++;
-    if (wasLost) { lost++; if (c) caughtLost++; }
-  }
-  return { meanMiss: miss, caught: caught / n, lost, caughtLost };
-}
-
-/** Speed of the agent from the moment it stops seeing the object until the object lands (mean |vx|), per trial. */
-export function speedWhileUnseen(p: PageAgent, t: OrientTrial): number {
+/** One orientation trial: the final miss, and the agent's mean |vx| from the moment it stops seeing the object until the
+ *  object lands (NaN if it never loses sight of it). */
+function unseenRun(p: PageAgent, t: OrientTrial): { dx: number; speed: number } {
   const r = new MinimalRun(p.ctl.circuit, p.eye, p.velGain, [orientFall(t)], p.opts);
   let seenOnce = false, sum = 0, n = 0;
   while (!r.done) {
@@ -117,7 +104,7 @@ export function speedWhileUnseen(p: PageAgent, t: OrientTrial): number {
     if (s) seenOnce = true;
     else if (seenOnce && r.active[0]) { sum += Math.abs(r.agent.vx); n++; }
   }
-  return n ? sum / n : NaN;
+  return { dx: r.dx[0], speed: n ? sum / n : NaN };
 }
 
 // ------------------------------------------------------------------ short-term memory
@@ -150,10 +137,10 @@ export function attentionStats(p: PageAgent, n = 300, seed = 11) {
     const idx = categoryIndex(categorize(t));
     const r = new MinimalRun(p.ctl.circuit, p.eye, p.velGain, attFalls(t), p.opts);
     while (!r.done) r.step();
-    const score = Math.max(0, (200 - (Math.abs(r.dx[0]) + Math.abs(r.dx[1]))) / 200);
-    sums[idx] += score; counts[idx]++;
+    // As the papers define it: not floored, so a bad miss counts below zero
+    sums[idx] += trialPerformance(r.dx); counts[idx]++;
   }
-  return { counts, scores: sums.map((s, i) => (counts[i] ? s / counts[i] : NaN)), overall: sums.reduce((a, b) => a + b, 0) / n };
+  return { counts, scores: sums.map((s, i) => (counts[i] ? s / counts[i] : NaN)) };
 }
 
 export function attFalls(t: AttentionTrial): Fall[] {
@@ -165,10 +152,9 @@ export function persistenceStats(p: PageAgent, n = 100, seed = 5) {
   const trials = randomOrientTrials(2000, seed).filter((t) => Math.abs(t.vx) >= 3 && Math.abs(t.vy) <= 1.5).slice(0, n);
   let caught = 0, sp = 0, m = 0;
   for (const t of trials) {
-    const { dx } = runPath(p, [orientFall(t)], 5);
-    if (Math.abs(dx[0]) < 15) caught++;
-    const s = speedWhileUnseen(p, t);
-    if (Number.isFinite(s)) { sp += s; m++; }
+    const { dx, speed } = unseenRun(p, t);
+    if (Math.abs(dx) < 15) caught++;
+    if (Number.isFinite(speed)) { sp += speed; m++; }
   }
   return { n: trials.length, caught, unseenSpeed: sp / m };
 }

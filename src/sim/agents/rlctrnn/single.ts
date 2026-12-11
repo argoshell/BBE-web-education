@@ -54,8 +54,11 @@ export function decoyLandscape(peak: number) {
 /**
  * The hot-or-cold game: the same single weight on the decoy-and-peak landscape, but the reader sets the wobble's
  * size; the center still moves by the rule (eq. 5). Won by holding the center within `tolerance` of the peak with a
- * wobble below `tolerance` for `hold` seconds.
+ * wobble below `tolerance` for `hold` seconds. With `rule` given, the rule sets the wobble's size too (eq. 6), from
+ * those settings, and the reader only watches.
  */
+export interface GameRule { initAmp: number; convRate: number; learnRate: number }
+
 export class HotColdGame {
   readonly learner: SingleLearner;
   target: number; tolerance: number; hold: number;
@@ -64,18 +67,19 @@ export class HotColdGame {
   signal = 0;
   held = 0;
   won = false;
-  constructor(target: number, seed = 1, tolerance = 0.5, hold = 2) {
-    this.target = target; this.tolerance = tolerance; this.hold = hold;
+  readonly rule: GameRule | null;
+  constructor(target: number, seed = 1, tolerance = 0.5, hold = 2, rule: GameRule | null = null) {
+    this.target = target; this.tolerance = tolerance; this.hold = hold; this.rule = rule;
     const land = decoyLandscape(target);
     this.decoy = land.decoy;
     // The center moves more slowly than in the automatic figure, at a pace a person can steer
-    this.learner = new SingleLearner(target, 0, seed, 0.02, { convRate: 0, initAmp: 1, learnRate: 0.012 });
+    this.learner = new SingleLearner(target, 0, seed, 0.02, rule ?? { convRate: 0, initAmp: 1, learnRate: 0.012 });
     this.learner.landscape = land.perf;
   }
-  /** Advance by dt with the reader's wobble size. */
+  /** Advance by dt with the reader's wobble size (ignored when the rule sets it). */
   step(amp: number, dt = 0.01) {
     const l = this.learner;
-    l.net.amp = Math.max(0, Math.min(l.net.p.maxAmp, amp));
+    if (!this.rule) l.net.amp = Math.max(0, Math.min(l.net.p.maxAmp, amp));
     l.step(dt);
     this.signal += (l.reward - this.signal) * 0.03;
     const close = Math.abs(l.center - this.target) < this.tolerance && l.net.amp < this.tolerance;

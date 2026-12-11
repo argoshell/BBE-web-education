@@ -32,7 +32,9 @@ const defaultAxes = (s: OscState): [string, string] => (s.circuit.size >= 2 ? ['
 export function OscillatorPage() {
   const theme = useTheme();
   const ex = useExplorer(agent, { fromUrl, defaultAxes });
-  const { state, rec, cur, window } = ex;
+  const { state, rec, cur, window, setState } = ex;
+  // The recording can be one step behind the parameters: measure it with the run it was made with
+  const recRun = ex.recState.run;
   const [showStates, setShowStates] = useState(false);
   const [compareInPhase, setCompareInPhase] = useState(true);
   const n = state.circuit.size;
@@ -44,7 +46,7 @@ export function OscillatorPage() {
     return out;
   }, [n, theme, showStates]);
 
-  const stats1 = useMemo(() => cycleStats(rec.t, rec.channels.o1, transientIndex(state.run)), [rec, state.run]);
+  const stats1 = useMemo(() => cycleStats(rec.t, rec.channels.o1, transientIndex(recRun)), [rec, recRun]);
   // The RK4 check integrates 5× finer: run it in the background
   const refinedJob = useJob('oscillator.refined', state);
   const refined = refinedJob.value ?? NaN;
@@ -55,12 +57,14 @@ export function OscillatorPage() {
     key, label: paramLabel(key), value: getParam(circ, key), range: rangeAround(key, getParam(circ, key)),
     family: { circuit: (l: number) => setParam(circ, key, l), inputs: () => zeros },
     spec: { circuit: circ, key, inputs: zeros },
-    apply: (v: number) => ex.setState({ ...state, centerCrossing: key.startsWith('bias') ? false : state.centerCrossing, circuit: setParam(key.startsWith('bias') ? circ : state.circuit, key, v) }),
-  })), [circ, n, zeros, state, ex]);
+    apply: (v: number) => setState({ ...state, centerCrossing: key.startsWith('bias') ? false : state.centerCrossing, circuit: setParam(key.startsWith('bias') ? circ : state.circuit, key, v) }),
+  })), [circ, n, zeros, state, setState]);
   const fit = rec.summary.fitness;
-  const artifact = !refinedJob.pending && Math.abs(refined - fit) > 0.1 * Math.max(Math.abs(fit), 1e-3);
+  const artifact = !refinedJob.pending && !ex.recPending && Math.abs(refined - fit) > 0.1 * Math.max(Math.abs(fit), 1e-3);
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
   const overlays: PhaseOverlay[] = ex.pins.map((p, k) => ({ rec: p.rec, color: pinColors[k], label: p.label }));
+  const lagChannels = useMemo(() => Array.from({ length: n }, (_, i) => ({ key: `o${i + 1}`, label: `o${i + 1}`, color: neuronColor(theme, i + 1) })), [n, theme]);
+  const lagTargets = useMemo(() => Array.from({ length: n }, (_, i) => ({ key: `o${i + 1}`, label: `neuron o${i + 1}` })), [n]);
 
   return (
     <div className="page">
@@ -90,7 +94,7 @@ export function OscillatorPage() {
               integration error at step size {state.run.dt} rather than from the circuit. Try a smaller step or the RK4 integrator.
             </p>
           )}
-          <CycleTable rec={rec} state={state} />
+          <CycleTable rec={rec} state={ex.recState} />
           <div style={{ marginTop: 8 }}>
             <Transport t={rec.t} idx={cur} onSeek={ex.setIdx} playing={ex.playing} onPlaying={ex.setPlaying}
               speed={ex.speed} onSpeed={ex.setSpeed} window={window} onWindow={ex.setWin} />
@@ -128,15 +132,14 @@ export function OscillatorPage() {
           </div>
           <div className="card">
             <div className="card-head"><h2>Frequency spectrum</h2></div>
-            <SpectrumChart rec={rec} state={state} />
+            <SpectrumChart rec={rec} state={ex.recState} />
           </div>
         </div>
 
         {n >= 2 && (
           <LaggedInfoCard rec={rec} fromTime={state.run.transient}
             description="Lagged mutual information between pairs of neurons after the transient: which neurons lead and which follow in the rhythm."
-            channels={Array.from({ length: n }, (_, i) => ({ key: `o${i + 1}`, label: `o${i + 1}`, color: neuronColor(theme, i + 1) }))}
-            targets={Array.from({ length: n }, (_, i) => ({ key: `o${i + 1}`, label: `neuron o${i + 1}` }))} />
+            channels={lagChannels} targets={lagTargets} />
         )}
 
         <DynamicsCard circuit={circ} inputs={zeros} state={yNow} families={families}

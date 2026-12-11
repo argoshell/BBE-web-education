@@ -27,7 +27,8 @@ export interface LiveOptions {
 
 interface Pulse { i: number; amount: number; start: number; until: number; smooth: boolean }
 
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** True when the reader asked for reduced motion: live figures then start paused. */
+export const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** True while the element is (at least partly) on screen. */
 export function useVisible(ref: React.RefObject<HTMLElement | null>): boolean {

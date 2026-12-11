@@ -9,15 +9,9 @@ import {
   evaluateWorm, genPhenMapping, refinedFitness, runAllTrials, trialSetFitness, wormFromPhenotype,
 } from '../src/sim/agents/chemotaxis';
 import evolved from '../src/sim/agents/chemotaxis/evolvedPresets.json';
+import { maxRelErr } from './helpers';
 
 const ref = JSON.parse(readFileSync(new URL('./fixtures/chemotaxis.json', import.meta.url), 'utf8'));
-
-/** Max of |a - b| / max(1, |b|) (relative error, absolute near zero). */
-function maxRelErr(a: ArrayLike<number>, b: ArrayLike<number>): number {
-  let m = 0;
-  for (let i = 0; i < b.length; i++) m = Math.max(m, Math.abs(a[i] - b[i]) / Math.max(1, Math.abs(b[i])));
-  return m;
-}
 
 const run = { transient: 250, evalDuration: 100, dt: 0.01 };
 

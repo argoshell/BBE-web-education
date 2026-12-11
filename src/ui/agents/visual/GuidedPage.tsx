@@ -12,6 +12,7 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { useStateWith } from '../stateArgs';
 import { AgentDynamicsCard } from '../../components/AgentDynamicsCard';
 import { useSimulations, usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
@@ -22,6 +23,8 @@ import { GuidedInfoCard } from './GuidedInfo';
 import { GuidedArena, GuidedScoreMap, GuidedTrialsOverview } from './GuidedViews';
 
 const agent = guidedAgent;
+// The trial grid does not depend on the trial shown
+const anyTrial = { trial: agent.defaultParams().trial };
 
 function fromUrl(s: unknown): GuidedState | null {
   if (!s || typeof s !== 'object' || !('circuit' in s) || !('sensorWeights' in s)) return null;
@@ -42,7 +45,7 @@ export function GuidedPage() {
   const [showStates, setShowStates] = useState(false);
   const [compareInPhase, setCompareInPhase] = useState(true);
   // All trials of both tasks run in the background
-  const trialsJob = useJob('guided.trials', state);
+  const trialsJob = useJob('guided.trials', useStateWith(state, anyTrial));
   const results = useMemo(() => trialsJob.value?.results ?? [], [trialsJob.value]);
   const other = state.task === 'size' ? 'aperture' : 'size';
   const otherFitness = trialsJob.value?.otherFitness ?? NaN;
@@ -91,7 +94,7 @@ export function GuidedPage() {
         <div className="card-head"><h2>Parameters</h2><div className="spacer" />
           <button className="btn small" onClick={() => ex.resetTo(agent.defaultParams())}>Reset</button>
         </div>
-        <GuidedControls state={state} onChange={ex.setState} onPreset={ex.resetTo} />
+        <GuidedControls state={state} onChange={ex.setState} onPreset={ex.resetTo} onTask={switchTask} />
       </aside>
 
       <div className="main-col">
@@ -114,7 +117,8 @@ export function GuidedPage() {
               : 'Two line segments fall together, leaving a gap 20–40 wide; the agent must pass through gaps wider than itself and avoid narrower ones.'}
           </p>
           <LoadedBanner loaded={ex.loaded} onPin={ex.pin} onRevert={ex.selectIndividual} />
-          {!trialsJob.pending && taskFitness < 0.75 && (
+          {/* Shown for any result of this task, also while a newer one is pending: hiding it then made the page jump at every edit */}
+          {(trialsJob.args as GuidedState | undefined)?.task === state.task && taskFitness < 0.75 && (
             <div className="note inline" style={{ marginBottom: 8 }}>
               <span>
                 <b>⚠ This circuit scores only {fmt(taskFitness, 2)} on {info.name.toLowerCase()}</b> ({taskInfo[other].name.toLowerCase()}: {fmt(otherFitness, 2)}).
@@ -137,7 +141,8 @@ export function GuidedPage() {
           {sideBySide && mirrorSize !== state.trial.size ? (
             <div className="split-2">
               {pairItems.map(({ size, r, active }) => (
-                <div key={size} onClick={() => !active && select(state.trial.pos, size)}
+                <div key={size} role="button" tabIndex={active ? -1 : 0} aria-pressed={active} onClick={() => !active && select(state.trial.pos, size)}
+                  onKeyDown={(e) => { if (!active && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(state.trial.pos, size); } }}
                   style={{ cursor: active ? 'default' : 'pointer', outline: active ? `2px solid ${theme.text}` : 'none', outlineOffset: 2, borderRadius: 6 }}>
                   <div className="inline small" style={{ marginBottom: 4 }}>
                     <span className="swatch" style={{ background: verb(size) === 'avoid' ? theme.series[1] : theme.series[0] }} />

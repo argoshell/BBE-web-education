@@ -26,8 +26,9 @@ describe('PlaneSlice', () => {
     const { xNull, yNull } = s.nullclines(80);
     expect(xNull.length).toBeGreaterThan(10);
     expect(yNull.length).toBeGreaterThan(10);
-    for (const [x, y] of xNull.slice(0, 20)) expect(Math.abs(s.stateDerivs(x, y)[0])).toBeLessThan(0.2);
-    for (const [x, y] of yNull.slice(0, 20)) expect(Math.abs(s.stateDerivs(x, y)[1])).toBeLessThan(0.2);
+    // (0.2 would pass a third of all points in the box; the contour's worst point is about 0.002)
+    for (const [x, y] of xNull) expect(Math.abs(s.stateDerivs(x, y)[0])).toBeLessThan(0.01);
+    for (const [x, y] of yNull) expect(Math.abs(s.stateDerivs(x, y)[1])).toBeLessThan(0.01);
   });
 
   it('includes frozen neurons in the input', () => {

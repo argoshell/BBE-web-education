@@ -57,13 +57,14 @@ export class PceAgent {
   states: Float64Array;
   outputs: Float64Array;
   input: Float64Array;
+  private dy: Float64Array;
   sensor = 0;
   motors = [0, 0];
   /** True for the agent facing out of the ring (its motors act in reverse). */
   reverse: boolean;
   constructor(p: PceAgentParams, reverse: boolean) {
     this.p = p; this.reverse = reverse;
-    this.states = new Float64Array(p.n); this.outputs = new Float64Array(p.n); this.input = new Float64Array(p.n);
+    this.states = new Float64Array(p.n); this.outputs = new Float64Array(p.n); this.input = new Float64Array(p.n); this.dy = new Float64Array(p.n);
     this.init();
   }
   /** Agent.init_params(0): states 0, outputs computed, motors 0. */
@@ -76,7 +77,7 @@ export class PceAgent {
     const p = this.p, n = p.n;
     this.sensor = p.sensorGain * expit(signal + p.sensorBias);
     for (let i = 0; i < n; i++) this.input[i] = this.sensor * p.sensorWeights[i];
-    const dy = new Float64Array(n);
+    const dy = this.dy;
     for (let i = 0; i < n; i++) {
       let s = 0;
       for (let j = 0; j < n; j++) s += this.outputs[j] * p.weights[j * n + i];
@@ -143,23 +144,24 @@ export class PceWorld {
       if (g && g.index === i) { if (this.step_ + 1 < g.positions.length) this.pos[i] = g.positions[this.step_ + 1]; continue; }
       this.pos[i] += this.agents[i].step(this.signal[i]);
     }
-    this.pos = this.pos.map(wrap);
+    this.pos[0] = wrap(this.pos[0]); this.pos[1] = wrap(this.pos[1]);
     this.step_++;
     return prev;
   }
 }
 
-/** One trial: positions before every step, the score (1 − mean distance / 150) and what each agent touched. */
-export function runPce(params: [PceAgentParams, PceAgentParams], pos: [number, number], objects: [number, number], opts: PceOptions & { steps?: number } = {}) {
+/** One trial: positions before every step, the score (1 − mean distance / 150) and what each agent touched.
+ *  With record: false only the score is kept (p0, p1 and touches come back empty), for evaluation. */
+export function runPce(params: [PceAgentParams, PceAgentParams], pos: [number, number], objects: [number, number], opts: PceOptions & { steps?: number; record?: boolean } = {}) {
   const w = new PceWorld(params, pos, objects, opts);
   const steps = opts.steps ?? STEPS;
-  const p0 = new Float64Array(steps), p1 = new Float64Array(steps);
+  const record = opts.record !== false;
+  const p0 = new Float64Array(record ? steps : 0), p1 = new Float64Array(record ? steps : 0);
   const touches: [Touch, Touch][] = [];
   let dist = 0;
   for (let s = 0; s < steps; s++) {
     const [a, b] = w.step();
-    p0[s] = a; p1[s] = b;
-    touches.push([w.touch[0], w.touch[1]]);
+    if (record) { p0[s] = a; p1[s] = b; touches.push([w.touch[0], w.touch[1]]); }
     dist += ringDist(a, b);
   }
   return { p0, p1, touches, score: 1 - dist / steps / (RING / 2) };

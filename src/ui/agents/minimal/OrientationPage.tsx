@@ -14,6 +14,7 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt, fmtPct } from '../../plot';
 import { useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { EMPTY, useStateWith } from '../stateArgs';
 import { useSimulations, usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
@@ -27,8 +28,13 @@ const agent = orientationAgent;
 function fromUrl(s: unknown): OrientState | null {
   if (!s || typeof s !== 'object' || !('circuit' in s) || !('kind' in s)) return null;
   const d = agent.defaultParams(), v = s as OrientState;
-  return { ...d, ...v, trial: { ...d.trial, ...v.trial } };
+  const trial = { ...d.trial, ...v.trial };
+  // Objects must fall (vy < 0) and the step must be positive, or a trial never ends
+  return { ...d, ...v, dt: v.dt > 0 ? v.dt : d.dt, trial: { ...trial, vy: trial.vy < 0 ? trial.vy : d.trial.vy } };
 }
+
+// The summary and the information ensemble use their own trials, not the one shown
+const anyTrial = { trial: agent.defaultParams().trial };
 
 const defaultAxes = (s: OrientState): [string, string] => [`o${s.circuit.size - 1}`, `o${s.circuit.size}`];
 
@@ -37,10 +43,13 @@ export function OrientationPage() {
   const ex = useExplorer(agent, { fromUrl, defaultAxes });
   const { state, rec, cur, window } = ex;
   // Performance and all evaluation trials run in the background
-  const summary = useJob('orientation.summary', state);
+  const jobState = useStateWith(state, anyTrial);
+  const summary = useJob('orientation.summary', jobState);
   const evalPerf = summary.value?.evalPerf ?? NaN, randomPerf = summary.value?.randomPerf ?? NaN;
-  const results = summary.value?.results ?? [];
-  const objColor = [theme.series[0]];
+  const results = summary.value?.results ?? EMPTY;
+  const objColor = useMemo(() => [theme.series[0]], [theme]);
+  const pathItems = useMemo(() => results.map((r) => ({ paths: r.paths, label: `x ${fmt(r.trial.x, 0)}, vx ${fmt(r.trial.vx, 1)}, vy ${fmt(r.trial.vy, 1)}: miss ${fmt(Math.abs(r.dx), 1)}`, selected: r.trial.x === state.trial.x && r.trial.vx === state.trial.vx && r.trial.vy === state.trial.vy })),
+    [results, state.trial.x, state.trial.vx, state.trial.vy]);
   // The other kind of agent (reactive vs dynamical) on the same trial, from the presets
   const otherStates = useMemo(() => {
     const p = agent.presets.map((q) => q.params()).find((q) => q.kind !== state.kind);
@@ -69,7 +78,7 @@ export function OrientationPage() {
               options={[{ value: '', label: agent.presets.length ? 'Load a preset…' : 'No presets yet' }, ...agent.presets.map((p, i) => ({ value: String(i), label: p.name }))]} />
             <NumberField label="start offset" value={state.trial.x} min={-70} max={70} step={1} onChange={(x) => setTrial({ x })} />
             <NumberField label="horizontal velocity" value={state.trial.vx} min={-6} max={6} step={0.1} onChange={(vx) => setTrial({ vx })} />
-            <NumberField label="fall speed" value={-state.trial.vy} min={0.5} max={5} step={0.1} onChange={(v) => setTrial({ vy: -Math.abs(v) })} />
+            <NumberField label="fall speed" value={-state.trial.vy} min={0.5} max={5} step={0.1} onChange={(v) => setTrial({ vy: -Math.max(0.1, Math.abs(v)) })} />
             <button className="btn small" onClick={() => setTrial(randomOrientTrials(1, Math.floor(Math.random() * 1e6) + 1)[0])}>Random trial</button>
             <p className="note">{kindName(state.kind)} agent: {state.arch.sensors} ray neurons → 2 motor neurons{state.kind === 'dynamical' ? ', with evolved time constants and motor self- and cross-connections' : ', all time constants 1'}.</p>
           </div>
@@ -127,13 +136,13 @@ export function OrientationPage() {
         <div className="card">
           <div className="card-head"><h2>Evaluation trials</h2><span className="muted small">object paths relative to the agent; click one to load it</span><div className="spacer" /><Busy pending={summary.pending} ms={summary.ms} /></div>
           <Stale pending={summary.pending}>
-          <RelativePaths items={results.map((r) => ({ paths: r.paths, label: `x ${fmt(r.trial.x, 0)}, vx ${fmt(r.trial.vx, 1)}, vy ${fmt(r.trial.vy, 1)}: miss ${fmt(Math.abs(r.dx), 1)}`, selected: r.trial.x === state.trial.x && r.trial.vx === state.trial.vx && r.trial.vy === state.trial.vy }))}
+          <RelativePaths items={pathItems}
             colors={objColor} onSelect={(k) => setTrial(results[k].trial)} />
           </Stale>
           <p className="small muted">A caught object ends at 0 (the dashed line) at the bottom. Fitness is (200 − mean miss distance) / 200, the paper&apos;s performance as a fraction of its maximum.</p>
         </div>
 
-        <MinimalInfoCard job="orientation.ensemble" state={state} defaultPair={['relX1', `o${state.circuit.size - 1}`]}
+        <MinimalInfoCard job="orientation.ensemble" state={jobState} defaultPair={['relX1', `o${state.circuit.size - 1}`]}
           summary="what each neuron knows about the falling object, over the course of the fall, across 200 random trials"
           description={<>Runs 200 random trials and measures the mutual information between the object&apos;s motion (where it will land, which side it starts on,
             its horizontal velocity, its fall speed) and each neuron&apos;s output, following Williams &amp; Beer (2010) and Beer &amp; Williams (2015). Trials

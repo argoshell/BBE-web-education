@@ -1,7 +1,7 @@
 // The Dynamics card for any agent with a CircuitView: the circuit's inputs and state are taken
 // from the recording at the current time, and every non-zero parameter can be varied.
 
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { CircuitView } from '../../sim/agent';
 import { getParam, paramKeys, paramLabel, rangeAround, setParam } from '../../sim/core/circuitParams';
 import type { CTRNNParams } from '../../sim/core/ctrnn';
@@ -21,8 +21,14 @@ interface Props {
 export function AgentDynamicsCard({ view, rec, idx, onCircuit, note }: Props) {
   const theme = useTheme();
   const c = view.circuit, n = c.size;
-  const inputs = useMemo(() => Array.from({ length: n }, (_, i) => rec.channels[view.inputKey(i)]?.[idx] ?? 0), [rec, idx, n, view]);
+  // Keyed on the values: with constant inputs, moving the time cursor then leaves the bifurcation diagram alone
+  const inputList = Array.from({ length: n }, (_, i) => rec.channels[view.inputKey(i)]?.[idx] ?? 0).join();
+  const inputs = useMemo(() => (inputList ? inputList.split(',').map(Number) : []), [inputList]);
   const state = useMemo(() => Array.from({ length: n }, (_, i) => rec.channels[view.stateKey(i)]?.[idx] ?? 0), [rec, idx, n, view]);
+  // Pages pass a new onCircuit on every render: call the latest one without rebuilding the families
+  const onCircuitRef = useRef(onCircuit);
+  useEffect(() => { onCircuitRef.current = onCircuit; });
+  const canApply = onCircuit !== undefined;
   const name = view.name ?? ((i: number) => `n${i + 1}`);
   const label = (key: string) => {
     // Use the agent's neuron names in parameter labels (e.g. wN1→M2)
@@ -36,15 +42,16 @@ export function AgentDynamicsCard({ view, rec, idx, onCircuit, note }: Props) {
     .filter((key) => (key.startsWith('w') ? getParam(c, key) !== 0 : key.startsWith('gain') ? getParam(c, key) !== 1 : true))
     .map((key) => ({
       key, label: label(key), value: getParam(c, key), range: rangeAround(key, getParam(c, key)),
+      min: key.startsWith('tau') ? 0.01 : undefined,
       family: { circuit: (l: number) => setParam(c, key, l), inputs: () => inputs },
       spec: { circuit: c, key, inputs },
-      apply: onCircuit ? (v: number) => onCircuit(setParam(c, key, v)) : undefined,
+      apply: canApply ? (v: number) => onCircuitRef.current?.(setParam(c, key, v)) : undefined,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    })), [c, n, inputs, onCircuit]);
-  const color = (i: number) => {
+    })), [c, n, inputs, canApply]);
+  const color = useCallback((i: number) => {
     const slot = view.colorSlot ? view.colorSlot(i) : i + 1;
     return slot > 0 ? neuronColor(theme, slot) : theme.text2;
-  };
+  }, [view, theme]);
   return (
     <DynamicsCard circuit={c} inputs={inputs} state={state} families={families} neuronName={name} neuronColor={color}
       note={note ?? 'Sensory inputs are frozen at their values at the current time, so this analyzes the circuit as it is at this moment of the trial; scrub the time to see how the dynamics change as the inputs change.'} />

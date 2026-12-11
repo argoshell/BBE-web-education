@@ -95,7 +95,7 @@ export function VisualArena({ rec, idx, shape, size }: { rec: Recording; idx: nu
     ctx.textBaseline = 'top';
     ctx.fillText(`agent x = ${fmt(ax, 1)}   object height = ${fmt(oy, 0)}   Δx = ${fmt(ax - ox, 1)}`, 8, 8);
   }, [rec, idx, shape, size, theme]);
-  return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} /></div>;
+  return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} role="img" aria-label="The agent, its rays and the falling object" /></div>;
 }
 
 const PAD = { l: 46, r: 12, t: 10, b: 34 };
@@ -156,7 +156,7 @@ function TrialPanel({ results, color, selected, onSelect, maxDistance, xr }: {
   const hr = hover !== null ? results[hover] : null;
   return (
     <div ref={boxRef} className="canvas-box">
-      <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+      <canvas ref={canvasRef} role="img" aria-label="Paths of these trials: agent position relative to the object against object height" style={{ cursor: 'pointer' }}
         onMouseMove={(e) => { const k = nearest(e); setHover(k >= 0 ? k : null); }}
         onMouseLeave={() => setHover(null)}
         onClick={(e) => { const k = nearest(e); if (k >= 0) onSelect(results[k].shape, results[k].offset); }} />

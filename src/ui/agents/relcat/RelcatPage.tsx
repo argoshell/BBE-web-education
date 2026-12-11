@@ -1,6 +1,6 @@
 // Explorer for relational categorization (Williams, Beer & Gasser 2008; Beer & Williams 2015).
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { relcatAgent, relcatNeuronName, type RelcatState } from '../../../sim/agents/relcat';
 import { trialSizes } from '../../../sim/agents/relcat/body';
 import { AgentDynamicsCard } from '../../components/AgentDynamicsCard';
@@ -14,6 +14,7 @@ import { InfoPanel } from '../../info/InfoPanel';
 import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { EMPTY, useStateWith } from '../stateArgs';
 import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
@@ -21,6 +22,8 @@ import { Busy, Stale } from '../../components/Busy';
 import { RelcatArena, RelcatOverview, RelcatScoreMatrix } from './RelcatViews';
 
 const agent = relcatAgent;
+// The trial grid and the information ensemble do not depend on the trial shown
+const anyTrial = { trial: agent.defaultParams().trial };
 
 function fromUrl(s: unknown): RelcatState | null {
   if (!s || typeof s !== 'object' || !('net' in s)) return null;
@@ -36,10 +39,11 @@ export function RelcatPage() {
   const { state, rec, cur, window } = ex;
   const n = state.net.size;
   const [showRays, setShowRays] = useState(false);
-  const resultsJob = useJob('relcat.trials', state);
-  const results = resultsJob.value ?? [];
+  const gridState = useStateWith(state, anyTrial);
+  const resultsJob = useJob('relcat.trials', gridState);
+  const results = resultsJob.value ?? EMPTY;
   const [infoOpen, setInfoOpen] = useState(false);
-  const ensembleArgs = useMemo(() => (infoOpen ? { state, sizes: trialSizes(state.params) } : null), [infoOpen, state]);
+  const ensembleArgs = useMemo(() => (infoOpen ? { state: gridState, sizes: trialSizes(gridState.params) } : null), [infoOpen, gridState]);
   const ensembleJob = useJob('relcat.ensemble', ensembleArgs);
   const ensemble = infoOpen ? ensembleJob.value ?? null : null;
 
@@ -55,6 +59,7 @@ export function RelcatPage() {
   const pinRecs = usePinRecordings(agent, ex.pins, { trial: state.trial });
   const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
   const select = (first: number, second: number) => { ex.setState({ ...state, trial: { first, second } }); ex.setIdx(0); };
+  const infoColor = useCallback((key: string) => (key === 'relX' ? undefined : neuronColor(theme, Number(key.slice(1)))), [theme]);
   const catchTrial = state.trial.first > state.trial.second;
   const setNet = (patch: Partial<RelcatState['net']>) => ex.setState({ ...state, net: { ...state.net, ...patch } });
 
@@ -69,8 +74,8 @@ export function RelcatPage() {
           <div className="section-body">
             <SelectField label="preset" value="" onChange={(v) => { const p = agent.presets[Number(v)]; if (p) ex.resetTo(p.params()); }}
               options={[{ value: '', label: agent.presets.length ? 'Load a preset…' : 'No presets yet' }, ...agent.presets.map((p, i) => ({ value: String(i), label: p.name }))]} />
-            <NumberField label="first size" value={state.trial.first} min={20} max={65} step={1} onChange={(v) => ex.setState({ ...state, trial: { ...state.trial, first: v } })} />
-            <NumberField label="second size" value={state.trial.second} min={20} max={65} step={1} onChange={(v) => ex.setState({ ...state, trial: { ...state.trial, second: v } })} />
+            <NumberField label="first size" value={state.trial.first} min={20} max={65} step={1} onChange={(v) => select(v, state.trial.second)} />
+            <NumberField label="second size" value={state.trial.second} min={20} max={65} step={1} onChange={(v) => select(state.trial.first, v)} />
             <p className="note">{catchTrial ? 'Second circle is smaller: the agent should catch it.' : state.trial.first < state.trial.second ? 'Second circle is larger: the agent should avoid it.' : 'Equal sizes: not part of the task.'}</p>
           </div>
         </details>
@@ -161,7 +166,7 @@ export function RelcatPage() {
             </p>
           ) : (
             <Stale pending={ensembleJob.pending}>
-            <InfoPanel ensemble={ensemble} colorOf={(key) => (key === 'relX' ? undefined : neuronColor(theme, Number(key.slice(1))))}
+            <InfoPanel ensemble={ensemble} colorOf={infoColor}
               defaultPair={[`o1`, `o${n - 1}`]} />
             </Stale>
           )}

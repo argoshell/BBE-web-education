@@ -101,7 +101,7 @@ export function EvolutionPanel({ agent, evoConfig, agentConfig, selectedId, onSe
               {run ? 'Start new run' : 'Start evolution'}</button>}
             {ctl.status === 'running' && <button className="btn" onClick={() => ctl.pause()}>Pause</button>}
             {ctl.status === 'paused' && <button className="btn primary" onClick={() => ctl.resume()}>Resume</button>}
-            {busy && <button className="btn" onClick={() => ctl.reset()}>Stop</button>}
+            {busy && <button className="btn" title="End the run here and keep its results" onClick={() => ctl.stop()}>Stop</button>}
             {ctl.status === 'done' && <button className="btn" onClick={() => ctl.extend(search.maxGenerations)}>+{search.maxGenerations} gens</button>}
           </div>
           <div className="inline" style={{ marginTop: 8 }}>

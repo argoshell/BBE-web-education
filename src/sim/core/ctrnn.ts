@@ -181,7 +181,10 @@ export function parseNs(text: string): CTRNNParams {
     throw new Error('Invalid .ns circuit file');
   let k = 1;
   const take = (n: number) => v.slice(k, (k += n));
-  return { size, taus: take(size), biases: take(size), gains: take(size), weights: take(size * size) };
+  const p = { size, taus: take(size), biases: take(size), gains: take(size), weights: take(size * size) };
+  if (![...p.taus, ...p.biases, ...p.gains, ...p.weights].every(Number.isFinite)) throw new Error('Invalid .ns circuit file: not a number');
+  if (p.taus.some((t) => !(t > 0))) throw new Error('Invalid .ns circuit file: time constants must be positive');
+  return p;
 }
 
 export function formatNs(p: CTRNNParams): string {

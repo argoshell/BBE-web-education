@@ -18,6 +18,9 @@ export const ENV_WIDTH = 400;
 export const ENV_HEIGHT = 275;
 export const OBJECT_SIZE = 26;
 
+/** No valid trial lasts this many steps; a trial whose objects cannot land (fall speed 0) stops here. */
+export const MAX_FALL_STEPS = 50000;
+
 export interface Eye {
   rays: number;
   length: number;
@@ -40,21 +43,6 @@ export class MovingCircle extends VisualObject {
   }
 }
 
-function resetRay(ray: Ray, theta: number, cx: number, cy: number, length: number): void {
-  // As VisualAgent::ResetRay, with the ray length as a parameter
-  if (Math.abs(theta) < 0.0000001) ray.m = Infinity;
-  else ray.m = 1 / Math.tan(theta);
-  ray.b = cy - ray.m * cx;
-  ray.length = length;
-  if (ray.m === Infinity) {
-    ray.startX = cx;
-    ray.startY = cy + BODY_SIZE / 2;
-    return;
-  }
-  ray.startX = cx + (BODY_SIZE / 2) * Math.sin(theta);
-  ray.startY = cy + (BODY_SIZE / 2) * Math.cos(theta);
-}
-
 /** Ray i's angle from vertical (negative = left). */
 export function rayAngle(eye: Eye, i: number): number {
   return eye.rays === 1 ? 0 : -eye.angle / 2 + (i * eye.angle) / (eye.rays - 1);
@@ -70,12 +58,23 @@ export class ProximityAgent {
   rays: Ray[];
   /** When set, the sensors read 0 (the short-term memory task blinds a moving agent). */
   blind = false;
+  /** Each ray's slope and start offset from the body center. They depend only on the eye, so the trigonometry is done once. */
+  private geom: { m: number; sx: number; sy: number }[];
 
   constructor(ns: CTRNN, eye: Eye, velGain: number) {
     this.nervousSystem = ns;
     this.eye = eye;
     this.velGain = velGain;
     this.rays = Array.from({ length: eye.rays }, () => ({ m: 0, b: 0, startX: 0, startY: 0, length: eye.length }));
+    // As VisualAgent::ResetRay: a vertical ray has infinite slope and starts straight above the center
+    this.geom = this.rays.map((_, i) => {
+      const theta = rayAngle(eye, i), vertical = Math.abs(theta) < 0.0000001;
+      return {
+        m: vertical ? Infinity : 1 / Math.tan(theta),
+        sx: vertical ? 0 : (BODY_SIZE / 2) * Math.sin(theta),
+        sy: vertical ? BODY_SIZE / 2 : (BODY_SIZE / 2) * Math.cos(theta),
+      };
+    });
   }
 
   reset(x: number): void {
@@ -88,16 +87,29 @@ export class ProximityAgent {
   }
 
   resetRays(): void {
-    this.rays.forEach((r, i) => resetRay(r, rayAngle(this.eye, i), this.cx, this.cy, this.eye.length));
+    const cx = this.cx, cy = this.cy, L = this.eye.length;
+    for (let i = 0; i < this.rays.length; i++) {
+      const ray = this.rays[i], g = this.geom[i];
+      ray.m = g.m;
+      ray.b = cy - ray.m * cx;
+      ray.length = L;
+      ray.startX = g.m === Infinity ? cx : cx + g.sx;
+      ray.startY = cy + g.sy;
+    }
   }
 
   /** Sense the objects, integrate the network one step, move. */
   step(dt: number, objects: VisualObject[]): void {
-    this.resetRays();
     const ns = this.nervousSystem, L = this.eye.length;
-    for (let i = 0; i < this.rays.length; i++) {
-      for (const o of objects) o.rayIntersection(this.rays[i]);
-      ns.externalInputs[i] = this.blind ? 0 : (InputGain * (L - this.rays[i].length)) / L;
+    if (this.blind) {
+      // The rays are not read while blind, so they are not cast
+      for (let i = 0; i < this.rays.length; i++) ns.externalInputs[i] = 0;
+    } else {
+      this.resetRays();
+      for (let i = 0; i < this.rays.length; i++) {
+        for (const o of objects) o.rayIntersection(this.rays[i]);
+        ns.externalInputs[i] = (InputGain * (L - this.rays[i].length)) / L;
+      }
     }
     ns.eulerStep(dt);
     const m = ns.size - 2;
@@ -154,7 +166,8 @@ export type StepHook = (a: ProximityAgent, objects: MovingCircle[], active: bool
 /**
  * One trial. The loop follows runTrial for the C++ visual agent: step the agent, then the objects,
  * while an object is above the agent's top (y > BodySize/2). A landed object is removed, so it no
- * longer blocks the rays (Goldenberg et al. 2004).
+ * longer blocks the rays (Goldenberg et al. 2004). An object that has not landed after MAX_FALL_STEPS
+ * steps keeps dx = NaN.
  */
 export function runFalls(ns: CTRNN, eye: Eye, velGain: number, falls: Fall[], dt: number, opts: TrialOptions = {}, onStep?: StepHook): TrialOutcome {
   const a = new ProximityAgent(ns, eye, velGain);
@@ -164,14 +177,19 @@ export function runFalls(ns: CTRNN, eye: Eye, velGain: number, falls: Fall[], dt
   const out: TrialOutcome = { dx: objs.map(() => NaN), landT: objs.map(() => NaN), blindT: NaN };
   onStep?.(a, objs, active, 0);
   let t = 0;
-  for (; active.some(Boolean); t += dt) {
-    a.step(dt, objs.filter((_, k) => active[k]));
+  // The objects still falling, rebuilt only when one lands
+  let live: MovingCircle[] = objs.slice();
+  for (let n = 0; live.length > 0 && n < MAX_FALL_STEPS; t += dt, n++) {
+    a.step(dt, live);
     if (opts.blindAfter !== undefined && !a.blind && Math.abs(a.cx) >= opts.blindAfter) { a.blind = true; out.blindT = t + dt; }
-    objs.forEach((o, k) => {
-      if (!active[k]) return;
+    let landed = false;
+    for (let k = 0; k < objs.length; k++) {
+      if (!active[k]) continue;
+      const o = objs[k];
       o.step(dt);
-      if (o.cy <= BODY_SIZE / 2) { active[k] = false; out.dx[k] = a.cx - o.cx; out.landT[k] = t + dt; }
-    });
+      if (o.cy <= BODY_SIZE / 2) { active[k] = false; landed = true; out.dx[k] = a.cx - o.cx; out.landT[k] = t + dt; }
+    }
+    if (landed) live = objs.filter((_, k) => active[k]);
     onStep?.(a, objs, active, t + dt);
   }
   return out;

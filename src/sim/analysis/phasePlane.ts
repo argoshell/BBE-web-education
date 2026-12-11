@@ -157,23 +157,6 @@ export class PlaneSlice {
     const { circuit: c, i, j, space } = this.spec;
     const n = c.size;
     // Work in state coordinates, where the system is smooth everywhere.
-    const f = (yi: number, yj: number): [number, number] => {
-      const oi = sigmoid(c.gains[i] * (yi + c.biases[i]));
-      const oj = sigmoid(c.gains[j] * (yj + c.biases[j]));
-      return [
-        (this.bi + c.weights[i * n + i] * oi + c.weights[j * n + i] * oj - yi) / c.taus[i],
-        (this.bj + c.weights[i * n + j] * oi + c.weights[j * n + j] * oj - yj) / c.taus[j],
-      ];
-    };
-    const jac = (yi: number, yj: number) => {
-      const oi = sigmoid(c.gains[i] * (yi + c.biases[i]));
-      const oj = sigmoid(c.gains[j] * (yj + c.biases[j]));
-      const si = c.gains[i] * oi * (1 - oi), sj = c.gains[j] * oj * (1 - oj);
-      return [
-        (c.weights[i * n + i] * si - 1) / c.taus[i], (c.weights[j * n + i] * sj) / c.taus[i],
-        (c.weights[i * n + j] * si) / c.taus[j], (c.weights[j * n + j] * sj - 1) / c.taus[j],
-      ];
-    };
     // Equilibria satisfy y = total input, so they lie within the reachable input range.
     const span = (k: number, b: number) => {
       let lo = b, hi = b;
@@ -182,13 +165,25 @@ export class PlaneSlice {
     };
     const [li, hi] = span(i, this.bi), [lj, hj] = span(j, this.bj);
     const found: FixedPoint[] = [];
+    // One evaluation gives the residual and the Jacobian: they share the two sigmoids
+    const gi = c.gains[i], gj = c.gains[j], thi = c.biases[i], thj = c.biases[j], ti = c.taus[i], tj = c.taus[j];
+    const wii = c.weights[i * n + i], wji = c.weights[j * n + i], wij = c.weights[i * n + j], wjj = c.weights[j * n + j];
+    const bi = this.bi, bj = this.bj;
+    let g1 = 0, g2 = 0, a11 = 0, a12 = 0, a21 = 0, a22 = 0;
+    const evalAt = (yi: number, yj: number) => {
+      const oi = sigmoid(gi * (yi + thi)), oj = sigmoid(gj * (yj + thj));
+      g1 = (bi + wii * oi + wji * oj - yi) / ti;
+      g2 = (bj + wij * oi + wjj * oj - yj) / tj;
+      const si = gi * oi * (1 - oi), sj = gj * oj * (1 - oj);
+      a11 = (wii * si - 1) / ti; a12 = (wji * sj) / ti;
+      a21 = (wij * si) / tj; a22 = (wjj * sj - 1) / tj;
+    };
     for (let a = 0; a < grid; a++)
       for (let b = 0; b < grid; b++) {
         let yi = li + ((hi - li) * (a + 0.5)) / grid, yj = lj + ((hj - lj) * (b + 0.5)) / grid;
         let ok = false;
         for (let it = 0; it < 50; it++) {
-          const [g1, g2] = f(yi, yj);
-          const [a11, a12, a21, a22] = jac(yi, yj);
+          evalAt(yi, yj);
           const det = a11 * a22 - a12 * a21;
           if (Math.abs(det) < 1e-14) break;
           const dyi = (a22 * g1 - a12 * g2) / det, dyj = (a11 * g2 - a21 * g1) / det;
@@ -197,10 +192,9 @@ export class PlaneSlice {
           if (Math.abs(dyi) + Math.abs(dyj) < 1e-11) { ok = true; break; }
         }
         if (!ok) continue;
-        const [r1, r2] = f(yi, yj);
-        if (Math.abs(r1) + Math.abs(r2) > 1e-8) continue;
+        evalAt(yi, yj);
+        if (Math.abs(g1) + Math.abs(g2) > 1e-8) continue;
         if (found.some((p) => Math.abs(p.x - yi) + Math.abs(p.y - yj) < 1e-6)) continue;
-        const [a11, a12, a21, a22] = jac(yi, yj);
         const tr = a11 + a22, det = a11 * a22 - a12 * a21, disc = tr * tr - 4 * det;
         const kind = det < 0 ? 'saddle' : disc < 0 ? 'focus' : 'node';
         found.push({ x: yi, y: yj, stable: det > 0 && tr < 0, kind });

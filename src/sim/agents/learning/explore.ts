@@ -2,7 +2,7 @@
 // (2008, Tables A1 and A2): accuracy, where the memory is, editing it, and forgetting.
 
 import { RandomState } from '../../core/random';
-import { drawSequence, makeNetwork, runSequence, scoreTests, tableA1, tableA2, type EnvPlan, type LearningController, type LearnMode, type StepInfo } from './index';
+import { drawSequence, IGNORE_WITHIN, makeNetwork, PAIR_DELAY, phaseNames, runSequence, scoreTests, tableA1, tableA2, TEMPS, WAIT, type EnvPlan, type LearningController, type LearnMode, type StepInfo } from './index';
 
 export const LEARNERS: Record<'discrete' | 'continuum', { ctl: LearningController; mode: LearnMode }> = {
   discrete: { ctl: tableA1, mode: 'discrete' },
@@ -26,7 +26,8 @@ export function runEdited(ctl: LearningController, plan: EnvPlan[], setStates?: 
   const ns = makeNetwork(ctl);
   return runSequence(ctl, plan, 0.1, (net, _t, info: StepInfo) => {
     if (setStates && !edited && prev === 'pair' && info.phase === 'delay') {
-      for (const [k, v] of Object.entries(setStates)) net.states[Number(k)] = v;
+      // setNeuronState also updates the output, which the next step reads
+      for (const [k, v] of Object.entries(setStates)) net.setNeuronState(Number(k), v);
       edited = true;
     }
     prev = info.phase;
@@ -46,16 +47,17 @@ export function stateAfterPairing(ctl: LearningController, T: number): number[] 
 /** Correlation of each node's state with the paired temperature, at the end of each phase (Figure 17). */
 export function memoryCorrelation(which: 'discrete' | 'continuum', sequences = 150, seed = 2): { phase: string; r: number[] }[] {
   const { ctl, mode } = LEARNERS[which], rs = new RandomState(seed), n = ctl.circuit.size;
-  const phases = ['pair', 'delay', 'test', 'eval', 'wait', 'reward', 'rest'];
+  const phases: string[] = phaseNames;
   const data: Record<string, { p: number[]; y: number[][] }> = {};
+  const ns = makeNetwork(ctl), last = new Float64Array(n);
   for (const ph of phases) data[ph] = { p: [], y: [] };
   for (let r = 0; r < sequences; r++) {
     const plan = drawSequence(rs, mode, 1, [2, 2]);
-    let prev = 'rest', last: number[] = [];
+    let prev = 'rest', have = false;
     runSequence(ctl, plan, 0.1, (net, _t, info) => {
-      if (info.phase !== prev && last.length && data[prev]) { data[prev].p.push(plan[0].pair); data[prev].y.push(last); }
-      prev = info.phase; last = Array.from(net.states);
-    });
+      if (info.phase !== prev && have && data[prev]) { data[prev].p.push(plan[0].pair); data[prev].y.push(Array.from(last)); }
+      prev = info.phase; last.set(net.states); have = true;
+    }, ns);
   }
   const corr = (a: number[], b: number[]) => {
     const ma = a.reduce((s, v) => s + v, 0) / a.length, mb = b.reduce((s, v) => s + v, 0) / b.length;
@@ -74,17 +76,17 @@ export function forgetting(kind: ForgetKind, tests = 12, sequences = 300, seed =
   const { ctl } = LEARNERS.continuum, rs = new RandomState(seed), ns = makeNetwork(ctl);
   const ok = new Array(tests).fill(0), n = new Array(tests).fill(0);
   for (let r = 0; r < sequences; r++) {
-    const pair = rs.uniformRandom(1, 2), plan: EnvPlan = { pair, delay: rs.uniformRandom(16, 24), tests: [] };
+    const pair = rs.uniformRandom(TEMPS[0], TEMPS[1]), plan: EnvPlan = { pair, delay: rs.uniformRandom(PAIR_DELAY[0], PAIR_DELAY[1]), tests: [] };
     // One sequence per target position k, so that earlier tests follow the rule and test k is a fair same/different
     for (let k = 0; k < tests; k++) {
       const p: EnvPlan = { ...plan, tests: [] };
       for (let j = 0; j <= k; j++) {
         let temp: number;
-        if (j === k) temp = rs.uniformRandom(0, 1) < 0.5 ? pair : rs.uniformRandom(1, 2);
+        if (j === k) temp = rs.uniformRandom(0, 1) < 0.5 ? pair : rs.uniformRandom(TEMPS[0], TEMPS[1]);
         else if (kind === 'same') temp = pair;
-        else if (kind === 'different') { do temp = rs.uniformRandom(1, 2); while (Math.abs(temp - pair) < 0.1); }
-        else temp = rs.uniformRandom(0, 1) < 0.5 ? pair : rs.uniformRandom(1, 2);
-        p.tests.push({ temp, wait1: rs.uniformRandom(8, 12), wait2: rs.uniformRandom(8, 12) });
+        else if (kind === 'different') { do temp = rs.uniformRandom(TEMPS[0], TEMPS[1]); while (Math.abs(temp - pair) < IGNORE_WITHIN); }
+        else temp = rs.uniformRandom(0, 1) < 0.5 ? pair : rs.uniformRandom(TEMPS[0], TEMPS[1]);
+        p.tests.push({ temp, wait1: rs.uniformRandom(WAIT[0], WAIT[1]), wait2: rs.uniformRandom(WAIT[0], WAIT[1]) });
       }
       const res = runSequence(ctl, [p], 0.1, undefined, ns)[k];
       if (res.counts) { n[k]++; if (res.correct) ok[k]++; }

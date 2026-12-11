@@ -31,7 +31,7 @@ const LEFT = 84, RIGHT = 10, AXIS = 30, GAP = 6;
 
 export function TraceStack({ rec, rows, idx, onSeek, window: [i0, i1], stanceKey, rowHeight = 44 }: Props) {
   const theme = useTheme();
-  const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
+  const [hover, setHover] = useState<{ i: number; x: number } | null>(null);
   const height = rows.length * (rowHeight + GAP) + AXIS;
   const lastW = useRef(0);
 
@@ -141,10 +141,12 @@ export function TraceStack({ rec, rows, idx, onSeek, window: [i0, i1], stanceKey
     <div ref={boxRef} className="canvas-box">
       <canvas
         ref={canvasRef}
+        role="img"
+        aria-label={`Traces over time: ${rows.map((r) => r.label).join(', ')}`}
         style={{ cursor: 'crosshair' }}
         onMouseMove={(e) => {
           const i = idxAt(e.clientX, e.currentTarget);
-          setHover({ i, x: e.clientX - e.currentTarget.getBoundingClientRect().left, y: 0 });
+          setHover({ i, x: e.clientX - e.currentTarget.getBoundingClientRect().left });
           if (e.buttons & 1) onSeek(i);
         }}
         onMouseLeave={() => setHover(null)}

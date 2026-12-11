@@ -47,6 +47,8 @@ export function classifyTwoNeuron(c: CTRNNParams): CircuitClass & { min: number;
     const toY = (o: number, k: number) => Math.log(o / (1 - o)) / c.gains[k] - c.biases[k];
     const q = rhythmFrom(c, [toY(f.x, 0) + 0.05, toY(f.y, 1) - 0.05]);
     if (Number.isFinite(q.period)) { r = q; break; }
+    // Too slow to time: keep the range it swung through
+    if (!Number.isFinite(r.min)) r = q;
   }
   // Analysis settles what simulation can miss: trajectories are bounded, so if the only equilibrium repels them
   // they must circle it (Poincare-Bendixson), even when the rhythm is too slow to measure in the simulated time.

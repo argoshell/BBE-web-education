@@ -36,8 +36,9 @@ categorizer from `VisualAgent.cpp`, Beer 2003).
   LONG_MAX is 2^31-1 on Windows and wasm32 but 2^63-1 on 64-bit Linux, so results
   depend on platform. The port and the fixtures use 2^31-1.
 - `TSearch` GA crossover calls the *global* `ProbabilisticChoice` rather than the
-  search's `rs`, so GA runs aren't fully seed-determined. Reproduce it in the
-  reference build; the TS port uses `rs` (flagged as a documented deviation).
+  search's `rs`. The global state is seeded with 0 at startup; the TS port gives each
+  search its own stream for these draws (`globalRs`, seeded with 0), which matches a
+  C++ process that runs one search.
 - `TSearch` doesn't record parentage. The TS port adds parent IDs (1 for mutation,
   2 for crossover), so lineage is a DAG and becomes a tree with mutation only.
 - Hill-climbing mode keeps the parent if the child is worse, so "same individual,

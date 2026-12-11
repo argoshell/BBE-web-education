@@ -102,9 +102,12 @@ export class RlCtrnn {
     for (let i = 0; i < this.n; i++) { this.voltages[i] = v[i]; this.outputs[i] = sigmoid(this.voltages[i] + this.biases[i]); }
   }
 
-  /** Current displacement of weight k from its center. */
-  weightDisplacement(k: number): number { return this.amp * Math.sin((this.moments[k] / this.periods[k]) * 2 * Math.PI); }
-  biasDisplacement(i: number): number { return this.biasAmp * Math.sin((this.biasMoments[i] / this.biasPeriods[i]) * 2 * Math.PI); }
+  /**
+   * Current displacement of weight k from its center. Before the first step of a circuit set with setCircuit no
+   * period has been drawn yet (period 0, where the original's 0 / 0 gives NaN): the weight then sits at its center.
+   */
+  weightDisplacement(k: number): number { const T = this.periods[k]; return T > 0 ? this.amp * Math.sin((this.moments[k] / T) * 2 * Math.PI) : 0; }
+  biasDisplacement(i: number): number { const T = this.biasPeriods[i]; return T > 0 ? this.biasAmp * Math.sin((this.biasMoments[i] / T) * 2 * Math.PI) : 0; }
   /** The weight the neurons feel now (center plus fluctuation). */
   effectiveWeight(k: number): number { return this.weights[k] + this.weightDisplacement(k); }
   effectiveBias(i: number): number { return this.biasFlux ? this.biases[i] + this.biasDisplacement(i) : this.biases[i]; }

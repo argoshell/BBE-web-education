@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { fmt } from '../plot';
+import { DraftNumberInput } from './controls';
 
 interface Props {
   t: Float64Array;
@@ -17,6 +18,7 @@ interface Props {
 
 export function Transport({ t, idx, onSeek, playing, onPlaying, speed, onSpeed, window: [i0, i1], onWindow }: Props) {
   const n = t.length;
+  const end = Math.min(i1, n - 1);
   const idxRef = useRef(idx);
   useEffect(() => { idxRef.current = idx; }, [idx]);
 
@@ -55,13 +57,15 @@ export function Transport({ t, idx, onSeek, playing, onPlaying, speed, onSpeed, 
           {[2, 5, 10, 20, 50, 100].map((s) => <option key={s} value={s}>{s}×</option>)}
         </select>
       </label>
-      <label className="chip">view
-        <input type="number" className="num" style={{ width: 64 }} value={fmt(t[i0] ?? 0, 1)} step={10}
-          onChange={(e) => onWindow([clampIdx(t, Number(e.target.value), 0, i1 - 2), i1])} />
+      <span className="chip">view
+        <DraftNumberInput aria-label="View from time" style={{ width: 64 }} value={fmt(t[i0] ?? 0, 1)} step={10}
+          accept={(v) => v >= (t[0] ?? 0) && v <= (t[i1 - 2] ?? 0)} fix={(v) => v}
+          onChange={(v) => onWindow([clampIdx(t, v, 0, i1 - 2), i1])} />
         –
-        <input type="number" className="num" style={{ width: 64 }} value={fmt(t[Math.min(i1, n - 1)] ?? 0, 1)} step={10}
-          onChange={(e) => onWindow([i0, clampIdx(t, Number(e.target.value), i0 + 2, n - 1)])} />
-      </label>
+        <DraftNumberInput aria-label="View to time" style={{ width: 64 }} value={fmt(t[end] ?? 0, 1)} step={10}
+          accept={(v) => v >= (t[i0 + 2] ?? 0) && v <= (t[n - 1] ?? 0)} fix={(v) => v}
+          onChange={(v) => onWindow([i0, clampIdx(t, v, i0 + 2, n - 1)])} />
+      </span>
       <button className="btn small" onClick={() => onWindow([0, n - 1])}>all</button>
     </div>
   );

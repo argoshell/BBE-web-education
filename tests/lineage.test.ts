@@ -31,7 +31,9 @@ describe('lineage', () => {
         }
       }
       for (const rec of s.archive.values()) {
-        expect(rec.parents.length).toBe(rec.born === 0 ? 0 : rec.parents.length);
+        // Generation 0 has no parents; later individuals come from a mutation (1) or a crossover (2)
+        if (rec.born === 0) expect(rec.parents).toHaveLength(0);
+        else expect([1, 2]).toContain(rec.parents.length);
         for (const p of rec.parents) expect(s.archive.get(p)!.born).toBeLessThan(rec.born);
       }
       // The best individual's ancestry reaches generation 0 and ends at the best vector
@@ -42,4 +44,15 @@ describe('lineage', () => {
         expect([...s.archive.values()].some((r) => r.parents.length === 2)).toBe(true);
     });
   }
+});
+
+describe('degenerate populations', () => {
+  it('fitness-proportionate selection survives a population whose performances are all zero', async () => {
+    for (const reproduction of ['hill', 'ga'] as const) {
+      const s = new TSearch({ ...base, populationSize: 6, maxGenerations: 3, reproduction, selection: 'fitprop' }, localEvaluator(() => 0));
+      await s.run();
+      expect(s.gen).toBe(3);
+      expect(s.population.every((v) => v instanceof Float64Array && v.every(Number.isFinite))).toBe(true);
+    }
+  });
 });

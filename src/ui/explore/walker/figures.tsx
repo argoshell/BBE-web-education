@@ -122,15 +122,15 @@ export function ManualFigure({ onProgress }: { onProgress?: (distance: number, s
   // Report progress (for the goal in the prose) when the distance passes a whole unit
   const whole = Math.floor(d);
   useEffect(() => { onProgress?.(d, v); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [whole]);
-  const toggleFoot = () => { const nv = !controls.current.footDown; controls.current.footDown = nv; setFootDown(nv); };
+  const toggleFoot = () => { const nv = !controls.current.footDown; controls.current.footDown = nv; setFootDown(nv); walker.setPlaying(true); };
   return (
     <Figure wide caption={<>You are the nervous system. <b>Foot</b> plants or lifts the foot. <b>Leg back</b> and <b>Leg forward</b> push the leg (hold them down; on a keyboard, Space or Enter). With the foot down, moving the leg back pushes the body forward. With the foot up, the body can't move, but the leg swings freely. The time runs slower here so you can keep up.</>}>
       <div ref={box}>
         <LegScene walker={walker} />
         <div className="xp-manual">
           <button className={`btn xp-big${footDown ? ' xp-held' : ''}`} aria-pressed={footDown} onClick={toggleFoot}>{footDown ? '● Foot down' : '○ Foot up'}</button>
-          <HoldButton className="xp-big" onHold={(h) => { controls.current.legBack = h ? 1 : 0; }}>◀ Leg back</HoldButton>
-          <HoldButton className="xp-big" onHold={(h) => { controls.current.legForward = h ? 1 : 0; }}>Leg forward ▶</HoldButton>
+          <HoldButton className="xp-big" onHold={(h) => { controls.current.legBack = h ? 1 : 0; if (h) walker.setPlaying(true); }}>◀ Leg back</HoldButton>
+          <HoldButton className="xp-big" onHold={(h) => { controls.current.legForward = h ? 1 : 0; if (h) walker.setPlaying(true); }}>Leg forward ▶</HoldButton>
         </div>
         <LiveTrace live={walker} series={series} range={[0, 1]} height={90} />
         <WalkerControls walker={walker} />
@@ -140,6 +140,9 @@ export function ManualFigure({ onProgress }: { onProgress?: (distance: number, s
 }
 
 // ------------------------------------------------------------------ 3. evolution
+
+/** The walker shown before any run (one object, so the live walker does not see new parameters every frame). */
+const BEER_PARAMS = WALKERS.beer.params();
 
 export function EvolveFigure() {
   const theme = useTheme();
@@ -151,7 +154,7 @@ export function EvolveFigure() {
   const k = pick === null ? snaps.length - 1 : Math.min(pick, snaps.length - 1);
   const snap = snaps[k];
   const box = useRef<HTMLDivElement>(null);
-  const walker = useLiveWalker(snap?.params ?? WALKERS.beer.params(), { box, speed: 25 });
+  const walker = useLiveWalker(snap?.params ?? BEER_PARAMS, { box, speed: 25 });
   const run = (controller: 'cpg' | 'one') => { setPick(null); setReq({ seed: Math.floor(Math.random() * 1e6) + 1, gens: controller === 'cpg' ? 120 : 30, pop: controller === 'cpg' ? 96 : 48, size: controller === 'cpg' ? 5 : 1, controller }); };
   const { boxRef, canvasRef } = useCanvas(190, (ctx, W, H) => {
     const gens = data ? data.best.length - 1 : 120;

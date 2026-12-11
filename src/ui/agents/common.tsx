@@ -48,7 +48,8 @@ export function CompareCard<P>({ agent, ctl, pins, colors, columns, onSelect, on
         <tbody>
           {pins.map((p, k) => (
             <tr key={p.id} className="clickable" onClick={() => onSelect(p.id)}>
-              <td><span className="swatch" style={{ background: colors[k], marginRight: 6 }} />{p.label}</td>
+              <td><span className="swatch" style={{ background: colors[k], marginRight: 6 }} />
+                <button className="btn small" title="Load this individual" onClick={(e) => { e.stopPropagation(); onSelect(p.id); }}>{p.label}</button></td>
               {columns.map((c) => <td key={c.label} className="num">{c.value(p)}</td>)}
               <td><button className="btn small" onClick={(e) => { e.stopPropagation(); onUnpin(p.id); }}>unpin</button></td>
             </tr>

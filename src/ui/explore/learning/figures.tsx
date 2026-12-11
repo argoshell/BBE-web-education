@@ -3,14 +3,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { drawSequence, runSequence, type EnvPlan, type LearningController, type TestResult } from '../../../sim/agents/learning';
-import { LEARNERS, runEdited, stateAfterPairing, type ForgetKind } from '../../../sim/agents/learning/explore';
+import { LEARNERS, stateAfterPairing, type ForgetKind } from '../../../sim/agents/learning/explore';
 import { RandomState } from '../../../sim/core/random';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
 import { drawXAxis, drawYTicks, linear } from '../../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
 import { PAD, polyline } from '../ctrnn/draw';
-import { useVisible } from '../useLive';
+import { reducedMotion, useVisible } from '../useLive';
 import { Figure } from '../widgets';
 
 type Which = 'discrete' | 'continuum';
@@ -23,7 +23,7 @@ function record(ctl: LearningController, plan: EnvPlan[], setStates?: Record<num
   const L: Lifetime = { t: [], T: [], F: [], M: [], phase: [], tests: [], end: 0, states: [] };
   let edited = false, prev = '';
   L.tests = runSequence(ctl, plan, 0.1, (net, t, info) => {
-    if (setStates && !edited && prev === 'pair' && info.phase === 'delay') { for (const [k, v] of Object.entries(setStates)) net.states[Number(k)] = v; edited = true; }
+    if (setStates && !edited && prev === 'pair' && info.phase === 'delay') { for (const [k, v] of Object.entries(setStates)) net.setNeuronState(Number(k), v); edited = true; }
     prev = info.phase;
     if (Math.round(t * 10) % 3 !== 0) return;
     L.t.push(t); L.T.push(info.T); L.F.push(info.F); L.M.push(net.outputs[0]); L.phase.push(info.phase); L.states.push(Array.from(net.states));
@@ -38,7 +38,7 @@ function usePlayhead(L: Lifetime, box: React.RefObject<HTMLElement | null>, spee
   // The time belongs to one lifetime: a new lifetime starts again from 0
   const [st, setSt] = useState({ L, t: 0 });
   const time = st.L === L ? st.t : 0;
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(() => !reducedMotion());
   const endRef = useRef(onEnd);
   useEffect(() => { endRef.current = onEnd; });
   useEffect(() => {
@@ -48,7 +48,7 @@ function usePlayhead(L: Lifetime, box: React.RefObject<HTMLElement | null>, spee
       const dt = Math.min(0.05, (now - last) / 1000) * speed; last = now;
       setSt((prev) => {
         const nt = (prev.L === L ? prev.t : 0) + dt;
-        if (nt >= L.end + 15) { if (!fired) { fired = true; queueMicrotask(() => endRef.current?.()); } return { L, t: L.end + 15 }; }
+        if (nt >= L.end + 15) { if (!fired) { fired = true; queueMicrotask(() => endRef.current?.()); } return prev.L === L && prev.t === L.end + 15 ? prev : { L, t: L.end + 15 }; }
         return { L, t: nt };
       });
       raf = requestAnimationFrame(loop);
@@ -76,7 +76,8 @@ function drawTimeline(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h:
     const y = (v: number) => r.y0 + r.h - ((v - lo) / (hi - lo)) * r.h;
     ctx.strokeStyle = color; ctx.lineWidth = 2; polyline(ctx, vals.slice(0, n).map((v, i): [number, number] => [x(L.t[i]), y(v)])); ctx.stroke();
   };
-  line(L.T, rows[0], 0, 2.1, neuronColor(theme, 2));
+  // Temperature has its own color: 2 and 3 mean wrong/punishment and right/food in this view
+  line(L.T, rows[0], 0, 2.1, neuronColor(theme, 4));
   line(L.F, rows[1], -1.1, 1.1, neuronColor(theme, 3));
   line(L.M, rows[2], 0, 1, theme.text);
   ctx.strokeStyle = theme.axis; ctx.beginPath(); ctx.moveTo(x(Math.min(now, L.end)), 4); ctx.lineTo(x(Math.min(now, L.end)), rows[2].y0 + rows[2].h + 2); ctx.stroke();
@@ -91,13 +92,14 @@ function Timeline({ L, now, height = 168 }: { L: Lifetime; now: number; height?:
 /** The "agent": a mouth, a thermometer and a food dot, at the playhead. */
 function Mouth({ L, now }: { L: Lifetime; now: number }) {
   const theme = useTheme();
-  const i = Math.max(0, Math.min(L.t.length - 1, L.t.findIndex((t) => t > now) - 1));
+  // Past the last sample the agent stays in its final state
+  const j = L.t.findIndex((t) => t > now), i = j < 0 ? L.t.length - 1 : Math.max(0, j - 1);
   const T = L.T[i] ?? 0, F = L.F[i] ?? 0, M = L.M[i] ?? 0;
   const open = 2 + 22 * M;
   return (
     <svg viewBox="0 0 220 110" width="100%" style={{ maxWidth: 260, display: 'block', margin: '0 auto' }} role="img" aria-label={`Temperature ${T.toFixed(2)}, ${F > 0 ? 'food or reward' : F < 0 ? 'punishment' : 'no food'}, mouth ${M > 0.5 ? 'open' : 'closed'}`}>
       <rect x={14} y={14} width={14} height={80} rx={7} fill={theme.surface2} stroke={theme.axis} />
-      <rect x={17} y={14 + 80 - 37 * T} width={8} height={37 * T} rx={4} fill={neuronColor(theme, 2)} />
+      <rect x={17} y={14 + 80 - 37 * T} width={8} height={37 * T} rx={4} fill={neuronColor(theme, 4)} />
       <text x={21} y={106} textAnchor="middle" fontSize={10} fill={theme.text2}>{T ? T.toFixed(2) : '–'}</text>
       <ellipse cx={120} cy={55} rx={52} ry={40} fill={withAlpha(theme.text2, 0.18)} stroke={theme.text2} strokeWidth={2} />
       <path d={`M90,55 Q120,${55 - open} 150,55 Q120,${55 + open} 90,55 z`} fill={theme.text} />
@@ -128,7 +130,7 @@ export function HookFigure() {
   const pair = L.tests.length ? L.tests[0].pair : NaN;
   return (
     <Figure caption={<>Food arrives together with a temperature (here {pair.toFixed(2)} first). Later the agent feels a temperature and must open its mouth (blue windows) only if it is the one that came with food. Partway through, the food may come with a new temperature. So far: {tally.right} of {tally.total} tests right.</>}>
-      <div ref={box}><Mouth L={L} now={p.time} /><Timeline L={L} now={p.time} /></div>
+      <div ref={box}><Mouth L={L} now={p.time} /><Timeline L={L} now={p.time} /><div className="xp-controls"><button className="btn small" onClick={() => p.setPlaying(!p.playing)}>{p.playing ? '❚❚ Pause' : '▶ Play'}</button></div></div>
     </Figure>
   );
 }
@@ -241,7 +243,10 @@ export function EditFigure() {
   const plan = useMemo<EnvPlan[]>(() => [{ pair, delay: 20, tests: [{ temp: test, wait1: 10, wait2: 10 }, { temp: pair === test ? 1.5 : pair, wait1: 10, wait2: 10 }] }], [pair, test]);
   const L = useMemo(() => record(ctl, plan, setStates), [ctl, plan, setStates]);
   const p = usePlayhead(L, box, 30);
-  const result = useMemo(() => runEdited(ctl, plan, setStates)[0], [ctl, plan, setStates]);
+  const result = L.tests[0];
+  const opens = (result.error < 0.5) === result.same;
+  // Whether the mouth did what a pairing at the overwriting temperature would predict
+  const asEdited = asIf !== null && opens === (Math.abs(test - asIf) < 0.1);
   const slider = (label: string, v: number, set: (v: number) => void) => (
     <label className="xp-slider-row"><span>{label}</span><input type="range" min={1} max={2} step={0.05} value={v} onChange={(e) => set(Number(e.target.value))} /><b className="num">{v.toFixed(2)}</b></label>
   );
@@ -254,9 +259,9 @@ export function EditFigure() {
         {(['slow', 'fast'] as const).map((k) => <button key={k} className="btn small" aria-pressed={nodes === k} disabled={asIf === null} onClick={() => setNodes(k)} style={{ marginRight: 4 }}>{k === 'slow' ? 'slow nodes (2, 4)' : 'fast nodes (1, 3, 5)'}</button>)}
       </span>
       {asIf !== null && slider('with their state after pairing at', asIf, setAsIf)}
-      <span>First test: the mouth {(result.error < 0.5) === result.same ? 'opens' : 'stays closed'}{asIf !== null ? `, as if the food had come with ${Math.abs(test - asIf) < 0.1 ? 'this temperature' : 'a different one'}` : ''}.</span>
+      <span>First test: the mouth {opens ? 'opens' : 'stays closed'}{asIf === null ? '' : asEdited ? `, as if the food had come at ${asIf.toFixed(2)}` : `: the overwrite did not make it act as if the food had come at ${asIf.toFixed(2)}`}.</span>
     </>}>
-      <div ref={box}><Timeline L={L} now={p.time} /></div>
+      <div ref={box}><Timeline L={L} now={p.time} /><div className="xp-controls"><button className="btn small" onClick={() => p.setPlaying(!p.playing)}>{p.playing ? '❚❚ Pause' : '▶ Play'}</button><button className="btn small" onClick={() => p.setTime(0)}>Replay</button></div></div>
     </Figure>
   );
 }
@@ -311,7 +316,7 @@ export function SandboxFigure() {
       {slider('food comes with', pair1, setPair1)}
       {tests.map((t, i) => <span key={i}>{slider(`test ${i + 1}`, t, (v) => setTests(tests.map((x, j) => (j === i ? v : x)) as [number, number, number]))}</span>)}
       {slider('then food comes with', pair2, setPair2)}
-      <span><button className="btn small" onClick={() => p.setTime(0)}>Replay</button> After the second pairing, the circuit is tested on the new temperature and then on the old one.</span>
+      <span><button className="btn small" onClick={() => p.setPlaying(!p.playing)}>{p.playing ? '❚❚ Pause' : '▶ Play'}</button>{' '}<button className="btn small" onClick={() => p.setTime(0)}>Replay</button> After the second pairing, the circuit is tested on the new temperature and then on the old one.</span>
     </>}>
       <div ref={box} className="xp-fig-grid side">
         <div><Mouth L={L} now={p.time} /></div>

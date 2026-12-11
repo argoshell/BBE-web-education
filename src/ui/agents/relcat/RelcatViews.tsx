@@ -73,7 +73,7 @@ export function RelcatArena({ rec, idx, p, first }: { rec: Recording; idx: numbe
       ctx.setLineDash([]);
     }
   }, [rec, idx, p, first, theme]);
-  return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} /></div>;
+  return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} role="img" aria-label="The agent, its rays and the falling circle" /></div>;
 }
 
 const PAD = { l: 46, r: 12, t: 10, b: 34 };
@@ -112,7 +112,7 @@ function TrialPanel({ results, color, isSel, onSelect, xr }: {
   const hr = hover !== null ? results[hover] : null;
   return (
     <div ref={boxRef} className="canvas-box">
-      <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+      <canvas ref={canvasRef} role="img" aria-label="Paths of these trials: agent position relative to the circle against the gap between them" style={{ cursor: 'pointer' }}
         onMouseMove={(e) => { const k = nearest(e); setHover(k >= 0 ? k : null); }} onMouseLeave={() => setHover(null)}
         onClick={(e) => { const k = nearest(e); if (k >= 0) onSelect(results[k].first, results[k].second); }} />
       {hr && <div className="tooltip num" style={{ left: Math.min(60, width - 200), top: 10 }}>first {hr.first} → second {hr.second}<br />final Δx {fmt(hr.finalDx, 1)} · score {fmt(hr.score, 3)}</div>}
@@ -129,7 +129,8 @@ export function RelcatOverview({ results, selected, onSelect }: { results: Relca
     return [-m * 1.05, m * 1.05];
   }, [results]);
   const isSel = useMemo(() => (r: RelcatTrialResult) => r.first === selected.first && r.second === selected.second, [selected.first, selected.second]);
-  const catchT = results.filter((r) => r.first > r.second), avoidT = results.filter((r) => r.first < r.second);
+  const catchT = useMemo(() => results.filter((r) => r.first > r.second), [results]);
+  const avoidT = useMemo(() => results.filter((r) => r.first < r.second), [results]);
   const mean = (a: RelcatTrialResult[]) => a.reduce((q, r) => q + r.score, 0) / Math.max(1, a.length);
   return (
     <div>
@@ -166,9 +167,10 @@ export function RelcatScoreMatrix({ results, selected, onSelect }: { results: Re
           <div key={`h${a}`} className="muted">{a}</div>,
           ...sizes.map((b) => {
             const r = cell(a, b), sel = a === selected.first && b === selected.second;
-            return <div key={`${a}-${b}`} title={r ? `first ${a}, second ${b}: score ${r.score.toFixed(3)}` : 'not a trial'}
-              onClick={() => r && onSelect(a, b)}
-              style={{ height: 20, borderRadius: 3, cursor: r ? 'pointer' : 'default', background: r ? scoreColor(theme, r.score) : 'transparent', outline: sel ? `2px solid ${theme.text}` : 'none' }} />;
+            if (!r) return <div key={`${a}-${b}`} title="not a trial" style={{ height: 20 }} />;
+            return <button key={`${a}-${b}`} title={`first ${a}, second ${b}: score ${r.score.toFixed(3)}`} aria-label={`first ${a}, second ${b}: score ${r.score.toFixed(3)}`} aria-pressed={sel}
+              onClick={() => onSelect(a, b)}
+              style={{ height: 20, padding: 0, border: 'none', borderRadius: 3, cursor: 'pointer', background: scoreColor(theme, r.score), outline: sel ? `2px solid ${theme.text}` : 'none' }} />;
           }),
         ])}
       </div>

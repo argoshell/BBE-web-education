@@ -16,6 +16,16 @@ import { defaultSearchConfig, localEvaluator, TSearch } from '../src/sim/core/ts
 const args = Object.fromEntries(
   process.argv.slice(2).reduce<[string, string][]>((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 );
+// A mistyped flag would otherwise be ignored and start a long default run
+const KNOWN = ['agent', 'controller', 'size', 'duration', 'randomize', 'cc', 'fitness', 'period', 'task', 'posstep', 'sizestep', 'dt', 'mode', 'blind',
+  'inter', 'trials', 'trialseed', 'kind', 'sequences', 'stage', 'symmetric', 'pop', 'gens', 'seed', 'mutvar', 'repro', 'crossover', 'xprob', 'xmode',
+  'elitism', 'init', 'radius', 'out'];
+const unknown = Object.keys(args).filter((k) => !KNOWN.includes(k));
+if (unknown.length) {
+  const head = readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((_l, i, all) => all.slice(0, i + 1).every((x) => x.startsWith('//'))).join('\n');
+  console.error((unknown.includes('help') ? '' : `Unknown option${unknown.length > 1 ? 's' : ''}: ${unknown.map((k) => '--' + k).join(', ')}\n`) + head);
+  process.exit(unknown.includes('help') ? 0 : 1);
+}
 const agent: AnyAgentModule = agentModules[args.agent ?? 'walker'];
 if (!agent) throw new Error(`Unknown agent ${args.agent}`);
 

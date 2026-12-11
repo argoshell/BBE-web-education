@@ -1,8 +1,10 @@
 // Claims made on the RL-CTRNN explorable (src/ui/explore/rlctrnn), checked numerically.
 import { describe, expect, it } from 'vitest';
 import pre from '../src/sim/agents/rlctrnn/precomputed.json';
-import { outputChange } from '../src/sim/agents/rlctrnn/model';
-import { BEST, landscape, learnPath, perturbed, REGIMES, START2 } from '../src/sim/agents/rlctrnn/explore';
+import { NpRandom } from '../src/sim/core/npRandom';
+import { outputChange, RlCtrnn } from '../src/sim/agents/rlctrnn/model';
+import { OscillatorTask } from '../src/sim/agents/rlctrnn/task';
+import { BEST, landscape, learnPath, perturbed, REGIMES, START2, withWeights, type Regime } from '../src/sim/agents/rlctrnn/explore';
 import { decoyLandscape, HotColdGame, SingleLearner } from '../src/sim/agents/rlctrnn/single';
 
 const P = pre as unknown as {
@@ -65,6 +67,25 @@ describe('the hot-or-cold game (decoy and peak)', () => {
   });
 });
 
+describe('the game with the rule setting the wobble', () => {
+  const run = (target: number, convRate: number) => {
+    const g = new HotColdGame(target, 1, 0.5, 2, { initAmp: 3, convRate, learnRate: 0.02 });
+    for (let k = 0; k < 20000 && !g.won; k++) g.step(0);
+    return g;
+  };
+  it('from ±3, beta = 0.0017 hovers, 0.01 pins the target down, 0.02 freezes short of it', () => {
+    for (const target of [6, -5, 5, -6]) {
+      const slow = run(target, 0.0017);
+      expect(slow.won).toBe(false); expect(slow.learner.amp).toBeGreaterThan(2);
+      expect(run(target, 0.01).won).toBe(true);
+      const fast = run(target, 0.02);
+      expect(fast.won).toBe(false); expect(fast.learner.amp).toBeLessThan(0.05);
+      expect(Math.abs(fast.learner.center - target)).toBeGreaterThan(0.5);
+      expect(Math.abs(fast.learner.center)).toBeLessThan(Math.abs(target));
+    }
+  });
+});
+
 describe('the hook', () => {
   it('starts nearly still and, in the settling regime, settles on a good oscillator', () => {
     const far = perturbed(START2, 2, 2);
@@ -112,6 +133,22 @@ describe('against simple searches', () => {
 });
 
 describe('how far can it come from', () => {
+  // The tests below read the precomputed ensembles; this one ties that file to the model, so a change to the model
+  // (or a stale file) shows up: one of the 6,561 starts, recomputed as scripts/rlctrnn-precompute.ts does
+  it('the precomputed grid still matches the model (start 1234, both regimes)', () => {
+    const vals = [-16, -12, -8, -4, 0, 4, 8, 12, 16], i = 1234;
+    const w = [vals[Math.floor(i / 729) % 9], vals[Math.floor(i / 81) % 9], vals[Math.floor(i / 9) % 9], vals[i % 9]];
+    const final = (regime: Regime) => {
+      const net = new RlCtrnn(2, REGIMES[regime].net, new NpRandom(i));
+      net.setCircuit(withWeights(START2, w));
+      const task = new OscillatorTask(net, { ...REGIMES[regime].task, duration: 10000 });
+      while (!task.done) task.step();
+      return Math.round((outputChange(net.circuit()) / ORIG) * 1000) / 1000;
+    };
+    expect(Math.round((outputChange(withWeights(START2, w)) / ORIG) * 1000) / 1000).toBe(P.grid[i][1]);
+    expect(final('explore')).toBe(P.grid[i][2]);
+    expect(final('settle')).toBe(P.gridSettle[i][2]);
+  }, 30000);
   const bins = (rows: number[][]) => [0, 10, 20, 30, 40].map((lo) => { const r = rows.filter((g) => g[0] >= lo && g[0] < (lo === 40 ? 55 : lo + 10)); return r.filter((g) => g[2] > 0.9).length / r.length; });
   it('success falls with distance: almost all near, none from the far corners', () => {
     const b = bins(P.grid);

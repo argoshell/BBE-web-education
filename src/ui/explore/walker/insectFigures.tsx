@@ -1,18 +1,14 @@
 // Figures for the opening of "Learning to walk": a six-legged insect (Beer & Gallagher 1992; Beer 1995) walking over
 // hills and growing, its legs' coordination, and the zoom from six legs to one.
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NUM_LEGS, type InsectController } from '../../../sim/agents/hexapod/body';
-import { evaluateInsect } from '../../../sim/agents/hexapod/insect';
-import insectJson from '../../../sim/agents/hexapod/insectWalker.json';
 import { useCanvas } from '../../hooks/useCanvas';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
 import { Figure } from '../widgets';
 import { hillHeight } from '../../../sim/agents/hexapod/terrain';
 import { useLiveInsect, type LiveInsect } from './useLiveInsect';
-
-/** The evolved insect shown on the page (scripts/dev/insect-evolve.ts). */
-const INSECT = (insectJson as unknown as { controller: InsectController }).controller;
+import { EVOLVED_INSECT as INSECT, insectStats } from './walkers';
 
 const LEG_NAMES = ['L1', 'L2', 'L3', 'R1', 'R2', 'R3'];
 
@@ -192,18 +188,23 @@ function InsectControls({ insect, children }: { insect: LiveInsect; children?: R
 }
 
 /** 0. An insect walks over hills, and grows while it walks. */
-export function InsectHookFigure({ hills, setHills, size, setSize, growing, setGrowing }: {
-  hills: number; setHills: (v: number) => void; size: number; setSize: (v: number) => void; growing: boolean; setGrowing: (v: boolean) => void;
-}) {
+export function InsectHookFigure() {
+  // Kept here, not in the article: growing changes the size four times a second
+  const [hills, setHills] = useState(10);
+  const [size, setSize] = useState(1);
+  const [growing, setGrowing] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const insect = useLiveInsect(INSECT, { box, hills, size, speed: 20 });
   // Growing: the size creeps up while the insect walks, from where it is to 1.4 times normal
   useEffect(() => {
-    if (!growing || !insect.playing) return;
-    const id = setInterval(() => setSize(Math.min(1.4, Math.round((size + 0.01) * 100) / 100)), 250);
-    if (size >= 1.4) setGrowing(false);
+    if (!growing || !insect.playing || !insect.visible) return;
+    const id = setInterval(() => {
+      const next = Math.min(1.4, Math.round((size + 0.01) * 100) / 100);
+      setSize(next);
+      if (next >= 1.4) setGrowing(false);
+    }, 250);
     return () => clearInterval(id);
-  }, [growing, insect.playing, size, setSize, setGrowing]);
+  }, [growing, insect.playing, insect.visible, size]);
   return (
     <Figure wide caption={<>
       <label className="xp-slider-row"><span>hills</span><input type="range" min={0} max={20} step={1} value={hills} onChange={(e) => setHills(Number(e.target.value))} /><b className="num">{hills ? `up to ${hills}°` : 'flat'}</b></label>
@@ -240,7 +241,7 @@ export function InsectInsideFigure() {
 export function InsectCoordinationFigure({ uncoupled, setUncoupled }: { uncoupled: boolean; setUncoupled: (v: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const insect = useLiveInsect(INSECT, { box, speed: 14, uncoupled });
-  const stats = useMemo(() => ({ coupled: evaluateInsect(INSECT), cut: evaluateInsect({ ...INSECT, cross: INSECT.cross.map(() => 0), inter: INSECT.inter.map(() => 0) }) }), []);
+  const stats = useMemo(() => ({ coupled: insectStats(INSECT), cut: insectStats({ ...INSECT, cross: INSECT.cross.map(() => 0), inter: INSECT.inter.map(() => 0) }) }), []);
   return (
     <Figure wide caption={<>
       <label className="chip"><input type="checkbox" checked={uncoupled} onChange={(e) => setUncoupled(e.target.checked)} /> cut the connections between the legs</label>
@@ -249,7 +250,7 @@ export function InsectCoordinationFigure({ uncoupled, setUncoupled }: { uncouple
       <div ref={box} className="xp-fig-grid">
         <div><h3 className="xp-panel-title">The insect</h3><InsectScene insect={insect} height={210} /><InsectControls insect={insect} /></div>
         <div><h3 className="xp-panel-title">Gait</h3><GaitDiagram insect={insect} />
-          <p className="xp-readout">Over a standard run: speed <b>{stats.coupled.speed.toFixed(2)}</b>, no support <b>{Math.round(100 * stats.coupled.fallen)}%</b> of the time; with the connections cut, speed <b>{stats.cut.speed.toFixed(2)}</b>, no support <b>{Math.round(100 * stats.cut.fallen)}%</b>.</p></div>
+          <p className="xp-readout">Over standard runs: speed <b>{stats.coupled.speed.toFixed(2)}</b>, no support <b>{Math.round(100 * stats.coupled.fallen)}%</b> of the time; with the connections cut, speed <b>{stats.cut.speed.toFixed(2)}</b>, no support <b>{Math.round(100 * stats.cut.fallen)}%</b>.</p></div>
       </div>
     </Figure>
   );

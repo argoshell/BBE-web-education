@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RandomState } from '../src/sim/core/random';
 import {
-  centerCrossingBiases, decodeOsc, defaultOscRanges, mapCell, oscGenomeSize, oscillatorAgent, simulateOsc,
+  centerCrossingBiases, decodeOsc, defaultOscRanges, effectiveCircuit, mapCell, mapCircuit, oscGenomeSize, setParam, oscillatorAgent, simulateOsc,
 } from '../src/sim/agents/oscillator';
 import { cycleStats } from '../src/sim/analysis/oscillation';
 
@@ -46,6 +46,27 @@ describe('oscillator agent', () => {
     const flat = mapCell(s, 'bias:0', 10, 'bias:1', 10, 'amplitude');
     expect(flat.amplitude).toBeLessThan(0.01);
     expect(mapCell(s, 'bias:0', 10, 'bias:1', 10, 'stable').stable).toBe(1);
+  });
+
+  it('a map cell shows the circuit that picking it loads (center-crossing biases follow weight axes)', () => {
+    const s = oscillatorAgent.presets.find((p) => p.name.includes('3-neuron center-crossing'))!.params();
+    expect(s.centerCrossing).toBe(true);
+    // Weight axes: the page keeps center-crossing on and sets the weights (OscillatorPage onPick)
+    const x = -7.77, y = 7.33;
+    const picked = { ...s, circuit: setParam(setParam(s.circuit, 'w:0:0', x), 'w:1:0', y) };
+    const c = mapCircuit(s, 'w:0:0', x, 'w:1:0', y);
+    expect(c).toEqual(effectiveCircuit(picked));
+    expect(c.biases).toEqual(centerCrossingBiases(c));
+    expect(c.biases[0]).not.toBe(effectiveCircuit(s).biases[0]);
+    const cell = mapCell(s, 'w:0:0', x, 'w:1:0', y, 'amplitude');
+    const run = { ...s.run, dt: 0.05 };
+    const rec = simulateOsc({ ...picked, run });
+    const amp = Math.max(...[1, 2, 3].map((i) => cycleStats(rec.t, rec.channels[`o${i}`], Math.round(run.transient / run.dt)).amplitude));
+    expect(amp).toBeGreaterThan(0.5);
+    expect(cell.amplitude).toBeCloseTo(amp, 12);
+    // A bias axis: the page turns center-crossing off and keeps the other biases at their current values
+    const eff = effectiveCircuit(s);
+    expect(mapCircuit(s, 'bias:0', 1, 'w:1:0', y)).toEqual(setParam(setParam(eff, 'bias:0', 1), 'w:1:0', y));
   });
 });
 

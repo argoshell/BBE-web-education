@@ -9,14 +9,7 @@ import type { Recording } from '../../sim/core/recording';
 import { LineChart } from '../components/LineChart';
 import { useCanvas } from '../hooks/useCanvas';
 import { drawXAxis, fmt, linear, niceTicks } from '../plot';
-import { useTheme, type Theme } from '../theme';
-
-function ramp(theme: Theme, t: number): string {
-  const surfaceIsDark = parseInt(theme.surface.replace('#', '').slice(0, 2), 16) < 128;
-  const lo = surfaceIsDark ? [26, 26, 25] : [252, 252, 251], hi = surfaceIsDark ? [158, 197, 244] : [13, 54, 107];
-  const c = lo.map((v, k) => Math.round(v + (hi[k] - v) * Math.max(0, Math.min(1, t))));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
-}
+import { sequentialColor, sequentialRamp, useTheme } from '../theme';
 
 export interface LagChannel {
   key: string;
@@ -36,7 +29,9 @@ const LEFT = 92, RIGHT = 12, AXIS = 30, ROW = 18;
 
 export function LaggedInfoPanel({ rec, channels, targets, fromTime }: Props) {
   const theme = useTheme();
-  const [target, setTarget] = useState(targets[0].key);
+  const [targetSel, setTarget] = useState(targets[0].key);
+  // The page can swap in other targets (another architecture): fall back to the first
+  const target = targets.some((t) => t.key === targetSel) ? targetSel : targets[0].key;
   const [maxLag, setMaxLag] = useState(20);
   const [bins, setBins] = useState(8);
   const [sel, setSel] = useState(channels[0]?.key);
@@ -49,32 +44,50 @@ export function LaggedInfoPanel({ rec, channels, targets, fromTime }: Props) {
   const lags = useMemo(() => {
     const steps = Math.max(1, Math.round(maxLag / dt));
     const stride = Math.max(1, Math.round((2 * steps) / 80));
-    const out: number[] = [];
-    for (let l = -steps; l <= steps; l += stride) out.push(l);
-    return out;
+    // Multiples of the stride on both sides, so that lag 0 is always one of them
+    const k = Math.floor(steps / stride);
+    return Array.from({ length: 2 * k + 1 }, (_, i) => (i - k) * stride);
   }, [maxLag, dt]);
   const lagTimes = useMemo(() => Float64Array.from(lags, (l) => l * dt), [lags, dt]);
-  const job = useJob('info.lagged', useMemo(() => ({ keys: channels.map((c) => c.key), target, lags, bins, from }),
+  // Keyed on the channel keys: pages pass a new channels array on every render
+  const keyList = channels.map((c) => c.key).join('\n');
+  // Labels and colors too, for the redraw
+  const rowList = channels.map((c) => `${c.key}|${c.label}|${c.color}`).join('\n');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const keys = useMemo(() => channels.map((c) => c.key), [keyList]);
+  const job = useJob('info.lagged', useMemo(() => ({ keys, target, lags, bins, from }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rec, channels, target, lags, bins, from]), { context: rec.channels });
-  const rows = job.value?.rows ?? channels.map(() => new Float64Array(lagTimes.length));
-  const hT = job.value?.hT ?? NaN;
+    [rec, keys, target, lags, bins, from]), { context: rec.channels });
+  // A result for other channels or lags (still held while the new one computes) would not match the rows drawn
+  const fits = job.value !== undefined && job.value.rows.length === channels.length
+    && job.value.rows.every((row) => row.length === lagTimes.length);
+  const blank = useMemo(() => keys.map(() => new Float64Array(lagTimes.length)), [keys, lagTimes]);
+  const rows = fits ? job.value!.rows : blank;
+  const hT = fits ? job.value!.hT : NaN;
 
   const H = channels.length * ROW + AXIS;
   const { boxRef, canvasRef, width } = useCanvas(H, (ctx, w) => {
     geom.current.w = w;
     const cols = lagTimes.length, cw = (w - LEFT - RIGHT) / cols;
+    const ramp = sequentialRamp(theme);
     rows.forEach((row, r) => {
+      const ch = channels[r];
+      if (!ch) return;
       for (let c = 0; c < cols; c++) {
-        ctx.fillStyle = ramp(theme, hT > 0 ? row[c] / hT : 0);
+        ctx.fillStyle = ramp(hT > 0 ? row[c] / hT : 0);
         ctx.fillRect(LEFT + c * cw, r * ROW, cw + 0.6, ROW - 1);
       }
       // Mark the peak
       let best = 0;
       for (let c = 1; c < cols; c++) if (row[c] > row[best]) best = c;
-      ctx.fillStyle = theme.series[1];
-      ctx.fillRect(LEFT + best * cw + cw / 2 - 1.5, r * ROW + 3, 3, ROW - 7);
-      const ch = channels[r];
+      // Ink on a surface-colored halo: visible on both ends of the ramp, and not a neuron color
+      if (fits) {
+        const bx = LEFT + best * cw + cw / 2;
+        ctx.fillStyle = theme.surface;
+        ctx.fillRect(bx - 2.5, r * ROW + 2, 5, ROW - 5);
+        ctx.fillStyle = theme.text;
+        ctx.fillRect(bx - 1.5, r * ROW + 3, 3, ROW - 7);
+      }
       ctx.fillStyle = ch.color ?? theme.text2;
       ctx.fillRect(4, r * ROW + 5, 8, 8);
       ctx.fillStyle = ch.key === sel ? theme.text : theme.text2;
@@ -90,7 +103,7 @@ export function LaggedInfoPanel({ rec, channels, targets, fromTime }: Props) {
     ctx.lineTo(Math.round(x(0)) + 0.5, H - AXIS);
     ctx.stroke();
     drawXAxis(ctx, x, H - AXIS + 2, LEFT, w - RIGHT, niceTicks(lagTimes[0], lagTimes[cols - 1], 8), theme.axis, theme.muted, 'lag (time units; + = channel leads target)');
-  }, [rows, lagTimes, hT, theme, channels, sel]);
+  }, [rows, lagTimes, hT, theme, rowList, sel]);
 
   const cellAt = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rct = e.currentTarget.getBoundingClientRect();
@@ -106,24 +119,25 @@ export function LaggedInfoPanel({ rec, channels, targets, fromTime }: Props) {
     <div>
       <div className="inline small" style={{ marginBottom: 8 }}>
         <span className="muted">information about</span>
-        <select value={target} onChange={(e) => setTarget(e.target.value)}>{targets.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</select>
+        <select aria-label="Target variable" value={target} onChange={(e) => setTarget(e.target.value)}>{targets.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</select>
         <span className="muted">lags ±</span>
-        <select value={maxLag} onChange={(e) => setMaxLag(Number(e.target.value))}>{[5, 10, 20, 40, 80].map((v) => <option key={v} value={v}>{v}</option>)}</select>
+        <select aria-label="Largest lag" value={maxLag} onChange={(e) => setMaxLag(Number(e.target.value))}>{[5, 10, 20, 40, 80].map((v) => <option key={v} value={v}>{v}</option>)}</select>
         <span className="muted">bins</span>
-        <select value={bins} onChange={(e) => setBins(Number(e.target.value))}>{[2, 4, 8, 16].map((v) => <option key={v} value={v}>{v}</option>)}</select>
+        <select aria-label="Number of bins" value={bins} onChange={(e) => setBins(Number(e.target.value))}>{[2, 4, 8, 16].map((v) => <option key={v} value={v}>{v}</option>)}</select>
         <span className="muted">equal-count bins · samples after t = {fmt(fromTime, 0)} · H(target) = {fmt(hT, 2)} bits</span>
         <Busy pending={job.pending} label={job.value ? 'updating…' : 'computing…'} />
       </div>
       <div className="legend" style={{ marginBottom: 4 }}>
-        <span className="chip"><span className="swatch" style={{ width: 40, background: `linear-gradient(90deg, ${ramp(theme, 0)}, ${ramp(theme, 1)})`, border: `1px solid ${theme.axis}` }} />I(channel(t); target(t + lag)) from 0 to H(target)</span>
-        <span className="chip"><span className="swatch" style={{ background: theme.series[1] }} />peak lag</span>
+        <span className="chip"><span className="swatch" style={{ width: 40, background: `linear-gradient(90deg, ${sequentialColor(theme, 0)}, ${sequentialColor(theme, 1)})`, border: `1px solid ${theme.axis}` }} />I(channel(t); target(t + lag)) from 0 to H(target)</span>
+        <span className="chip"><span className="swatch" style={{ width: 3, background: theme.text }} />peak lag</span>
         <span className="muted small">click a row for detail</span>
       </div>
       <div ref={boxRef} className="canvas-box" style={{ opacity: job.pending ? 0.55 : 1, transition: 'opacity 0.2s' }}>
-        <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+        <canvas ref={canvasRef} style={{ cursor: 'pointer' }} role="img"
+          aria-label={`Information each channel carries about ${targetLabel}, by lag`}
           onMouseMove={(e) => setHover(cellAt(e))} onMouseLeave={() => setHover(null)}
           onClick={(e) => { const c = cellAt(e); if (c) setSel(channels[c.r].key); }} />
-        {hover && (
+        {hover && channels[hover.r] && rows[hover.r] && hover.c < lagTimes.length && (
           <div className="tooltip num" style={{ left: Math.min(hover.px + 12, width - 240), top: hover.py + 12 }}>
             {channels[hover.r].label} → {targetLabel}, lag {fmt(lagTimes[hover.c], 2)}<br />
             {fmt(rows[hover.r][hover.c], 3)} bits · peak {fmt(rows[hover.r][peak(rows[hover.r])], 3)} at lag {fmt(lagTimes[peak(rows[hover.r])], 2)}
@@ -153,7 +167,7 @@ export function LaggedInfoCard(props: Props & { description: string }) {
         <h2>Information</h2>
         <span className="muted small">which neurons carry information about the body or each other, and with what lead or lag</span>
         <div className="spacer" />
-        <button className="btn small" onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Analyze'}</button>
+        <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Analyze'}</button>
       </div>
       {open ? <LaggedInfoPanel {...props} /> : <p className="small muted">{props.description}</p>}
     </div>

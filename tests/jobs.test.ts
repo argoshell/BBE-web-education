@@ -18,12 +18,16 @@ const cases: [JobName, unknown][] = [
   ['map.curves', { weights: [7, -5, 5, 7], taus: [1, 1], box: { t1: [-12, 0], t2: [-7, 5] } }],
   ['map.line', { weights: [7, -5, 5, 7], taus: [1, 1], from: [-12, -1], to: [0, -1] }],
   ['map.sample', { n: 20, mode: 'uniform', range: 16, seed: 1 }],
+  ['map.center', { c: 5, ws: [3, 6, 12] }],
   ['phase.analysis', { circuit, i: 0, j: 1, space: 'output', outputs: new Array(n).fill(0.5), inputs: new Array(n).fill(0), xRange: [0, 1], yRange: [0, 1] }],
   ['phase.basins', { circuit: { size: 2, taus: [1, 1], biases: [-3, -3], gains: [1, 1], weights: [6, 0, 0, 6] }, attractors: [[0.07, 0.07], [0.93, 0.93]], res: 8 }],
   ['dynamics.point', { circuit, inputs: new Array(n).fill(0), state: new Array(n).fill(0) }],
   ['dynamics.branches', { family, range: [-6, 6] }],
   ['dynamics.envelope', { family, range: [-6, 6], state: new Array(n).fill(0), neuron: 0 }],
+  ['dynamics.branches', { family: { circuit, inputsPer: new Array(n).fill(1) }, range: [-2, 2] }],
+  ['dynamics.envelope', { family: { circuit, inputsPer: new Array(n).fill(1) }, range: [-2, 2], state: new Array(n).fill(0), neuron: 0 }],
   ['visual.trials', p('visual')],
+  ['visual.pinScores', [p('visual')]],
   ['visual.ensemble', { state: p('visual'), perShape: 4 }],
   ['guided.trials', p('guided')],
   ['guided.ensemble', { state: p('guided'), grid: { ...defaultGrid, posStep: 8, sizeStep: 8 } }],
@@ -59,14 +63,15 @@ describe('background analysis jobs', () => {
 
   it('walker.evolve improves the best walker and returns cloneable snapshots', async () => {
     const r = await jobs['walker.evolve']({ seed: 1, gens: 10, pop: 16, size: 3 });
-    expect(r.best[r.best.length - 1]).toBeGreaterThanOrEqual(r.best[0]);
+    // (best-so-far never falls, so only a strict improvement says anything)
+    expect(r.best[r.best.length - 1]).toBeGreaterThan(r.best[0]);
     expect(r.snapshots.length).toBeGreaterThan(2);
     expect(() => structuredClone(r)).not.toThrow();
   }, 60000);
 
   it('covers every job except the slow ensembles and on-request analyses', () => {
     const tested = new Set(cases.map((c) => c[0]));
-    const skipped = ['rl.path', 'rl.landscape', 'nm.curves', 'visual.field', 'visual.switch', 'visual.catchCurve', 'visual.inertia', 'guided.curves', 'guided.correct', 'guided.paths', 'pce.shares', 'pce.ghost', 'pce.swap', 'learning.strobes', 'learning.map', 'learning.corr', 'learning.forget', 'minimal.persistence', 'minimal.memoryVelocity', 'minimal.memoryAccuracy', 'minimal.attention', 'relcat.matrix', 'relcat.mid', 'relcat.traces', 'relcat.accuracy', 'guided.holds', 'guided.bodies', 'chemo.lesions', 'chemo.phase', 'walker.evolve', 'info.over', 'info.detail', 'info.lagged', 'dynamics.cycles', 'chemotaxis.refined', 'chemotaxis.pinFits', 'orientation.ensemble', 'memory.ensemble', 'attention.ensemble'];
+    const skipped = ['rl.path', 'rl.landscape', 'nm.curves', 'visual.field', 'visual.switch', 'visual.catchCurve', 'guided.curves', 'guided.correct', 'guided.paths', 'pce.shares', 'pce.ghost', 'pce.swap', 'learning.strobes', 'learning.map', 'learning.corr', 'learning.forget', 'minimal.persistence', 'minimal.memoryVelocity', 'minimal.memoryAccuracy', 'minimal.attention', 'relcat.matrix', 'relcat.mid', 'relcat.traces', 'relcat.accuracy', 'guided.holds', 'guided.bodies', 'chemo.lesions', 'chemo.phase', 'walker.evolve', 'info.over', 'info.detail', 'info.lagged', 'dynamics.cycles', 'chemotaxis.refined', 'chemotaxis.pinFits', 'orientation.ensemble', 'memory.ensemble', 'attention.ensemble'];
     for (const k of Object.keys(jobs)) expect(tested.has(k as JobName) || skipped.includes(k)).toBe(true);
   });
 });

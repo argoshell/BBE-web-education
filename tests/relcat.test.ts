@@ -4,16 +4,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decodeNet, defaultRelcatParams, genomeSize, relcatFitness, runTrial, SensorAgent } from '../src/sim/agents/relcat/body';
+import { maxRelErr as maxRel } from './helpers';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ref: any = JSON.parse(readFileSync(new URL('./fixtures/relcat.json', import.meta.url), 'utf8'));
 const p = defaultRelcatParams;
-
-function maxRel(a: ArrayLike<number>, b: ArrayLike<number>) {
-  let m = 0;
-  for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i]) / Math.max(1, Math.abs(b[i])));
-  return m;
-}
 
 describe('relational categorization vs. relcat (Python)', () => {
   it('genome sizes match', () => {

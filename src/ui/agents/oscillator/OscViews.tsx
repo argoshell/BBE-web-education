@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { cycleStats, phaseLag, spectrum } from '../../../sim/analysis/oscillation';
 import {
-  getParam, paramKeys, paramLabel, transientIndex, type MapCell, type MapMetric, type OscState, type ParamKey,
+  effectiveCircuit, getParam, paramKeys, paramLabel, setParam, transientIndex, type MapCell, type MapMetric, type OscState, type ParamKey,
 } from '../../../sim/agents/oscillator';
 import type { Recording } from '../../../sim/core/recording';
 import { useCanvas } from '../../hooks/useCanvas';
@@ -96,6 +96,9 @@ function seqColor(theme: Theme, t: number): string {
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
+/** The map never reads the fitness setting: a fixed one keeps it from being recomputed when the setting changes. */
+const MAP_FITNESS: OscState['fitness'] = { kind: 'change', targetPeriod: 10 };
+
 /**
  * Sweep two circuit parameters on a grid and color each cell by its behavior: oscillation
  * amplitude, period, or number of stable equilibria. Computed progressively, row by row.
@@ -107,8 +110,10 @@ export function ParamMap({ state, onPick }: { state: OscState; onPick: (xKey: Pa
   const keys = useMemo(() => paramKeys(n), [n]);
   const [xKey, setXKey] = useState<ParamKey>('bias:0');
   const [yKey, setYKey] = useState<ParamKey>(n > 1 ? 'bias:1' : 'w:0:0');
-  const [xr, setXr] = useState<[number, number]>(() => defaultRange('bias:0', getParam(state.circuit, 'bias:0')));
-  const [yr, setYr] = useState<[number, number]>(() => { const k = n > 1 ? 'bias:1' : 'w:0:0'; return defaultRange(k, getParam(state.circuit, k)); });
+  // The circuit as simulated (with center-crossing biases when that is on)
+  const eff = useMemo(() => effectiveCircuit(state), [state]);
+  const [xr, setXr] = useState<[number, number]>(() => defaultRange('bias:0', getParam(eff, 'bias:0')));
+  const [yr, setYr] = useState<[number, number]>(() => { const k = n > 1 ? 'bias:1' : 'w:0:0'; return defaultRange(k, getParam(eff, k)); });
   const [metric, setMetric] = useState<MapMetric>('amplitude');
   const [res, setRes] = useState(48);
   const [hover, setHover] = useState<{ a: number; b: number; px: number; py: number } | null>(null);
@@ -117,12 +122,20 @@ export function ParamMap({ state, onPick }: { state: OscState; onPick: (xKey: Pa
 
   // Everything except the two swept parameters determines the map. It is computed in a background
   // worker, a few rows at a time, so it fills in progressively without blocking the page.
-  const basis = JSON.stringify({ ...state, x: validX, y: validY, xr, yr, metric, res });
+  // The current values of the swept parameters are blanked out of the state the map is computed from, so clicking a
+  // cell or editing a swept parameter does not recompute it. With center-crossing on and no bias axis the biases
+  // follow the swept weights (see mapCircuit), so center-crossing stays on; otherwise the biases in effect are fixed.
+  const follows = state.centerCrossing && !validX.startsWith('bias') && !validY.startsWith('bias');
+  const mapState: OscState = {
+    ...state, centerCrossing: follows, fitness: MAP_FITNESS,
+    circuit: setParam(setParam(follows ? state.circuit : eff, validX, 0), validY, 0),
+  };
+  const basis = JSON.stringify({ ...mapState, x: validX, y: validY, xr, yr, metric, res });
   const SLICE = 6;
   const [prog, setProg] = useState<{ basis: string; row: number; cells: (MapCell | null)[] }>({ basis: '', row: 0, cells: [] });
   const cur = prog.basis === basis ? prog : { basis, row: 0, cells: new Array<MapCell | null>(res * res).fill(null) };
   const cells = cur.cells;
-  const sliceArgs = useMemo(() => (cur.row < res ? { state, x: validX, y: validY, xr, yr, metric, res, row0: cur.row, row1: Math.min(res, cur.row + SLICE) } : null),
+  const sliceArgs = useMemo(() => (cur.row < res ? { state: mapState, x: validX, y: validY, xr, yr, metric, res, row0: cur.row, row1: Math.min(res, cur.row + SLICE) } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [basis, cur.row]);
   useJob('oscillator.mapRows', sliceArgs, { onResult: (rows, a) => setProg((p) => {
@@ -134,9 +147,9 @@ export function ParamMap({ state, onPick }: { state: OscState; onPick: (xKey: Pa
     return { basis: b, row: a.row1, cells: next };
   }) });
 
-  const done = cells.filter(Boolean).length;
+  const done = Math.min(res, cur.row) * res;
   // Exact fold and Hopf curves for the two swept parameters (Dynamica's BifurcationBranches), also in the background
-  const curvesArgs = useMemo(() => (showCurves ? { state, x: validX, y: validY, xr, yr } : null),
+  const curvesArgs = useMemo(() => (showCurves ? { state: mapState, x: validX, y: validY, xr, yr } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [showCurves, basis]);
   const curvesJob = useJob('oscillator.curves', curvesArgs);
@@ -201,7 +214,7 @@ export function ParamMap({ state, onPick }: { state: OscState; onPick: (xKey: Pa
     ctx.fillText(paramLabel(validY), 0, 0);
     ctx.restore();
     // Current parameters
-    const cx = x(getParam(state.circuit, validX)), cy = y(getParam(state.circuit, validY));
+    const cx = x(getParam(eff, validX)), cy = y(getParam(eff, validY));
     if (cx >= PAD.l && cx <= w - PAD.r && cy >= PAD.t && cy <= h - PAD.b) {
       ctx.beginPath();
       ctx.arc(cx, cy, 5, 0, Math.PI * 2);
@@ -211,7 +224,7 @@ export function ParamMap({ state, onPick }: { state: OscState; onPick: (xKey: Pa
       ctx.lineWidth = 2;
       ctx.stroke();
     }
-  }, [cells, theme, xr, yr, res, metric, state.circuit, validX, validY, curves]);
+  }, [cells, theme, xr, yr, res, metric, eff, validX, validY, curves]);
 
   const cellAt = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -220,15 +233,15 @@ export function ParamMap({ state, onPick }: { state: OscState; onPick: (xKey: Pa
     return a >= 0 && a < res && b >= 0 && b < res ? { a, b, px, py } : null;
   };
   const value = (a: number, b: number) => [xr[0] + ((xr[1] - xr[0]) * (a + 0.5)) / res, yr[0] + ((yr[1] - yr[0]) * (b + 0.5)) / res];
-  const select = (k: ParamKey, on: (k: ParamKey) => void, onRange: (r: [number, number]) => void) => (
-    <select value={k} onChange={(e) => { on(e.target.value); onRange(defaultRange(e.target.value, getParam(state.circuit, e.target.value))); }}>
+  const select = (axis: string, k: ParamKey, on: (k: ParamKey) => void, onRange: (r: [number, number]) => void) => (
+    <select aria-label={`${axis} axis parameter`} value={k} onChange={(e) => { on(e.target.value); onRange(defaultRange(e.target.value, getParam(eff, e.target.value))); }}>
       {keys.map((p) => <option key={p} value={p}>{paramLabel(p)}</option>)}
     </select>
   );
-  const rangeInputs = (r: [number, number], set: (r: [number, number]) => void) => (
+  const rangeInputs = (axis: string, r: [number, number], set: (r: [number, number]) => void) => (
     <>
-      <input type="number" className="num" style={{ width: 56 }} value={r[0]} step={0.5} onChange={(e) => set([Number(e.target.value), r[1]])} />
-      <input type="number" className="num" style={{ width: 56 }} value={r[1]} step={0.5} onChange={(e) => set([r[0], Number(e.target.value)])} />
+      <input type="number" aria-label={`${axis} axis minimum`} className="num" style={{ width: 56 }} value={r[0]} step={0.5} onChange={(e) => set([Number(e.target.value), r[1]])} />
+      <input type="number" aria-label={`${axis} axis maximum`} className="num" style={{ width: 56 }} value={r[1]} step={0.5} onChange={(e) => set([r[0], Number(e.target.value)])} />
     </>
   );
   const hc = hover ? cells[hover.b * res + hover.a] : null;
@@ -239,24 +252,24 @@ export function ParamMap({ state, onPick }: { state: OscState; onPick: (xKey: Pa
   return (
     <div>
       <div className="inline small" style={{ marginBottom: 6 }}>
-        <span className="muted">x</span>{select(validX, setXKey, setXr)}{rangeInputs(xr, setXr)}
-        <span className="muted">y</span>{select(validY, setYKey, setYr)}{rangeInputs(yr, setYr)}
+        <span className="muted">x</span>{select('x', validX, setXKey, setXr)}{rangeInputs('x', xr, setXr)}
+        <span className="muted">y</span>{select('y', validY, setYKey, setYr)}{rangeInputs('y', yr, setYr)}
       </div>
       <div className="inline small" style={{ marginBottom: 6 }}>
         <span className="muted">color by</span>
-        <select value={metric} onChange={(e) => setMetric(e.target.value as MapMetric)}>
+        <select aria-label="color by" value={metric} onChange={(e) => setMetric(e.target.value as MapMetric)}>
           <option value="amplitude">oscillation amplitude</option>
           <option value="period">period</option>
           <option value="stable">number of stable equilibria</option>
         </select>
         <span className="muted">resolution</span>
-        <select value={res} onChange={(e) => setRes(Number(e.target.value))}>{[24, 48, 72, 96].map((r) => <option key={r} value={r}>{r}×{r}</option>)}</select>
+        <select aria-label="resolution" value={res} onChange={(e) => setRes(Number(e.target.value))}>{[24, 48, 72, 96].map((r) => <option key={r} value={r}>{r}×{r}</option>)}</select>
         <label className="chip"><input type="checkbox" checked={showCurves} onChange={(e) => setShowCurves(e.target.checked)} />bifurcation curves</label>
-        <button className="btn small" title="Center both axes on the current parameter values" onClick={() => { setXr(defaultRange(validX, getParam(state.circuit, validX))); setYr(defaultRange(validY, getParam(state.circuit, validY))); }}>re-center</button>
+        <button className="btn small" title="Center both axes on the current parameter values" onClick={() => { setXr(defaultRange(validX, getParam(eff, validX))); setYr(defaultRange(validY, getParam(eff, validY))); }}>re-center</button>
         {done < res * res && <span className="muted">computing… {Math.round((100 * done) / (res * res))}%</span>}
       </div>
       <div ref={boxRef} className="canvas-box">
-        <canvas ref={canvasRef} style={{ cursor: 'crosshair' }}
+        <canvas ref={canvasRef} role="img" aria-label={`Map of ${metric === 'stable' ? 'the number of stable equilibria' : `oscillation ${metric}`} over ${paramLabel(validX)} and ${paramLabel(validY)}`} style={{ cursor: 'crosshair' }}
           onMouseMove={(e) => setHover(cellAt(e))} onMouseLeave={() => setHover(null)}
           onClick={(e) => { const c = cellAt(e); if (c) { const [xv, yv] = value(c.a, c.b); onPick(validX, xv, validY, yv); } }} />
         {hover && hc && (() => {

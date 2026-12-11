@@ -4,7 +4,7 @@
 
 import type { Ensemble } from '../../analysis/information';
 import { CTRNN } from '../../core/ctrnn';
-import { neuronName, runTrial, type VisualState } from '.';
+import { neuronName, runTrial, trialOffsets, type VisualState } from '.';
 
 export interface EnsembleOptions {
   /** Trials per shape; offsets evenly spaced over [-range, range] (an even count avoids offset 0). */
@@ -13,7 +13,7 @@ export interface EnsembleOptions {
 
 export function visualEnsemble(s: VisualState, o: EnsembleOptions): Ensemble {
   const n = s.circuit.size;
-  const offsets = Array.from({ length: o.perShape }, (_, k) => (o.perShape === 1 ? 0 : -s.trials.range + (2 * s.trials.range * k) / (o.perShape - 1)));
+  const offsets = trialOffsets({ ...s.trials, count: o.perShape });
   const shape: number[] = [], side: number[] = [], offsetBin: number[] = [];
   const relX: Float64Array[] = [];
   const outs: Float64Array[][] = Array.from({ length: n }, () => []);

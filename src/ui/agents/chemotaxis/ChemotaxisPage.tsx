@@ -9,6 +9,7 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { EMPTY, useStateWith } from '../stateArgs';
 import { AgentDynamicsCard } from '../../components/AgentDynamicsCard';
 import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
@@ -18,6 +19,9 @@ import { ChemoEvoConfigPanel, ChemotaxisControls } from './ChemotaxisControls';
 import { ChemoArena, TrialsOverview, type ArenaZoom } from './ChemotaxisViews';
 
 const agent = chemotaxisAgent;
+// The evaluation runs its own headings and gradients: only the mode and seed of the trial shown matter to it
+const { orient: anyOrient, gradSteep: anySteep } = agent.defaultParams().trial;
+const anyHeading = { orient: anyOrient, gradSteep: anySteep };
 
 function fromUrl(s: unknown): ChemoState | null {
   if (!s || typeof s !== 'object' || !('worm' in s)) return null;
@@ -41,8 +45,10 @@ export function ChemotaxisPage() {
   const n = state.worm.circuit.size;
   // The full evaluation is 8 long runs: compute it from a deferred copy so editing stays responsive
   // All runs, and the step-size check on request, run in the background
-  const trialsJob = useJob('chemotaxis.trials', state);
-  const results = trialsJob.value?.results ?? [];
+  const evalTrial = useStateWith(state.trial, anyHeading);
+  const evalState = useStateWith(state, { trial: evalTrial });
+  const trialsJob = useJob('chemotaxis.trials', evalState);
+  const results = trialsJob.value?.results ?? EMPTY;
   const fitness = trialsJob.value?.fitness ?? NaN;
   const [checkFor, setCheckFor] = useState<ChemoState | null>(null);
   const refinedJob = useJob('chemotaxis.refined', checkFor === state ? checkFor : null);
@@ -66,7 +72,7 @@ export function ChemotaxisPage() {
 
   const pinColors = [theme.series[0], theme.series[1], theme.series[2]];
   const pinRecs = usePinRecordings(agent, ex.pins, { trial: state.trial, run: state.run });
-  const pinFitsJob = useJob('chemotaxis.pinFits', useMemo(() => (ex.pins.length ? ex.pins.map((p) => ({ ...p.params, trial: state.trial, trials: state.trials, run: state.run })) : null), [ex.pins, state.trial, state.trials, state.run]));
+  const pinFitsJob = useJob('chemotaxis.pinFits', useMemo(() => (ex.pins.length ? ex.pins.map((p) => ({ ...p.params, trial: evalTrial, trials: state.trials, run: state.run })) : null), [ex.pins, evalTrial, state.trials, state.run]));
   const pinFits = pinFitsJob.pending ? [] : pinFitsJob.value ?? [];
   const overlays: PhaseOverlay[] = ex.pins.flatMap((p, k) => (pinRecs[k] ? [{ rec: pinRecs[k], color: pinColors[k], label: p.label }] : []));
   const refinedNow = checkFor === state && !refinedJob.pending && refinedJob.value !== undefined ? refinedJob.value : null;
@@ -103,8 +109,8 @@ export function ChemotaxisPage() {
           )}
           <div className="inline" style={{ marginBottom: 6 }}>
             <span className="small secondary">view</span>
-            <button className="tab" aria-selected={zoom === 'dish'} onClick={() => setZoom('dish')}>whole dish</button>
-            <button className="tab" aria-selected={zoom === 'follow'} onClick={() => setZoom('follow')}>follow the head (7 mm)</button>
+            <button className="tab" aria-pressed={zoom === 'dish'} onClick={() => setZoom('dish')}>whole dish</button>
+            <button className="tab" aria-pressed={zoom === 'follow'} onClick={() => setZoom('follow')}>follow the head (7 mm)</button>
           </div>
           <ChemoArena rec={rec} idx={cur} zoom={zoom} />
           <div style={{ marginTop: 8 }}>

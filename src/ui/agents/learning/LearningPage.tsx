@@ -19,12 +19,15 @@ import { EvolutionPanel } from '../../evolution/EvolutionPanel';
 import { fmt, fmtPct } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { useStateWith } from '../stateArgs';
 import { usePinRecordings } from '../useSimulations';
 import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
 import { Busy, Stale } from '../../components/Busy';
 
 const agent = learningAgent;
+// The lifetime statistics draw their own lifetimes, not the one shown
+const anySequence = { sequence: agent.defaultParams().sequence };
 
 function fromUrl(s: unknown): LearningState | null {
   if (!s || typeof s !== 'object' || !('circuit' in s) || !('tw' in s)) return null;
@@ -47,11 +50,12 @@ export function LearningPage() {
   const [strobeColor, setStrobeColor] = useState<'phase' | 'pairing'>('phase');
 
   // The lifetime statistics, learning map, forgetting curve and strobes run in the background
-  const summary = useJob('learning.summary', state);
+  const summary = useJob('learning.summary', useStateWith(state, anySequence));
   const stage4 = summary.value?.stage4 ?? NaN;
   const map = useMemo(() => summary.value?.map ?? [new Float64Array(21)], [summary.value]);
   const forgetting = useMemo(() => summary.value?.forgetting ?? new Float64Array(0), [summary.value]);
   const strobeData = useMemo(() => summary.value?.strobes ?? [], [summary.value]);
+  const forgettingX = useMemo(() => Float64Array.from(forgetting, (_, k) => k + 1), [forgetting]);
   const sweep = useMemo(() => agent.inputSweep?.(state) ?? null, [state]);
 
   const stimRows: TraceRow[] = useMemo(() => [
@@ -190,7 +194,7 @@ export function LearningPage() {
           </div>
           <div className="card">
             <div className="card-head"><h2>Forgetting curve</h2><span className="muted small">correct answers on the k-th test after one pairing</span><div className="spacer" /><Busy pending={summary.pending} /></div>
-            <LineChart x={Float64Array.from(forgetting, (_, k) => k + 1)} series={[{ label: 'fraction correct', values: forgetting, color: theme.series[0] }]}
+            <LineChart x={forgettingX} series={[{ label: 'fraction correct', values: forgetting, color: theme.series[0] }]}
               yRange={[0, 1]} xLabel="test number" height={240} />
             <p className="small muted">Paper Figure 10d. Each test is followed by a reward or punishment. The memory sits in the circuit&apos;s slow state, so it can drift over many tests.</p>
           </div>

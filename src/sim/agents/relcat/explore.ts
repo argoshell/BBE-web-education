@@ -67,7 +67,12 @@ export class RelRun {
       const ix = (P.worldRight - P.worldLeft) / 2, iy = P.worldBottom - P.agentRadius;
       b.cx = ix; b.cy = iy - (a.radius + a.maxRayLength + this.second); b.size = this.second / 2;
       a.resetRays();
-      for (const [k, v] of Object.entries(this.opts.setStates ?? {})) a.ns.states[Number(k)] = v;
+      // An edited state also changes that neuron's output, which the next step reads
+      for (const [k, v] of Object.entries(this.opts.setStates ?? {})) {
+        const i = Number(k);
+        a.ns.states[i] = v;
+        a.ns.outputs[i] = 1 / (1 + Math.exp(-(a.ns.net.gains[i] * v + a.ns.net.biases[i])));
+      }
       this.midStates = Array.from(a.ns.states);
       this.midOutputs = Array.from(a.ns.states, (_, i) => 1 / (1 + Math.exp(-(a.ns.net.gains[i] * a.ns.states[i] + a.ns.net.biases[i]))));
       this.phase = 2;

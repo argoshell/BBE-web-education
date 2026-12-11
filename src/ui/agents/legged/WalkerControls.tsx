@@ -1,6 +1,6 @@
 // Sidebar parameter editor for the walker, plus its evolution genome settings.
 
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { formatNs, parseNs } from '../../../sim/core/ctrnn';
 import { defaultBody, type ControllerKind, type LegBodyParams } from '../../../sim/agents/legged/body';
 import { controllerInfo, leggedAgent, resizeCircuit, withController, type WalkerEvoConfig, type WalkerState } from '../../../sim/agents/legged';
@@ -21,7 +21,7 @@ interface Props {
   onPreset: (s: WalkerState) => void;
 }
 
-export function WalkerControls({ state, onChange, onPreset }: Props) {
+function WalkerControlsImpl({ state, onChange, onPreset }: Props) {
   const theme = useTheme();
   const fileRef = useRef<HTMLInputElement>(null);
   const c = state.circuit, n = c.size;
@@ -71,6 +71,7 @@ export function WalkerControls({ state, onChange, onPreset }: Props) {
                 if (!f) return;
                 try {
                   const p = parseNs(await f.text());
+                  if (p.size > MAX_NEURONS) throw new Error(`The walker page supports up to ${MAX_NEURONS} neurons (got ${p.size})`);
                   const kind = p.size < minNeurons[state.controller] ? (p.size >= 2 ? 'two' : 'one') : state.controller;
                   onChange({ ...state, controller: kind, circuit: p, sensorWeights: new Array(p.size).fill(0) });
                 } catch (err) { alert(String(err)); }
@@ -161,8 +162,8 @@ export function WalkerEvoConfigPanel({ config, onChange, current }: EvoProps) {
     return (
       <div className="field" style={{ gridTemplateColumns: '74px 1fr 1fr' }}>
         <label>{label}</label>
-        <input type="number" className="num" value={v[0]} step={0.5} onChange={(e) => setRange(k, [Number(e.target.value), v[1]])} />
-        <input type="number" className="num" value={v[1]} step={0.5} onChange={(e) => setRange(k, [v[0], Number(e.target.value)])} />
+        <input type="number" aria-label={`${label} minimum`} className="num" value={v[0]} step={0.5} onChange={(e) => setRange(k, [Number(e.target.value), v[1]])} />
+        <input type="number" aria-label={`${label} maximum`} className="num" value={v[1]} step={0.5} onChange={(e) => setRange(k, [v[0], Number(e.target.value)])} />
       </div>
     );
   };
@@ -185,3 +186,6 @@ export function WalkerEvoConfigPanel({ config, onChange, current }: EvoProps) {
     </>
   );
 }
+
+/** Its props keep their identity during playback, so it is not rendered again at every time step. */
+export const WalkerControls = memo(WalkerControlsImpl);

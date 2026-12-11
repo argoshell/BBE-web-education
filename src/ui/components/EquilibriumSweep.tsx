@@ -70,11 +70,11 @@ export function EquilibriumSweep({ rec, circuitView, sweep, idx, window: [i0, i1
     <div>
       <div className="inline small" style={{ marginBottom: 6 }}>
         <span className="muted">neuron</span>
-        <select value={k} onChange={(e) => setNeuron(Number(e.target.value))}>
+        <select aria-label="Neuron output shown" value={k} onChange={(e) => setNeuron(Number(e.target.value))}>
           {Array.from({ length: n }, (_, i) => <option key={i} value={i}>{circuitView.name ? circuitView.name(i) : `n${i + 1}`} output</option>)}
         </select>
       </div>
-      <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} /></div>
+      <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label={`Equilibria of the ${circuitView.name ? circuitView.name(k) : `n${k + 1}`} output as the input varies`} /></div>
       <div className="legend" style={{ marginTop: 6 }}>
         <span className="chip"><span className="swatch" style={{ background: theme.text, borderRadius: 5 }} />stable equilibrium</span>
         <span className="chip"><span className="swatch" style={{ border: `1px solid ${theme.muted}`, borderRadius: 5 }} />unstable</span>

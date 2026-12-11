@@ -46,7 +46,7 @@ function drawWorld(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: nu
 
 function World({ g, height = 230 }: { g: LiveMinimal; height?: number }) {
   const theme = useTheme();
-  const { boxRef, canvasRef } = useCanvas(height, (ctx, w, h) => drawWorld(ctx, theme, w, h, g), [g.agentX, g.t, g.blind, theme]);
+  const { boxRef, canvasRef } = useCanvas(height, (ctx, w, h) => drawWorld(ctx, theme, w, h, g), [g.agentX, g.t, g.blind, g.falls, theme]);
   return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} role="img" aria-label="The agent and the falling objects (filled when seen, dashed when out of view)" /></div>;
 }
 
@@ -138,12 +138,10 @@ export function MemoryFigure() {
     });
   }, [vel.value, theme]);
   return (
-    <Figure wide caption={<>
-      <label className="xp-slider-row"><span>object offset</span><input type="range" min={5} max={55} step={1} value={x} onChange={(e) => setX(Number(e.target.value))} /><b className="num">{x}</b></label>
-      <span>The object falls straight down. The agent's sensors switch off for good as soon as it moves.</span>
-    </>}>
+    <Figure wide caption="The object falls straight down. The agent's sensors switch off for good as soon as it moves.">
       <div className="xp-fig-grid">
-        <div ref={box}><h3 className="xp-panel-title">The agent</h3><World g={g} height={220} /><Controls g={g} /></div>
+        <div ref={box}><h3 className="xp-panel-title">The agent</h3><World g={g} height={220} /><Controls g={g} />
+          <div className="xp-panel-caption"><label className="xp-slider-row"><span>object offset</span><input type="range" min={5} max={55} step={1} value={x} onChange={(e) => setX(Number(e.target.value))} /><b className="num">{x}</b></label></div></div>
         <div><h3 className="xp-panel-title">Its speed in the dark</h3><div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="The agent's speed over time for objects at four offsets, with the moment it went blind" /></div>
           <p className="xp-panel-caption"><span className="xp-legend">{MEM_XS.map((v, i) => <span key={v}><i style={{ background: neuronColor(theme, i + 1) }} />offset {v}</span>)}</span>Dots: the moment it went blind.</p></div>
       </div>
@@ -192,12 +190,10 @@ export function AttentionFigure() {
   const g = useLiveMinimal(AGENTS.attention, falls, { box, speed: 18 });
   const st = useJob('minimal.attention', useMemo(() => ({ n: 300 }), []));
   return (
-    <Figure wide caption={<>
-      <span><button className="btn small" onClick={() => setSeed(0)} aria-pressed={seed === 0}>The hard example</button>{' '}<button className="btn small" onClick={() => setSeed((s) => s + 1)}>A random trial</button></span>
-      <span style={{ marginLeft: 8 }}>The hard example has both problems: the faster object starts farther away, and the slower one is out of view by the time the first lands.</span>
-    </>}>
+    <Figure wide caption="The hard example has both problems: the faster object starts farther away, and the slower one is out of view by the time the first lands.">
       <div className="xp-fig-grid">
-        <div ref={box}><h3 className="xp-panel-title">The agent</h3><World g={g} height={230} /><Controls g={g} /></div>
+        <div ref={box}><h3 className="xp-panel-title">The agent</h3><World g={g} height={230} /><Controls g={g} />
+          <div className="xp-panel-caption"><span><button className="btn small" onClick={() => setSeed(0)} aria-pressed={seed === 0}>The hard example</button>{' '}<button className="btn small" onClick={() => setSeed((s) => s + 1)}>A random trial</button></span></div></div>
         <div>
           <h3 className="xp-panel-title">Performance by kind of trial</h3>
           <div className="xp-table-wrap" style={{ margin: 0 }}>
@@ -225,11 +221,13 @@ export function SandboxFigure() {
   const [vx, setVx] = useState(-3);
   const [vy, setVy] = useState(1.2);
   const [seed, setSeed] = useState(1);
+  // The diagonal task only allows sideways speeds in [-1, 1]: simulate and show the same clamped value
+  const dvx = Math.max(-1, Math.min(1, vx));
   const agent = task === 'orient' ? AGENTS[reactive ? 'reactive' : 'dynamical'] : task === 'memory' ? AGENTS.vertical : task === 'diagonal' ? AGENTS.diagonal : AGENTS.attention;
   const falls = useMemo<Fall[]>(() => task === 'orient' ? [{ x, vx, vy: -vy, y: ORIENT_START_Y }]
     : task === 'memory' ? [{ x, vx: 0, vy: -2, y: MEMORY_START_Y }]
-      : task === 'diagonal' ? [{ x, vx: Math.max(-1, Math.min(1, vx)), vy: -2, y: MEMORY_START_Y }]
-        : attFalls(randomAttentionTrials(1, 900 + seed)[0]), [task, x, vx, vy, seed]);
+      : task === 'diagonal' ? [{ x, vx: dvx, vy: -2, y: MEMORY_START_Y }]
+        : attFalls(randomAttentionTrials(1, 900 + seed)[0]), [task, x, vx, dvx, vy, seed]);
   const g = useLiveMinimal(agent, falls, { box, speed: 18 });
   const slider = (label: string, v: number, set: (v: number) => void, min: number, max: number, step: number) => (
     <label className="xp-slider-row"><span>{label}</span><input type="range" min={min} max={max} step={step} value={v} onChange={(e) => set(Number(e.target.value))} /><b className="num">{v}</b></label>
@@ -239,7 +237,7 @@ export function SandboxFigure() {
       <span>Task: {(['orient', 'memory', 'diagonal', 'attention'] as Task[]).map((t) => <button key={t} className="btn small" aria-pressed={task === t} onClick={() => setTask(t)} style={{ marginRight: 4 }}>{{ orient: 'orientation', memory: 'memory (straight down)', diagonal: 'memory (diagonal)', attention: 'attention' }[t]}</button>)}</span>
       {task === 'orient' && <label className="chip"><input type="checkbox" checked={reactive} onChange={(e) => setReactive(e.target.checked)} /> the reactive agent</label>}
       {task !== 'attention' && slider('starting offset', x, setX, -70, 70, 1)}
-      {(task === 'orient' || task === 'diagonal') && slider('sideways speed', vx, setVx, task === 'diagonal' ? -1 : -6, task === 'diagonal' ? 1 : 6, 0.1)}
+      {(task === 'orient' || task === 'diagonal') && slider('sideways speed', task === 'diagonal' ? dvx : vx, setVx, task === 'diagonal' ? -1 : -6, task === 'diagonal' ? 1 : 6, 0.1)}
       {task === 'orient' && slider('falling speed', vy, setVy, 0.5, 5, 0.1)}
       {task === 'attention' && <span><button className="btn small" onClick={() => setSeed((s) => s + 1)}>Another random pair</button></span>}
     </>}>

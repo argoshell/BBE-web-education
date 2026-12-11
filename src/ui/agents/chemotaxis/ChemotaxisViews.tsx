@@ -125,7 +125,7 @@ export function ChemoArena({ rec, idx, zoom }: { rec: Recording; idx: number; zo
   }, [rec, idx, zoom, theme, dish]);
   return (
     <div>
-      <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} /></div>
+      <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} role="img" aria-label="The worm's path in the attractant gradient up to the current time" /></div>
       <div className="legend" style={{ marginTop: 4 }}>
         <span className="chip"><span className="swatch" style={{ background: theme.accent }} />attractant (darker = higher; rings every {zoom === 'follow' ? '1 mm' : '1 cm'})</span>
         <span className="chip">+ peak · ○ start</span>
@@ -195,7 +195,7 @@ export function TrialsOverview({ results, selected, onSelect }: {
         <span className="muted small">dashed: second run (nervous system not reset) · click a run to load it</span>
       </div>
       <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}>
-        <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+        <canvas ref={canvasRef} role="img" aria-label="Paths of every run of the evaluation" style={{ cursor: 'pointer' }}
           onMouseMove={(e) => { const k = nearest(e); setHover(k >= 0 ? k : null); }}
           onMouseLeave={() => setHover(null)}
           onClick={(e) => { const k = nearest(e); if (k >= 0) onSelect(results[k]); }} />

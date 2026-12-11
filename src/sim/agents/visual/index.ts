@@ -211,15 +211,18 @@ function channelKeys(): string[] {
 }
 
 export function simulateVisual(s: VisualState): Recording {
-  const rec = new Recorder(channelKeys());
+  const keys = channelKeys();
+  const rec = new Recorder(keys), v = new Float64Array(keys.length);
+  // One row per sample, in the order of channelKeys
   const finalDx = runTrial(CTRNN.fromParams(s.circuit), s.trial, s.dt, (a, o, t) => {
-    const v: Record<string, number> = { agentX: a.cx, objectX: o.cx, objectY: o.cy, relX: a.cx - o.cx, vx: a.vx };
+    v[0] = a.cx; v[1] = o.cx; v[2] = o.cy; v[3] = a.cx - o.cx; v[4] = a.vx;
+    let k = 5;
     // Ray lengths as seen at this position (what the agent will sense on its next step)
     a.resetRays();
-    a.rays.forEach((r, i) => { const c = { ...r }; o.rayIntersection(c); v[`ray${i + 1}`] = c.length; });
+    for (const r of a.rays) { const c = { ...r }; o.rayIntersection(c); v[k++] = c.length; }
     const ns = a.nervousSystem;
-    for (let i = 0; i < N; i++) { v[`o${i + 1}`] = ns.outputs[i]; v[`y${i + 1}`] = ns.states[i]; v[`I${i + 1}`] = ns.externalInputs[i]; }
-    rec.push(t, v);
+    for (let i = 0; i < N; i++) { v[k++] = ns.outputs[i]; v[k++] = ns.states[i]; v[k++] = ns.externalInputs[i]; }
+    rec.pushRow(t, v);
   });
   return rec.finish({ finalDx, score: trialScore(s.trial.shape, finalDx, s.maxDistance) });
 }
@@ -275,7 +278,7 @@ export const visualAgent: AgentModule<VisualState, VisualEvoConfig> = {
     stateKey: (i) => `y${i + 1}`,
     inputKey: (i) => `I${i + 1}`,
     name: neuronName,
-    colorSlot: (i) => (i >= 7 && i < 12 ? i - 6 : i >= 12 ? i - 6 : 0),
+    colorSlot: (i) => (i >= 7 ? i - 6 : 0),
   }),
 
   defaultEvoConfig: (s) => ({ symmetric: true, ranges: { ...defaultVisualRanges }, trials: { ...s.trials }, dt: s.dt, maxDistance: s.maxDistance }),

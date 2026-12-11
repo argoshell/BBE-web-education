@@ -107,13 +107,18 @@ export function isStable(c: CTRNNParams, y: ArrayLike<number>): boolean {
 
 function newton(c: CTRNNParams, I: ArrayLike<number>, y: Float64Array): boolean {
   const n = c.size, o = new Float64Array(n), f = new Float64Array(n);
+  const J = new Float64Array(n * n), step = new Float64Array(n);
   for (let it = 0; it < 60; it++) {
     residual(c, I, y, o, f);
     let norm = 0;
     for (let i = 0; i < n; i++) norm += Math.abs(f[i]);
     if (norm < 1e-12) return true;
-    const J = jacobian(c, y);
-    const step = Float64Array.from(f);
+    // Jacobian from the outputs the residual just computed (same arithmetic as jacobian())
+    for (let j = 0; j < n; j++) {
+      const d = c.gains[j] * o[j] * (1 - o[j]);
+      for (let i = 0; i < n; i++) J[i * n + j] = (c.weights[j * n + i] * d - (i === j ? 1 : 0)) / c.taus[i];
+    }
+    step.set(f);
     if (!solve(J, step, n)) return false;
     let big = 0;
     for (let i = 0; i < n; i++) {
@@ -121,8 +126,9 @@ function newton(c: CTRNNParams, I: ArrayLike<number>, y: Float64Array): boolean 
       big = Math.max(big, Math.abs(step[i]));
     }
     const scale = big > 10 ? 10 / big : 1;
-    for (let i = 0; i < n; i++) y[i] -= scale * step[i];
-    if (!y.every(Number.isFinite)) return false;
+    let finite = true;
+    for (let i = 0; i < n; i++) { y[i] -= scale * step[i]; if (!Number.isFinite(y[i])) finite = false; }
+    if (!finite) return false;
   }
   residual(c, I, y, o, f);
   return f.every((v) => Math.abs(v) < 1e-9);

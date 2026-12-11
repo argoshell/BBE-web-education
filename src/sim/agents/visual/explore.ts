@@ -6,7 +6,7 @@ import { CTRNN, type CTRNNParams } from '../../core/ctrnn';
 import { RandomState } from '../../core/random';
 import { BodySize, InputGain, MaxRayLength, NumRays, VelGain, VisualAgent, VisualAngle, VisualObject, makeRays, resetRays, type ObjectShape } from './body';
 import evolvedPresets from './evolvedPresets.json';
-import { runTrial } from './index';
+import { runTrial, trialScore } from './index';
 
 /** The evolved categorizer used on the page (seed 3: scans circles, avoids lines). */
 export const categorizer: CTRNNParams = (evolvedPresets as { circuit: CTRNNParams }[])[1].circuit;
@@ -112,8 +112,7 @@ export function inertiaPerformance(c: CTRNNParams, tauScale: number): number {
   let total = 0, n = 0;
   for (const shape of ['circle', 'line'] as const)
     for (let off = -50; off <= 50; off += 5) {
-      const d = Math.min(Math.abs(runTrial(CTRNN.fromParams(scaled), { shape, offset: off, vy: -FALL_SPEED, size: 30 }, 0.1)), 45) / 45;
-      total += shape === 'circle' ? 1 - d : d; n++;
+      total += trialScore(shape, runTrial(CTRNN.fromParams(scaled), { shape, offset: off, vy: -FALL_SPEED, size: 30 }, 0.1), 45); n++;
     }
   return total / n;
 }

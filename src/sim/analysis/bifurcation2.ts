@@ -120,6 +120,17 @@ export function followCurve(fam: ParamFamily2, kind: 'fold' | 'hopf', y0: ArrayL
   const h0 = opts.step ?? span / 80, maxSteps = opts.maxSteps ?? 600;
   const inBox = (u: Float64Array) => u[n] >= box.l1[0] && u[n] <= box.l1[1] && u[n + 1] >= box.l2[0] && u[n + 1] <= box.l2[1];
   const start = Float64Array.from([...Array.from(y0), l1, l2]);
+  // The step a -> b passes the start point: the curve has closed. Measured in the full (y, l1, l2) space, so a
+  // curve that only crosses itself in the parameter plane (different y) does not count.
+  const passesStart = (a: Float64Array, b: Float64Array): boolean => {
+    let ab = 0, as = 0;
+    for (let i = 0; i < N; i++) { ab += (b[i] - a[i]) ** 2; as += (start[i] - a[i]) * (b[i] - a[i]); }
+    if (!(ab > 0) || as < 0 || as > ab) return false;
+    let d = 0;
+    for (let i = 0; i < N; i++) d += (start[i] - (a[i] + (as / ab) * (b[i] - a[i]))) ** 2;
+    return d < 0.0625 * ab;
+  };
+  let closed = false;
   const runDir = (dir: number): Float64Array[] => {
     const pts: Float64Array[] = [];
     let u: Float64Array = start.slice(), step = h0;
@@ -158,17 +169,19 @@ export function followCurve(fam: ParamFamily2, kind: 'fold' | 'hopf', y0: ArrayL
         step /= 2;
         continue;
       }
+      const from = u;
       u = v;
       t = tn;
       pts.push(u.slice());
       if (!inBox(u)) break;
-      // Closed curve: back near the start after going around
-      if (pts.length > 20 && Math.hypot(u[n] - l1, u[n + 1] - l2) < 0.5 * h0) break;
+      // Closed curve: this step passed the start after going around
+      if (pts.length > 3 && passesStart(from, u)) { closed = true; break; }
       step = Math.min(step * 1.4, h0 * 3);
     }
     return pts;
   };
-  const back = runDir(-1).reverse(), fwd = runDir(1);
+  // A closed curve is complete after one direction: the other would only retrace it
+  const fwd = runDir(1), back = closed ? [] : runDir(-1).reverse();
   const all = [...back, start, ...fwd];
   const points = all.map((u) => {
     const y = u.slice(0, n), c = fam.circuit(u[n], u[n + 1]);

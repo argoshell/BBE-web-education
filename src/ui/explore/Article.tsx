@@ -3,6 +3,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import './explore.css';
+import { reducedMotion } from './useLive';
 
 export interface SectionInfo { id: string; title: string }
 
@@ -17,7 +18,7 @@ export function Article({ title, kicker, sections, children }: { title: string; 
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, [sections]);
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   return (
     <div className="xp">
       <nav className="xp-toc" aria-label="Contents">

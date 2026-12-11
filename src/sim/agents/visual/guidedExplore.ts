@@ -2,7 +2,7 @@
 // curves, holding the agent still while it watches, and a body of a different size (rays starting on a larger circle).
 
 import { CTRNN } from '../../core/ctrnn';
-import { Aperture, BodySize, GuidedAgent, GuidedInputGain, MaxRayLength, VisualAngle, VisualObject, type Sensed } from './body';
+import { Aperture, BodySize, GuidedAgent, GuidedInputGain, makeRays, MaxRayLength, VisualAngle, VisualObject, type Sensed } from './body';
 import { decodeGuided, guidedPresetList, NUMINTER, NUMRAYS, OBJECTHEIGHT, runGuidedTrial, STARTHEIGHT, type GuidedController, type GuidedTask } from './guided';
 
 /** The page's agents: the specialists and the agent evolved on both tasks at once. */
@@ -19,22 +19,9 @@ export const CURVE_POSITIONS = [-24, -18, -12, -6, -2, 2, 6, 12, 18, 24];
 
 /** An agent whose body has diameter `bodySize`: its rays start on a circle of that size (BodySize = 30 normally). */
 class SizedAgent extends GuidedAgent {
-  radius: number;
   constructor(ctl: GuidedController, bodySize: number) {
     super(CTRNN.fromParams(ctl.circuit), ctl.sensorWeights, NUMRAYS, NUMINTER);
-    this.radius = bodySize / 2;
-  }
-  override resetRays(): void {
-    const n = this.rays.length;
-    let theta = -VisualAngle / 2;
-    for (let i = 0; i < n; i++) {
-      const r = this.rays[i];
-      if (Math.abs(theta) < 1e-7) { r.m = Infinity; r.startX = this.cx; r.startY = this.cy + this.radius; }
-      else { r.m = 1 / Math.tan(theta); r.startX = this.cx + this.radius * Math.sin(theta); r.startY = this.cy + this.radius * Math.cos(theta); }
-      r.b = this.cy - r.m * this.cx;
-      r.length = MaxRayLength;
-      theta += VisualAngle / (n - 1);
-    }
+    this.rays = makeRays(NUMRAYS, bodySize / 2);
   }
 }
 

@@ -11,6 +11,7 @@ EMSDK_DIR="${EMSDK:-$ROOT/../emsdk}"
 [ -f "$SRC/CTRNN.cpp" ] || node "$ROOT/scripts/fetch-beer-sources.mjs"
 # In CI the emsdk action already puts em++ on PATH (EMSDK_SKIP_ENV=1)
 if [ -z "${EMSDK_SKIP_ENV:-}" ]; then
+  [ -f "$EMSDK_DIR/emsdk_env.sh" ] || { echo "emsdk not found at $EMSDK_DIR (set EMSDK to its folder)" >&2; exit 1; }
   # shellcheck disable=SC1091
   source "$EMSDK_DIR/emsdk_env.sh" >/dev/null 2>&1
 fi

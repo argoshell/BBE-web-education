@@ -31,9 +31,9 @@ function yLabel(ctx: CanvasRenderingContext2D, theme: Theme, text: string, y0: n
 
 function Legend({ items }: { items: { label: ReactNode; color: string; dash?: boolean }[] }) {
   return (
-    <div className="xp-legend">
+    <span className="xp-legend">
       {items.map((it, k) => <span key={k}><i style={{ display: 'inline-block', width: 16, height: 0, borderTop: `3px ${it.dash ? 'dashed' : 'solid'} ${it.color}` }} />{it.label}</span>)}
-    </div>
+    </span>
   );
 }
 
@@ -65,7 +65,7 @@ function OutputsTrace({ live, height = 130 }: { live: LiveLearner; height?: numb
     ctx.fillText('last 20 s', w - PAD.r, h - 16);
     ctx.save(); ctx.beginPath(); ctx.rect(PAD.l, 0, w - PAD.l - PAD.r, h); ctx.clip();
     for (let i = 0; i < live.n; i++) {
-      ctx.strokeStyle = neuronColor(theme, (i % 8) + 1); ctx.lineWidth = live.n > 4 ? 1.2 : 2;
+      ctx.strokeStyle = neuronColor(theme, i + 1); ctx.lineWidth = live.n > 4 ? 1.2 : 2;
       polyline(ctx, H.t.map((t, k): [number, number] => [x(t), y(H.o[i][k])])); ctx.stroke();
     }
     ctx.restore();
@@ -130,6 +130,43 @@ export function HookFigure() {
 
 // ------------------------------------------------------------------ 2a. the hot-or-cold game
 
+type Game = ReturnType<typeof useHotCold>;
+
+/** The game's number line: the wobbling weight, its center and reach and, once revealed, the landscape. */
+function drawBoard(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: number, g: Game, reveal: boolean) {
+  const x = linear(-12, 12, 16, w - 16), y0 = h / 2 + 10;
+  ctx.fillStyle = theme.surface2; ctx.fillRect(0, 0, w, h);
+  // Once revealed: the whole landscape, with its decoy
+  if (reveal && g.landscape) {
+    const f = g.landscape, top = 14, scale = (y0 - 34 - top) / 2.5;
+    ctx.fillStyle = withAlpha(theme.series[2] ?? theme.text2, 0.18); ctx.strokeStyle = theme.series[2] ?? theme.text2; ctx.lineWidth = 1.5;
+    const pts: [number, number][] = [];
+    for (let v = -12; v <= 12; v += 0.05) pts.push([x(v), y0 - 2 - f(v) * scale]);
+    ctx.beginPath(); ctx.moveTo(x(-12), y0); for (const [px, py] of pts) ctx.lineTo(px, py); ctx.lineTo(x(12), y0); ctx.closePath(); ctx.fill();
+    polyline(ctx, pts); ctx.stroke();
+  }
+  ctx.strokeStyle = theme.axis; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(-12), y0); ctx.lineTo(x(12), y0); ctx.stroke();
+  ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let v = -12; v <= 12; v += 2) { ctx.beginPath(); ctx.moveTo(x(v), y0 - 4); ctx.lineTo(x(v), y0 + 4); ctx.stroke(); if (v % 4 === 0) ctx.fillText(String(v), x(v), y0 + 8); }
+  // How far the weight wobbles around its center
+  ctx.fillStyle = withAlpha(theme.accent, 0.16); ctx.fillRect(x(g.center - g.amp), y0 - 26, x(g.center + g.amp) - x(g.center - g.amp), 52);
+  g.trail.forEach((v, k) => { ctx.fillStyle = withAlpha(theme.accent, 0.05 + 0.4 * (k / g.trail.length)); ctx.beginPath(); ctx.arc(x(v), y0 - 14, 3, 0, Math.PI * 2); ctx.fill(); });
+  ctx.strokeStyle = theme.text; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x(g.center), y0 - 30); ctx.lineTo(x(g.center), y0 + 30); ctx.stroke();
+  ctx.fillStyle = theme.accent; ctx.beginPath(); ctx.arc(x(g.value), y0 - 14, 7, 0, Math.PI * 2); ctx.fill();
+  if (reveal) { ctx.fillStyle = theme.text2; ctx.textBaseline = 'top'; ctx.fillText('target', x(g.target), 2); }
+}
+
+const SPEEDS = [[0.25, '¼×'], [0.5, '½×'], [1, '1×'], [2, '2×']] as const;
+
+function TimeButtons({ speed, setSpeed, speeds = SPEEDS }: { speed: number; setSpeed: (v: number) => void; speeds?: readonly (readonly [number, string])[] }) {
+  return (
+    <div className="xp-controls" role="group" aria-label="Time rate">
+      <span className="muted small">time</span>
+      {speeds.map(([v, label]) => <button key={v} className="btn small" aria-pressed={speed === v} onClick={() => setSpeed(v)}>{label}</button>)}
+    </div>
+  );
+}
+
 export function GameFigure({ onWin }: { onWin?: () => void }) {
   const theme = useTheme();
   const box = useRef<HTMLDivElement>(null);
@@ -139,28 +176,9 @@ export function GameFigure({ onWin }: { onWin?: () => void }) {
   const reveal = show || g.won;
   const reported = useRef(false);
   useEffect(() => { if (g.won && !reported.current) { reported.current = true; onWin?.(); } }, [g.won, onWin]);
-  const { boxRef, canvasRef } = useCanvas(150, (ctx, w, h) => {
-    const x = linear(-12, 12, 16, w - 16), y0 = h / 2 + 10;
-    ctx.fillStyle = theme.surface2; ctx.fillRect(0, 0, w, h);
-    // Once revealed: the whole landscape, with its decoy
-    if (reveal && g.landscape) {
-      const f = g.landscape, top = 14, scale = (y0 - 34 - top) / 2.5;
-      ctx.fillStyle = withAlpha(theme.series[2] ?? theme.text2, 0.18); ctx.strokeStyle = theme.series[2] ?? theme.text2; ctx.lineWidth = 1.5;
-      const pts: [number, number][] = [];
-      for (let v = -12; v <= 12; v += 0.05) pts.push([x(v), y0 - 2 - f(v) * scale]);
-      ctx.beginPath(); ctx.moveTo(x(-12), y0); for (const [px, py] of pts) ctx.lineTo(px, py); ctx.lineTo(x(12), y0); ctx.closePath(); ctx.fill();
-      polyline(ctx, pts); ctx.stroke();
-    }
-    ctx.strokeStyle = theme.axis; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(-12), y0); ctx.lineTo(x(12), y0); ctx.stroke();
-    ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    for (let v = -12; v <= 12; v += 2) { ctx.beginPath(); ctx.moveTo(x(v), y0 - 4); ctx.lineTo(x(v), y0 + 4); ctx.stroke(); if (v % 4 === 0) ctx.fillText(String(v), x(v), y0 + 8); }
-    // How far the weight wobbles around its center
-    ctx.fillStyle = withAlpha(theme.accent, 0.16); ctx.fillRect(x(g.center - g.amp), y0 - 26, x(g.center + g.amp) - x(g.center - g.amp), 52);
-    g.trail.forEach((v, k) => { ctx.fillStyle = withAlpha(theme.accent, 0.05 + 0.4 * (k / g.trail.length)); ctx.beginPath(); ctx.arc(x(v), y0 - 14, 3, 0, Math.PI * 2); ctx.fill(); });
-    ctx.strokeStyle = theme.text; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x(g.center), y0 - 30); ctx.lineTo(x(g.center), y0 + 30); ctx.stroke();
-    ctx.fillStyle = theme.accent; ctx.beginPath(); ctx.arc(x(g.value), y0 - 14, 7, 0, Math.PI * 2); ctx.fill();
-    if (reveal) { ctx.fillStyle = theme.text2; ctx.textBaseline = 'top'; ctx.fillText('target', x(g.target), 2); }
-  }, [g.center, g.value, g.amp, g.trail, reveal, g.target, g.landscape, theme]);
+  const { boxRef, canvasRef } = useCanvas(150, (ctx, w, h) => drawBoard(ctx, theme, w, h, g, reveal),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [g.center, g.value, g.amp, g.trail, reveal, g.target, g.landscape, theme]);
   const s = g.signal, warm = theme.series[2] ?? theme.accent, cold = theme.series[7] ?? theme.text2;
   const strong = Math.abs(s) > 0.25;
   const word = Math.abs(s) < 0.002 ? 'nothing to tell' : s > 0 ? (strong ? 'much warmer!' : 'warmer') : (strong ? 'much colder!' : 'colder');
@@ -171,18 +189,19 @@ export function GameFigure({ onWin }: { onWin?: () => void }) {
       (the black line); you can't move the center yourself. It drifts on its own toward the side of the wobble that felt
       warmer and away from the side that felt colder. All you control is how widely it wobbles: hold <b>wobble less</b> or{' '}
       <b>wobble more</b>. You win when the center sits within 0.5 of the target and the wobble is narrower than ±0.5, for 2
-      seconds. Time runs at <Scrub value={speed} onChange={setSpeed} min={0.25} max={4} step={0.25} digits={2} unit="×" label="time rate" /> real
-      time; slow it down to give yourself more time to react.
+      seconds. Slow time down to give yourself more time to react.
     </>}>
       <div ref={box} className="xp-fig-grid">
         <div>
           <h3 className="xp-panel-title">The weight{reveal ? '' : ' (target hidden)'}</h3>
           <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} role="img" aria-label="The wobbling weight on a number line" /></div>
           <div className="xp-controls">
+            <button className="btn small" onClick={() => g.setPlaying(!g.playing)}>{g.playing ? '❚❚ Pause' : '▶ Play'}</button>
             <button className="btn small" onClick={() => setShow(!show)}>{show ? 'hide the target' : 'show the target'}</button>
             <button className="btn small" onClick={() => { g.restart(); setShow(false); }}>New target</button>
             <span className="muted small num" style={{ marginLeft: 'auto' }}>{g.time.toFixed(0)} s{g.won ? ' · found it!' : ''}</span>
           </div>
+          <TimeButtons speed={speed} setSpeed={setSpeed} />
         </div>
         <div>
           <h3 className="xp-panel-title">What you can sense</h3>
@@ -195,6 +214,89 @@ export function GameFigure({ onWin }: { onWin?: () => void }) {
             <HoldButton className="xp-big" onHold={(d) => g.setDir(d ? -1 : 0)}>◀ wobble less</HoldButton>
             <HoldButton className="xp-big" onHold={(d) => g.setDir(d ? 1 : 0)}>wobble more ▶</HoldButton>
           </div>
+        </div>
+      </div>
+    </Figure>
+  );
+}
+
+// ------------------------------------------------------------------ the game again, with the rule setting the wobble
+
+const RULE_SPEEDS = [[1, '1×'], [4, '4×'], [16, '16×']] as const;
+const RULE_LIMIT = 200;
+
+/** The hot-or-cold board with the whole rule in charge (eqs. 5 and 6), to see how its settings make it fail. */
+export function RuleGameFigure() {
+  const theme = useTheme();
+  const box = useRef<HTMLDivElement>(null);
+  const [speed, setSpeed] = useState(4);
+  const [initAmp, setInitAmp] = useState(3);
+  const [convRate, setConvRate] = useState(0.0017);
+  const [learnRate, setLearnRate] = useState(0.02);
+  const rule = useMemo(() => ({ initAmp, convRate, learnRate }), [initAmp, convRate, learnRate]);
+  const g = useHotCold(box, speed, rule, RULE_LIMIT);
+  const board = useCanvas(150, (ctx, w, h) => drawBoard(ctx, theme, w, h, g, true),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [g.center, g.value, g.amp, g.trail, g.target, g.landscape, theme]);
+  const hist = g.hist;
+  const trace = useCanvas(190, (ctx, w, h) => {
+    const t1 = Math.max(60, Math.ceil(g.time / 20) * 20);
+    const x = linear(0, t1, PAD.l, w - PAD.r), y = linear(-12, 12, h - PAD.b, 8);
+    ctx.fillStyle = theme.surface2; ctx.fillRect(PAD.l, 8, w - PAD.l - PAD.r, h - PAD.b - 8);
+    drawYTicks(ctx, y, PAD.l - 4, [-8, 0, 8], theme.grid, theme.muted, PAD.l, w - PAD.r);
+    drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(0, t1, 5), theme.axis, theme.muted, 'time (s)');
+    yLabel(ctx, theme, 'weight', 8, h - PAD.b);
+    // The target (dashed) and the top of the misleading hill beyond it (dotted)
+    const green = theme.series[2] ?? theme.text2;
+    ctx.strokeStyle = green; ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(PAD.l, y(g.target)); ctx.lineTo(w - PAD.r, y(g.target)); ctx.stroke();
+    ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(PAD.l, y(g.decoy)); ctx.lineTo(w - PAD.r, y(g.decoy)); ctx.stroke();
+    ctx.setLineDash([]);
+    if (hist.t.length > 1) {
+      ctx.save(); ctx.beginPath(); ctx.rect(PAD.l, 8, w - PAD.l - PAD.r, h - PAD.b - 8); ctx.clip();
+      ctx.fillStyle = withAlpha(theme.accent, 0.16); ctx.beginPath();
+      hist.t.forEach((t, k) => (k ? ctx.lineTo(x(t), y(hist.c[k] + hist.a[k])) : ctx.moveTo(x(t), y(hist.c[k] + hist.a[k]))));
+      for (let k = hist.t.length - 1; k >= 0; k--) ctx.lineTo(x(hist.t[k]), y(hist.c[k] - hist.a[k]));
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = theme.text; ctx.lineWidth = 2; polyline(ctx, hist.t.map((t, k) => [x(t), y(hist.c[k])] as [number, number])); ctx.stroke();
+      ctx.restore();
+    }
+  }, [hist, hist.t.length, g.time, g.target, g.decoy, theme]);
+  const off = Math.abs(g.center - g.target);
+  const verdict = g.won ? `Found it in ${g.time.toFixed(0)} s.`
+    : !g.over ? 'Running…'
+    : Math.abs(g.center) < 0.5 ? 'Never started: the wobble feels nothing on the flat ground.'
+    : g.amp < 0.5 ? `Stopped wobbling ${off.toFixed(1)} away from the target: nothing left to feel with.`
+    : Math.abs(g.center) > Math.abs(g.target) + 1.5 ? 'Carried past the target, up the broad hill.'
+    : `Still wobbling ±${g.amp.toFixed(1)} around the target after ${RULE_LIMIT} s: near it, never settled.`;
+  return (
+    <Figure wide caption={<>
+      The same board, with nobody at the controls: the rule moves the center (eq. 5) and sets the wobble (eq. 6). It starts
+      wobbling ±<Scrub value={initAmp} onChange={setInitAmp} min={0.5} max={4} step={0.5} digits={1} label="starting wobble" />,
+      shrinks or grows the wobble at rate β = <Scrub value={convRate} onChange={setConvRate} min={0} max={0.02} step={0.0001} digits={4} label="wobble rate β" /> and
+      moves the center at rate α = <Scrub value={learnRate} onChange={setLearnRate} min={0.005} max={0.05} step={0.001} digits={3} label="center rate α" />.
+      It counts as found, as in the game, when the center stays within 0.5 of the target with a wobble under ±0.5 for 2
+      seconds; a run ends after {RULE_LIMIT} s. Changing a setting starts the board again.
+    </>}>
+      <div ref={box} className="xp-fig-grid">
+        <div>
+          <h3 className="xp-panel-title">The weight</h3>
+          <div ref={board.boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={board.canvasRef} role="img" aria-label="The wobbling weight on the game's landscape" /></div>
+          <div className="xp-controls">
+            <button className="btn small" onClick={() => g.setPlaying(!g.playing)}>{g.playing ? '❚❚ Pause' : '▶ Play'}</button>
+            <button className="btn small" onClick={g.again}>Run again</button>
+            <button className="btn small" onClick={g.restart}>New target</button>
+            <span className="muted small num" style={{ marginLeft: 'auto' }}>{g.time.toFixed(0)} s · wobble ±{g.amp.toFixed(2)}</span>
+          </div>
+          <TimeButtons speed={speed} setSpeed={setSpeed} speeds={RULE_SPEEDS} />
+        </div>
+        <div>
+          <h3 className="xp-panel-title">Its center and wobble over time</h3>
+          <div ref={trace.boxRef} className="canvas-box"><canvas ref={trace.canvasRef} role="img" aria-label="The center of the weight and the size of its wobble over time, with the target marked" /></div>
+          <p className="xp-panel-caption">
+            <span>Black: the center. Shaded: how far the weight wobbles. Dashed: the target. Dotted: the top of the broad hill.</span>
+            <span aria-live="polite"><b>{verdict}</b></span>
+          </p>
         </div>
       </div>
     </Figure>
@@ -216,6 +318,10 @@ export function SingleFigure() {
     drawXAxis(ctx, x, hh - PAD.b, PAD.l, w - PAD.r, niceTicks(t0, t1, 5), theme.axis, theme.muted, 'time (s)');
     yLabel(ctx, theme, 'weight', 8, split - 6); yLabel(ctx, theme, 'reward', split + 6, hh - PAD.b);
     if (h.t.length > 1) {
+      // Each trace stays inside its own panel: the history holds a little more than the 30 s shown, and a wide wobble
+      // around a target near the end of the range leaves the weight axis
+      const pw = w - PAD.l - PAD.r;
+      ctx.save(); ctx.beginPath(); ctx.rect(PAD.l, 8, pw, split - 14); ctx.clip();
       // The wobble's envelope around the center
       ctx.fillStyle = withAlpha(theme.accent, 0.13); ctx.beginPath();
       h.t.forEach((t, k) => (k ? ctx.lineTo(x(t), y(h.c[k] + h.a[k])) : ctx.moveTo(x(t), y(h.c[k] + h.a[k]))));
@@ -227,12 +333,15 @@ export function SingleFigure() {
       polyline(ctx, h.t.map((t, k): [number, number] => [x(t), y(h.v[k])])); ctx.stroke();
       ctx.strokeStyle = theme.text; ctx.lineWidth = 2.5;
       polyline(ctx, h.t.map((t, k): [number, number] => [x(t), y(h.c[k])])); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(PAD.l, split + 6, pw, hh - PAD.b - split - 6); ctx.clip();
       ctx.strokeStyle = theme.axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PAD.l, yr(0)); ctx.lineTo(w - PAD.r, yr(0)); ctx.stroke();
       for (let k = 0; k < h.t.length; k++) {
         const r = Math.max(-0.15, Math.min(0.15, h.r[k]));
         ctx.fillStyle = r > 0 ? theme.series[2] : theme.series[7] ?? theme.text2;
-        ctx.fillRect(x(h.t[k]), Math.min(yr(0), yr(r)), Math.max(1, (w - PAD.l - PAD.r) / 1000), Math.abs(yr(r) - yr(0)));
+        ctx.fillRect(x(h.t[k]), Math.min(yr(0), yr(r)), Math.max(1, pw / 1000), Math.abs(yr(r) - yr(0)));
       }
+      ctx.restore();
     }
   }, [h, h.t.length, learner.t, theme]);
   return (
@@ -330,8 +439,11 @@ function PlanePlot({ path, idx, a, b, upto, grid, height = 260, label }: { path:
     ctx.beginPath(); ctx.moveTo(sx - 6, sy - 6); ctx.lineTo(sx + 6, sy + 6); ctx.moveTo(sx + 6, sy - 6); ctx.lineTo(sx - 6, sy + 6); ctx.stroke();
     if (!path) return;
     const k1 = path.t.findIndex((t) => t > upto), K = k1 < 0 ? path.t.length : k1;
+    // The centers stay within ±16 but the wobbling weights don't: keep them off the axis labels
+    ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, s, s); ctx.clip();
     ctx.strokeStyle = withAlpha(theme.accent, 0.35); ctx.lineWidth = 0.8;
     polyline(ctx, path.wf.slice(0, K).map((v): [number, number] => [x(v[idx[0]]), y(v[idx[1]])])); ctx.stroke();
+    ctx.restore();
     ctx.strokeStyle = theme.accent; ctx.lineWidth = 3;
     polyline(ctx, path.w.slice(0, K).map((v): [number, number] => [x(v[idx[0]]), y(v[idx[1]])])); ctx.stroke();
     const st = path.w[0], en = path.w[Math.max(0, K - 1)];
@@ -602,10 +714,12 @@ export function SandboxFigure() {
     }
     const rng = new NpRandom(seed), net = new RlCtrnn(size, SCRATCH_NET, rng);
     rng.seed(seed); net.randomize();
-    return { start: net.circuit(), seed: seed + 1, duration: 10000, net: { ...SCRATCH_NET, initAmp, convRate: conv * 0.3, periodMin: 2 * period, periodMax: 4 * period, biasInitAmp: initAmp }, task: { ...SCRATCH_TASK, updateRate: 1 / win } };
+    // The biases wobble with the same settings as the weights, as in the code's learning from scratch
+    const flux = { initAmp, convRate: conv * 0.3, periodMin: 2 * period, periodMax: 4 * period };
+    return { start: net.circuit(), seed: seed + 1, duration: 10000, net: { ...SCRATCH_NET, ...flux, biasInitAmp: flux.initAmp, biasConvRate: flux.convRate, biasPeriodMin: flux.periodMin, biasPeriodMax: flux.periodMax }, task: { ...SCRATCH_TASK, updateRate: 1 / win } };
   }, [size, seed, dist, regime, initAmp, conv, period, win]);
   const live = useLiveLearner(cfg, { box, speed });
-  const best = BEST[size] ? outputChange(BEST[size]) : ORIG;
+  const best = EVOLVED[size] ?? ORIG;
   return (
     <Figure wide caption={<div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <span className="xp-controls" style={{ marginTop: 0 }}>
@@ -617,7 +731,9 @@ export function SandboxFigure() {
           <button className="btn small" aria-pressed={regime === 'explore'} onClick={() => choose('explore')}>keeps exploring</button> · </>}
         initial wobble <Scrub value={initAmp} onChange={setInitAmp} min={0.25} max={10} step={0.25} label="initial wobble" />,
         convergence <Scrub value={conv} onChange={setConv} min={0.01} max={1} step={0.01} label="convergence rate" />,
-        period from <Scrub value={period} onChange={setPeriod} min={0.5} max={8} step={0.5} label="shortest period" /> s,
+        period from {size === 2
+          ? <Scrub value={period} onChange={setPeriod} min={0.5} max={8} step={0.5} label="shortest period" />
+          : <Scrub value={2 * period} onChange={(v) => setPeriod(v / 2)} min={1} max={16} step={1} label="shortest period" />} s,
         average over <Scrub value={win} onChange={setWin} min={3} max={3000} step={1} label="averaging window (steps)" /> steps
       </span>
       <span className="xp-controls" style={{ marginTop: 0 }}>Speed <SpeedButtons speed={speed} setSpeed={setSpeed} /> <button className="btn small" onClick={() => setSeed((s) => s + 1)}>New start</button></span>

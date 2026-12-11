@@ -105,7 +105,7 @@ export function GuidedArena({ rec, idx, task, pos, size }: { rec: Recording; idx
     ctx.textBaseline = 'top';
     ctx.fillText(`agent x = ${fmt(ax, 1)}   ${task === 'size' ? 'circle' : 'wall'} height = ${fmt(oy, 0)}   Δx = ${fmt(ax - pos, 1)}`, 8, 8);
   }, [rec, idx, task, pos, size, theme]);
-  return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} /></div>;
+  return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} role="img" aria-label="The agent, its rays and the falling object" /></div>;
 }
 
 const PAD = { l: 46, r: 12, t: 10, b: 34 };
@@ -169,7 +169,7 @@ function GuidedTrialPanel({ results, color, isSel, onSelect, maxDistance, xr, ta
   const hr = hover !== null ? results[hover] : null;
   return (
     <div ref={boxRef} className="canvas-box">
-      <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+      <canvas ref={canvasRef} role="img" aria-label="Paths of these trials: agent position relative to the object against object height" style={{ cursor: 'pointer' }}
         onMouseMove={(e) => { const k = nearest(e); setHover(k >= 0 ? k : null); }}
         onMouseLeave={() => setHover(null)}
         onClick={(e) => { const k = nearest(e); if (k >= 0) onSelect(results[k].pos, results[k].size); }} />
@@ -250,7 +250,7 @@ export function GuidedScoreMap({ results, task, selected, onSelect }: {
             const r = at.get(`${p},${sz}`);
             const sel = Math.abs(p - selected.pos) < 1e-9 && Math.abs(sz - selected.size) < 1e-9;
             return (
-              <button key={`${p},${sz}`} title={r ? `${task === 'size' ? 'circle' : 'gap'} ${sz} at x = ${p}: score ${fmt(r.score, 3)}` : ''}
+              <button key={`${p},${sz}`} aria-pressed={sel} aria-label={r ? `${task === 'size' ? 'circle' : 'gap'} ${sz} at x = ${p}: score ${fmt(r.score, 3)}` : undefined} title={r ? `${task === 'size' ? 'circle' : 'gap'} ${sz} at x = ${p}: score ${fmt(r.score, 3)}` : ''}
                 onClick={() => r && onSelect(p, sz)}
                 style={{
                   height: 14, padding: 0, border: sel ? `2px solid ${theme.text}` : '1px solid transparent', borderRadius: 2, cursor: 'pointer',

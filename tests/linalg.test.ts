@@ -41,3 +41,15 @@ describe('eigenvalues', () => {
     expect(determinant(A, 3)).toBeCloseTo(2, 12);
   });
 });
+
+describe('eigenvalues of a matrix that is not finite', () => {
+  it('returns NaN instead of looping or throwing', () => {
+    for (const bad of [Infinity, -Infinity, NaN])
+      for (const n of [2, 3]) {
+        const A = Array.from({ length: n * n }, (_, k) => (k === 1 ? bad : k + 1));
+        const ev = eigenvalues(A, n);
+        expect(ev.length).toBe(n);
+        expect(ev.every((e) => Number.isNaN(e.re) && Number.isNaN(e.im))).toBe(true);
+      }
+  });
+});

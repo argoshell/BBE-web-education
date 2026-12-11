@@ -170,6 +170,8 @@ export function eigenvalues(m: ArrayLike<number>, n: number): Complex[] {
   if (n === 0) return [];
   if (n === 1) return [{ re: m[0], im: 0 }];
   const a = Float64Array.from(m);
+  // Balancing never ends on an infinite entry, and the QR iteration cannot converge on NaN
+  if (!a.every(Number.isFinite)) return Array.from({ length: n }, () => ({ re: NaN, im: NaN }));
   balance(a, n);
   hessenberg(a, n);
   return hqr(a, n).sort((p, q) => p.re - q.re || p.im - q.im);

@@ -1,6 +1,6 @@
 // Sidebar controls and evolution genome settings for the visual categorizer.
 
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { formatNs, parseNs } from '../../../sim/core/ctrnn';
 import { genes, INTER, MOTORS, N, neuronName, SENSORS, visualAgent, type VisualEvoConfig, type VisualState } from '../../../sim/agents/visual';
 import { CheckField, IntField, NumberField, SelectField } from '../../components/controls';
@@ -13,7 +13,7 @@ interface Props {
   onPreset: (s: VisualState) => void;
 }
 
-export function VisualControls({ state, onChange, onPreset }: Props) {
+function VisualControlsImpl({ state, onChange, onPreset }: Props) {
   const theme = useTheme();
   const fileRef = useRef<HTMLInputElement>(null);
   const c = state.circuit;
@@ -106,8 +106,8 @@ export function VisualEvoConfigPanel({ config, onChange, current }: { config: Vi
   const rangeRow = (label: string, k: keyof VisualEvoConfig['ranges']) => (
     <div className="field" style={{ gridTemplateColumns: '74px 1fr 1fr' }}>
       <label>{label}</label>
-      <input type="number" className="num" value={r[k][0]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [Number(e.target.value), r[k][1]] } })} />
-      <input type="number" className="num" value={r[k][1]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [r[k][0], Number(e.target.value)] } })} />
+      <input type="number" aria-label={`${label} minimum`} className="num" value={r[k][0]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [Number(e.target.value), r[k][1]] } })} />
+      <input type="number" aria-label={`${label} maximum`} className="num" value={r[k][1]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [r[k][0], Number(e.target.value)] } })} />
     </div>
   );
   return (
@@ -125,3 +125,6 @@ export function VisualEvoConfigPanel({ config, onChange, current }: { config: Vi
     </>
   );
 }
+
+/** Its props keep their identity during playback, so it is not rendered again at every time step. */
+export const VisualControls = memo(VisualControlsImpl);

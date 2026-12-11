@@ -53,7 +53,9 @@ describe('learning task', () => {
   it('memory of the pairing decays slowly over repeated tests (Figure 10d)', () => {
     const c = forgettingCurve(tableA2, 'continuum', 10, 60, 0.1);
     expect(c[0]).toBeGreaterThan(0.9);
-    expect(c[9]).toBeLessThan(c[0] + 1e-9);
+    // (from 1.00 to about 0.67 over ten tests)
+    expect(c[9]).toBeLessThan(c[0] - 0.2);
+    expect(c[9]).toBeGreaterThan(0.5);
   });
 
   it('strobes every phase boundary', () => {

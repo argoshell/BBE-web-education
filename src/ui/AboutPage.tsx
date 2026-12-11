@@ -1,10 +1,12 @@
+import { FeedbackLinks } from './Feedback';
+
 export function AboutPage() {
   return (
     <div style={{ maxWidth: 760, margin: '0 auto', padding: '16px' }}>
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h2>About</h2>
         <p>
-          This site ports Randall Beer's <a href="https://rdbeer.pages.iu.edu/">EvolutionaryAgents</a> C++ code
+          This site ports Randall Beer's <a href="https://rdbeer.pages.iu.edu/" target="_blank" rel="noreferrer">EvolutionaryAgents</a> C++ code
           (CTRNN, TSearch, LeggedAgent, …) to TypeScript, so evolved agents can be simulated, edited, analyzed and
           re-evolved in the browser.
         </p>
@@ -13,6 +15,11 @@ export function AboutPage() {
           is compared with the TypeScript output. Random number generation, CTRNN integration, the walker body
           and short TSearch runs agree to within floating-point rounding (random numbers match bit-for-bit;
           JavaScript's <code>Math.exp</code> can differ from C's <code>exp</code> in the last bit).
+        </p>
+        <h3>Feedback</h3>
+        <p style={{ display: 'flex', flexDirection: 'column', gap: 4, margin: 0 }}>
+          <span>If something on the site is wrong, broken or unclear, or you have an idea for it, please say so:</span>
+          <FeedbackLinks />
         </p>
         <h3>CTRNN oscillator</h3>
         <ul>
@@ -36,7 +43,7 @@ export function AboutPage() {
         </ul>
         <h3>C. elegans klinotaxis</h3>
         <ul>
-          <li>Model and C++ code by Eduardo Izquierdo: <a href="https://github.com/edizquierdo/CE_orientation">CE_orientation</a> (built on Beer's CTRNN and TSearch; earlier parts in collaboration with Shawn Lockery and Randall Beer). The code has no license, so it is downloaded for testing, not redistributed.</li>
+          <li>Model and C++ code by Eduardo Izquierdo: <a href="https://github.com/edizquierdo/CE_orientation" target="_blank" rel="noreferrer">CE_orientation</a> (built on Beer's CTRNN and TSearch; earlier parts in collaboration with Shawn Lockery and Randall Beer). The code has no license, so it is downloaded for testing, not redistributed.</li>
           <li>Izquierdo, E.J. and Lockery, S.R. (2010). Evolution and analysis of minimal neural circuits for klinotaxis in <i>Caenorhabditis elegans</i>. <i>J. Neuroscience</i> 30(39):12908–12917.</li>
           <li>Izquierdo, E.J. and Beer, R.D. (2013). Connecting a connectome to behavior: an ensemble of neuroanatomical models of <i>C. elegans</i> klinotaxis. <i>PLoS Computational Biology</i> 9(2):e1002890.</li>
           <li>Body, gradient, sensors, network, genome encoding and fitness follow <code>WormAgent.cpp</code> and <code>main.cpp</code> and are tested against them. Differences: <code>pastTheta</code>, uninitialized in the C++, starts at 0; the speed window spans one head sweep at any step size (420 steps at the original 0.01 s); the presets were evolved with this site's TSearch rather than the threaded C++ search.</li>
@@ -61,6 +68,21 @@ export function AboutPage() {
           <li>Izquierdo, E., Harvey, I. and Beer, R.D. (2008). Associative learning on a continuum in evolved dynamical neural networks. <i>Adaptive Behavior</i> 16(6):361–384.</li>
           <li>Phattanasri, P., Chiel, H.J. and Beer, R.D. (2007). The dynamics of associative learning in evolved model circuits. <i>Adaptive Behavior</i> 15(4):377–396.</li>
           <li>No code was published, so the task follows the paper. Its two evolved circuits (Tables A1 and A2) are the presets and are used to check the port. The page lists the details the paper leaves open and how they are filled.</li>
+        </ul>
+        <h3>Perceptual crossing</h3>
+        <ul>
+          <li>Auvray, M., Lenay, C. and Stewart, J. (2009): the perceptual crossing experiment.</li>
+          <li>Sangati, F. and Fukushima, R. (2023). <a href="https://github.com/oist/ecsu-cnru-pce-simulation" target="_blank" rel="noreferrer">PCE Simulation Toolkit</a>: the model and the evolved agents. The port is tested against fixtures made with the original code.</li>
+        </ul>
+        <h3>Neuromodulated walker</h3>
+        <ul>
+          <li>Yoder and Izquierdo (2018). Behavioral stability in the face of neuromodulation in brain-body-environment systems. <i>ALIFE 2018</i>.</li>
+        </ul>
+        <h3>Learning a rhythm by trial and error (RL-CTRNN)</h3>
+        <ul>
+          <li>Yoder, Anderson, Wang and Izquierdo (2022). Reinforcement learning for central pattern generation in dynamical recurrent neural networks. <i>Frontiers in Computational Neuroscience</i> 16:818985.</li>
+          <li>Ported from their code, <a href="https://github.com/jasonayoder/RL_CTRNN" target="_blank" rel="noreferrer">RL_CTRNN</a> (MIT license, Copyright (c) 2021 rl-ctrnn), and tested against it.</li>
+          <li>The learning rule is that of Wei and Webb (2018): reward-modulated fluctuating synapses.</li>
         </ul>
         <h3>Differences from the original</h3>
         <ul>

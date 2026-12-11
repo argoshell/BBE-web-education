@@ -74,7 +74,7 @@ export function FallArena({ rec, idx, eye, objects, colors, note }: { rec: Recor
     ctx.fillText(`t = ${fmt(rec.t[i], 1)}${blind ? '  ·  blind (sensors off)' : ''}`, pad + 6, pad + 4);
     if (note) ctx.fillText(note, pad + 6, pad + 20);
   }, [rec, idx, eye, objects, colors, theme, note]);
-  return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} /></div>;
+  return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} role="img" aria-label="The agent, its rays and the falling objects" /></div>;
 }
 
 const PAD = { l: 46, r: 12, t: 10, b: 34 };
@@ -153,9 +153,9 @@ export function RelativePaths({ items, colors, onSelect, height = 280 }: { items
 
   return (
     <div ref={boxRef} style={{ position: 'relative' }}>
-      <canvas ref={canvasRef} style={{ cursor: 'pointer' }} onMouseMove={(e) => setHover(nearest(e))} onMouseLeave={() => setHover(null)}
+      <canvas ref={canvasRef} role="img" aria-label="Object paths relative to the agent, one per evaluation trial" style={{ cursor: 'pointer' }} onMouseMove={(e) => setHover(nearest(e))} onMouseLeave={() => setHover(null)}
         onClick={(e) => { const k = nearest(e); if (k !== null) onSelect(k); }} />
-      {hover !== null && <div className="tooltip" style={{ left: PAD.l + 8, top: PAD.t + 4 }}>{items[hover].label}</div>}
+      {hover !== null && items[hover] && <div className="tooltip" style={{ left: PAD.l + 8, top: PAD.t + 4 }}>{items[hover].label}</div>}
     </div>
   );
 }
@@ -190,7 +190,7 @@ export function AccuracyPlot({ points, color, height = 280, range = 100 }: { poi
     ctx.fillText('final agent x', 0, 0);
     ctx.restore();
   }, [points, color, theme, height, range]);
-  return <div ref={boxRef}><canvas ref={canvasRef} /></div>;
+  return <div ref={boxRef}><canvas ref={canvasRef} role="img" aria-label="Final agent position against final object position" /></div>;
 }
 
 /**
@@ -249,5 +249,5 @@ export function PositionsOverTime({ rec, idx, objects, colors, onSeek, height = 
     const t = linear(0, T, PAD.t, height - PAD.b).invert(e.clientY - rect.top);
     onSeek(Math.max(0, Math.min(rec.t.length - 1, Math.round((t / T) * (rec.t.length - 1)))));
   };
-  return <div ref={boxRef}><canvas ref={canvasRef} style={{ cursor: 'pointer' }} onClick={seek} /></div>;
+  return <div ref={boxRef}><canvas ref={canvasRef} role="img" aria-label="Positions of the agent and the objects over time" style={{ cursor: 'pointer' }} onClick={seek} /></div>;
 }

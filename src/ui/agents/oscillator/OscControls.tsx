@@ -1,6 +1,6 @@
 // Sidebar controls and evolution genome settings for the oscillator.
 
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { formatNs, parseNs } from '../../../sim/core/ctrnn';
 import { resizeCircuit } from '../../../sim/agents/legged';
 import { centerCrossingBiases, oscillatorAgent, type OscEvoConfig, type OscState } from '../../../sim/agents/oscillator';
@@ -14,7 +14,7 @@ interface Props {
   onPreset: (s: OscState) => void;
 }
 
-export function OscControls({ state, onChange, onPreset }: Props) {
+function OscControlsImpl({ state, onChange, onPreset }: Props) {
   const theme = useTheme();
   const fileRef = useRef<HTMLInputElement>(null);
   const c = state.circuit, n = c.size;
@@ -114,8 +114,8 @@ export function OscEvoConfigPanel({ config, onChange, current }: { config: OscEv
     return (
       <div className="field" style={{ gridTemplateColumns: '74px 1fr 1fr' }}>
         <label>{label}</label>
-        <input type="number" className="num" value={v[0]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [Number(e.target.value), v[1]] } })} />
-        <input type="number" className="num" value={v[1]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [v[0], Number(e.target.value)] } })} />
+        <input type="number" aria-label={`${label} minimum`} className="num" value={v[0]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [Number(e.target.value), v[1]] } })} />
+        <input type="number" aria-label={`${label} maximum`} className="num" value={v[1]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [v[0], Number(e.target.value)] } })} />
       </div>
     );
   };
@@ -145,3 +145,6 @@ export function OscEvoConfigPanel({ config, onChange, current }: { config: OscEv
     </>
   );
 }
+
+/** Its props keep their identity during playback, so it is not rendered again at every time step. */
+export const OscControls = memo(OscControlsImpl);

@@ -12,15 +12,7 @@ import { useJob } from '../hooks/useJob';
 import { LineChart } from '../components/LineChart';
 import { useCanvas } from '../hooks/useCanvas';
 import { drawXAxis, fmt, linear, niceTicks } from '../plot';
-import { useTheme, type Theme } from '../theme';
-
-function ramp(theme: Theme, t: number): string {
-  const light = [252, 252, 251], dark = [13, 54, 107];
-  const surfaceIsDark = parseInt(theme.surface.replace('#', '').slice(0, 2), 16) < 128;
-  const lo = surfaceIsDark ? [26, 26, 25] : light, hi = surfaceIsDark ? [158, 197, 244] : dark;
-  const c = lo.map((v, k) => Math.round(v + (hi[k] - v) * Math.max(0, Math.min(1, t))));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
-}
+import { sequentialColor, sequentialRamp, useTheme } from '../theme';
 
 const LEFT = 92, RIGHT = 12, AXIS = 30;
 const emptyOver = { t: new Float64Array(0), mi: [] as Float64Array[], hS: 0 };
@@ -38,7 +30,9 @@ interface Props {
 
 export function InfoPanel({ ensemble, colorOf, time, onSeekTime, defaultPair }: Props) {
   const theme = useTheme();
-  const [stim, setStim] = useState(0);
+  const [stimSel, setStim] = useState(0);
+  // The ensemble can change to one with fewer stimulus variables or channels
+  const stim = Math.min(stimSel, ensemble.stimuli.length - 1);
   const [bins, setBins] = useState(8);
   const [binning, setBinning] = useState<Binning>('width');
   const keys = ensemble.channels.map((c) => c.key);
@@ -47,7 +41,7 @@ export function InfoPanel({ ensemble, colorOf, time, onSeekTime, defaultPair }: 
   const a = Math.max(0, keys.indexOf(aKey)), b = Math.max(0, keys.indexOf(bKey));
   const stride = Math.max(1, Math.round(ensemble.t.length / 300));
   const opts = useMemo(() => ({ bins, binning, stride }), [bins, binning, stride]);
-  const st = ensemble.stimuli[Math.min(stim, ensemble.stimuli.length - 1)];
+  const st = ensemble.stimuli[stim];
 
   // Computed in background workers; the ensemble is posted to each worker once (job context)
   const overJob = useJob('info.over', useMemo(() => ({ stim, opts }),
@@ -56,7 +50,8 @@ export function InfoPanel({ ensemble, colorOf, time, onSeekTime, defaultPair }: 
   const detailJob = useJob('info.detail', useMemo(() => ({ stim, a, b, opts }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ensemble, stim, a, b, opts]), { context: ensemble });
-  const over = overJob.value ?? emptyOver;
+  // A result for an ensemble with other channels (still shown while the new one computes) would not match the rows
+  const over = overJob.value && overJob.value.mi.length === ensemble.channels.length ? overJob.value : emptyOver;
   const detail = detailJob.value;
   // Label the detail charts with the stimulus and channels they were computed for (they lag while updating)
   const dArgs = detailJob.args as { stim: number; a: number; b: number } | undefined;
@@ -71,10 +66,11 @@ export function InfoPanel({ ensemble, colorOf, time, onSeekTime, defaultPair }: 
     const cols = over.t.length;
     if (cols < 2) return;
     const cw = (w - LEFT - RIGHT) / cols;
+    const ramp = sequentialRamp(theme);
     over.mi.forEach((row, r) => {
       const top = r * rowH;
       for (let c = 0; c < cols; c++) {
-        ctx.fillStyle = ramp(theme, over.hS > 0 ? row[c] / over.hS : 0);
+        ctx.fillStyle = ramp(over.hS > 0 ? row[c] / over.hS : 0);
         ctx.fillRect(LEFT + c * cw, top, cw + 0.6, rowH - 1);
       }
       const ch = ensemble.channels[r];
@@ -90,12 +86,16 @@ export function InfoPanel({ ensemble, colorOf, time, onSeekTime, defaultPair }: 
     const x = linear(over.t[0], over.t[cols - 1], LEFT, w - RIGHT);
     drawXAxis(ctx, x, H - AXIS + 2, LEFT, w - RIGHT, niceTicks(over.t[0], over.t[cols - 1], 8), theme.axis, theme.muted, 'time');
     if (time !== undefined) {
-      ctx.strokeStyle = theme.series[1];
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(Math.round(x(time)) + 0.5, 0);
-      ctx.lineTo(Math.round(x(time)) + 0.5, H - AXIS);
-      ctx.stroke();
+      // Ink on a surface-colored halo: visible on both ends of the ramp, and not a neuron color
+      const mx = Math.round(x(time)) + 0.5;
+      for (const [color, lw] of [[theme.surface, 3.5], [theme.text, 1.5]] as const) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(mx, 0);
+        ctx.lineTo(mx, H - AXIS);
+        ctx.stroke();
+      }
     }
   }, [over, theme, time, a, b, ensemble, colorOf]);
 
@@ -112,21 +112,21 @@ export function InfoPanel({ ensemble, colorOf, time, onSeekTime, defaultPair }: 
   const dashA = colorA === theme.text ? [8, 3] : undefined;
   const dashB = colorB0 === theme.text || colorB0 === colorA ? [3, 3] : undefined;
   const catStyles = [{ c: theme.text }, { c: theme.text, d: [5, 3] }, { c: theme.muted }, { c: theme.muted, d: [5, 3] }];
-  const chanSelect = (v: string, on: (k: string) => void) => (
-    <select value={v} onChange={(e) => on(e.target.value)}>{ensemble.channels.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
+  const chanSelect = (label: string, v: string, on: (k: string) => void) => (
+    <select aria-label={label} value={v} onChange={(e) => on(e.target.value)}>{ensemble.channels.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}</select>
   );
-  const hm = hover ? over.mi[hover.row][hover.col] : 0;
+  const hm = hover ? over.mi[hover.row]?.[hover.col] ?? 0 : 0;
 
   return (
     <div>
       <div className="inline small" style={{ marginBottom: 8 }}>
         <span className="muted">information about</span>
-        <select value={stim} onChange={(e) => setStim(Number(e.target.value))}>
+        <select aria-label="Stimulus variable" value={stim} onChange={(e) => setStim(Number(e.target.value))}>
           {ensemble.stimuli.map((s, i) => <option key={s.key} value={i}>{s.label}</option>)}
         </select>
         <span className="muted">bins</span>
-        <select value={bins} onChange={(e) => setBins(Number(e.target.value))}>{[2, 4, 8, 16].map((v) => <option key={v} value={v}>{v}</option>)}</select>
-        <select value={binning} onChange={(e) => setBinning(e.target.value as Binning)}>
+        <select aria-label="Number of bins" value={bins} onChange={(e) => setBins(Number(e.target.value))}>{[2, 4, 8, 16].map((v) => <option key={v} value={v}>{v}</option>)}</select>
+        <select aria-label="Binning" value={binning} onChange={(e) => setBinning(e.target.value as Binning)}>
           <option value="width">equal-width bins</option>
           <option value="quantile">equal-count bins</option>
         </select>
@@ -135,13 +135,14 @@ export function InfoPanel({ ensemble, colorOf, time, onSeekTime, defaultPair }: 
       </div>
 
       <div className="legend" style={{ marginBottom: 4 }}>
-        <span className="chip"><span className="swatch" style={{ width: 40, background: `linear-gradient(90deg, ${ramp(theme, 0)}, ${ramp(theme, 1)})`, border: `1px solid ${theme.axis}` }} />
+        <span className="chip"><span className="swatch" style={{ width: 40, background: `linear-gradient(90deg, ${sequentialColor(theme, 0)}, ${sequentialColor(theme, 1)})`, border: `1px solid ${theme.axis}` }} />
           I(S; X(t)) from 0 to H(S) = all there is to know</span>
-        {time !== undefined && <span className="chip"><span className="swatch" style={{ background: theme.series[1] }} />current time</span>}
+        {time !== undefined && <span className="chip"><span className="swatch" style={{ width: 3, background: theme.text }} />current time</span>}
         <span className="muted small">click a row to select it as A (shift-click: B)</span>
       </div>
       <div ref={boxRef} className="canvas-box">
-        <canvas ref={canvasRef} style={{ cursor: 'pointer' }}
+        <canvas ref={canvasRef} style={{ cursor: 'pointer' }} role="img"
+          aria-label={`Information about ${st.label} in each channel over time`}
           onMouseMove={(e) => setHover(cellAt(e))} onMouseLeave={() => setHover(null)}
           onClick={(e) => {
             const c = cellAt(e);
@@ -149,7 +150,7 @@ export function InfoPanel({ ensemble, colorOf, time, onSeekTime, defaultPair }: 
             if (e.shiftKey) setB(keys[c.row]); else setA(keys[c.row]);
             onSeekTime?.(over.t[c.col]);
           }} />
-        {hover && (
+        {hover && ensemble.channels[hover.row] && hover.col < over.t.length && (
           <div className="tooltip num" style={{ left: Math.min(hover.px + 12, width - 220), top: hover.py + 12 }}>
             {ensemble.channels[hover.row].label} at t = {fmt(over.t[hover.col], 1)}<br />
             I(S; X) = {fmt(hm, 3)} bits ({fmt((100 * hm) / Math.max(over.hS, 1e-12), 0)}% of H(S))
@@ -158,8 +159,8 @@ export function InfoPanel({ ensemble, colorOf, time, onSeekTime, defaultPair }: 
       </div>
 
       <div className="inline small" style={{ margin: '12px 0 6px' }}>
-        <span className="muted">A</span>{chanSelect(keys[a], setA)}
-        <span className="muted">B</span>{chanSelect(keys[b], setB)}
+        <span className="muted">A</span>{chanSelect('Channel A', keys[a], setA)}
+        <span className="muted">B</span>{chanSelect('Channel B', keys[b], setB)}
       </div>
       {!detail || overJob.value === undefined ? <p className="small muted">Computing…</p> : (
       <Stale pending={overJob.pending || detailJob.pending}>

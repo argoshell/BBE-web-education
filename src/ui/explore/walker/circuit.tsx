@@ -172,7 +172,7 @@ export function WalkerCircuit({ params, walker }: { params: WalkerParams; walker
   })();
 
   return (
-    <svg className="xp-wcirc" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 440, display: 'block', margin: '0 auto' }} role="img"
+    <svg className="xp-wcirc" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 440, display: 'block', margin: '0 auto' }} role="group"
       aria-label={`Nervous system of the ${n}-neuron walker${hasSensor ? (cut ? ' with its sensor cut' : ' with a leg-angle sensor') : ''}, with live neuron outputs and leg effectors`}>
       {sensorBox}
       {edges}
@@ -187,7 +187,7 @@ export function WalkerCircuit({ params, walker }: { params: WalkerParams; walker
         const lx = n >= 3 ? x + Math.sign(Math.cos(outward)) * (R + 22) : x, ly = n >= 3 ? y + 4 : y + R + 15;
         return (
           <g key={i} onClick={() => setFocus(focus === i ? null : i)} style={{ cursor: 'pointer' }} opacity={dim ? 0.35 : 1}
-            role="button" tabIndex={0} aria-label={`Neuron ${i + 1} (${role}), output ${out.toFixed(2)}. ${focus === i ? 'Show all connections' : 'Show only its connections'}`}
+            role="button" tabIndex={0} aria-pressed={focus === i} aria-label={`Neuron ${i + 1} (${role}), output ${out.toFixed(2)}. ${focus === i ? 'Show all connections' : 'Show only its connections'}`}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFocus(focus === i ? null : i); } }}>
             <circle cx={x} cy={y} r={R + 6} fill="transparent" />
             <circle cx={x} cy={y} r={R} fill={withAlpha(col(i), 0.08 + 0.92 * out)} stroke={col(i)} strokeWidth={focus === i ? 3.5 : 2} />

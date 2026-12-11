@@ -66,7 +66,7 @@ describe('dynamics vs. Dynamica', () => {
     const theirs = ref.oscillatorBranches.bifurcations as { type: string; parameters: number[] }[];
     expect(theirs.every((b) => b.type === 'Hopf')).toBe(true);
     for (const t of theirs) {
-      const m = ours.find((b) => b.kind === 'hopf' && Math.abs(b.lambda - t.parameters[0]) < 1e-4);
+      const m = ours.find((b) => b.kind === 'hopf' && Math.abs(b.lambda - t.parameters[0]) < 1e-9);
       expect(m, `Hopf at ${t.parameters[0]}`).toBeTruthy();
     }
   });
@@ -77,7 +77,7 @@ describe('dynamics vs. Dynamica', () => {
     const ours = equilibriumBranches(fam, -3, 3).flatMap((b) => b.bifurcations);
     for (const t of ref.selfExcitingBranches.bifurcations as { type: string; parameters: number[] }[]) {
       expect(t.type).toBe('Fold');
-      expect(ours.some((b) => b.kind === 'fold' && Math.abs(b.lambda - t.parameters[0]) < 1e-4), `fold at ${t.parameters[0]}`).toBe(true);
+      expect(ours.some((b) => b.kind === 'fold' && Math.abs(b.lambda - t.parameters[0]) < 1e-9), `fold at ${t.parameters[0]}`).toBe(true);
     }
   });
 });

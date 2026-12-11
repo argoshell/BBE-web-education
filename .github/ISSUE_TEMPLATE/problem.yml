@@ -1,0 +1,25 @@
+name: Report a problem
+description: Something on the site is broken, looks wrong, or is confusing.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for taking the time. One problem per report is easiest to follow up.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page. It is filled in when you come from a feedback link on the site, and it carries the settings you had on a lab page.
+      placeholder: https://argoshell.github.io/BBE-web-education/#/explore/ctrnn
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you saw, and what you expected instead. A screenshot helps (drag it into this box).
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: Firefox on Windows, Safari on an iPhone, ...

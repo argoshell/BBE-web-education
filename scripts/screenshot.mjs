@@ -3,7 +3,7 @@
 import { chromium } from 'playwright-core';
 
 const [url = 'http://localhost:5173/', out = 'shot.png', width = '1440', actions = '[]'] = process.argv.slice(2);
-const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 const page = await browser.newPage({ viewport: { width: Number(width), height: 1000 }, deviceScaleFactor: 1 });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));

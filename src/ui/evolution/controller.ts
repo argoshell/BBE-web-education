@@ -46,7 +46,9 @@ export class EvolutionController {
   private pool: WorkerPool | null = null;
   private listeners = new Set<() => void>();
   private version = 0;
-  private pending = false;
+  private timer = 0;
+  /** The search whose loop is running (at most one loop per search). */
+  private active: TSearch | null = null;
 
   subscribe = (fn: () => void) => {
     this.listeners.add(fn);
@@ -55,19 +57,15 @@ export class EvolutionController {
 
   getVersion = () => this.version;
 
+  /**
+   * Tell the views something changed. Status changes go out at once; progress during a run is passed on at
+   * most ten times a second, however fast the generations come.
+   */
   private notify(immediate = false) {
-    if (immediate) { this.version++; this.listeners.forEach((f) => f()); return; }
-    if (this.pending) return;
-    this.pending = true;
-    requestAnimationFrame(() => {
-      this.pending = false;
-      this.version++;
-      this.listeners.forEach((f) => f());
-    });
-  }
-
-  get generation(): number {
-    return this.run?.generations.length ? this.run.generations[this.run.generations.length - 1].gen : 0;
+    const emit = () => { this.version++; this.listeners.forEach((f) => f()); };
+    if (immediate) { clearTimeout(this.timer); this.timer = 0; emit(); return; }
+    if (this.timer) return;
+    this.timer = window.setTimeout(() => { this.timer = 0; emit(); }, 100);
   }
 
   async start(agent: AnyAgentModule, evoConfig: unknown, search: Omit<SearchConfig, 'vectorSize'>) {
@@ -90,27 +88,53 @@ export class EvolutionController {
 
   private async loop() {
     const s = this.search;
-    if (!s) return;
+    // One loop per search: resuming while the paused loop is still finishing its generation must not start a second
+    if (!s || this.active === s) return;
+    this.active = s;
     try {
       if (s.generations.length === 0) await s.initialize();
       this.notify();
       while (this.status === 'running' && !s.done && this.search === s) {
         const t0 = performance.now();
         await s.step();
-        const dt = (performance.now() - t0) / 1000;
-        this.evalsPerSecond = 0.8 * this.evalsPerSecond + (0.2 * s.populationSize) / Math.max(dt, 1e-6);
+        const rate = s.populationSize / Math.max((performance.now() - t0) / 1000, 1e-6);
+        this.evalsPerSecond = this.evalsPerSecond > 0 ? 0.8 * this.evalsPerSecond + 0.2 * rate : rate;
         this.notify();
       }
-      if (this.search === s && s.done) { this.status = 'done'; this.notify(true); this.persist(); }
+      if (this.search === s && s.done) this.status = 'done';
     } catch (e) {
-      this.error = String(e);
-      this.status = 'paused';
-      this.notify(true);
+      // A run that was stopped or replaced had its workers released under it: nothing to report
+      if (this.search === s) { this.error = String(e); this.status = 'paused'; }
+    } finally {
+      if (this.active === s) this.active = null;
+      // The loop has stopped (between generations, unless an evaluation failed): release the workers and save
+      // the run so a reload restores it
+      if (this.search === s && this.status !== 'running') {
+        if (this.status === 'done' && !s.done) this.setMaxGenerations(s.gen);
+        this.pool?.terminate();
+        this.notify(true);
+        this.persist();
+      }
     }
   }
 
+  private setMaxGenerations(n: number) {
+    if (this.search) this.search.config.maxGenerations = n;
+    if (this.run) this.run.search.maxGenerations = n;
+  }
+
+  /** The loop stops after the generation being evaluated; it then saves the run. */
   pause() {
-    if (this.status === 'running') { this.status = 'paused'; this.notify(true); this.persist(); }
+    if (this.status === 'running') { this.status = 'paused'; this.notify(true); }
+  }
+
+  /** End the run here and keep everything found so far (it can still be extended). */
+  stop() {
+    if (this.status !== 'running' && this.status !== 'paused') return;
+    this.status = 'done';
+    this.notify(true);
+    // A paused run has no loop to finish up
+    if (!this.active && this.search) { this.setMaxGenerations(this.search.gen); this.persist(); }
   }
 
   /** Save the current run so it is restored after a reload. */
@@ -126,19 +150,22 @@ export class EvolutionController {
   /** Extend a finished run by more generations. */
   extend(extra: number) {
     if (!this.search || this.status !== 'done') return;
-    this.search.config.maxGenerations += extra;
-    this.run!.search.maxGenerations = this.search.config.maxGenerations;
+    this.setMaxGenerations(this.search.config.maxGenerations + extra);
     this.status = 'running';
     this.notify(true);
     void this.loop();
   }
 
+  /** Discard the run, including the copy saved for the next visit. */
   reset() {
+    const saved = this.run?.agentId;
     this.search = null;
     this.run = null;
     this.status = 'idle';
     this.error = null;
     this.evalsPerSecond = 0;
+    this.pool?.terminate();
+    if (saved) void saveRun(saved, null);
     this.notify(true);
   }
 
@@ -156,8 +183,9 @@ export class EvolutionController {
     };
   }
 
-  load(file: RunFile) {
-    if (file.format !== 'beer-web-run') throw new Error('Not a beer-web run file');
+  /** Show a run from a file (view only). `save` keeps it for the next visit; off when it comes from that store. */
+  load(file: RunFile, save = true) {
+    if (file?.format !== 'beer-web-run' || !Array.isArray(file.individuals) || !Array.isArray(file.generations)) throw new Error('Not a beer-web run file');
     this.reset();
     const archive = new Map<number, IndividualRecord>();
     for (const i of file.individuals) archive.set(i.id, { ...i, genome: Float64Array.from(i.genome) });
@@ -170,6 +198,7 @@ export class EvolutionController {
     };
     this.status = 'loaded';
     this.notify(true);
+    if (save) this.persist();
   }
 }
 
@@ -182,7 +211,8 @@ export function controllerFor(agentId: string): EvolutionController {
     const ctl = new EvolutionController();
     controllers.set(agentId, ctl);
     // Restore the last saved run unless a new one has started meanwhile
-    void loadRun(agentId).then((f) => { if (f && ctl.status === 'idle') ctl.load(f); });
+    // (a stored run this version can't read is ignored)
+    void loadRun(agentId).then((f) => { if (f && ctl.status === 'idle') ctl.load(f, false); }).catch(() => {});
     c = ctl;
   }
   return c;

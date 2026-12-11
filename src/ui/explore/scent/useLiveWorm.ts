@@ -6,11 +6,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { placeWorm } from '../../../sim/agents/chemotaxis/explore';
 import { HSP, StepSize, type WormAgent, type WormParams } from '../../../sim/agents/chemotaxis/body';
 import { RandomState } from '../../../sim/core/random';
-import { useVisible } from '../useLive';
+import { reducedMotion, useVisible } from '../useLive';
 
 export interface WormHistory { t: number[]; x: number[]; y: number[]; c: number[]; on: number[]; off: number[]; turn: number[] }
 
-export interface LiveWormOptions {
+interface LiveWormOptions {
   /** Simulated seconds per real second. */
   speed?: number;
   window?: number;
@@ -21,9 +21,10 @@ export interface LiveWormOptions {
   flat?: React.RefObject<number>;
   /** Restart when the head comes this close to the peak (cm). */
   arrive?: number;
+  /** Called whenever the worm starts again (by the reader or at the end of its lifetime). */
+  onRestart?: () => void;
 }
 
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const LIFETIME = 900; // seconds of history the agent can hold before it is restarted
 
 export function useLiveWorm(params: WormParams, opts: LiveWormOptions = {}) {
@@ -34,9 +35,15 @@ export function useLiveWorm(params: WormParams, opts: LiveWormOptions = {}) {
   const [, setFrame] = useState(0);
   const make = (p: WormParams) => placeWorm(p, start.x, start.y, start.orient, LIFETIME + 20, gradSteep);
   const emptyHist = (): WormHistory => ({ t: [], x: [], y: [], c: [], on: [], off: [], turn: [] });
-  const [sim] = useState(() => ({ agent: make(params), t: 0, hist: emptyHist(), path: [] as [number, number][], rs: new RandomState(1), arrivals: 0 }));
+  const [sim] = useState(() => ({ agent: make(params), t: 0, hist: emptyHist(), path: [] as [number, number][], rs: new RandomState(1) }));
+  const onRestart = useRef(opts.onRestart);
+  useEffect(() => { onRestart.current = opts.onRestart; });
+  const flat = opts.flat;
 
   const restart = useCallback((p: WormParams) => {
+    // A new worm's sensor history is filled with 0, so a flat dish starts again from 0 (no unrequested step)
+    if (flat) flat.current = 0;
+    onRestart.current?.();
     sim.agent = make(p); sim.t = 0; sim.hist = emptyHist(); sim.path = []; sim.rs = new RandomState(1);
     setFrame((f) => f + 1);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -44,7 +51,6 @@ export function useLiveWorm(params: WormParams, opts: LiveWormOptions = {}) {
   const key = JSON.stringify(params);
   useEffect(() => { restart(params); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [key]);
 
-  const flat = opts.flat;
   const advance = useCallback((T: number) => {
     const steps = Math.max(1, Math.round(T / StepSize));
     for (let k = 0; k < steps; k++) {
@@ -61,7 +67,7 @@ export function useLiveWorm(params: WormParams, opts: LiveWormOptions = {}) {
         if (drop > 64) for (const arr of Object.values(h)) arr.splice(0, drop);
         if (sim.path.length === 0 || Math.hypot(a.px - sim.path[sim.path.length - 1][0], a.py - sim.path[sim.path.length - 1][1]) > 0.01) sim.path.push([a.px, a.py]);
       }
-      if ((!flat && Math.hypot(a.px, a.py) < arrive) || sim.t > LIFETIME) { sim.arrivals += 1; restart(params); return; }
+      if ((!flat && Math.hypot(a.px, a.py) < arrive) || sim.t > LIFETIME) { restart(params); return; }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sim, gradSteep, flat, key, win, arrive]);
@@ -80,8 +86,8 @@ export function useLiveWorm(params: WormParams, opts: LiveWormOptions = {}) {
 
   const a = sim.agent;
   return {
-    playing, setPlaying, time: sim.t, hist: sim.hist, window: win, path: sim.path, arrivals: sim.arrivals,
-    head: { x: a.px, y: a.py, orient: a.orient }, on: a.oASEL, off: a.oASER, turn: a.theta,
+    playing, setPlaying, time: sim.t, hist: sim.hist, window: win, path: sim.path,
+    head: { x: a.px, y: a.py, orient: a.orient },
     /** Phase of the head-sweep oscillator, in [0, 2 pi). */
     phase: ((HSP * sim.t) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI),
     reset: useCallback(() => restart(params), [restart, params]),

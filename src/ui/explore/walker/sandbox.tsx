@@ -3,9 +3,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 import type { InsectController } from '../../../sim/agents/hexapod/body';
-import { grownBody } from '../../../sim/agents/hexapod/body';
-import { defaultInsectRun, evaluateInsect, insectFromWalker } from '../../../sim/agents/hexapod/insect';
-import insectJson from '../../../sim/agents/hexapod/insectWalker.json';
+import { insectFromWalker } from '../../../sim/agents/hexapod/insect';
 import legsJson from '../../../sim/agents/hexapod/insectLegs.json';
 import { defaultRun, evaluateWalker } from '../../../sim/agents/legged/walker';
 import { RandomState } from '../../../sim/core/random';
@@ -15,15 +13,14 @@ import { LegScene } from './figures';
 import { GaitDiagram, InsectScene } from './insectFigures';
 import { useLiveInsect } from './useLiveInsect';
 import { useLiveWalker } from './useLiveWalker';
-import { changedBody, NORMAL_BODY, WALKER_IDS, WALKERS, type WalkerId } from './walkers';
+import { changedBody, EVOLVED_INSECT, insectStats, NORMAL_BODY, WALKER_IDS, WALKERS, type WalkerId } from './walkers';
 
-const EVOLVED = (insectJson as unknown as { controller: InsectController }).controller;
 const LEGS = legsJson as unknown as Record<WalkerId, { cross: number[]; inter: number[] }>;
 type Choice = WalkerId | 'insect';
 
 /** The six-legged controller for a choice: the insect evolved whole, or six copies of a walker's leg with evolved coupling. */
 function insectFor(choice: Choice): InsectController {
-  if (choice === 'insect') return EVOLVED;
+  if (choice === 'insect') return EVOLVED_INSECT;
   return insectFromWalker(WALKERS[choice].params(), LEGS[choice].cross, LEGS[choice].inter);
 }
 
@@ -62,10 +59,9 @@ function SixLegs({ s }: { s: SandboxState }) {
   // Mean over three starting states of a standard run, in the same conditions (about 15 ms)
   const stats = useMemo(() => {
     const c = { ...controller, cross: s.cutCross ? controller.cross.map(() => 0) : controller.cross, inter: s.cutInter ? controller.inter.map(() => 0) : controller.inter };
-    let sp = 0, un = 0;
-    for (const seed of [1, 2, 3]) { const r = evaluateInsect(c, { ...defaultInsectRun, seed, hills: s.hills, body: grownBody(s.size, s.strength), sensorCut: s.sensorCut }); sp += r.speed / 3; un += r.fallen / 3; }
-    return { speed: sp, fallen: un };
-  }, [controller, s]);
+    return insectStats(c, { hills: s.hills, size: s.size, strength: s.strength, sensorCut: s.sensorCut });
+  // By field: the parent builds a new `s` object on every render
+  }, [controller, s.cutCross, s.cutInter, s.hills, s.size, s.strength, s.sensorCut]);
   return (
     <div ref={box} className="xp-fig-grid">
       <div>
