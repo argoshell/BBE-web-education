@@ -11,9 +11,10 @@ export function ExploreHome() {
         <div className="xp-kicker">Explorable explanations</div>
         <h1>Evolved brains and bodies, one idea at a time</h1>
         <p>
-          Each explorable takes one model system from Randall Beer's evolutionary robotics work and builds it up piece by
-          piece. You read a little, change something, predict what will happen, and see whether you were right. Start with
-          the neural circuit that every other system uses.
+          Each explorable takes one model system and builds it up piece by piece: most come from Randall Beer's
+          evolutionary robotics work, and the last few go back to W. Ross Ashby's <i>Design for a Brain</i> and the work
+          that followed it. You read a little, change something, predict what will happen, and see whether you were right.
+          Start with the neural circuit that most of the other systems use.
         </p>
       </header>
       <div className="xh-grid">

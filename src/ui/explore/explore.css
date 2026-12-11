@@ -205,3 +205,19 @@
 
 /* A jump within the page that reads as a link (an href would replace the route in the address) */
 .xp-link { background: none; border: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+
+/* An original figure from a book, hidden until opened; the scan keeps its white paper in both themes */
+.xp-book { margin: 8px 0 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); }
+.xp-book > summary { cursor: pointer; padding: 8px 12px; font-size: 14px; color: var(--text-secondary); }
+.xp-book[open] > summary { border-bottom: 1px solid var(--border); }
+.xp-book figure { margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.xp-book-paper { background: #fff; border-radius: 6px; padding: 10px; display: flex; justify-content: center; }
+.xp-book-paper img { max-width: 100%; height: auto; display: block; }
+.xp-book figcaption { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.xp-book-caption { font-style: italic; }
+
+/* A short record of readings: times across, one variable to a row (Ashby's tables) */
+.xp-record-wrap { overflow-x: auto; margin: 10px 0 14px; }
+.xp-record { border-collapse: collapse; font-size: 14px; margin: 6px auto; font-variant-numeric: tabular-nums; }
+.xp-record th, .xp-record td { border: 1px solid var(--border); padding: 3px 9px; text-align: right; }
+.xp-record th { text-align: left; color: var(--text-secondary); font-weight: 600; white-space: nowrap; }

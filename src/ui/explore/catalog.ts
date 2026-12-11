@@ -29,4 +29,12 @@ export const explorables: ExplorableEntry[] = [
   { id: 'rlctrnn', title: 'Learning a rhythm by trial and error', ready: true, lab: 'oscillator', builds: 'What can a few neurons do?', question: 'Instead of evolving a circuit, let its weights wobble and reward it when it does better. Can a CTRNN learn to oscillate during its own lifetime, and how does it know when to stop learning?' },
   { id: 'learning', title: 'Learning without changing weights', ready: true, lab: 'learning', builds: 'CTRNN', question: 'A circuit whose weights never change can still learn which temperature is rewarding. How can dynamics alone hold what was learned?' },
   { id: 'pce', title: 'Finding each other', ready: true, lab: 'pce', builds: 'Learning to walk', question: 'Two agents on a line, each with a single touch sensor, must find each other among decoys that move exactly like them. Is recognizing another mind something either of them does?' },
+  {
+    id: 'ashby1', title: 'Design for a Brain 1: behaviour as a line', ready: true,
+    question: "How could a machine get better at something when no part of it can be told what better means? The first three chapters of W. Ross Ashby's book: the problem, and his language of states, lines of behaviour and fields.",
+  },
+  { id: 'ashby2', title: 'Design for a Brain 2: stability and adaptation', ready: false, builds: 'Design for a Brain 1', question: "Ashby's chapters 4 and 5: stability as a property of a whole field, feedback, and the claim that adapted behaviour is the behaviour of a stable system that keeps its essential variables within limits." },
+  { id: 'ashby3', title: 'Design for a Brain 3: the Homeostat', ready: false, builds: 'Design for a Brain 2', question: "Ashby's chapters 6 to 9: parameters, step-functions and the ultrastable system, with a working Homeostat that searches for a stable field after you reverse its wiring." },
+  { id: 'homeostatic', title: 'Adapting to an upside-down world', ready: false, builds: 'Design for a Brain 3', question: 'Di Paolo (2000) evolved robots to seek light while keeping their own neurons in bounds, then swapped their eyes. Can a plastic network that was never trained for it recover?' },
+  { id: 'ultrastable', title: 'Ultrastability in a few neurons', ready: false, builds: 'Design for a Brain 3', question: 'Izquierdo, Aguilera and Beer (2013) asked how small a dynamical network can be and still re-adapt like the Homeostat, with no random switches inside it.' },
 ];
