@@ -21,6 +21,8 @@ export interface ArenaScene {
   /** Recent path, oldest first. */
   trail: number[];
   nearRadius: number;
+  /** Draws the robot instead of the 2000 robot (centre, radius in pixels). */
+  body?: (ctx: Ctx, rx: number, ry: number, rr: number) => void;
 }
 
 /** Half-width of the arena view, centred on the current source (new sources appear 50 to 100 away). */
@@ -55,7 +57,7 @@ export function drawArena(ctx: Ctx, theme: Theme, w: number, h: number, s: Arena
   // Robot: drawn at least 9 px across so that its sensors can be told apart
   const rx = X(s.x), ry = Y(s.y), rr = Math.max(9, BODY_RADIUS * k);
   const inView = rx > x0 - rr && rx < x0 + side + rr && ry > y0 - rr && ry < y0 + side + rr;
-  if (inView) drawRobot(ctx, theme, rx, ry, rr, s.heading, s.sensorOffset, s.swapped);
+  if (inView) { if (s.body) s.body(ctx, rx, ry, rr); else drawRobot(ctx, theme, rx, ry, rr, s.heading, s.sensorOffset, s.swapped); }
   ctx.restore();
   if (!inView) {
     // An arrow at the edge pointing to the robot, with its distance

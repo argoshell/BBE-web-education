@@ -153,6 +153,7 @@ physics, an evaluation function and a body renderer.
 | 31. Design for a Brain walkthrough, part 3 (2026-12-11) | `#/explore/ashby3` (chapters 6-9, ten sections), model in `src/sim/analysis/ashby3.ts` with `tests/ashby3.test.ts` (22 tests). Ashby's Table 6/3/1 checked against the pendulum (it fits the small-swing pendulum, not the exact one); his parameter example of S. 21/8 (equilibrium at (a/(1-a), 1/(1-a)), none at a = 1, unstable beyond); the veto of S. 6/8-6/10 as two one-variable parts (rest points are where both rest); the second feedback drawn in four stages (Figure 7/5/1); part 2's kitten with a step-mechanism S over three ways of behaving, changed blindly while skin temperature is out of limits (always ends with the cat's way; ours, Ashby gives no model); tanh at growing time scales for the step-function (S. 7/13); a two-variable system that throws away its field (diagonals U(-1,0), off-diagonals U(-1,1), equilibrium anywhere in the plane, |det| < 0.02 skipped) and, with the critical states moved, seeks region A or B (Figure 9/16/1). The Homeostat (`Homeostat`): four units, dx_i/dt = sum a_ij x_j (S. 19/11), relay limit 45 degrees, 25-position uniselectors holding each unit's three inputs with values U(-1, 1) (S. 22/6), relays tested every 3 s, needles not reset at a step; Hurwitz test by Routh array checked against simulation; fractions stable for random matrices (0.25, 0.105, 0.04 for n = 2-4, compare Table 20/10/1's 77/320, 12/100, 1/100; higher with negative diagonals, as in Table 20/10/2). Figures: two units set by hand, the reversal experiment of S. 8/4 (Figure 8/4/1: one commutator reversed by hand, the uniselector finds a compensating value), and all four units (push, a unit's output turned round, a needle held hard over, the strength of self-effect). Shared: `useLiveMachine`, `homeostatDraw.ts` (needles and Ashby-style records), `hearthDraw.ts` (the hearth, also used by part 2). Book figures revealed: 6/3/1, 6/4/1, 7/5/1, 7/13/1, 7/15/1, 7/20/1, 7/23/1, 8/2/1-3, 8/4/1, 8/5/1, 8/9/1, 8/10/1, 8/11/1, 9/5/1, 9/16/1. Also: part 2's reversed kitten relabelled 'moves the wrong way' (it was 'goes toward warmth', but put down on the cool side it walks to the cold wall); wide explorable figures paint over the contents rail; Predict answers wrap. Checked like parts 1 and 2. |
 | 32. Ultrastability in a few neurons (2026-12-11) | `#/explore/ultrastable`, ten sections, on Izquierdo, Aguilera & Beer (2013); model and evolution described in the section "Ultrastability in small CTRNNs" below. Live figures step `UltrastableNet` in `useLiveMachine` (the output square with nullclines at the present E from `outputNullclines`, equilibria and basins from the `ultra.portraits` job, the time trace with adapted stretches shaded); the task with no network; the paper's circuit with E held (three resting states at 0, the cycle at 1); re-adapting (a change counts as re-adapted after 30 unbroken time units adapted: the cycle's visits to region 4 last at most about 14); Figure 5's input plane (`ultra.inputPlane`); the paper's test run in a worker for the paper's circuit, the evolved three-attractor circuit and the slow-transient counter-example with environments of 200 or 1000; the three-neuron and gain circuits; the mechanistic results as a table; a sandbox with all six circuits. Claims in `tests/ultrastableExplore.test.ts` (exact nullclines, the two portraits, equilibrium counts changing only at saddle-node curves along the proxy's line, re-adaptation and its times: three neurons 7 to 39 time units between any two environments). Desktop and phone checked with every goal reached by script; no long tasks during interaction at 1x and 4x. |
 | 33. Adapting to an upside-down world (2026-12-12) | `#/explore/homeostatic`, twelve sections, on Di Paolo (2000) and, in sections 9 and 10, the light-powered robot of Di Paolo (2003) (see "The light-powered robot" below); model, evolution and results in the section "Homeostatic adaptation (Di Paolo 2000)" below. Live figures step `PhotoLife` in `useLiveMachine` at 20, 500 or 5,000 time units per second: the arena around the current source (sensors colored by the sensory neuron that receives their light, so a swap shows), the whole life's distance to the sources (one stroke per pixel column, as in the paper's Figure 3), the weights into the motor neurons (the three per motor that changed most, colored by sending neuron, as in Figure 8), the share of neurons in bounds. The paper's protocols run in the figures with the measured seeds (swap at the first change of source after t = 1000; gain changes after t = 2000), so the figures reproduce the stored trials exactly, in any engine (deterministic exp, sin and cos). A one-synapse figure with Figure 2 redrawn: rule, rate and input; R0 with a negative rate returns the neuron to the edge of its bounds, a positive rate runs the weight to its limit, R1 can leave the neuron out of bounds with its weight at rest. Static figures: every measured trial of six robots (plastic and frozen) against the span of the paper's examples, by either reading of recovery (a choice in the caption: 10 held in a row, or 8 of 10 approached), and Figure 5 against ours. Claims in `tests/homeostaticExplore.test.ts` (24 tests). Desktop and phone checked with all 8 goals reached by script; no long tasks during interaction at 1x and 4x (load: the first layout of the text, as on the other explorables). |
+| 34. Homeostasis that has to be earned (2026-12-12) | `#/explore/extended`, eight sections, on Iizuka & Di Paolo (2008); model, evolution and results in the section "Extended homeostatic adaptation (Iizuka & Di Paolo 2008)" below. Live figures step `ExtSim` (`src/sim/agents/extended/model.ts`) at 200, 2,000 or 20,000 time units per second: arena, the eight neurons on a log scale against γ, distance to the light, share of neurons above γ, connection strengths β sin(w); swap and swap back in the caption; robots of the three conditions. A resting-potential figure (α, γ) and a sine figure. Measured section: best fitness per generation with each run's best robot evaluated afresh, the paper's Figure 2 for each condition's preset, Figure 3 for every run. Claims in `tests/extendedExplore.test.ts` (11 tests), model in `tests/extended.test.ts` (9). |
 
 ### Ideas / next steps
 
@@ -595,3 +596,55 @@ three with three alleles and halved noise), surveyed like the forty (`survey --t
 evolved phototaxis; 1,080 trials, 113 strict recoveries of which 67 needed plasticity (from 4 runs, 31 from one run with
 nine robots adapting in at least two of three trials), and 232 loose of which 134 needed plasticity. With positional
 damping: 27 of 7,200 and 68 of 7,200. Stated on the page in section 10.
+
+## Extended homeostatic adaptation (Iizuka & Di Paolo 2008)
+
+Iizuka & Di Paolo (2008), "Extended homeostatic adaptation: improving the link between internal and behavioural
+stability", SAB 2008 (From Animals to Animats 10). The paper is in gitignored `reference/iizuka2008/`. The page is
+`#/explore/extended` (status row 34).
+
+### What was built
+
+- `src/sim/agents/extended/model.ts`: 8-neuron CTRNN τẏ = −(y − α) + Σ β sin(w_ji) z_j + I; neurons 1-4 take the
+  sensors (front-left, front-right, back-left, back-right at ±π/4, ±3π/4), 5-8 drive the motors; light intensity/d
+  with the body's shadow; the diagonal swap; plasticity Δw_ij = η_ij (1 − z_i) p(z_j), p = 1 − z/γ below γ and 0 above,
+  weights wrapping round [0, 2π); the three conditions (extended α −5, β 0.5, dark trials; basic 0, 1, light only;
+  basic with dark trials 0, 0.5); fitness F = ρ fs fh + (1 − ρ) fs fNh (basic: fs fh). `polySin` (Taylor series to x¹⁵
+  after range reduction, within 6e-12 of sin, three times faster than detSin) keeps runs identical in Node and Chrome.
+- `src/sim/agents/extended/experiments.ts`: lives with swap and swap back, the random-initial-weights test (100
+  trials of 50 lights, time within 30) and the swap test (adapt = ten approached in a row within 100 lights; success =
+  ten in a row again within 300 lights of the swap; over 100 adapted trials, from up to 300 seeds).
+- `scripts/evolve-extended.ts` (TSearch on worker threads), `scripts/extended-experiments.ts init|swap|page` (`page`
+  writes `presets.json` and `measured.json`; the preset of each condition is the run whose best robot is near the light
+  most in the init test).
+
+### Gaps and choices
+
+Given: equations, parameter ranges (τ [0.1, 10], η [−1, 1], γ [0, 0.5], sensor gain [1, 100], motor gain [1, 10]), the
+sensors and swap, the conditions, 8 lights × 1000 per light trial and a dark trial as long, fs within 20, the tests.
+Not given, chosen: sensor and motor neurons as above; motor = gain × (10 z_a / (z_a + z_b) − 5); one γ; initial weights
+uniform round the circle, potentials 0; dt 0.1; sources 60 from the robot; ρ 0.5; population 60, TSearch defaults
+with crossover 0.5, mutation variance 0.05, elitism 0.02, re-evaluation; "approached" = within 30 at the end of a
+light; the 2000 robot's body. 1,000 generations, not 4,000.
+
+Two choices came from failures:
+1. **Intensity 10, not 1.** At intensity 1 a lit sensor 60 away gets less than 2 of input (gain ≤ 100 spread over
+   1/d), too little to lift a network resting at α = −5 above γ while it approaches; every extended run ended in one
+   of two shortcuts: γ ≈ 0.005 (always homeostatic, fh = 1, fNh = 0, F up to 0.4 by luck) or γ so high nothing is ever
+   homeostatic. At 10, pilots reached the paper's kind of solution (fh ≈ 0.7 in the light, fNh ≈ 1 in the dark) by
+   generation 200.
+2. **Three light and three dark trials per evaluation, not one of each.** With one, the best of 60 was the luckiest:
+   trivial robots scored up to 0.4 and found the light from only 17-25% of random starts, and took over.
+
+### Results (2026-12-12; 4 extended, 3 basic, 3 basic with dark trials)
+
+- Fitness: stored best of the last generation 0.60-0.64 (extended), 0.80-0.90 (basic), 0.31-0.43 (basic dark).
+  Evaluated afresh (50 evaluations of 3 + 3 trials) 0.39-0.47, 0.23-0.29 and 0.12-0.17: the best of a generation is
+  luck-inflated. The paper's curves: about 0.6-0.7 and ceilings of 0.2 and 0.3; it does not say whether its best was
+  evaluated afresh. fNh afresh ≥ 0.998 for all four extended robots.
+- Random initial weights (near > 0.5 of the time, of 100): extended 76-89, basic 31-39, basic dark 28-37; basic
+  homeostasis ≥ 0.997 whatever the behaviour, as in the paper. The paper's correlation between homeostasis and success
+  in the extended robot held in one of four runs (0.56; the others −0.30 to −0.01).
+- Swap (the main result): extended 55%, 70%, 95%, 97%; basic 0-7%; basic dark 0-5%.
+- The preset extended robot (ext_s3) with initial weights 1: adapts at light 36, recovers from a swap at 37 by light
+  58, and from the swap back at 59 by light 70. Before adapting it is plastic 32% of the time, after it 0.9%.

@@ -356,7 +356,8 @@ export function HomeostaticExplorable() {
         </p>
         <p>
           Later work tightened the link between internal stability and behaviour: Di Paolo's own light-powered robot
-          (2003), in the next two sections, and Iizuka and Di Paolo (2008). Izquierdo, Aguilera and Beer (2013) went the other way and asked how much of
+          (2003), in the next two sections, and Iizuka and Di Paolo (2008), in
+          <a href="#/explore/extended">Homeostasis that has to be earned</a>. Izquierdo, Aguilera and Beer (2013) went the other way and asked how much of
           Ashby's ultrastability a few neurons can show with no plasticity at all;
           see <a href="#/explore/ultrastable">Ultrastability in a few neurons</a>.
         </p>
@@ -458,7 +459,8 @@ export function HomeostaticExplorable() {
           nothing guarantees that a new adaptation will not undo an old one. The link between battery and behaviour is
           so direct that the result is almost trivial, and maps have none of a neural network&apos;s inner dynamics.
           His proposal for bringing the link back into a neural network (a single generic rule, random initial weights,
-          damping that depends on the direction of change) is what Iizuka and Di Paolo (2008) later built on.
+          damping that depends on the direction of change) is what Iizuka and Di Paolo (2008) later built on; see{' '}
+          <a href="#/explore/extended">Homeostasis that has to be earned</a>.
         </p>
         <p>
           We tried the last of those changes alone in the 2000 robot: damping that slows a weight only as it moves toward
@@ -487,7 +489,7 @@ export function HomeostaticExplorable() {
           Behavioral Basis of Perception</i>. W. Ross Ashby (1960), <i>Design for a Brain</i>, 2nd edition. The robots
           were evolved here from the paper's text; the settings it does not give are ours.
         </p>
-        <p><a href="#/explore/ashby3">← Design for a Brain, part 3</a> · <a href="#/explore/ultrastable">Ultrastability in a few neurons →</a> · <a href="#/explore">All explorables</a></p>
+        <p><a href="#/explore/ashby3">← Design for a Brain, part 3</a> · <a href="#/explore/extended">Homeostasis that has to be earned →</a> · <a href="#/explore">All explorables</a></p>
       </Section>
     </Article>
   );
