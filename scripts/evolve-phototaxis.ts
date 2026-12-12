@@ -14,6 +14,7 @@
 //   --gain genetic|regulated|regulated-linear  sensor gain from the genotype, or set by neuron 5's firing rate (0.01 * 1000^z, or 0.01 + 9.99 z)
 //   --alleles 4          4: rules R0-R3; 3: R0-R2 only
 //   --sigma 0.5 --pmut 0.1633 --prule 0.00278 --xprob 0.5 --bias 2 --elite 1 --batch 5 --pop 60   (see ga.ts)
+//   --reeval 0          existing individuals re-evaluated with each batch of births (fitness becomes the running mean)
 //   --knee 0             damping knee (see network.ts)
 //   --srange 0.25 --mrange 0.25   half-widths of the sensor and motor noise
 //   --workers 5          worker threads
@@ -29,7 +30,7 @@ import { createPool } from './phototaxis-pool';
 const args = Object.fromEntries(
   process.argv.slice(2).reduce<[string, string][]>((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 );
-const KNOWN = ['out', 'resume', 'seed', 'gens', 'T', 'fh', 'fp', 'evals', 'sources', 'gain', 'alleles', 'sigma', 'pmut', 'prule', 'xprob', 'bias', 'elite', 'batch', 'pop',
+const KNOWN = ['out', 'resume', 'seed', 'gens', 'T', 'fh', 'fp', 'evals', 'sources', 'gain', 'alleles', 'sigma', 'pmut', 'prule', 'xprob', 'bias', 'elite', 'batch', 'pop', 'reeval',
   'knee', 'srange', 'mrange', 'carry', 'workers', 'minutes', 'checkpoint'];
 const unknown = Object.keys(args).filter((k) => !KNOWN.includes(k));
 if (unknown.length || !args.out) {
@@ -70,6 +71,7 @@ const config: GAConfig = prior?.ga.config ?? {
   ruleMutationRate: num('prule', defaultGA.ruleMutationRate),
   alleles: num('alleles', defaultGA.alleles),
   elite: num('elite', defaultGA.elite),
+  ...(num('reeval', 0) > 0 ? { reevaluate: num('reeval', 0) } : {}),
   seed: num('seed', 1),
 };
 

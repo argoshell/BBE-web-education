@@ -152,7 +152,7 @@ physics, an evaluation function and a body renderer.
 | 30. Design for a Brain walkthrough, part 2 (2026-12-11) | `#/explore/ashby2` (chapters 4-5, ten sections). Chapters 4 and 5 contain no equations, so every system is the simplest one that does what the text says, in `src/sim/analysis/ashby2.ts` with `tests/ashby2.test.ts` (17 tests): the ball on the corrugated surface with Ashby's region test (S. 4/8: a region is stable when lines that start in it stay in it, checked against simulation; a region holding a ridge between two troughs is stable); the non-bouncing cube rocking on an edge (lines reach the vertical axis and run to the centre as in Figure 4/5/1; tilts past 45 degrees or pushes past 2.5 rad/s go over); Watt's governor as a three-variable ring with lags (stable when the loop gain is between -8 and 1: one or three links reversed run away, too strong a correction hunts, four of the eight assemblies fail at the designed strength); the experiment of S. 4/12 recovering exactly the ring speed -> weights -> steam -> speed; an on-off thermostat with element and capsule lags (ends in a small steady swing, follows its setting, runs to an extreme with a component reversed); two stable one-variable systems joined (whole stable iff the product of the couplings is below 1); body temperature with saturating shivering and sweating; the cat by the fire (`hearthFlow`: the cat keeps its skin within limits as the fire burns up or down and when a coal falls; a kitten with the reaction reversed ends on the hearth or at the wall; one that does not react is at the mercy of the fire) and a two-variable machine with a roundabout return (Figure 5/12/1). Shared pieces: `ashby/plots.tsx` (`FieldPlane`, a clickable field in a plane) and `ashby/plotDraw.ts` (`drawTraces`). Book figures revealed: 4/3/1, 4/5/1-3, 4/10/1, 4/15/1, 4/16/1, 5/11/1-2, 5/12/1, 5/13/1. Checked like part 1 (desktop and phone, every figure exercised, long tasks at 1x and 4x). |
 | 31. Design for a Brain walkthrough, part 3 (2026-12-11) | `#/explore/ashby3` (chapters 6-9, ten sections), model in `src/sim/analysis/ashby3.ts` with `tests/ashby3.test.ts` (22 tests). Ashby's Table 6/3/1 checked against the pendulum (it fits the small-swing pendulum, not the exact one); his parameter example of S. 21/8 (equilibrium at (a/(1-a), 1/(1-a)), none at a = 1, unstable beyond); the veto of S. 6/8-6/10 as two one-variable parts (rest points are where both rest); the second feedback drawn in four stages (Figure 7/5/1); part 2's kitten with a step-mechanism S over three ways of behaving, changed blindly while skin temperature is out of limits (always ends with the cat's way; ours, Ashby gives no model); tanh at growing time scales for the step-function (S. 7/13); a two-variable system that throws away its field (diagonals U(-1,0), off-diagonals U(-1,1), equilibrium anywhere in the plane, |det| < 0.02 skipped) and, with the critical states moved, seeks region A or B (Figure 9/16/1). The Homeostat (`Homeostat`): four units, dx_i/dt = sum a_ij x_j (S. 19/11), relay limit 45 degrees, 25-position uniselectors holding each unit's three inputs with values U(-1, 1) (S. 22/6), relays tested every 3 s, needles not reset at a step; Hurwitz test by Routh array checked against simulation; fractions stable for random matrices (0.25, 0.105, 0.04 for n = 2-4, compare Table 20/10/1's 77/320, 12/100, 1/100; higher with negative diagonals, as in Table 20/10/2). Figures: two units set by hand, the reversal experiment of S. 8/4 (Figure 8/4/1: one commutator reversed by hand, the uniselector finds a compensating value), and all four units (push, a unit's output turned round, a needle held hard over, the strength of self-effect). Shared: `useLiveMachine`, `homeostatDraw.ts` (needles and Ashby-style records), `hearthDraw.ts` (the hearth, also used by part 2). Book figures revealed: 6/3/1, 6/4/1, 7/5/1, 7/13/1, 7/15/1, 7/20/1, 7/23/1, 8/2/1-3, 8/4/1, 8/5/1, 8/9/1, 8/10/1, 8/11/1, 9/5/1, 9/16/1. Also: part 2's reversed kitten relabelled 'moves the wrong way' (it was 'goes toward warmth', but put down on the cool side it walks to the cold wall); wide explorable figures paint over the contents rail; Predict answers wrap. Checked like parts 1 and 2. |
 | 32. Ultrastability in a few neurons (2026-12-11) | `#/explore/ultrastable`, ten sections, on Izquierdo, Aguilera & Beer (2013); model and evolution described in the section "Ultrastability in small CTRNNs" below. Live figures step `UltrastableNet` in `useLiveMachine` (the output square with nullclines at the present E from `outputNullclines`, equilibria and basins from the `ultra.portraits` job, the time trace with adapted stretches shaded); the task with no network; the paper's circuit with E held (three resting states at 0, the cycle at 1); re-adapting (a change counts as re-adapted after 30 unbroken time units adapted: the cycle's visits to region 4 last at most about 14); Figure 5's input plane (`ultra.inputPlane`); the paper's test run in a worker for the paper's circuit, the evolved three-attractor circuit and the slow-transient counter-example with environments of 200 or 1000; the three-neuron and gain circuits; the mechanistic results as a table; a sandbox with all six circuits. Claims in `tests/ultrastableExplore.test.ts` (exact nullclines, the two portraits, equilibrium counts changing only at saddle-node curves along the proxy's line, re-adaptation and its times: three neurons 7 to 39 time units between any two environments). Desktop and phone checked with every goal reached by script; no long tasks during interaction at 1x and 4x. |
-| 33. Adapting to an upside-down world (2026-12-12) | `#/explore/homeostatic`, ten sections, on Di Paolo (2000); model, evolution and results in the section "Homeostatic adaptation (Di Paolo 2000)" below. Live figures step `PhotoLife` in `useLiveMachine` at 20, 500 or 5,000 time units per second: the arena around the current source (sensors colored by the sensory neuron that receives their light, so a swap shows), the whole life's distance to the sources (one stroke per pixel column, as in the paper's Figure 3), the weights into the motor neurons (the three per motor that changed most, colored by sending neuron, as in Figure 8), the share of neurons in bounds. The paper's protocols run in the figures with the measured seeds (swap at the first change of source after t = 1000; gain changes after t = 2000), so the figures reproduce the stored trials exactly, in any engine (deterministic exp, sin and cos). A one-synapse figure with Figure 2 redrawn: rule, rate and input; R0 with a negative rate returns the neuron to the edge of its bounds, a positive rate runs the weight to its limit, R1 can leave the neuron out of bounds with its weight at rest. Static figures: every measured trial of five robots (plastic and frozen) against the span of the paper's examples, and Figure 5 against ours. Claims in `tests/homeostaticExplore.test.ts` (17 tests). Desktop and phone checked with all 8 goals reached by script; no long tasks during interaction at 1x and 4x (load: the first layout of the text, as on the other explorables). |
+| 33. Adapting to an upside-down world (2026-12-12) | `#/explore/homeostatic`, ten sections, on Di Paolo (2000); model, evolution and results in the section "Homeostatic adaptation (Di Paolo 2000)" below. Live figures step `PhotoLife` in `useLiveMachine` at 20, 500 or 5,000 time units per second: the arena around the current source (sensors colored by the sensory neuron that receives their light, so a swap shows), the whole life's distance to the sources (one stroke per pixel column, as in the paper's Figure 3), the weights into the motor neurons (the three per motor that changed most, colored by sending neuron, as in Figure 8), the share of neurons in bounds. The paper's protocols run in the figures with the measured seeds (swap at the first change of source after t = 1000; gain changes after t = 2000), so the figures reproduce the stored trials exactly, in any engine (deterministic exp, sin and cos). A one-synapse figure with Figure 2 redrawn: rule, rate and input; R0 with a negative rate returns the neuron to the edge of its bounds, a positive rate runs the weight to its limit, R1 can leave the neuron out of bounds with its weight at rest. Static figures: every measured trial of six robots (plastic and frozen) against the span of the paper's examples, by either reading of recovery (a choice in the caption: 10 held in a row, or 8 of 10 approached), and Figure 5 against ours. Claims in `tests/homeostaticExplore.test.ts` (19 tests). Desktop and phone checked with all 8 goals reached by script; no long tasks during interaction at 1x and 4x (load: the first layout of the text, as on the other explorables). |
 
 ### Ideas / next steps
 
@@ -475,7 +475,8 @@ Everything below is silent or ambiguous in the paper; each is marked "Choice:" i
 4. **±5° indeterminacy** "in the position of sensors with respect to the motors between evaluations". Chosen: the
    pair is turned as a whole by one uniform offset in ±5° per evaluation (and per long run).
 5. **Rule alleles.** Four rules ("an integer in the range [0,3]") and then "three possible alleles per loci".
-   Chosen: four alleles; a point mutation picks one of the other three. `alleles: 3` (R0 to R2 only) is an option.
+   Chosen: four alleles; a point mutation picks one of the other three. `alleles: 3` (R0 to R2 only) is an option,
+   and it made plasticity-dependent recovery much more common (Results), but no more stable.
 6. **Genetic algorithm.** Given: population 60, steady state, rank based, elitism, a vector mutation that leaves
    alone the components that would leave [0, 1], point mutation on rules, about 70% of offspring unmutated, uniform
    recombination. Chosen (`ga.ts`): a generation is 60 births; parents by linear ranking (the best expects twice the
@@ -485,7 +486,9 @@ Everything below is silent or ambiguous in the paper; each is marked "Choice:" i
    leaves a child alone with probability √0.7); the child replaces an individual picked by inverse linear ranking,
    never the best; an individual keeps the fitness it was born with; 5 children are bred from the same population
    before insertion so that they can be evaluated in parallel (the batch size is part of the configuration, so
-   results do not depend on the number of workers).
+   results do not depend on the number of workers). `reevaluate` (`--reeval N`) re-evaluates N random members with
+   each batch and keeps the mean of all their evaluations; it is off by default (no extra random draws, so runs made
+   before it existed reproduce).
 7. **Initial conditions and resets.** Weights start at their genetic values at the start of every evaluation (Di
    Paolo 2003 confirms that initial weights were genetic) and are never reset between sources. Cell potentials
    start at 0; the robot starts at the origin with a random heading. `carryWeights` (weights kept from one of an
@@ -510,29 +513,43 @@ Everything below is silent or ambiguous in the paper; each is marked "Choice:" i
     disruption multiplies the transduction gain of one motor or one sensory neuron; all are applied at a change of
     source, as in the paper. The frozen control sets every rate of change to zero from the same moment.
 17. **Operational definitions** of held, stable, adapted and time to adaptation (above): the paper judges these by
-    eye from plots of distance.
+    eye from plots of distance. A looser reading is measured too (`firstMostlyApproached`): a source is approached
+    when the robot ends it at under a fifth of its starting distance (1 - D_f/D_i > 0.8, as in F_D), and phototaxis is
+    back at the first source that starts a window of 10 with 8 approached. Presets store both (`looseTime`).
 18. **Later restatements.** Di Paolo (2003) repeats the network, the rules and Figure 2 unchanged and replaces the
     damping by a directional one. Iizuka & Di Paolo (2008) describe a different agent (four sensors, intensity
     falling with distance rather than its square, random initial weights, one plastic rule). Neither is implemented.
 
 ### Results (2026-12-12)
 
-Twenty-one evolution runs (`.claude/scratch-backup/phototaxis/final/table.txt` and `survey_s7-s12.txt`, kept out of
-the repository): every robot of each final population tested three times with the sensors swapped at the first
-change of source after t = 1000 and 300 sources after. 99 of 3,780 trials recovered (10 held sources in a row).
-90 of them are from t400_s8 (47 of its 60 robots; F_H 0.73, 21 robots stable over 400 sources), but every one of
-those also recovers, or never loses phototaxis, with plasticity frozen at the swap on the same seed: not homeostatic
-adaptation. The other 9, in 6 robots, need plasticity (frozen on the same seed: never, or only much later):
-t400_s3 4 (29,158 to 85,026 time units), t800_s2 3 (9,877 to 23,857), t400_s5 1, a3_400_s1 1. Runs t400_s9 and
-t400_s12 did not evolve phototaxis (best re-evaluated fitness 0.26 and 0.39). Long-term stability was also rarer than in
-the paper: only the run with half the noise had robots stable over 400 sources. The paper reports that about half of
-the robots tested adapt, and that about half of its ten searches gave mostly stable populations.
+Forty evolution runs (2,000 generations unless noted; `.claude/scratch-backup/phototaxis/final/resurvey/` and
+`resurvey2/`, kept out of the repository): every robot of each final population tested three times with the sensors
+swapped at the first change of source after t = 1000 and 300 sources after, plastic and with every weight frozen at
+the swap on the same seed. 7,200 trials: 120 recovered by the strict reading (10 held in a row), 208 by the loose one
+(8 of 10 approached). Most also recover, or never lose phototaxis, when frozen: 90 strict ones are from t400_s8
+(F_H 0.73, 21 robots stable over 400 sources), and none of those needs plasticity. Recoveries that need plasticity:
+27 strict, in 10 runs, and 68 loose, in 9 runs.
+
+Settings tried, three or more runs each where it mattered: the defaults (12 runs at T = 400; 4 never evolved
+phototaxis, only s3 and s8 had stable populations, only s3 recovered by plasticity, 4 strict and 19 loose trials);
+noise of half the width (no help); three rule alleles (plasticity-dependent recovery in 5 of 7 runs, 17 of 1,260
+trials, against 5 of 33 runs and 10 of 5,940 trials with four; a3n_s2, with half the noise too, gave 13 strict and
+16 loose); re-evaluation (`--reeval 5`: 2 of 3 runs evolved phototaxis; 3 strict, 13 loose); larger mutations
+(σ = 1 and 2: all 6 runs evolved phototaxis, against 8 of 12 by default, so the default σ explains the runs stuck as
+still, homeostatic robots; 0 strict, 8 loose). Populations with most robots stable over 100 sources: 5 of the 40 runs.
+None of the settings brings recovery near the paper's "about half" in robots that pass its test of long-term
+stability; the remaining differences (which robots were tested, recovery judged by eye with no frozen control,
+details the paper leaves out) cannot be settled from the text.
 
 Presets (`presets.json`, measured by `scripts/phototaxis-experiments.ts presets`; trial k uses seed base + k):
 `adapts` (t400_s3, recovers in trials 2, 4 and 6 of 10 after 29,158, 59,152 and 41,710; loses normal phototaxis by
 itself after about 190 sources; under half its neurons in bounds, and the swap does not lower that on average),
 `stable` (stable for 200 sources, never recovers), `quiet` (half the noise, stable for 400, never recovers), `t800`
-(often unbroken at first; frozen it keeps phototaxis, plastic it loses it), `nofh` (no F_H term, never recovers).
+(often unbroken at first; frozen it keeps phototaxis, plastic it loses it), `nofh` (no F_H term, never recovers),
+`alleles3` (a3n_s2 #120048: three alleles and half the noise; recovers in 9 of 10 trials, 31,071 to 102,550, never
+frozen, and 8 of the 9 then hold over 80% of the remaining sources; but in normal life it holds about 20 early sources
+and then loses phototaxis, so it is not long-term stable). By the loose reading `adapts` recovers in 5 trials (the
+strict 3 and two more), all between 21,750 and 24,841.
 Figure 5 on `adapts`: 0, 1, 1 and 4 of 5 trials recover for swaps at 1000, 2000, 4000 and 6000, times not rising
 (the paper: rising from about 16,000 to 54,000). Gains (§5.3): mixed, listed in `tests/homeostaticExplore.test.ts`.
 After recovery the robot turns one way more than 99% of the time (the paper's cycloidal approach, Figure 7). In trial

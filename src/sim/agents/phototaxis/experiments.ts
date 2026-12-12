@@ -142,6 +142,28 @@ export function firstSustained(sources: SourceSummary[], from: number, run = ADA
   return -1;
 }
 
+/**
+ * A looser reading of "adapted", closer to judging distance plots by eye (the paper's Figure 9 counts a run with
+ * missed sources afterwards): a source is approached when the robot ends its presentation at less than a fifth of
+ * the distance it started from (1 - D_f / D_i > 0.8, as in F_D), and phototaxis is back at the first source that
+ * starts a window of 10 with at least 8 approached.
+ */
+export const APPROACHED = 0.8;
+export const LOOSE_WINDOW = 10;
+export const LOOSE_NEED = 8;
+
+export const isApproached = (s: SourceSummary): boolean => s.di > 0 && 1 - s.df / s.di > APPROACHED;
+
+/** Index of the first source at or after `from` that starts a window of LOOSE_WINDOW with LOOSE_NEED approached (-1: none). */
+export function firstMostlyApproached(sources: SourceSummary[], from: number): number {
+  for (let k = from; k + LOOSE_WINDOW <= sources.length; k++) {
+    let c = 0;
+    for (let j = k; j < k + LOOSE_WINDOW; j++) if (isApproached(sources[j])) c++;
+    if (c >= LOOSE_NEED) return k;
+  }
+  return -1;
+}
+
 // ------------------------------------------------------------------ §5.1 long-term stability
 
 export interface StabilityResult {
@@ -204,6 +226,9 @@ export interface DisruptionResult {
   adaptedSource: number;
   /** Time from the disruption to that source's appearance (NaN: never). 0: phototaxis was not broken. */
   timeToAdaptation: number;
+  /** The same under the looser reading (`firstMostlyApproached`): first source, and time from the disruption (NaN: never). */
+  looseSource: number;
+  looseTime: number;
   /** Held fraction from adaptation to the end of the run (NaN: never adapted). */
   after: number;
   /** Mean distance to the source over the sources between the disruption and adaptation (or the end). */
@@ -239,6 +264,7 @@ export function disruptionTest(robot: RobotParams, o: DisruptionOptions, keepLif
   const cut = s.slice(0, end);
   const a = firstSustained(cut, at, run);
   const stop = a >= 0 ? a : end;
+  const loose = firstMostlyApproached(cut, at);
   const wts = life.weights!, nW = wts.length / (s.length + 1);
   let dw = 0;
   for (let k = 0; k < nW; k++) dw += Math.abs(wts[end * nW + k] - wts[at * nW + k]);
@@ -251,6 +277,8 @@ export function disruptionTest(robot: RobotParams, o: DisruptionOptions, keepLif
     adaptedSource: a,
     timeToAdaptation: a >= 0 ? cut[a].t0 - life.applied[0].time : NaN,
     after: a >= 0 ? heldFraction(cut, a, end) : NaN,
+    looseSource: loose,
+    looseTime: loose >= 0 ? cut[loose].t0 - life.applied[0].time : NaN,
     maladaptiveDistance: mean(cut, (x) => x.meanDist, at, stop),
     homeoBefore: mean(cut, (x) => x.homeo, 0, at),
     homeoDuring: mean(cut, (x) => x.homeo, at, stop),

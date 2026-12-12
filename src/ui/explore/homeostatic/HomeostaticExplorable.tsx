@@ -7,6 +7,7 @@ import { neuronColor, useTheme } from '../../theme';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Goal, Predict, WhenNear } from '../widgets';
 import { HardeningFigure, LifeFigure, SynapseFigure, TrialsFigure, type LifeEvent, type RobotChoice, type SynEvent } from './figures';
+import type { Reading } from './homeoData';
 
 const sections: SectionInfo[] = [
   { id: 'question', title: 'Goggles' },
@@ -26,7 +27,8 @@ const STABLE: RobotChoice = { preset: 'stable', label: 'stable for 200 sources',
 const QUIET: RobotChoice = { preset: 'quiet', label: 'half the noise, stable for 400', short: 'half noise' };
 const T800: RobotChoice = { preset: 't800', label: 'evolved with T = 800', short: 'T = 800' };
 const NOFH: RobotChoice = { preset: 'nofh', label: 'evolved without F_H', short: 'no F_H' };
-const PREVIEW = [ADAPTS], ALL = [ADAPTS, STABLE, QUIET, T800, NOFH], GAINS = [ADAPTS, STABLE, T800];
+const ALLELES: RobotChoice = { preset: 'alleles3', label: 'three alleles, not stable', short: '3 alleles' };
+const PREVIEW = [ADAPTS], ALL = [ADAPTS, ALLELES, STABLE, QUIET, T800, NOFH], GAINS = [ADAPTS, STABLE, T800];
 const SWAPS = ['swap', 'swapFrozen', 'unswap', 'freeze', 'thaw'];
 const GAIN_OPTIONS = ['gain2', 'gain0', 'gain1', 'gain3', 'gain4', 'gain5', 'gain6', 'gain7', 'gain8'];
 const EVERYTHING = [...SWAPS, ...GAIN_OPTIONS, 'restore'];
@@ -36,6 +38,7 @@ type Flags = Record<string, boolean>;
 export function HomeostaticExplorable() {
   const theme = useTheme();
   const [seen, setSeen] = useState<Flags>({});
+  const [reading, setReading] = useState<Reading>('strict');
   const mark = useCallback((k: string) => setSeen((s) => (s[k] ? s : { ...s, [k]: true })), []);
   const onSyn = useCallback((k: SynEvent) => mark(`syn:${k}`), [mark]);
   const onRobot = useCallback((k: LifeEvent) => mark(`robot:${k}`), [mark]);
@@ -185,7 +188,8 @@ export function HomeostaticExplorable() {
             step size, the evaluation and the fitness terms. It does not give the form of the damping factor δ (we
             use 1 − |w|/8), how the noise is drawn (uniform over the stated range, every step), how the sensors are
             turned (the pair together, by up to 5 degrees), where the robot starts, the mutation size, or whether
-            weights carry over between evaluations (we reset them). Each choice is marked in the code and listed in
+            weights carry over between evaluations (we reset them). It says both that each rule gene has three
+            alleles and that it is an integer from 0 to 3, one for each of the four rules; we use four. Each choice is marked in the code and listed in
             the project plan. Some of them may matter a great deal; see <a href="#often">how often</a>.
           </p>
         </Aside>
@@ -227,34 +231,58 @@ export function HomeostaticExplorable() {
 
       <Section id="often" n={5} title="How often?">
         <p>
-          The paper reports that about half of the robots tested eventually adapt. This figure shows ten trials of
-          each robot kept here, all with the swap at the first light after t = 1,000, with plasticity on and with every
-          weight frozen at the swap.
+          The paper reports that about half of the robots tested eventually adapt. It judged recovery by eye, from
+          plots of the distance to the light. This figure shows ten trials of each robot kept here, all with the swap
+          at the first light after t = 1,000, with plasticity on and with every weight frozen at the swap. Its caption
+          chooses what counts as recovery: the strict reading used elsewhere on this page, ten lights held in a row,
+          or a looser one closer to reading a distance plot by eye, eight of ten lights in a window ended at under a
+          fifth of the distance the robot started from.
         </p>
-        <WhenNear minHeight={360}>
+        <WhenNear minHeight={400}>
           <figure className="xp-fig wide">
-            <TrialsFigure robots={ALL} />
+            <TrialsFigure robots={ALL} reading={reading} />
             <figcaption>
-              Each dot is a trial. <b>kept</b>: still holding the lights over the first ten after the swap. A time:
-              phototaxis came back that long after the swap. <b>never</b>: not within 300 lights. The shaded span covers
-              the times in the paper's examples.
+              <div className="xp-controls" style={{ flexWrap: 'wrap', gap: 8 }}>
+                <span>Phototaxis is back at:</span>
+                <label className="chip"><input type="radio" name="homeo-reading" checked={reading === 'strict'} onChange={() => setReading('strict')} /> ten lights held in a row</label>
+                <label className="chip"><input type="radio" name="homeo-reading" checked={reading === 'loose'} onChange={() => setReading('loose')} /> eight of ten lights approached</label>
+              </div>
+              Each dot is a trial. <b>kept</b>: phototaxis from the first light after the swap. A time: phototaxis came
+              back that long after the swap. <b>never</b>: not within 300 lights. The shaded span covers the times in
+              the paper's examples.
             </figcaption>
           </figure>
         </WhenNear>
         <p>
-          Three trials of one robot recover. The robot evolved with T = 800 is often unbroken at first, and frozen it
-          keeps holding the lights. With plasticity on it loses them later: its plastic change destroys a behaviour that
-          worked. Across twenty-one evolution runs, with every robot of each final population tested three times, 99 of
-          3,780 trials recovered. But 90 of them came from one run whose robots did just as well with every weight
-          frozen at the swap: frozen, they either never lost the lights or found them again too. Plasticity was not
-          what brought them back. Only 9 trials, in 6 robots, recovered in a way that needed plasticity.
+          The looser reading finds more recoveries, and sooner, for the robot that recovers in some trials: two more
+          trials, and all five between 21,000 and 25,000 time units, inside the paper's range. It finds none with
+          every weight frozen. The robot evolved with T = 800 is often unbroken at first, and frozen it keeps
+          holding the lights. With plasticity on it loses them later: its plastic change destroys a behaviour that
+          worked.
+        </p>
+        <p>
+          Across forty evolution runs, with every robot of each final population tested three times, 120 of 7,200
+          trials recovered by the strict reading and 208 by the loose one. Most of them did just as well with every
+          weight frozen at the swap: 90 of the strict ones came from one run whose robots, frozen, either never lost
+          the lights or found them again too. Only 27 strict and 68 loose recoveries needed plasticity, and they came
+          from 10 of the 40 runs.
+        </p>
+        <p>
+          One reading of the paper made a difference. We gave each connection's rule four alleles, one per rule. With
+          three, as the paper also says, leaving out R3, the rule that never changes, plasticity-dependent recoveries
+          came in 5 of 7 runs instead of 5 of 33, and in 17 of 1,260 trials instead of 10 of 5,940. The robot kept
+          here as <i>three alleles, not stable</i> is the best of them. It recovers in 9 of its 10 trials, never with
+          its weights frozen, and in 8 of the 9 it then holds more than 80% of the remaining lights. But with nothing
+          changed it holds about 20 lights early in its life and then loses phototaxis by itself, so it would have
+          failed the paper's test of long-term stability, which every robot had to pass before its sensors were
+          swapped.
         </p>
         <p>
           So this replication reproduces the phenomenon (a long time lost, then phototaxis again, and never without
-          plasticity) but not its frequency. We don't know why. The likeliest causes are the choices in the aside
-          above, such as the form of the damping factor. Our robots also kept fewer of their neurons in bounds than the
-          hypothesis needs, and on average the swap did not push more of them out of bounds, which is what is supposed
-          to start the search.
+          plasticity) but not its frequency in robots that are stable. Other readings of what the paper leaves open
+          did not close the gap: noise of half the width, longer trials, re-evaluating robots during evolution, and
+          larger mutations. Our robots also kept fewer of their neurons in bounds than the hypothesis needs, and on
+          average the swap did not push more of them out of bounds, which is what is supposed to start the search.
         </p>
       </Section>
 

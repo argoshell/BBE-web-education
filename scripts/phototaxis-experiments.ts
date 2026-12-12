@@ -87,16 +87,24 @@ async function survey(): Promise<void> {
     const times = adaptedTrials.map((r) => r.timeToAdaptation);
     const adapting = tested.filter((k) => rows[k].inversion!.filter((r) => r.adapted && r.timeToAdaptation > 0).length * 2 >= seeds).length;
     const frozen = tested.flatMap((k) => rows[k].frozen!).filter((r) => r.adapted).length;
+    // The looser reading (see firstMostlyApproached), and whether the same trial frozen at the inversion also gets back
+    const lost = (r: DisruptionResult) => r.looseSource > r.atSource;
+    const loosePairs = tested.flatMap((k) => rows[k].inversion!.map((r, s) => [r, rows[k].frozen![s]] as const));
+    const looseAdapted = loosePairs.filter(([r]) => lost(r));
+    const looseNeedPlastic = looseAdapted.filter(([, fz]) => fz.looseSource < 0);
+    const looseTimes = looseNeedPlastic.map(([r]) => r.looseTime);
     const hist = run.ga.history[run.ga.history.length - 1];
     console.log(`${path.split(/[\\/]/).pop()} | ${hist.gen} | ${f(hist.best)} / ${f(hist.mean)} | ${f(Math.max(...re.map((r) => r.fitness)))} / ${f(mean(re.map((r) => r.fitness)))} | ${counts.join(' / ')}`
       + ` | ${tested.length} (${tested.filter((k) => stab[k].stable).length} of them stable throughout) | ${adapting} | ${adaptedTrials.length}/${trials.length}${unaffected ? ` (+${unaffected} unaffected)` : ''}`
-      + ` | ${f(median(times), 0)} (${f(Math.min(...times), 0)}-${f(Math.max(...times), 0)}) | ${frozen}/${trials.length}`);
+      + ` | ${f(median(times), 0)} (${f(Math.min(...times), 0)}-${f(Math.max(...times), 0)}) | ${frozen}/${trials.length}`
+      + ` | loose: ${looseAdapted.length} lost and back, ${looseNeedPlastic.length} of them not back when frozen, median ${f(median(looseTimes), 0)}`);
     for (const k of tested) {
       const r = rows[k];
       console.log(`    #${r.id} re ${f(r.re.fitness)} (FD ${f(r.re.fd, 2)} FP ${f(r.re.fp, 2)} FH ${f(r.re.fh, 2)}) held ${f(r.stability.held, 2)} quarters ${r.stability.quarters.map((q) => f(q, 2)).join(' ')} drift ${f(r.stability.weightDrift, 2)}`
         + ` | inversion: ${r.inversion!.map((x) => (x.adapted ? `${f(x.timeToAdaptation, 0)} (then ${f(x.after, 2)})` : `no (early ${f(x.early, 1)})`)).join(', ')}`
         + ` | homeo ${f(mean(r.inversion!.map((x) => x.homeoBefore)), 2)} > ${f(mean(r.inversion!.map((x) => x.homeoDuring)), 2)} | dw ${f(mean(r.inversion!.map((x) => x.weightChange)), 2)}`
-        + ` | frozen: ${r.frozen!.map((x) => (x.adapted ? f(x.timeToAdaptation, 0) : 'no')).join(', ')}`);
+        + ` | frozen: ${r.frozen!.map((x) => (x.adapted ? f(x.timeToAdaptation, 0) : 'no')).join(', ')}`
+        + ` | loose: ${r.inversion!.map((x) => (x.looseSource < 0 ? 'no' : f(x.looseTime, 0))).join(', ')}; frozen ${r.frozen!.map((x) => (x.looseSource < 0 ? 'no' : f(x.looseTime, 0))).join(', ')}`);
     }
     all[path] = { settings: run.settings, config: run.ga.config, history: hist, rows };
   }
@@ -189,7 +197,7 @@ function evolveCommand(run: RunFile): string {
 
 function summarize(b: Battery, after: number) {
   const round = (x: number, d = 0) => (Number.isFinite(x) ? Number(x.toFixed(d)) : null);
-  const outcome = (r: DisruptionResult) => ({ atTime: round(r.atTime, 1), early: round(r.early, 2), adapted: r.adapted, timeToAdaptation: round(r.timeToAdaptation, 1), heldAfter: round(r.after, 3), weightChange: round(r.weightChange, 3) });
+  const outcome = (r: DisruptionResult) => ({ atTime: round(r.atTime, 1), early: round(r.early, 2), adapted: r.adapted, timeToAdaptation: round(r.timeToAdaptation, 1), heldAfter: round(r.after, 3), weightChange: round(r.weightChange, 3), looseTime: round(r.looseTime, 1) });
   return {
     // Trial k of each experiment uses seed + k; disruptions happen at the first change of source after the given time
     seeds: { stability: STABILITY_SEED, inversion: INVERSION_SEED, fig5: FIG5_SEED, gains: GAIN_SEED },

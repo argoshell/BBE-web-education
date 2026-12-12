@@ -156,14 +156,39 @@ describe('numbers quoted on the page', () => {
     for (const p of photoPresets) for (const o of measured(p.id).frozenInversion) expect(o.adapted && o.timeToAdaptation! > 0).toBe(false);
   });
 
-  it('only that robot recovers at all; the T = 800 robot keeps phototaxis frozen and loses it plastic', () => {
+  it('only that robot and the three-allele one recover at all; the T = 800 robot keeps phototaxis frozen and loses it plastic', () => {
     for (const p of photoPresets) {
       const n = measured(p.id).inversion.filter((o) => o.adapted && o.timeToAdaptation! > 0).length;
-      expect(n).toBe(p.id === 'adapts' ? 3 : 0);
+      expect(n).toBe(p.id === 'adapts' ? 3 : p.id === 'alleles3' ? 9 : 0);
     }
     const t8 = measured('t800');
     for (const o of t8.frozenInversion) expect(o.heldAfter).toBeGreaterThanOrEqual(0.99);
     for (const o of t8.inversion) expect(o.heldAfter ?? 0).toBeLessThan(0.3);
+  });
+
+  it('the looser reading: two more trials of that robot recover, all between 21,000 and 25,000 and sooner than by the strict reading; none frozen, for any robot', () => {
+    const strict = m.inversion.map((o, k) => (o.adapted && o.timeToAdaptation ? k : -1)).filter((k) => k >= 0);
+    const loose = m.inversion.map((o, k) => (o.looseTime ? k : -1)).filter((k) => k >= 0);
+    expect(loose.length).toBe(strict.length + 2);
+    for (const k of strict) expect(loose).toContain(k);
+    for (const k of loose) {
+      expect(m.inversion[k].looseTime!).toBeGreaterThan(21000);
+      expect(m.inversion[k].looseTime!).toBeLessThan(25000);
+    }
+    for (const k of strict) expect(m.inversion[k].looseTime!).toBeLessThan(m.inversion[k].timeToAdaptation!);
+    for (const p of photoPresets) for (const o of measured(p.id).frozenInversion) expect(o.looseTime ?? 0).toBe(0);
+  });
+
+  it('three alleles: 9 of 10 trials recover, 8 of them then hold over 80% of the remaining sources; in normal life about 20 sources held, early', () => {
+    const a = measured('alleles3'), rec = a.inversion.filter((o) => o.adapted && o.timeToAdaptation! > 0);
+    expect(rec).toHaveLength(9);
+    expect(rec.filter((o) => o.heldAfter! > 0.8)).toHaveLength(8);
+    const st = (photoPresets.find((p) => p.id === 'alleles3')!.measured as { stability: { sources: number; held: number; quarters: number[] }[] }).stability;
+    for (const s of st) {
+      expect(s.held * s.sources).toBeGreaterThan(15);
+      expect(s.held * s.sources).toBeLessThan(25);
+      expect(s.quarters.slice(1).every((q) => q === 0)).toBe(true);
+    }
   });
 
   it('under half the neurons are in bounds before the swap, and on average the swap does not push more out', () => {

@@ -38,6 +38,11 @@ export interface GAConfig {
   alleles: number;
   /** Number of top-ranked individuals that are never replaced. */
   elite: number;
+  /**
+   * Existing individuals re-evaluated with each batch of births (0: none, the default). A re-evaluated individual's
+   * fitness becomes the mean over all its evaluations, so lucky scores do not keep an individual on top.
+   */
+  reevaluate?: number;
   seed: number;
 }
 
@@ -62,6 +67,8 @@ export interface Individual extends Genotype {
   born: number;
   parents: [number, number];
   fit: FitnessResult;
+  /** Number of evaluations averaged into `fit` (absent: 1). */
+  evals?: number;
 }
 
 export interface GenRecord {
@@ -199,7 +206,18 @@ export class PhotoGA {
   private async birthBatch(count: number): Promise<void> {
     const c = this.config, order = this.order();
     const kids = Array.from({ length: count }, () => this.breed(order));
-    const fits = await this.evaluate(kids.map((k) => ({ real: k.real, rules: k.rules, seed: k.seed })));
+    // Re-evaluations (if configured) go in the same call as the children
+    const again: number[] = [];
+    for (let k = 0; k < (c.reevaluate ?? 0); k++) again.push(Math.floor(this.rs.ran1() * this.population.length));
+    const againJobs = again.map((i) => ({ real: this.population[i].real, rules: this.population[i].rules, seed: drawSeed(this.rs) }));
+    const all = await this.evaluate([...kids.map((k) => ({ real: k.real, rules: k.rules, seed: k.seed })), ...againJobs]);
+    const fits = all.slice(0, kids.length);
+    again.forEach((i, j) => {
+      const ind = this.population[i], n = ind.evals ?? 1, r = all[kids.length + j];
+      const avg = (a: number, b: number) => (a * n + b) / (n + 1);
+      ind.fit = { ...ind.fit, fitness: avg(ind.fit.fitness, r.fitness), fd: avg(ind.fit.fd, r.fd), fp: avg(ind.fit.fp, r.fp), fh: avg(ind.fit.fh, r.fh) };
+      ind.evals = n + 1;
+    });
     for (let k = 0; k < kids.length; k++) {
       // Replace an individual picked by inverse rank; the best `elite` are never replaced
       const now = this.order(), n = now.length;

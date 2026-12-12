@@ -9,7 +9,7 @@ import {
   presetRobot, presetWorld, robotFitness, runLifetime, type DisruptionResult, type PhotoPreset,
 } from '../src/sim/agents/phototaxis';
 
-interface Outcome { atTime: number; early: number; adapted: boolean; timeToAdaptation: number | null; heldAfter: number | null; weightChange: number }
+interface Outcome { atTime: number; early: number; adapted: boolean; timeToAdaptation: number | null; heldAfter: number | null; weightChange: number; looseTime: number | null }
 interface Measured {
   seeds: { stability: number; inversion: number; fig5: number; gains: number };
   protocol: { stabilitySources: number; inversionAt: number; sourcesAfter: number; gainAt: number; gainSourcesAfter: number };
@@ -33,7 +33,11 @@ function expectSame(r: DisruptionResult, rec: Outcome): void {
     expect(r.timeToAdaptation).toBeCloseTo(rec.timeToAdaptation!, 0);
     expect(r.after).toBeCloseTo(rec.heldAfter!, 2);
   } else expect(Number.isNaN(r.timeToAdaptation)).toBe(true);
+  if (rec.looseTime === null) expect(r.looseSource).toBe(-1);
+  else expect(r.looseTime).toBeCloseTo(rec.looseTime, 0);
 }
+/** Trials in which phototaxis was lost and then regained under the looser reading. */
+const looseRecovered = (o: Outcome[]) => o.filter((x) => x.looseTime !== null && x.looseTime > 0);
 
 describe('phototaxis presets', () => {
   it('there are presets with distinct ids, each offered by the agent with and without an inversion', () => {
@@ -130,6 +134,25 @@ describe('what each preset is for', () => {
     // tens of thousands of time units, as in the paper's Figures 3 and 5
     for (const x of ok) expect(x.timeToAdaptation!).toBeGreaterThan(10000);
     expect(m.frozenInversion.filter((x) => x.adapted).length).toBe(0);
+    // the looser reading counts more recoveries, sooner, and still none frozen
+    const loose = looseRecovered(m.inversion);
+    expect(loose.length).toBeGreaterThan(ok.length);
+    for (const x of loose) expect(x.looseTime!).toBeGreaterThan(10000);
+    expect(looseRecovered(m.frozenInversion).length).toBe(0);
+  });
+
+  it('alleles3: evolved with three alleles and half the noise; recovers from the inversion in most trials, never frozen, but loses phototaxis by itself in normal life', () => {
+    const p = photoPresets.find((x) => x.id === 'alleles3')!, m = measured(p), w = presetWorld('alleles3');
+    expect(Math.max(...p.genotype.rules)).toBeLessThanOrEqual(2);
+    expect(p.evolved.command).toContain('--alleles 3');
+    expect([w.sensorNoiseRange, w.motorNoiseRange]).toEqual([0.125, 0.125]);
+    for (const x of m.inversion) expect(x.early).toBeLessThanOrEqual(0.3);
+    expect(recovered(m.inversion).length).toBeGreaterThanOrEqual(7);
+    expect(looseRecovered(m.inversion).length).toBeGreaterThanOrEqual(7);
+    expect(m.frozenInversion.filter((x) => x.adapted).length).toBe(0);
+    expect(looseRecovered(m.frozenInversion).length).toBe(0);
+    // with nothing changed it holds the early sources and then loses them: not long-term stable
+    for (const s of m.stability) { expect(s.stable).toBe(false); expect(s.quarters[1]).toBeLessThanOrEqual(0.1); }
   });
 
   it('stable: phototaxis for 200 sources, and never again after an inversion', () => {

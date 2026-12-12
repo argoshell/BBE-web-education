@@ -12,7 +12,20 @@ export const gainSeed = (k: number) => SEEDS.gains + k - 1;
 export const SWAP_AT = 1000;
 export const GAIN_AT = 2000;
 
-export interface Outcome { atTime: number; early: number; adapted: boolean; timeToAdaptation: number | null; heldAfter: number | null }
+export interface Outcome {
+  atTime: number; early: number; adapted: boolean; timeToAdaptation: number | null; heldAfter: number | null;
+  /** Time to recovery under the looser reading (8 of 10 sources ended close; null: never). */
+  looseTime: number | null;
+}
+/** How a trial's recovery is judged: 10 held sources in a row, or 8 of 10 sources ended close (src/sim/agents/phototaxis/experiments.ts). */
+export type Reading = 'strict' | 'loose';
+
+/** A measured trial under a reading: phototaxis kept through the swap, back after a time, or never back. */
+export function trialKind(o: Outcome, reading: Reading): { kind: 'kept' | 'time' | 'never'; time: number } {
+  const t = reading === 'strict' ? (o.adapted ? o.timeToAdaptation : null) : o.looseTime;
+  return t === null ? { kind: 'never', time: NaN } : t === 0 ? { kind: 'kept', time: 0 } : { kind: 'time', time: t };
+}
+
 export interface Measured { inversion: Outcome[]; frozenInversion: Outcome[]; fig5: { requested: number; time: number; adapted: number; runs: number; mean: number | null; std: number | null; times: (number | null)[] }[] }
 export const measured = (preset: string) => photoPresets.find((p) => p.id === preset)!.measured as unknown as Measured;
 

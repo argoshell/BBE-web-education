@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { GAIN_DISRUPTIONS, type Disruption } from '../../../sim/agents/phototaxis/experiments';
 import { PhotoLife, synapseNet, synWeight } from '../../../sim/agents/phototaxis/life';
 import { presetRobot, presetWorld } from '../../../sim/agents/phototaxis';
-import { GAIN_AT, gainSeed, measured, PAPER_FIG5, SWAP_AT, trialSeed } from './homeoData';
+import { GAIN_AT, gainSeed, measured, PAPER_FIG5, SWAP_AT, trialKind, trialSeed, type Reading } from './homeoData';
 import type { PlasticNetwork, Rule } from '../../../sim/agents/phototaxis/network';
 import { useCanvas } from '../../hooks/useCanvas';
 import { linear, niceTicks } from '../../plot';
@@ -302,13 +302,13 @@ export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [],
 
 // ------------------------------------------------------------------ results across trials (static)
 
-const T_MAX = 80000;
+const T_MAX = 110000;
 
 /**
- * Every measured inversion trial of each robot: when phototaxis came back (10 held sources in a row), or that it was
- * never broken, or that it did not come back within 300 sources. With plasticity, and with every weight frozen.
+ * Every measured inversion trial of each robot: when phototaxis came back, or that it was never broken, or that it
+ * did not come back within 300 sources. With plasticity, and with every weight frozen.
  */
-export function TrialsFigure({ robots }: { robots: RobotChoice[] }) {
+export function TrialsFigure({ robots, reading = 'strict' }: { robots: RobotChoice[]; reading?: Reading }) {
   const theme = useTheme();
   const rows = robots.flatMap((r) => [{ r, frozen: false }, { r, frozen: true }]);
   const rowH = 22, groupGap = 12, top = 26, bottom = 34;
@@ -335,8 +335,8 @@ export function TrialsFigure({ robots }: { robots: RobotChoice[] }) {
       // Stack markers that share a bin
       const bins = new Map<number, number>();
       for (const o of trials) {
-        const kind = !o.adapted ? 'never' : o.timeToAdaptation === 0 ? 'kept' : 'time';
-        const px = kind === 'never' ? w - 8 - neverW / 2 : kind === 'kept' ? Lw + keptW / 2 : x(o.timeToAdaptation!);
+        const { kind, time } = trialKind(o, reading);
+        const px = kind === 'never' ? w - 8 - neverW / 2 : kind === 'kept' ? Lw + keptW / 2 : x(Math.min(time, T_MAX));
         const key = Math.round(px / 6), c = bins.get(key) ?? 0; bins.set(key, c + 1);
         const off = kind === 'time' ? 0 : (c % 5 - 2) * 8, ox = kind === 'time' ? px + c * 3 : px + off;
         ctx.beginPath(); ctx.arc(ox, cy + (kind === 'time' ? 0 : Math.floor(c / 5) * 7 - 3.5), kind === 'time' ? 5 : 3.2, 0, 2 * Math.PI);
@@ -345,7 +345,7 @@ export function TrialsFigure({ robots }: { robots: RobotChoice[] }) {
       }
       y += rowH;
     });
-  }, [theme, robots]);
+  }, [theme, robots, reading]);
   return (
     <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="For each robot, the ten trials of the sensor swap, with plasticity and frozen: kept, the time to recover, or never" /></div>
   );

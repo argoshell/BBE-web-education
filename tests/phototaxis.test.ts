@@ -8,7 +8,7 @@ import { damping, DT, facilitation, PlasticNetwork, ruleTerm, threshold, weightR
 import { defaultEval, defaultWorld, drawSeed, fitnessTerms, GAIN_NEURON, ML, MR, PhotoSim, robotFitness, runEvaluation, SL, SR, type RobotParams, type SourceSummary, type WorldConfig } from '../src/sim/agents/phototaxis/model';
 import { decodeGenotype, encodeRobot, gainFromGene, GENE, genotypeFromSearch, randomGenotype, REAL_GENES, realGeneLabels, RULE_GENES, SEARCH_GENES, searchFromGenotype } from '../src/sim/agents/phototaxis/genome';
 import { defaultGA, linearRankPick, NO_MUTATION, PhotoGA, recombine, ruleMutate, vectorMutate, type GAEvaluator } from '../src/sim/agents/phototaxis/ga';
-import { firstSustained, heldFraction, runLifetime } from '../src/sim/agents/phototaxis/experiments';
+import { firstMostlyApproached, firstSustained, heldFraction, isApproached, runLifetime } from '../src/sim/agents/phototaxis/experiments';
 import { agentModules } from '../src/sim/agents/registry';
 import { phototaxisAgent, type PhotoRecording, type PhotoState } from '../src/sim/agents/phototaxis';
 
@@ -469,6 +469,22 @@ describe('genetic algorithm', () => {
     for (let g = 0; g < 10; g++) await c.runGeneration();
     expect(c.snapshot()).toEqual(a.snapshot());
   });
+
+  it('optional re-evaluation: picked individuals keep the running mean of all their evaluations', async () => {
+    // A noisy stand-in fitness: the mean of the first ten genes plus a term from the evaluation seed
+    const noise = (seed: number) => (seed % 1000) / 1000 - 0.5;
+    const evaluator: GAEvaluator = async (jobs) => jobs.map((j) => { const f = j.real.slice(0, 10).reduce((a, b) => a + b) / 10 + noise(j.seed); return { fitness: f, mean: f, std: 0, fd: f, fp: 0, fh: 0 }; });
+    const ga = await PhotoGA.create({ ...defaultGA, populationSize: 20, batch: 4, seed: 7, reevaluate: 3 }, evaluator);
+    for (let g = 0; g < 10; g++) await ga.runGeneration();
+    const again = ga.population.filter((x) => (x.evals ?? 1) > 1);
+    expect(again.length).toBeGreaterThan(0);
+    for (const x of again) {
+      // the mean over n evaluations stays within the noise of the true score, and fd follows fitness
+      const truth = x.real.slice(0, 10).reduce((a, b) => a + b) / 10;
+      expect(Math.abs(x.fit.fitness - truth)).toBeLessThanOrEqual(0.5);
+      expect(x.fit.fd).toBeCloseTo(x.fit.fitness, 12);
+    }
+  });
 });
 
 describe('experiment bookkeeping', () => {
@@ -481,6 +497,19 @@ describe('experiment bookkeeping', () => {
     expect(firstSustained(s, 2, 2)).toBe(3);
     expect(firstSustained(s, 2, 3)).toBe(6);
     expect(firstSustained(s, 2, 5)).toBe(-1);
+  });
+
+  it('the looser reading: a source is approached when it ends under a fifth of its starting distance, and 8 of a window of 10 bring phototaxis back', () => {
+    const at = (df: number): SourceSummary => ({ ...src(0), di: 100, df });
+    expect(isApproached(at(19.9))).toBe(true);
+    expect(isApproached(at(20))).toBe(false);
+    expect(isApproached({ ...at(0), di: 0 })).toBe(false);
+    // far, far, then 10 sources with two misses: the window starting at index 2 has 8 approached
+    const s = [90, 90, 5, 5, 50, 5, 5, 5, 50, 5, 5, 5].map(at);
+    expect(firstMostlyApproached(s, 0)).toBe(2);
+    expect(firstMostlyApproached(s, 3)).toBe(-1); // windows from 3 run off the end
+    // a third miss in the window rules it out
+    expect(firstMostlyApproached([5, 50, 5, 50, 5, 50, 5, 5, 5, 5].map(at), 0)).toBe(-1);
   });
 
   it('a disruption is applied at the first change of source at or after its time, and events switch the run-time flags', () => {

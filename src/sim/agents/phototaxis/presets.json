@@ -320,7 +320,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 2.219
+     "weightChange": 2.219,
+     "looseTime": null
     },
     {
      "atTime": 1032.6,
@@ -328,7 +329,8 @@
      "adapted": true,
      "timeToAdaptation": 29157.8,
      "heldAfter": 0.77,
-     "weightChange": 2.664
+     "weightChange": 2.664,
+     "looseTime": 23868.4
     },
     {
      "atTime": 1246.6,
@@ -336,7 +338,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 2.285
+     "weightChange": 2.285,
+     "looseTime": null
     },
     {
      "atTime": 1077,
@@ -344,7 +347,8 @@
      "adapted": true,
      "timeToAdaptation": 59152.4,
      "heldAfter": 0.63,
-     "weightChange": 2.579
+     "weightChange": 2.579,
+     "looseTime": 24840.6
     },
     {
      "atTime": 1170.2,
@@ -352,7 +356,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 2.734
+     "weightChange": 2.734,
+     "looseTime": 22574.4
     },
     {
      "atTime": 1213.2,
@@ -360,7 +365,8 @@
      "adapted": true,
      "timeToAdaptation": 41709.8,
      "heldAfter": 0.677,
-     "weightChange": 2.724
+     "weightChange": 2.724,
+     "looseTime": 22269.2
     },
     {
      "atTime": 1192,
@@ -368,7 +374,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 2.623
+     "weightChange": 2.623,
+     "looseTime": 21749.8
     },
     {
      "atTime": 1155.8,
@@ -376,7 +383,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 2.301
+     "weightChange": 2.301,
+     "looseTime": null
     },
     {
      "atTime": 1191.4,
@@ -384,7 +392,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 2.329
+     "weightChange": 2.329,
+     "looseTime": null
     },
     {
      "atTime": 1127.6,
@@ -392,7 +401,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 2.488
+     "weightChange": 2.488,
+     "looseTime": null
     }
    ],
    "frozenInversion": [
@@ -402,7 +412,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1032.6,
@@ -410,7 +421,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1246.6,
@@ -418,7 +430,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1077,
@@ -426,7 +439,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1170.2,
@@ -434,7 +448,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1213.2,
@@ -442,7 +457,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1192,
@@ -450,7 +466,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1155.8,
@@ -458,7 +475,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1191.4,
@@ -466,7 +484,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1127.6,
@@ -474,7 +493,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     }
    ],
    "fig5": [
@@ -549,7 +569,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.202
+       "weightChange": 1.202,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -557,7 +578,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.992
+       "weightChange": 1.992,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -565,7 +587,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.935
+       "weightChange": 0.935,
+       "looseTime": 395
       }
      ]
     },
@@ -578,7 +601,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.328
+       "weightChange": 1.328,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -586,7 +610,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 2.26
+       "weightChange": 2.26,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -594,7 +619,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.144
+       "weightChange": 1.144,
+       "looseTime": 0
       }
      ]
     },
@@ -607,7 +633,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.86,
-       "weightChange": 1.161
+       "weightChange": 1.161,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -615,7 +642,8 @@
        "adapted": true,
        "timeToAdaptation": 3880.4,
        "heldAfter": 0.789,
-       "weightChange": 1.942
+       "weightChange": 1.942,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -623,7 +651,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.87,
-       "weightChange": 1.053
+       "weightChange": 1.053,
+       "looseTime": 0
       }
      ]
     },
@@ -636,7 +665,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.662
+       "weightChange": 1.662,
+       "looseTime": 345.2
       },
       {
        "atTime": 2286.8,
@@ -644,7 +674,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 2.126
+       "weightChange": 2.126,
+       "looseTime": 3044
       },
       {
        "atTime": 2432.8,
@@ -652,7 +683,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.476
+       "weightChange": 1.476,
+       "looseTime": null
       }
      ]
     },
@@ -665,7 +697,8 @@
        "adapted": true,
        "timeToAdaptation": 345.2,
        "heldAfter": 0.98,
-       "weightChange": 0.868
+       "weightChange": 0.868,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -673,7 +706,8 @@
        "adapted": true,
        "timeToAdaptation": 2218.2,
        "heldAfter": 0.989,
-       "weightChange": 1.321
+       "weightChange": 1.321,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -681,7 +715,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.99,
-       "weightChange": 0.671
+       "weightChange": 0.671,
+       "looseTime": 0
       }
      ]
     },
@@ -694,7 +729,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.82,
-       "weightChange": 0.983
+       "weightChange": 0.983,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -702,7 +738,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.7,
-       "weightChange": 1.197
+       "weightChange": 1.197,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -710,7 +747,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.74,
-       "weightChange": 0.86
+       "weightChange": 0.86,
+       "looseTime": 0
       }
      ]
     },
@@ -723,7 +761,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.98,
-       "weightChange": 0.911
+       "weightChange": 0.911,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -731,7 +770,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 1.213
+       "weightChange": 1.213,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -739,7 +779,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.783
+       "weightChange": 0.783,
+       "looseTime": 0
       }
      ]
     },
@@ -752,7 +793,8 @@
        "adapted": true,
        "timeToAdaptation": 2382.8,
        "heldAfter": 0.596,
-       "weightChange": 2.032
+       "weightChange": 2.032,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -760,7 +802,8 @@
        "adapted": true,
        "timeToAdaptation": 2218.2,
        "heldAfter": 0.564,
-       "weightChange": 2.214
+       "weightChange": 2.214,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -768,7 +811,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.61,
-       "weightChange": 1.854
+       "weightChange": 1.854,
+       "looseTime": 0
       }
      ]
     },
@@ -781,7 +825,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.829
+       "weightChange": 0.829,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -789,7 +834,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.906
+       "weightChange": 0.906,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -797,7 +843,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.63
+       "weightChange": 0.63,
+       "looseTime": null
       }
      ]
     }
@@ -1125,7 +1172,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.574
+     "weightChange": 1.574,
+     "looseTime": null
     },
     {
      "atTime": 1032.6,
@@ -1133,7 +1181,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.645
+     "weightChange": 1.645,
+     "looseTime": null
     },
     {
      "atTime": 1246.6,
@@ -1141,7 +1190,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.305
+     "weightChange": 1.305,
+     "looseTime": null
     },
     {
      "atTime": 1077,
@@ -1149,7 +1199,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.48
+     "weightChange": 1.48,
+     "looseTime": null
     },
     {
      "atTime": 1170.2,
@@ -1157,7 +1208,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.877
+     "weightChange": 1.877,
+     "looseTime": null
     },
     {
      "atTime": 1213.2,
@@ -1165,7 +1217,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.538
+     "weightChange": 1.538,
+     "looseTime": null
     },
     {
      "atTime": 1192,
@@ -1173,7 +1226,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.432
+     "weightChange": 1.432,
+     "looseTime": null
     },
     {
      "atTime": 1155.8,
@@ -1181,7 +1235,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.617
+     "weightChange": 1.617,
+     "looseTime": null
     },
     {
      "atTime": 1191.4,
@@ -1189,7 +1244,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.543
+     "weightChange": 1.543,
+     "looseTime": null
     },
     {
      "atTime": 1127.6,
@@ -1197,7 +1253,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 1.437
+     "weightChange": 1.437,
+     "looseTime": null
     }
    ],
    "frozenInversion": [
@@ -1207,7 +1264,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1032.6,
@@ -1215,7 +1273,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1246.6,
@@ -1223,7 +1282,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1077,
@@ -1231,7 +1291,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1170.2,
@@ -1239,7 +1300,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1213.2,
@@ -1247,7 +1309,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1192,
@@ -1255,7 +1318,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1155.8,
@@ -1263,7 +1327,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1191.4,
@@ -1271,7 +1336,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1127.6,
@@ -1279,7 +1345,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     }
    ],
    "fig5": [
@@ -1354,7 +1421,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.385
+       "weightChange": 1.385,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -1362,7 +1430,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.973
+       "weightChange": 1.973,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -1370,7 +1439,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 2.597
+       "weightChange": 2.597,
+       "looseTime": null
       }
      ]
     },
@@ -1383,7 +1453,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.56,
-       "weightChange": 0.746
+       "weightChange": 0.746,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -1391,7 +1462,8 @@
        "adapted": true,
        "timeToAdaptation": 3044,
        "heldAfter": 0.435,
-       "weightChange": 0.543
+       "weightChange": 0.543,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -1399,7 +1471,8 @@
        "adapted": true,
        "timeToAdaptation": 3531,
        "heldAfter": 0.489,
-       "weightChange": 0.561
+       "weightChange": 0.561,
+       "looseTime": 0
       }
      ]
     },
@@ -1412,7 +1485,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.248
+       "weightChange": 1.248,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -1420,7 +1494,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.064
+       "weightChange": 1.064,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -1428,7 +1503,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 2.384
+       "weightChange": 2.384,
+       "looseTime": null
       }
      ]
     },
@@ -1441,7 +1517,8 @@
        "adapted": true,
        "timeToAdaptation": 4405,
        "heldAfter": 0.775,
-       "weightChange": 0.92
+       "weightChange": 0.92,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -1449,7 +1526,8 @@
        "adapted": true,
        "timeToAdaptation": 3044,
        "heldAfter": 0.739,
-       "weightChange": 0.702
+       "weightChange": 0.702,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -1457,7 +1535,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.65,
-       "weightChange": 0.838
+       "weightChange": 0.838,
+       "looseTime": 1357
       }
      ]
     },
@@ -1470,7 +1549,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.375
+       "weightChange": 1.375,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -1478,7 +1558,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.255
+       "weightChange": 1.255,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -1486,7 +1567,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.367
+       "weightChange": 1.367,
+       "looseTime": null
       }
      ]
     },
@@ -1499,7 +1581,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.531
+       "weightChange": 1.531,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -1507,7 +1590,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.96,
-       "weightChange": 0.377
+       "weightChange": 0.377,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -1515,7 +1599,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.395
+       "weightChange": 0.395,
+       "looseTime": 0
       }
      ]
     },
@@ -1528,7 +1613,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.197
+       "weightChange": 0.197,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -1536,7 +1622,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.17
+       "weightChange": 0.17,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -1544,7 +1631,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.202
+       "weightChange": 0.202,
+       "looseTime": 0
       }
      ]
     },
@@ -1557,7 +1645,8 @@
        "adapted": true,
        "timeToAdaptation": 345.2,
        "heldAfter": 0.636,
-       "weightChange": 2.015
+       "weightChange": 2.015,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -1565,7 +1654,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.72,
-       "weightChange": 1.797
+       "weightChange": 1.797,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -1573,7 +1663,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.76,
-       "weightChange": 1.815
+       "weightChange": 1.815,
+       "looseTime": 0
       }
      ]
     },
@@ -1586,7 +1677,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.496
+       "weightChange": 0.496,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -1594,7 +1686,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.99,
-       "weightChange": 0.437
+       "weightChange": 0.437,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -1602,7 +1695,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.474
+       "weightChange": 0.474,
+       "looseTime": 0
       }
      ]
     }
@@ -1930,7 +2024,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 0.04,
-     "weightChange": 0.221
+     "weightChange": 0.221,
+     "looseTime": 0
     },
     {
      "atTime": 1455.6,
@@ -1938,7 +2033,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 0.05,
-     "weightChange": 0.255
+     "weightChange": 0.255,
+     "looseTime": 0
     },
     {
      "atTime": 1822,
@@ -1946,7 +2042,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.25
+     "weightChange": 0.25,
+     "looseTime": 0
     },
     {
      "atTime": 1442.6,
@@ -1954,7 +2051,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.269
+     "weightChange": 0.269,
+     "looseTime": 0
     },
     {
      "atTime": 1533.6,
@@ -1962,7 +2060,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 0.22,
-     "weightChange": 0.277
+     "weightChange": 0.277,
+     "looseTime": 0
     },
     {
      "atTime": 1725.8,
@@ -1970,7 +2069,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 0.11,
-     "weightChange": 0.219
+     "weightChange": 0.219,
+     "looseTime": 0
     },
     {
      "atTime": 1390.6,
@@ -1978,7 +2078,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.233
+     "weightChange": 0.233,
+     "looseTime": 0
     },
     {
      "atTime": 1446.4,
@@ -1986,7 +2087,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 0.073,
-     "weightChange": 0.231
+     "weightChange": 0.231,
+     "looseTime": 0
     },
     {
      "atTime": 1776.8,
@@ -1994,7 +2096,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 0.083,
-     "weightChange": 0.217
+     "weightChange": 0.217,
+     "looseTime": 0
     },
     {
      "atTime": 1535.8,
@@ -2002,7 +2105,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.213
+     "weightChange": 0.213,
+     "looseTime": 0
     }
    ],
    "frozenInversion": [
@@ -2012,7 +2116,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 1,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     },
     {
      "atTime": 1455.6,
@@ -2020,7 +2125,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 1,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     },
     {
      "atTime": 1822,
@@ -2028,7 +2134,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 1,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     },
     {
      "atTime": 1442.6,
@@ -2036,7 +2143,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 1,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     },
     {
      "atTime": 1533.6,
@@ -2044,7 +2152,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 0.997,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     },
     {
      "atTime": 1725.8,
@@ -2052,7 +2161,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 1,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     },
     {
      "atTime": 1390.6,
@@ -2060,7 +2170,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 1,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     },
     {
      "atTime": 1446.4,
@@ -2068,7 +2179,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 0.997,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     },
     {
      "atTime": 1776.8,
@@ -2076,7 +2188,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 1,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     },
     {
      "atTime": 1535.8,
@@ -2084,7 +2197,8 @@
      "adapted": true,
      "timeToAdaptation": 0,
      "heldAfter": 1,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": 0
     }
    ],
    "fig5": [
@@ -2159,7 +2273,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.3,
-       "weightChange": 0.261
+       "weightChange": 0.261,
+       "looseTime": 0
       },
       {
        "atTime": 2307.4,
@@ -2167,7 +2282,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.361
+       "weightChange": 0.361,
+       "looseTime": 0
       },
       {
        "atTime": 2310.4,
@@ -2175,7 +2291,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.29,
-       "weightChange": 0.262
+       "weightChange": 0.262,
+       "looseTime": 0
       }
      ]
     },
@@ -2188,7 +2305,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.202
+       "weightChange": 0.202,
+       "looseTime": 0
       },
       {
        "atTime": 2307.4,
@@ -2196,7 +2314,8 @@
        "adapted": true,
        "timeToAdaptation": 601,
        "heldAfter": 0.99,
-       "weightChange": 0.257
+       "weightChange": 0.257,
+       "looseTime": 0
       },
       {
        "atTime": 2310.4,
@@ -2204,7 +2323,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.99,
-       "weightChange": 0.24
+       "weightChange": 0.24,
+       "looseTime": 0
       }
      ]
     },
@@ -2217,7 +2337,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.4,
-       "weightChange": 0.257
+       "weightChange": 0.257,
+       "looseTime": 0
       },
       {
        "atTime": 2307.4,
@@ -2225,7 +2346,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.367
+       "weightChange": 0.367,
+       "looseTime": 0
       },
       {
        "atTime": 2310.4,
@@ -2233,7 +2355,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.3,
-       "weightChange": 0.288
+       "weightChange": 0.288,
+       "looseTime": 0
       }
      ]
     },
@@ -2246,7 +2369,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.42
+       "weightChange": 0.42,
+       "looseTime": 23475.2
       },
       {
        "atTime": 2307.4,
@@ -2254,7 +2378,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.812
+       "weightChange": 0.812,
+       "looseTime": 45660.2
       },
       {
        "atTime": 2310.4,
@@ -2262,7 +2387,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.545
+       "weightChange": 0.545,
+       "looseTime": 52013
       }
      ]
     },
@@ -2275,7 +2401,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.46,
-       "weightChange": 0.201
+       "weightChange": 0.201,
+       "looseTime": 0
       },
       {
        "atTime": 2307.4,
@@ -2283,7 +2410,8 @@
        "adapted": true,
        "timeToAdaptation": 7627,
        "heldAfter": 0.622,
-       "weightChange": 0.242
+       "weightChange": 0.242,
+       "looseTime": 0
       },
       {
        "atTime": 2310.4,
@@ -2291,7 +2419,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.63,
-       "weightChange": 0.229
+       "weightChange": 0.229,
+       "looseTime": 5268.6
       }
      ]
     },
@@ -2304,7 +2433,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.73,
-       "weightChange": 0.333
+       "weightChange": 0.333,
+       "looseTime": 0
       },
       {
        "atTime": 2307.4,
@@ -2312,7 +2442,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.488
+       "weightChange": 0.488,
+       "looseTime": 0
       },
       {
        "atTime": 2310.4,
@@ -2320,7 +2451,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.4,
-       "weightChange": 0.404
+       "weightChange": 0.404,
+       "looseTime": 0
       }
      ]
     },
@@ -2333,7 +2465,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.92,
-       "weightChange": 0.173
+       "weightChange": 0.173,
+       "looseTime": 0
       },
       {
        "atTime": 2307.4,
@@ -2341,7 +2474,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.57,
-       "weightChange": 0.246
+       "weightChange": 0.246,
+       "looseTime": 0
       },
       {
        "atTime": 2310.4,
@@ -2349,7 +2483,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.9,
-       "weightChange": 0.178
+       "weightChange": 0.178,
+       "looseTime": 0
       }
      ]
     },
@@ -2362,7 +2497,8 @@
        "adapted": true,
        "timeToAdaptation": 13902.4,
        "heldAfter": 0.205,
-       "weightChange": 1.447
+       "weightChange": 1.447,
+       "looseTime": 1716.8
       },
       {
        "atTime": 2307.4,
@@ -2370,7 +2506,8 @@
        "adapted": true,
        "timeToAdaptation": 5041.2,
        "heldAfter": 0.742,
-       "weightChange": 1.043
+       "weightChange": 1.043,
+       "looseTime": 2265.8
       },
       {
        "atTime": 2310.4,
@@ -2378,7 +2515,8 @@
        "adapted": true,
        "timeToAdaptation": 9616.8,
        "heldAfter": 0.652,
-       "weightChange": 1.037
+       "weightChange": 1.037,
+       "looseTime": 0
       }
      ]
     },
@@ -2391,7 +2529,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.82,
-       "weightChange": 0.174
+       "weightChange": 0.174,
+       "looseTime": 0
       },
       {
        "atTime": 2307.4,
@@ -2399,7 +2538,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.87,
-       "weightChange": 0.211
+       "weightChange": 0.211,
+       "looseTime": 0
       },
       {
        "atTime": 2310.4,
@@ -2407,7 +2547,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.82,
-       "weightChange": 0.186
+       "weightChange": 0.186,
+       "looseTime": 0
       }
      ]
     }
@@ -2735,7 +2876,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.761
+     "weightChange": 0.761,
+     "looseTime": null
     },
     {
      "atTime": 1032.6,
@@ -2743,7 +2885,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.185
+     "weightChange": 0.185,
+     "looseTime": null
     },
     {
      "atTime": 1246.6,
@@ -2751,7 +2894,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.743
+     "weightChange": 0.743,
+     "looseTime": null
     },
     {
      "atTime": 1077,
@@ -2759,7 +2903,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.516
+     "weightChange": 0.516,
+     "looseTime": null
     },
     {
      "atTime": 1170.2,
@@ -2767,7 +2912,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.672
+     "weightChange": 0.672,
+     "looseTime": null
     },
     {
      "atTime": 1213.2,
@@ -2775,7 +2921,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.678
+     "weightChange": 0.678,
+     "looseTime": null
     },
     {
      "atTime": 1192,
@@ -2783,7 +2930,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.744
+     "weightChange": 0.744,
+     "looseTime": null
     },
     {
      "atTime": 1155.8,
@@ -2791,7 +2939,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.534
+     "weightChange": 0.534,
+     "looseTime": null
     },
     {
      "atTime": 1191.4,
@@ -2799,7 +2948,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.731
+     "weightChange": 0.731,
+     "looseTime": null
     },
     {
      "atTime": 1127.6,
@@ -2807,7 +2957,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.659
+     "weightChange": 0.659,
+     "looseTime": null
     }
    ],
    "frozenInversion": [
@@ -2817,7 +2968,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1032.6,
@@ -2825,7 +2977,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1246.6,
@@ -2833,7 +2986,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1077,
@@ -2841,7 +2995,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1170.2,
@@ -2849,7 +3004,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1213.2,
@@ -2857,7 +3013,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1192,
@@ -2865,7 +3022,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1155.8,
@@ -2873,7 +3031,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1191.4,
@@ -2881,7 +3040,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1127.6,
@@ -2889,7 +3049,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     }
    ],
    "fig5": [
@@ -2964,7 +3125,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.105
+       "weightChange": 0.105,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -2972,7 +3134,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.319
+       "weightChange": 0.319,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -2980,7 +3143,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.26
+       "weightChange": 0.26,
+       "looseTime": null
       }
      ]
     },
@@ -2993,7 +3157,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.177
+       "weightChange": 0.177,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -3001,7 +3166,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.526
+       "weightChange": 0.526,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -3009,7 +3175,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.798
+       "weightChange": 0.798,
+       "looseTime": null
       }
      ]
     },
@@ -3022,7 +3189,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.114
+       "weightChange": 0.114,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -3030,7 +3198,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.33
+       "weightChange": 0.33,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -3038,7 +3207,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.268
+       "weightChange": 0.268,
+       "looseTime": null
       }
      ]
     },
@@ -3051,7 +3221,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.138
+       "weightChange": 0.138,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -3059,7 +3230,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.527
+       "weightChange": 0.527,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -3067,7 +3239,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.558
+       "weightChange": 0.558,
+       "looseTime": 0
       }
      ]
     },
@@ -3080,7 +3253,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.131
+       "weightChange": 0.131,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -3088,7 +3262,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.286
+       "weightChange": 0.286,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -3096,7 +3271,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.334
+       "weightChange": 0.334,
+       "looseTime": null
       }
      ]
     },
@@ -3109,7 +3285,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.757
+       "weightChange": 0.757,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -3117,7 +3294,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.81,
-       "weightChange": 0.993
+       "weightChange": 0.993,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -3125,7 +3303,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.74,
-       "weightChange": 1.001
+       "weightChange": 1.001,
+       "looseTime": 0
       }
      ]
     },
@@ -3138,7 +3317,8 @@
        "adapted": true,
        "timeToAdaptation": 4007.4,
        "heldAfter": 0.844,
-       "weightChange": 0.195
+       "weightChange": 0.195,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -3146,7 +3326,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.98,
-       "weightChange": 0.515
+       "weightChange": 0.515,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -3154,7 +3335,8 @@
        "adapted": true,
        "timeToAdaptation": 6784.4,
        "heldAfter": 0.452,
-       "weightChange": 0.571
+       "weightChange": 0.571,
+       "looseTime": 0
       }
      ]
     },
@@ -3167,7 +3349,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.484
+       "weightChange": 0.484,
+       "looseTime": 6092.6
       },
       {
        "atTime": 2286.8,
@@ -3175,7 +3358,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.537
+       "weightChange": 0.537,
+       "looseTime": 4723.4
       },
       {
        "atTime": 2432.8,
@@ -3183,7 +3367,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.789
+       "weightChange": 0.789,
+       "looseTime": null
       }
      ]
     },
@@ -3196,7 +3381,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 0.154
+       "weightChange": 0.154,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -3204,7 +3390,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.86,
-       "weightChange": 0.903
+       "weightChange": 0.903,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -3212,7 +3399,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.83,
-       "weightChange": 0.989
+       "weightChange": 0.989,
+       "looseTime": 0
       }
      ]
     }
@@ -3540,7 +3728,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.546
+     "weightChange": 0.546,
+     "looseTime": null
     },
     {
      "atTime": 1032.6,
@@ -3548,7 +3737,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.521
+     "weightChange": 0.521,
+     "looseTime": null
     },
     {
      "atTime": 1246.6,
@@ -3556,7 +3746,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.497
+     "weightChange": 0.497,
+     "looseTime": null
     },
     {
      "atTime": 1077,
@@ -3564,7 +3755,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.511
+     "weightChange": 0.511,
+     "looseTime": null
     },
     {
      "atTime": 1170.2,
@@ -3572,7 +3764,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.469
+     "weightChange": 0.469,
+     "looseTime": null
     },
     {
      "atTime": 1213.2,
@@ -3580,7 +3773,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.478
+     "weightChange": 0.478,
+     "looseTime": null
     },
     {
      "atTime": 1192,
@@ -3588,7 +3782,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.54
+     "weightChange": 0.54,
+     "looseTime": null
     },
     {
      "atTime": 1155.8,
@@ -3596,7 +3791,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.327
+     "weightChange": 0.327,
+     "looseTime": null
     },
     {
      "atTime": 1191.4,
@@ -3604,7 +3800,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.479
+     "weightChange": 0.479,
+     "looseTime": null
     },
     {
      "atTime": 1127.6,
@@ -3612,7 +3809,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0.521
+     "weightChange": 0.521,
+     "looseTime": null
     }
    ],
    "frozenInversion": [
@@ -3622,7 +3820,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1032.6,
@@ -3630,7 +3829,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1246.6,
@@ -3638,7 +3838,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1077,
@@ -3646,7 +3847,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1170.2,
@@ -3654,7 +3856,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1213.2,
@@ -3662,7 +3865,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1192,
@@ -3670,7 +3874,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1155.8,
@@ -3678,7 +3883,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1191.4,
@@ -3686,7 +3892,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     },
     {
      "atTime": 1127.6,
@@ -3694,7 +3901,8 @@
      "adapted": false,
      "timeToAdaptation": null,
      "heldAfter": null,
-     "weightChange": 0
+     "weightChange": 0,
+     "looseTime": null
     }
    ],
    "fig5": [
@@ -3769,7 +3977,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.237
+       "weightChange": 1.237,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -3777,7 +3986,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.248
+       "weightChange": 1.248,
+       "looseTime": 676.2
       },
       {
        "atTime": 2432.8,
@@ -3785,7 +3995,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.027
+       "weightChange": 1.027,
+       "looseTime": 0
       }
      ]
     },
@@ -3798,7 +4009,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.809
+       "weightChange": 0.809,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -3806,7 +4018,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.893
+       "weightChange": 0.893,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -3814,7 +4027,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.541
+       "weightChange": 0.541,
+       "looseTime": null
       }
      ]
     },
@@ -3827,7 +4041,8 @@
        "adapted": true,
        "timeToAdaptation": 28676.8,
        "heldAfter": 0.759,
-       "weightChange": 1.242
+       "weightChange": 1.242,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -3835,7 +4050,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.274
+       "weightChange": 1.274,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -3843,7 +4059,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.016
+       "weightChange": 1.016,
+       "looseTime": 0
       }
      ]
     },
@@ -3856,7 +4073,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.468
+       "weightChange": 0.468,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -3864,7 +4082,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.395
+       "weightChange": 0.395,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -3872,7 +4091,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.239
+       "weightChange": 0.239,
+       "looseTime": null
       }
      ]
     },
@@ -3885,7 +4105,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.603
+       "weightChange": 0.603,
+       "looseTime": null
       },
       {
        "atTime": 2286.8,
@@ -3893,7 +4114,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.555
+       "weightChange": 0.555,
+       "looseTime": null
       },
       {
        "atTime": 2432.8,
@@ -3901,7 +4123,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.391
+       "weightChange": 0.391,
+       "looseTime": null
       }
      ]
     },
@@ -3914,7 +4137,8 @@
        "adapted": true,
        "timeToAdaptation": 2382.8,
        "heldAfter": 0.989,
-       "weightChange": 1.101
+       "weightChange": 1.101,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -3922,7 +4146,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 0.876
+       "weightChange": 0.876,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -3930,7 +4155,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.98,
-       "weightChange": 0.971
+       "weightChange": 0.971,
+       "looseTime": 0
       }
      ]
     },
@@ -3943,7 +4169,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 1.322
+       "weightChange": 1.322,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -3951,7 +4178,8 @@
        "adapted": true,
        "timeToAdaptation": 5031.6,
        "heldAfter": 1,
-       "weightChange": 1.333
+       "weightChange": 1.333,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -3959,7 +4187,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 1.121
+       "weightChange": 1.121,
+       "looseTime": 1707.2
       }
      ]
     },
@@ -3972,7 +4201,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.863
+       "weightChange": 1.863,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -3980,7 +4210,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.821
+       "weightChange": 1.821,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -3988,7 +4219,8 @@
        "adapted": false,
        "timeToAdaptation": null,
        "heldAfter": null,
-       "weightChange": 1.632
+       "weightChange": 1.632,
+       "looseTime": 0
       }
      ]
     },
@@ -4001,7 +4233,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.32,
-       "weightChange": 1.145
+       "weightChange": 1.145,
+       "looseTime": 0
       },
       {
        "atTime": 2286.8,
@@ -4009,7 +4242,8 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 1,
-       "weightChange": 1.227
+       "weightChange": 1.227,
+       "looseTime": 0
       },
       {
        "atTime": 2432.8,
@@ -4017,7 +4251,860 @@
        "adapted": true,
        "timeToAdaptation": 0,
        "heldAfter": 0.92,
-       "weightChange": 0.979
+       "weightChange": 0.979,
+       "looseTime": 1357
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "alleles3",
+  "name": "Three alleles, recovers in most trials",
+  "note": "Evolved with three alleles per rule locus (R0 to R2, no R3) and noise of half the width (seed 2). After its sensors are swapped it recovers in most trials, never with plasticity frozen. But in normal life it loses phototaxis by itself after about 20 sources, so the paper's test of long-term stability would have rejected it.",
+  "genotype": {
+   "real": [
+    0.2535354381319924,
+    0.1894403460330205,
+    0.7275517603764057,
+    0.20688661881570075,
+    0.804301337720229,
+    0.8035121697452193,
+    0.00681139149314437,
+    0.6656803872857862,
+    0.5989498752600155,
+    0.1881669475442096,
+    0.2577470499735387,
+    0.25878128297544933,
+    0.805875523012186,
+    0.572566959748101,
+    0.718215437651356,
+    0.8944669652800331,
+    0.1958057072382541,
+    0.8651253691236689,
+    0.579538124523534,
+    0.9794420885188039,
+    0.3499602416554551,
+    0.512487655747319,
+    0.07523765159223715,
+    0.6428217054696603,
+    0.02335420254384699,
+    0.7588011555163271,
+    0.5892987974925311,
+    0.42909923755723917,
+    0.6407235047912535,
+    0.008185068857885862,
+    0.20494785886104558,
+    0.19757412608497887,
+    0.5389975370948976,
+    0.533129314223473,
+    0.28860062238960393,
+    0.453205915838907,
+    0.15702653900757324,
+    0.14224822624030017,
+    0.5110885046747615,
+    0.8380544659625158,
+    0.5667431808284064,
+    0.08509353488391774,
+    0.47036941855667364,
+    0.6637303545925944,
+    0.22447178487131558,
+    0.11283859162296142,
+    0.26432125419961466,
+    0.6277824845803279,
+    0.43938752232985606,
+    0.6136834982928141,
+    0.15291667443119172,
+    0.6577016297683342,
+    0.5896206544157832,
+    0.036214173452336795,
+    0.7538221606415956,
+    0.7432351541810971,
+    0.3634529716826139,
+    0.2995415652164008,
+    0.4709340726777956,
+    0.5605474482442373,
+    0.666604288509122,
+    0.10214026325712613,
+    0.16535017036818941,
+    0.002962903217781198,
+    0.9264466889377984,
+    0.7247115348303305,
+    0.47174950891934214,
+    0.8053749595307026,
+    0.2436351604612154,
+    0.6645716640977477,
+    0.5354913345954974,
+    0.49521769184248915,
+    0.5441119035032272,
+    0.850601349802902,
+    0.7720678506127665,
+    0.26758265716169893,
+    0.38694002541405625,
+    0.7793576975703593,
+    0.7114136432865753,
+    0.9347287120985486,
+    0.9961929068874034,
+    0.23193158693369895,
+    0.44493263375624137,
+    0.25021268295331045,
+    0.2904041793150335,
+    0.45138343090085725,
+    0.48739040040783493,
+    0.751750551780194,
+    0.13250517934633996,
+    0.7217706660905093,
+    0.2818737525826158,
+    0.2666133915515926,
+    0.42013675293593294,
+    0.7877964015850905,
+    0.6995458741980852,
+    0.5281824254365124,
+    0.200457886997319,
+    0.15663767610221216,
+    0.3552625963662831,
+    0.9708090118321216,
+    0.05813432465017857,
+    0.9970403344990997,
+    0.0011560290449580772,
+    0.23113199551346955,
+    0.24630147684415066,
+    0.7006040353706366,
+    0.4627493236178314,
+    0.3366149445547224,
+    0.12134828188840344,
+    0.1267209058057496,
+    0.21153157447605447,
+    0.8718030208421627,
+    0.41217371200432934,
+    0.20341426390239922,
+    0.5069405489063413,
+    0.742613816119393,
+    0.10390285186069,
+    0.34554949577008126,
+    0.3125702725403317,
+    0.03335529137157514,
+    0.015099668432562857,
+    0.9913367313453619,
+    0.5914737682022528,
+    0.712864403277547,
+    0.21167525458326153,
+    0.5791547962312641,
+    0.16500040037677488,
+    0.5401979364256624,
+    0.7424571846560883,
+    0.23030018439290045,
+    0.0052490184125440886,
+    0.056110649118260955,
+    0.7537204206224849,
+    0.19153538207946244,
+    0.02456579108687,
+    0.6563207045032267,
+    0.4973554836246972,
+    0.059618256956583675,
+    0.3699996806857154,
+    0.04174875261168459,
+    0.058442224387531834,
+    0.021520139551645633,
+    0.2134819374825619,
+    0.07954365567366377,
+    0.9995846043667236,
+    0.9004545078242105
+   ],
+   "rules": [
+    1,
+    1,
+    2,
+    0,
+    0,
+    0,
+    2,
+    0,
+    1,
+    1,
+    0,
+    2,
+    1,
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    2,
+    0,
+    1,
+    0,
+    0,
+    2,
+    1,
+    2,
+    1,
+    0,
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    0,
+    1,
+    0,
+    1,
+    2,
+    1,
+    1,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    2,
+    1,
+    2,
+    0,
+    2
+   ]
+  },
+  "gainMode": "genetic",
+  "evolved": {
+   "seed": 2,
+   "generations": 2000,
+   "T": 400,
+   "weights": {
+    "fd": 0.21,
+    "fp": 0.64,
+    "fh": 0.15
+   },
+   "rank": 39,
+   "command": "npx tsx scripts/evolve-phototaxis.ts --out run.json --seed 2 --gens 2000 --T 400 --srange 0.125 --mrange 0.125 --alleles 3 (individual #120048 of the final population)",
+   "world": {
+    "T": 400,
+    "durationJitter": 0.25,
+    "distance": [
+     50,
+     100
+    ],
+    "intensity": [
+     500,
+     1500
+    ],
+    "dt": 0.2,
+    "sensorJitter": 0.08726646259971647,
+    "sensorNoiseMean": 0.25,
+    "sensorNoiseRange": 0.125,
+    "motorNoiseRange": 0.125,
+    "nearRadius": 16,
+    "dampingKnee": 0
+   }
+  },
+  "fitness": {
+   "birth": 0.8558022431294742,
+   "re": 0.8467110458796435,
+   "fd": 0.8914960465728938,
+   "fp": 0.9194226743453524,
+   "fh": 0.4942323478544786
+  },
+  "measured": {
+   "seeds": {
+    "stability": 101,
+    "inversion": 200,
+    "fig5": 300,
+    "gains": 400
+   },
+   "protocol": {
+    "stabilitySources": 400,
+    "inversionAt": 1000,
+    "sourcesAfter": 300,
+    "gainAt": 2000,
+    "gainSourcesAfter": 100
+   },
+   "stability": [
+    {
+     "sources": 400,
+     "held": 0.048,
+     "quarters": [
+      0.19,
+      0,
+      0,
+      0
+     ],
+     "stable": false,
+     "homeo": 0.444,
+     "weightDrift": 6.865
+    },
+    {
+     "sources": 400,
+     "held": 0.05,
+     "quarters": [
+      0.2,
+      0,
+      0,
+      0
+     ],
+     "stable": false,
+     "homeo": 0.483,
+     "weightDrift": 6.687
+    },
+    {
+     "sources": 400,
+     "held": 0.045,
+     "quarters": [
+      0.18,
+      0,
+      0,
+      0
+     ],
+     "stable": false,
+     "homeo": 0.449,
+     "weightDrift": 6.6
+    }
+   ],
+   "inversion": [
+    {
+     "atTime": 1244,
+     "early": 0,
+     "adapted": true,
+     "timeToAdaptation": 60734.4,
+     "heldAfter": 0.945,
+     "weightChange": 5.307,
+     "looseTime": 59669.6
+    },
+    {
+     "atTime": 1032.6,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 4.667,
+     "looseTime": null
+    },
+    {
+     "atTime": 1246.6,
+     "early": 0.2,
+     "adapted": true,
+     "timeToAdaptation": 102549.6,
+     "heldAfter": 0.277,
+     "weightChange": 5.382,
+     "looseTime": 101341.2
+    },
+    {
+     "atTime": 1077,
+     "early": 0,
+     "adapted": true,
+     "timeToAdaptation": 36816.2,
+     "heldAfter": 0.861,
+     "weightChange": 5.012,
+     "looseTime": 38522
+    },
+    {
+     "atTime": 1170.2,
+     "early": 0.1,
+     "adapted": true,
+     "timeToAdaptation": 38577.2,
+     "heldAfter": 1,
+     "weightChange": 4.834,
+     "looseTime": 28418
+    },
+    {
+     "atTime": 1213.2,
+     "early": 0,
+     "adapted": true,
+     "timeToAdaptation": 38521.8,
+     "heldAfter": 0.859,
+     "weightChange": 4.924,
+     "looseTime": 28568.4
+    },
+    {
+     "atTime": 1192,
+     "early": 0.3,
+     "adapted": true,
+     "timeToAdaptation": 56202.2,
+     "heldAfter": 1,
+     "weightChange": 5.169,
+     "looseTime": 56202.2
+    },
+    {
+     "atTime": 1155.8,
+     "early": 0.1,
+     "adapted": true,
+     "timeToAdaptation": 61383.4,
+     "heldAfter": 1,
+     "weightChange": 5.19,
+     "looseTime": 59202.6
+    },
+    {
+     "atTime": 1191.4,
+     "early": 0,
+     "adapted": true,
+     "timeToAdaptation": 31071.2,
+     "heldAfter": 0.817,
+     "weightChange": 5.053,
+     "looseTime": 29226.4
+    },
+    {
+     "atTime": 1127.6,
+     "early": 0.1,
+     "adapted": true,
+     "timeToAdaptation": 87689.2,
+     "heldAfter": 0.875,
+     "weightChange": 5.369,
+     "looseTime": 77298.4
+    }
+   ],
+   "frozenInversion": [
+    {
+     "atTime": 1244,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1032.6,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1246.6,
+     "early": 0.3,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1077,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1170.2,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1213.2,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1192,
+     "early": 0.3,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1155.8,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1191.4,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1127.6,
+     "early": 0.1,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    }
+   ],
+   "fig5": [
+    {
+     "requested": 1000,
+     "time": 1139,
+     "adapted": 2,
+     "runs": 5,
+     "mean": 54831,
+     "std": 23641,
+     "times": [
+      null,
+      null,
+      31191,
+      78472,
+      null
+     ]
+    },
+    {
+     "requested": 2000,
+     "time": 2192,
+     "adapted": 5,
+     "runs": 5,
+     "mean": 54250,
+     "std": 28382,
+     "times": [
+      35535,
+      65270,
+      30677,
+      105320,
+      34447
+     ]
+    },
+    {
+     "requested": 4000,
+     "time": 4129,
+     "adapted": 1,
+     "runs": 5,
+     "mean": 62955,
+     "std": 0,
+     "times": [
+      null,
+      62955,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "requested": 6000,
+     "time": 6256,
+     "adapted": 2,
+     "runs": 5,
+     "mean": 38808,
+     "std": 13429,
+     "times": [
+      null,
+      52237,
+      null,
+      null,
+      25379
+     ]
+    }
+   ],
+   "gains": [
+    {
+     "name": "right motor -50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0.9,
+       "adapted": true,
+       "timeToAdaptation": 4405,
+       "heldAfter": 0.112,
+       "weightChange": 4.009,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.8,
+       "adapted": true,
+       "timeToAdaptation": 3044,
+       "heldAfter": 0.13,
+       "weightChange": 3.756,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2432.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.21,
+       "weightChange": 2.881,
+       "looseTime": 0
+      }
+     ]
+    },
+    {
+     "name": "right motor +50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 3.966,
+       "looseTime": null
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.2,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 4.329,
+       "looseTime": null
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 3.725,
+       "looseTime": null
+      }
+     ]
+    },
+    {
+     "name": "right motor -40% (Fig. 9)",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.23,
+       "weightChange": 4.242,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.21,
+       "weightChange": 1.994,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2432.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.26,
+       "weightChange": 4.193,
+       "looseTime": 0
+      }
+     ]
+    },
+    {
+     "name": "left motor -50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0.1,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 3.236,
+       "looseTime": null
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.1,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 3.309,
+       "looseTime": null
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0.3,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 2.844,
+       "looseTime": null
+      }
+     ]
+    },
+    {
+     "name": "left motor +50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.35,
+       "weightChange": 2.267,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.29,
+       "weightChange": 1.555,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2432.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.31,
+       "weightChange": 1.684,
+       "looseTime": 7129.8
+      }
+     ]
+    },
+    {
+     "name": "right sensor -25%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0.8,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 3.464,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.3,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 3.607,
+       "looseTime": null
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0.9,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 3.975,
+       "looseTime": 0
+      }
+     ]
+    },
+    {
+     "name": "right sensor +50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.25,
+       "weightChange": 1.503,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.7,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 4.157,
+       "looseTime": null
+      },
+      {
+       "atTime": 2432.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.32,
+       "weightChange": 1.389,
+       "looseTime": 0
+      }
+     ]
+    },
+    {
+     "name": "left sensor -75%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 4.005,
+       "looseTime": null
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.1,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 3.708,
+       "looseTime": null
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 3.895,
+       "looseTime": null
+      }
+     ]
+    },
+    {
+     "name": "left sensor +100%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.25,
+       "weightChange": 1.098,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.2,
+       "weightChange": 4.112,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2432.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.3,
+       "weightChange": 1.128,
+       "looseTime": 0
       }
      ]
     }
