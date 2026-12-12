@@ -244,8 +244,10 @@ export function HomeostaticExplorable() {
         <p>
           Three trials of one robot recover. The robot evolved with T = 800 is often unbroken at first, and frozen it
           keeps holding the lights. With plasticity on it loses them later: its plastic change destroys a behaviour that
-          worked. Across fifteen evolution runs, with every robot of each final population tested three times, 9 of
-          2,700 trials recovered, in 6 of the 900 robots.
+          worked. Across twenty-one evolution runs, with every robot of each final population tested three times, 99 of
+          3,780 trials recovered. But 90 of them came from one run whose robots did just as well with every weight
+          frozen at the swap: frozen, they either never lost the lights or found them again too. Plasticity was not
+          what brought them back. Only 9 trials, in 6 robots, recovered in a way that needed plasticity.
         </p>
         <p>
           So this replication reproduces the phenomenon (a long time lost, then phototaxis again, and never without

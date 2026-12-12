@@ -517,11 +517,14 @@ Everything below is silent or ambiguous in the paper; each is marked "Choice:" i
 
 ### Results (2026-12-12)
 
-Fifteen evolution runs (`.claude/scratch-backup/phototaxis/final/table.txt`, kept out of the repository): every
-robot of each final population tested three times with the sensors swapped at the first change of source after
-t = 1000 and 300 sources after. 9 of 2,700 trials recovered (10 held sources in a row), in 6 of the 900 robots:
-t400_s3 4 (29,158 to 85,026 time units), t800_s2 3 (9,877 to 23,857), t400_s5 1, a3_400_s1 1. None recovered with
-plasticity frozen at the swap, except where phototaxis was never lost. Long-term stability was also rarer than in
+Twenty-one evolution runs (`.claude/scratch-backup/phototaxis/final/table.txt` and `survey_s7-s12.txt`, kept out of
+the repository): every robot of each final population tested three times with the sensors swapped at the first
+change of source after t = 1000 and 300 sources after. 99 of 3,780 trials recovered (10 held sources in a row).
+90 of them are from t400_s8 (47 of its 60 robots; F_H 0.73, 21 robots stable over 400 sources), but every one of
+those also recovers, or never loses phototaxis, with plasticity frozen at the swap on the same seed: not homeostatic
+adaptation. The other 9, in 6 robots, need plasticity (frozen on the same seed: never, or only much later):
+t400_s3 4 (29,158 to 85,026 time units), t800_s2 3 (9,877 to 23,857), t400_s5 1, a3_400_s1 1. Runs t400_s9 and
+t400_s12 did not evolve phototaxis (best re-evaluated fitness 0.26 and 0.39). Long-term stability was also rarer than in
 the paper: only the run with half the noise had robots stable over 400 sources. The paper reports that about half of
 the robots tested adapt, and that about half of its ten searches gave mostly stable populations.
 
