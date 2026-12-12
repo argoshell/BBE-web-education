@@ -82,7 +82,8 @@
 .xp-fig figcaption { color: var(--text-secondary); font-size: 13.5px; margin-top: 10px; }
 .xp-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .xp-fig-grid.side { grid-template-columns: 230px minmax(0, 1fr); }
-@media (max-width: 640px) { .xp-fig-grid, .xp-fig-grid.side { grid-template-columns: minmax(0, 1fr); } }
+.xp-fig-grid.side-wide { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); }
+@media (max-width: 640px) { .xp-fig-grid, .xp-fig-grid.side, .xp-fig-grid.side-wide { grid-template-columns: minmax(0, 1fr); } }
 .xp-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; }
 .xp-readout { font-size: 14px; color: var(--text-secondary); }
 .xp-readout b { color: var(--text-primary); font-variant-numeric: tabular-nums; }

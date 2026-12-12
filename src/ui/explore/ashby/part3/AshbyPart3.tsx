@@ -526,8 +526,8 @@ export function AshbyPart3() {
           Aguilera and Beer (2013) asked how small a continuous network can be and still re-adapt as the Homeostat does,
           with no random switch inside it: <a href="#/explore/ultrastable">Ultrastability in a few neurons</a> follows
           their answer. Di Paolo (2000) evolved robots that seek light while keeping their own neurons within bounds, and
-          then inverted their visual field, as Marina and Sperry rearranged their monkeys; an explorable on that paper is
-          planned here.
+          then inverted their visual field, as Marina and Sperry rearranged their monkeys:{' '}
+          <a href="#/explore/homeostatic">Adapting to an upside-down world</a> follows that paper.
         </p>
         <p className="muted small">
           W. Ross Ashby (1960), <i>Design for a Brain: The Origin of Adaptive Behaviour</i>, 2nd edition, Chapman &amp;

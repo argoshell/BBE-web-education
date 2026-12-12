@@ -12,6 +12,7 @@ import { orientationAgent } from './minimal/orientation';
 import { memoryAgent } from './minimal/memory';
 import { attentionAgent } from './minimal/attention';
 import { pceAgent } from './pce';
+import { phototaxisAgent } from './phototaxis';
 import { ultrastableAgent } from './ultrastable';
 
 export const agentModules: Record<string, AnyAgentModule> = {
@@ -26,5 +27,6 @@ export const agentModules: Record<string, AnyAgentModule> = {
   [memoryAgent.id]: memoryAgent,
   [attentionAgent.id]: attentionAgent,
   [pceAgent.id]: pceAgent,
+  [phototaxisAgent.id]: phototaxisAgent,
   [ultrastableAgent.id]: ultrastableAgent,
 };

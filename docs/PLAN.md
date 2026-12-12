@@ -152,6 +152,7 @@ physics, an evaluation function and a body renderer.
 | 30. Design for a Brain walkthrough, part 2 (2026-12-11) | `#/explore/ashby2` (chapters 4-5, ten sections). Chapters 4 and 5 contain no equations, so every system is the simplest one that does what the text says, in `src/sim/analysis/ashby2.ts` with `tests/ashby2.test.ts` (17 tests): the ball on the corrugated surface with Ashby's region test (S. 4/8: a region is stable when lines that start in it stay in it, checked against simulation; a region holding a ridge between two troughs is stable); the non-bouncing cube rocking on an edge (lines reach the vertical axis and run to the centre as in Figure 4/5/1; tilts past 45 degrees or pushes past 2.5 rad/s go over); Watt's governor as a three-variable ring with lags (stable when the loop gain is between -8 and 1: one or three links reversed run away, too strong a correction hunts, four of the eight assemblies fail at the designed strength); the experiment of S. 4/12 recovering exactly the ring speed -> weights -> steam -> speed; an on-off thermostat with element and capsule lags (ends in a small steady swing, follows its setting, runs to an extreme with a component reversed); two stable one-variable systems joined (whole stable iff the product of the couplings is below 1); body temperature with saturating shivering and sweating; the cat by the fire (`hearthFlow`: the cat keeps its skin within limits as the fire burns up or down and when a coal falls; a kitten with the reaction reversed ends on the hearth or at the wall; one that does not react is at the mercy of the fire) and a two-variable machine with a roundabout return (Figure 5/12/1). Shared pieces: `ashby/plots.tsx` (`FieldPlane`, a clickable field in a plane) and `ashby/plotDraw.ts` (`drawTraces`). Book figures revealed: 4/3/1, 4/5/1-3, 4/10/1, 4/15/1, 4/16/1, 5/11/1-2, 5/12/1, 5/13/1. Checked like part 1 (desktop and phone, every figure exercised, long tasks at 1x and 4x). |
 | 31. Design for a Brain walkthrough, part 3 (2026-12-11) | `#/explore/ashby3` (chapters 6-9, ten sections), model in `src/sim/analysis/ashby3.ts` with `tests/ashby3.test.ts` (22 tests). Ashby's Table 6/3/1 checked against the pendulum (it fits the small-swing pendulum, not the exact one); his parameter example of S. 21/8 (equilibrium at (a/(1-a), 1/(1-a)), none at a = 1, unstable beyond); the veto of S. 6/8-6/10 as two one-variable parts (rest points are where both rest); the second feedback drawn in four stages (Figure 7/5/1); part 2's kitten with a step-mechanism S over three ways of behaving, changed blindly while skin temperature is out of limits (always ends with the cat's way; ours, Ashby gives no model); tanh at growing time scales for the step-function (S. 7/13); a two-variable system that throws away its field (diagonals U(-1,0), off-diagonals U(-1,1), equilibrium anywhere in the plane, |det| < 0.02 skipped) and, with the critical states moved, seeks region A or B (Figure 9/16/1). The Homeostat (`Homeostat`): four units, dx_i/dt = sum a_ij x_j (S. 19/11), relay limit 45 degrees, 25-position uniselectors holding each unit's three inputs with values U(-1, 1) (S. 22/6), relays tested every 3 s, needles not reset at a step; Hurwitz test by Routh array checked against simulation; fractions stable for random matrices (0.25, 0.105, 0.04 for n = 2-4, compare Table 20/10/1's 77/320, 12/100, 1/100; higher with negative diagonals, as in Table 20/10/2). Figures: two units set by hand, the reversal experiment of S. 8/4 (Figure 8/4/1: one commutator reversed by hand, the uniselector finds a compensating value), and all four units (push, a unit's output turned round, a needle held hard over, the strength of self-effect). Shared: `useLiveMachine`, `homeostatDraw.ts` (needles and Ashby-style records), `hearthDraw.ts` (the hearth, also used by part 2). Book figures revealed: 6/3/1, 6/4/1, 7/5/1, 7/13/1, 7/15/1, 7/20/1, 7/23/1, 8/2/1-3, 8/4/1, 8/5/1, 8/9/1, 8/10/1, 8/11/1, 9/5/1, 9/16/1. Also: part 2's reversed kitten relabelled 'moves the wrong way' (it was 'goes toward warmth', but put down on the cool side it walks to the cold wall); wide explorable figures paint over the contents rail; Predict answers wrap. Checked like parts 1 and 2. |
 | 32. Ultrastability in a few neurons (2026-12-11) | `#/explore/ultrastable`, ten sections, on Izquierdo, Aguilera & Beer (2013); model and evolution described in the section "Ultrastability in small CTRNNs" below. Live figures step `UltrastableNet` in `useLiveMachine` (the output square with nullclines at the present E from `outputNullclines`, equilibria and basins from the `ultra.portraits` job, the time trace with adapted stretches shaded); the task with no network; the paper's circuit with E held (three resting states at 0, the cycle at 1); re-adapting (a change counts as re-adapted after 30 unbroken time units adapted: the cycle's visits to region 4 last at most about 14); Figure 5's input plane (`ultra.inputPlane`); the paper's test run in a worker for the paper's circuit, the evolved three-attractor circuit and the slow-transient counter-example with environments of 200 or 1000; the three-neuron and gain circuits; the mechanistic results as a table; a sandbox with all six circuits. Claims in `tests/ultrastableExplore.test.ts` (exact nullclines, the two portraits, equilibrium counts changing only at saddle-node curves along the proxy's line, re-adaptation and its times: three neurons 7 to 39 time units between any two environments). Desktop and phone checked with every goal reached by script; no long tasks during interaction at 1x and 4x. |
+| 33. Adapting to an upside-down world (2026-12-12) | `#/explore/homeostatic`, ten sections, on Di Paolo (2000); model, evolution and results in the section "Homeostatic adaptation (Di Paolo 2000)" below. Live figures step `PhotoLife` in `useLiveMachine` at 20, 500 or 5,000 time units per second: the arena around the current source (sensors colored by the sensory neuron that receives their light, so a swap shows), the whole life's distance to the sources (one stroke per pixel column, as in the paper's Figure 3), the weights into the motor neurons (the three per motor that changed most, colored by sending neuron, as in Figure 8), the share of neurons in bounds. The paper's protocols run in the figures with the measured seeds (swap at the first change of source after t = 1000; gain changes after t = 2000), so the figures reproduce the stored trials exactly, in any engine (deterministic exp, sin and cos). A one-synapse figure with Figure 2 redrawn: rule, rate and input; R0 with a negative rate returns the neuron to the edge of its bounds, a positive rate runs the weight to its limit, R1 can leave the neuron out of bounds with its weight at rest. Static figures: every measured trial of five robots (plastic and frozen) against the span of the paper's examples, and Figure 5 against ours. Claims in `tests/homeostaticExplore.test.ts` (17 tests). Desktop and phone checked with all 8 goals reached by script; no long tasks during interaction at 1x and 4x (load: the first layout of the text, as on the other explorables). |
 
 ### Ideas / next steps
 
@@ -401,3 +402,136 @@ Most are marked "Gap:" in a comment where they apply.
   exploratory dynamics at all.
 - Sample k of a recording belongs to the environment in force up to t[k]: the sample at a change still carries the
   old environment.
+
+## Homeostatic adaptation (Di Paolo 2000)
+
+A re-implementation, from the paper alone (no code was published), of Di Paolo (2000) "Homeostatic adaptation to
+inversion of the visual field and other sensorimotor disruptions" (SAB 2000, pp. 440-449): a two-wheeled robot with
+two light sensors and an 8-neuron fully connected network whose synapses change, by a genetically chosen rule, only
+while the postsynaptic neuron fires outside a central range. The explorable `#/explore/homeostatic` is built on it (status row 33).
+
+### What was built
+
+- `src/sim/agents/phototaxis/network.ts`: the plastic network. `tau dy/dt = -y + sum w z + I`, `z = sigma(y + b)`;
+  facilitation `p` of Figure 2 (0 for |y + b| <= 2, linear to ±1 at ±4); rules R0 `δ η p z_i z_j`, R1
+  `δ η p (z_i - z0) z_j`, R2 `δ η p z_i (z_j - z0)`, R3 none, as rates per unit of time; threshold `z0 = (w + 8)/16`;
+  damping `δ = 1 - |w|/8`; explicit Euler, step 0.2; a switch that freezes plasticity.
+- `body.ts`: circular body of radius 4, two motors, sensors at ±60°, light `S/d²` from sensor to source, shadow of the
+  body. `model.ts`: `PhotoSim` (one robot, a series of sources, sensor and motor noise, the run-time switches
+  `swapped`, `motorFactor`, `sensorFactor`, `net.plastic`), the three fitness terms and `robotFitness` (mean - 0.2 sd
+  over 5 evaluations of 6 sources). Deterministic from a seed (two `RandomState` streams: environment and noise).
+- `genome.ts`: 146 real genes in [0, 1] (64 weights, 64 rates, 8 time constants, 8 biases, motor gain, sensor gain)
+  and 64 rule genes; `ga.ts`: the steady-state rank-based GA (population 60).
+- `experiments.ts`: `runLifetime` (sources with disruptions at chosen changes of source), `longTermStability`,
+  `inversionTest`, `frozenInversionTest`, `adaptationVsInversionTime` (Figure 5), `gainDisruptionTests` (§5.3), all
+  plain functions of a robot, a world and a seed that a page or a job can call.
+- `index.ts`: `phototaxisAgent` (registered in `registry.ts`): `simulate` records position, heading, distance,
+  bearing, light and current at each sensor, wheel speeds, every neuron's firing rate, potential, input and `p`, the
+  weights into the motor neurons (or all 64), plus one summary per source; presets from `presets.json`; a 210-gene
+  search vector for the site's own evolution (`npx tsx scripts/evolve.ts --agent phototaxis` runs).
+- `scripts/evolve-phototaxis.ts` (the paper's GA on worker threads, checkpointed and resumable),
+  `scripts/phototaxis-experiments.ts` (`survey`, `robot`, `presets`), `scripts/phototaxis-pool.ts`,
+  `scripts/phototaxis-worker.ts`.
+- `life.ts`: `PhotoLife`, a life stepped one Euler step at a time for live figures, in the same order as `runLifetime`
+  (disruptions at the next change of source, or automatically at the first change after a given time), recording a
+  series every 10 time units (largest distance, share of neurons in bounds, the 16 weights into the motor neurons)
+  and the first run of 10 held sources after the latest disruption; `synapseNet`, the two-neuron, one-synapse network
+  of the page's facilitation figure.
+- `tests/phototaxis.test.ts` (unit tests of every formula on hand-computable cases),
+  `tests/phototaxisPresets.test.ts` (what the committed presets do) and `tests/homeostaticExplore.test.ts` (the
+  page's claims).
+
+**Same results in every engine.** The network's sigmoid and the body's trigonometry use `detExp`, `detSin` and `detCos`
+(`src/sim/core/detmath.ts`, ports of fdlibm built from IEEE basic arithmetic, `tests/detmath.test.ts`). Math.exp, sin,
+cos, atan2 and log differ in the last bit between Node 24 and Chrome 158, and over tens of thousands of time units the
+robot's dynamics amplify that into different outcomes (a gain trial recovered at source 8 in Chrome and at source 11
+in Node). Node's V8 still matches fdlibm, so the measurements made in Node before the change were unchanged.
+
+Operational definitions (top of `experiments.ts`): a source is **held** when the robot spends at least half of its
+presentation within 4 body radii of it; a robot is **stable** over N sources when at least 90% of the sources in each
+quarter of the run are held; it has **adapted** to a disruption at the first source that starts 10 held sources in a
+row, and the **time to adaptation** is the time from the disruption to the start of that source (0 means phototaxis
+was never lost).
+
+### Gaps and choices
+
+The paper is explicit about the network equation, the parameter ranges, the four rules (as changes per unit of
+time), the threshold, Figure 2, the Euler step, the genotype size, the evaluation (6 sources, T_S, distances,
+intensities), the three fitness terms and their typical weights, and that motors are driven by the firing rate.
+Everything below is silent or ambiguous in the paper; each is marked "Choice:" in the code.
+
+1. **Damping factor δ.** "A linear damping factor that constrains change within allowed weight values." Di Paolo
+   (2003) calls the 2000 version positional (it depends on the weight, not on the direction of change) and says
+   weights tended to end up at either end of the range. Chosen: δ = 1 - |w|/8, linear in the weight and zero at both
+   limits. A weight pushed against a limit approaches it exponentially and, in double precision, reaches it exactly
+   after roughly a thousand time units of steady pushing; from then on it cannot move. `dampingKnee` (δ = 1 up to a
+   fraction of the range, then linear to 0) is the other form tried.
+2. **Noise "range".** "Noise (mean = 0, range = 0.25)" on motors and "(mean = 0.25, range = 0.25)" on sensors.
+   Chosen: uniform on [mean - range, mean + range], drawn at every Euler step, independently for each sensor and
+   motor (sensor noise is then in [0, 0.5]). The reading "total width 0.25" is `sensorNoiseRange: 0.125`.
+3. **Sensors and shadows.** No angle of acceptance is given. Sensors sit on the rim at ±60° and accept light from
+   every direction; a sensor is dark exactly when the straight line to the source passes through the body (the
+   source is on or behind the tangent at the sensor, which includes a source under the body).
+4. **±5° indeterminacy** "in the position of sensors with respect to the motors between evaluations". Chosen: the
+   pair is turned as a whole by one uniform offset in ±5° per evaluation (and per long run).
+5. **Rule alleles.** Four rules ("an integer in the range [0,3]") and then "three possible alleles per loci".
+   Chosen: four alleles; a point mutation picks one of the other three. `alleles: 3` (R0 to R2 only) is an option.
+6. **Genetic algorithm.** Given: population 60, steady state, rank based, elitism, a vector mutation that leaves
+   alone the components that would leave [0, 1], point mutation on rules, about 70% of offspring unmutated, uniform
+   recombination. Chosen (`ga.ts`): a generation is 60 births; parents by linear ranking (the best expects twice the
+   average number of offspring, the worst none); recombination with probability 0.5, otherwise a copy of the first
+   parent; the vector mutation is Beer's (random direction, Gaussian magnitude, σ = 0.5 in genotype units, about
+   0.04 per gene), applied with probability 1 - √0.7; point mutation with probability 0.00278 per locus (each kind
+   leaves a child alone with probability √0.7); the child replaces an individual picked by inverse linear ranking,
+   never the best; an individual keeps the fitness it was born with; 5 children are bred from the same population
+   before insertion so that they can be evaluated in parallel (the batch size is part of the configuration, so
+   results do not depend on the number of workers).
+7. **Initial conditions and resets.** Weights start at their genetic values at the start of every evaluation (Di
+   Paolo 2003 confirms that initial weights were genetic) and are never reset between sources. Cell potentials
+   start at 0; the robot starts at the origin with a random heading. `carryWeights` (weights kept from one of an
+   individual's evaluations to the next) is the other reading tried.
+8. **Placement of a new source.** "Another one appears at a random distance, [50,100], and angle": taken relative
+   to the robot's position at that moment.
+9. **Sensor gain by an "additional effector neuron".** No formula. `gainMode: 'regulated'`: neuron 5's firing rate
+   sets both sensor gains, 0.01·1000^z (the genotype's exponential scaling); `'regulated-linear'`: 0.01 + 9.99 z.
+   The sensor-gain gene is then unused and the network stays at 8 neurons. Default: genetic gain.
+10. **F_H.** A neuron counts as homeostatic at a time step when its p is 0 at that step; all 8 neurons count; the
+    term is the time average. F_P uses the distance from the body's centre. Both are sampled at the start of a step.
+11. **Neuron roles.** Figure 8 fixes neurons 0 and 1 (0-based) as the left and right motor neurons. Neurons 2 and 3
+    as the left and right sensory neurons is a labelling (the network is fully connected).
+12. **Time units.** T = 400 is "2000 time steps", so one time unit is five steps. The figures' "Time" axes are read
+    as time units even where a caption says "time steps": Figure 3 shows about 8 sources per 3,000.
+13. **Fitness over evaluations.** "The average minus 20% of the standard deviation": the population standard
+    deviation (dividing by the number of evaluations).
+14. **Integration.** One explicit Euler step of potentials, weights and body together, all from the current state.
+15. **Gene order.** Only the total (146) is given: weights, rates, time constants, biases, motor gain, sensor gain;
+    connections as `from * 8 + to`.
+16. **Disruptions.** The swap exchanges which sensory neuron receives the light at which sensor position; a gain
+    disruption multiplies the transduction gain of one motor or one sensory neuron; all are applied at a change of
+    source, as in the paper. The frozen control sets every rate of change to zero from the same moment.
+17. **Operational definitions** of held, stable, adapted and time to adaptation (above): the paper judges these by
+    eye from plots of distance.
+18. **Later restatements.** Di Paolo (2003) repeats the network, the rules and Figure 2 unchanged and replaces the
+    damping by a directional one. Iizuka & Di Paolo (2008) describe a different agent (four sensors, intensity
+    falling with distance rather than its square, random initial weights, one plastic rule). Neither is implemented.
+
+### Results (2026-12-12)
+
+Fifteen evolution runs (`.claude/scratch-backup/phototaxis/final/table.txt`, kept out of the repository): every
+robot of each final population tested three times with the sensors swapped at the first change of source after
+t = 1000 and 300 sources after. 9 of 2,700 trials recovered (10 held sources in a row), in 6 of the 900 robots:
+t400_s3 4 (29,158 to 85,026 time units), t800_s2 3 (9,877 to 23,857), t400_s5 1, a3_400_s1 1. None recovered with
+plasticity frozen at the swap, except where phototaxis was never lost. Long-term stability was also rarer than in
+the paper: only the run with half the noise had robots stable over 400 sources. The paper reports that about half of
+the robots tested adapt, and that about half of its ten searches gave mostly stable populations.
+
+Presets (`presets.json`, measured by `scripts/phototaxis-experiments.ts presets`; trial k uses seed base + k):
+`adapts` (t400_s3, recovers in trials 2, 4 and 6 of 10 after 29,158, 59,152 and 41,710; loses normal phototaxis by
+itself after about 190 sources; under half its neurons in bounds, and the swap does not lower that on average),
+`stable` (stable for 200 sources, never recovers), `quiet` (half the noise, stable for 400, never recovers), `t800`
+(often unbroken at first; frozen it keeps phototaxis, plastic it loses it), `nofh` (no F_H term, never recovers).
+Figure 5 on `adapts`: 0, 1, 1 and 4 of 5 trials recover for swaps at 1000, 2000, 4000 and 6000, times not rising
+(the paper: rising from about 16,000 to 54,000). Gains (§5.3): mixed, listed in `tests/homeostaticExplore.test.ts`.
+After recovery the robot turns one way more than 99% of the time (the paper's cycloidal approach, Figure 7). In trial
+2 the weights into the left motor creep and then run to the end of their range in the last tenth before recovery
+(compare Figure 8); in trials 4 and 6 no motor weight moves then.

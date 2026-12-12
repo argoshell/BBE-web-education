@@ -352,7 +352,7 @@ export function UltrastableExplorable() {
         <p>
           A different line of work, begun by Ezequiel Di Paolo (2000), kept Ashby's separation and put it inside the
           neurons: each neuron's own activity is the essential variable, and its synapses change while that activity is
-          out of bounds. An explorable on that paper is planned here.
+          out of bounds. See <a href="#/explore/homeostatic">Adapting to an upside-down world</a>.
         </p>
         <p className="muted small">
           Eduardo J. Izquierdo, Miguel Aguilera and Randall D. Beer (2013), "Analysis of ultrastability in small
