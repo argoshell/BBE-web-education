@@ -2,6 +2,9 @@
 // presets, and the paper's Figure 5 as read off its plot.
 
 import { photoPresets } from '../../../sim/agents/phototaxis';
+import { defaultBattery, SETTLE } from '../../../sim/agents/battery/model';
+import batteryRuns from '../../../sim/agents/battery/measured.json';
+import { fmtTime } from './homeoDraw';
 
 const SEEDS = (photoPresets[0].measured as { seeds: { inversion: number; gains: number } }).seeds;
 /** Trial k (1-based) of a preset's measured inversion experiment uses this seed. */
@@ -37,3 +40,20 @@ export const PAPER_FIG5 = [
   { at: 6000, mean: 54000, sd: 11000 },
 ];
 
+
+/** The light-powered robot of Di Paolo (2003), measured by scripts/battery-experiments.ts (blocks: mean battery per 100 lights). */
+export interface SwapRun { seed: number; settled: number; lost: boolean; resettled: number; approachedBefore: number; approachedAfter: number; changing: number; blocks: number[] }
+export interface AlternateRun { seed: number; settled: number; approachedEnd: number; inBoundsAfter: number | null; changing: number }
+export const BATTERY_RUNS = batteryRuns as unknown as { settle: number; swap: { sources: number; block: number; results: SwapRun[] }; alternate: { sources: number; results: AlternateRun[] } };
+
+export const batterySummary = () => {
+  const s = BATTERY_RUNS.swap.results, a = BATTERY_RUNS.alternate.results;
+  const med = (xs: number[]) => { const q = [...xs].sort((p, r) => p - r); return q.length % 2 ? q[(q.length - 1) / 2] : (q[q.length / 2 - 1] + q[q.length / 2]) / 2; };
+  const settled = s.filter((r) => r.settled >= 0), lost = s.filter((r) => r.lost), back = lost.filter((r) => r.resettled >= 0);
+  return {
+    robots: s.length, settled: settled.length, medianSettle: med(settled.map((r) => r.settled)),
+    lost: lost.length, back: back.length, medianBack: med(back.map((r) => r.resettled)),
+    alt: a.length, altSettled: a.filter((r) => r.settled >= 0).length, altMax: Math.max(...a.map((r) => r.settled)), altMin: Math.min(...a.map((r) => r.settled)),
+    settle: SETTLE, timeUnit: (lights: number) => fmtTime(lights * defaultBattery.T),
+  };
+};

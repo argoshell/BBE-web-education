@@ -63,6 +63,8 @@ export interface WorldConfig {
   nearRadius: number;
   /** Damping knee (see network.ts; 0 is the default linear factor). */
   dampingKnee: number;
+  /** Directional damping (Di Paolo 2003) in place of the positional factor (absent: false). */
+  dampingDirectional?: boolean;
 }
 
 export const defaultWorld: WorldConfig = {
@@ -167,6 +169,7 @@ export class PhotoSim {
     this.world = world;
     this.net = new PlasticNetwork(robot.net);
     this.net.knee = world.dampingKnee;
+    this.net.directional = world.dampingDirectional ?? false;
     this.wStart = new Float64Array(this.net.w.length);
     this.env = new RandomState(seed);
     this.noise = new RandomState(noiseSeed(seed));

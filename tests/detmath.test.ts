@@ -2,7 +2,8 @@
 // below was taken in Node; the explorable's browser check takes it again in Chrome).
 
 import { describe, expect, it } from 'vitest';
-import { detCos, detExp, detSin } from '../src/sim/core/detmath';
+import { DetGaussian, detCos, detExp, detLog, detSin } from '../src/sim/core/detmath';
+import { RandomState } from '../src/sim/core/random';
 
 const buf = new Float64Array(1), bits = new BigInt64Array(buf.buffer);
 const ord = (x: number) => { buf[0] = x; const b = bits[0]; return b < 0n ? -(b & 0x7fffffffffffffffn) : b; };
@@ -53,5 +54,40 @@ describe('deterministic exp, sin and cos', () => {
 
   it('give the same bits as when this test was written', () => {
     expect(detHash()).toBe(1405336645);
+  });
+});
+
+describe('deterministic log and normal deviates', () => {
+  it('log agrees with Math.log within 1 ulp from tiny to huge arguments (and Node, an fdlibm port, to the bit)', () => {
+    let worst = 0, exact = 0, n = 0;
+    for (const e of [1e-300, 1e-12, 1e-3, 1, 1e3, 1e12, 1e300]) {
+      for (const u of inputs(20000, 1)) {
+        const x = e * (1 + Math.abs(u) * 9);
+        const d = ulps(detLog(x), Math.log(x));
+        worst = Math.max(worst, d); if (d === 0) exact++; n++;
+      }
+    }
+    expect(worst).toBeLessThanOrEqual(1);
+    expect(exact / n).toBeGreaterThan(0.99);
+  });
+
+  it('log handles the edges', () => {
+    expect(detLog(1)).toBe(0);
+    expect(detLog(0)).toBe(-Infinity);
+    expect(Number.isNaN(detLog(-1))).toBe(true);
+    expect(detLog(Infinity)).toBe(Infinity);
+    expect(detLog(Math.E)).toBeCloseTo(1, 15);
+    expect(detLog(5e-324)).toBeCloseTo(Math.log(5e-324), 10);
+    expect(detLog(1 + 2 ** -30)).toBe(Math.log(1 + 2 ** -30));
+  });
+
+  it('normal deviates: mean 0, standard deviation 1, and the same bits as when this test was written', () => {
+    const rs = new RandomState(17), g = new DetGaussian((a, b) => rs.uniformRandom(a, b));
+    let s1 = 0, s2 = 0, h = 0;
+    const b = new Float64Array(1), u = new Uint32Array(b.buffer);
+    for (let k = 0; k < 200000; k++) { const x = g.next(0, 1); s1 += x; s2 += x * x; b[0] = x; h = (Math.imul(h, 31) + u[0] + u[1]) >>> 0; }
+    expect(Math.abs(s1 / 200000)).toBeLessThan(0.01);
+    expect(Math.sqrt(s2 / 200000)).toBeCloseTo(1, 2);
+    expect(h).toBe(1394142856);
   });
 });

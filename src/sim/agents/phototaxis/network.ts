@@ -54,6 +54,15 @@ export function damping(w: number, knee = 0): number {
   return a <= knee ? 1 : (1 - a) / (1 - knee);
 }
 
+/**
+ * The directional damping factor of Di Paolo (2003): when the change would raise the weight, delta falls linearly from 1
+ * at the bottom of the range to 0 at the top, and the other way round when it would lower it. A weight at a limit can
+ * still move away from it. Not used in the 2000 paper; an option (`dampingDirectional`) for comparison.
+ */
+export function directionalDamping(w: number, rate: number): number {
+  return rate > 0 ? (WEIGHT_RANGE[1] - w) / (WEIGHT_RANGE[1] - WEIGHT_RANGE[0]) : (w - WEIGHT_RANGE[0]) / (WEIGHT_RANGE[1] - WEIGHT_RANGE[0]);
+}
+
 /** The threshold z0 of rules R1 and R2: linear in the weight, 0 at w = -8 and 1 at w = +8. */
 export function threshold(w: number): number {
   return (w - WEIGHT_RANGE[0]) / (WEIGHT_RANGE[1] - WEIGHT_RANGE[0]);
@@ -108,6 +117,8 @@ export class PlasticNetwork {
   plastic = true;
   /** Damping knee (0: delta = 1 - |w|/8). */
   knee = 0;
+  /** Directional damping (Di Paolo 2003) in place of the positional factor. */
+  directional = false;
   private readonly dy: Float64Array;
 
   constructor(p: PlasticNetParams) {
@@ -165,7 +176,7 @@ export class PlasticNetwork {
       dy[to] = (s - y[to]) / this.taus[to];
     }
     if (this.plastic) {
-      const etas = this.etas, rules = this.rules, knee = this.knee;
+      const etas = this.etas, rules = this.rules, knee = this.knee, directional = this.directional;
       for (let to = 0; to < n; to++) {
         const pj = p[to];
         if (pj === 0) continue;
@@ -174,11 +185,17 @@ export class PlasticNetwork {
           const k = from * n + to, rule = rules[k];
           if (rule === 3) continue;
           const wk = w[k], zi = z[from];
-          const a = Math.abs(wk) / 8;
-          if (a >= 1) continue;
-          const delta = a <= knee ? 1 : (1 - a) / (1 - knee);
           const term = rule === 0 ? zi * zj : rule === 1 ? (zi - (wk + 8) / 16) * zj : zi * (zj - (wk + 8) / 16);
-          let nw = wk + dt * delta * etas[k] * pj * term;
+          let nw: number;
+          if (directional) {
+            const r = etas[k] * pj * term;
+            nw = wk + dt * (r > 0 ? (8 - wk) / 16 : (wk + 8) / 16) * r;
+          } else {
+            const a = Math.abs(wk) / 8;
+            if (a >= 1) continue;
+            const delta = a <= knee ? 1 : (1 - a) / (1 - knee);
+            nw = wk + dt * delta * etas[k] * pj * term;
+          }
           // With delta vanishing at the limits a step cannot leave the range; the clamp only guards rounding
           if (nw > 8) nw = 8; else if (nw < -8) nw = -8;
           w[k] = nw;

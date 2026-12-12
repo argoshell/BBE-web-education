@@ -8,7 +8,7 @@ import { neuronColor, withAlpha, type Theme } from '../../theme';
 
 type Ctx = CanvasRenderingContext2D;
 
-const font = (px: number, weight = '') => `${weight ? weight + ' ' : ''}${px}px system-ui, sans-serif`;
+export const font = (px: number, weight = '') => `${weight ? weight + ' ' : ''}${px}px system-ui, sans-serif`;
 export const fmtTime = (t: number) => (t >= 10000 ? `${Math.round(t / 1000)}k` : t >= 1000 ? `${(t / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(Math.round(t)));
 export const fmtInt = (v: number) => Math.round(v).toLocaleString('en-US');
 
@@ -107,9 +107,9 @@ export function drawRobot(ctx: Ctx, theme: Theme, rx: number, ry: number, rr: nu
 
 export interface LifeMark { t: number; label: string; strong?: boolean }
 
-const L = 44, R = 10, TOP = 10, BOTTOM = 32;
+export const L = 44, R = 10, TOP = 10, BOTTOM = 32;
 
-function timeAxis(ctx: Ctx, theme: Theme, x: Scale, w: number, yAxis: number, t1: number) {
+export function timeAxis(ctx: Ctx, theme: Theme, x: Scale, w: number, yAxis: number, t1: number) {
   drawXAxis(ctx, x, yAxis, L, w - R, [], theme.axis, theme.muted);
   ctx.fillStyle = theme.muted; ctx.font = font(11); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   const ticks = niceTicks(0, t1, Math.max(2, Math.floor((w - L - R) / 70)));
@@ -117,7 +117,7 @@ function timeAxis(ctx: Ctx, theme: Theme, x: Scale, w: number, yAxis: number, t1
   ctx.textAlign = 'right'; ctx.fillText('time', w - R, yAxis + 17);
 }
 
-function marks(ctx: Ctx, theme: Theme, x: Scale, top: number, bottom: number, w: number, ms: LifeMark[]) {
+export function marks(ctx: Ctx, theme: Theme, x: Scale, top: number, bottom: number, w: number, ms: LifeMark[]) {
   ctx.font = font(11, '600'); ctx.textBaseline = 'top';
   let lastRight = -Infinity;
   for (const m of ms) {
@@ -135,7 +135,7 @@ function marks(ctx: Ctx, theme: Theme, x: Scale, top: number, bottom: number, w:
 }
 
 /** A dense series drawn as one vertical stroke (minimum to maximum) per pixel column, like the paper's Figure 3. */
-function columns(ctx: Ctx, x: Scale, y: Scale, t: number[], v: number[], n: number, w: number) {
+export function columns(ctx: Ctx, x: Scale, y: Scale, t: number[], v: number[], n: number, w: number) {
   ctx.beginPath();
   let col = -1, lo = Infinity, hi = -Infinity;
   const flush = () => { if (col >= 0) { ctx.moveTo(col + 0.5, y(lo)); ctx.lineTo(col + 0.5, Math.min(y(hi), y(lo) - 1)); } };

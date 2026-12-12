@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import {
   frozenInversionTest, inversionTest, isHeld, PhotoLife, photoPresets, presetRobot, presetWorld, synapseNet, synWeight,
 } from '../src/sim/agents/phototaxis';
-import { measured, SWAP_AT, trialSeed } from '../src/ui/explore/homeostatic/homeoData';
+import { BATTERY_RUNS, measured, SWAP_AT, trialSeed } from '../src/ui/explore/homeostatic/homeoData';
+import { defaultBattery, runBattery, settledAt } from '../src/sim/agents/battery/model';
 
 const robot = presetRobot('adapts'), world = presetWorld('adapts');
 
@@ -224,5 +225,52 @@ describe('numbers quoted on the page', () => {
     // The robot that never recovers from the swap recovers from some motor changes
     expect(g('stable', 'right motor +50%').some((r) => kind(r) === 'rec')).toBe(true);
     expect(g('stable', 'left motor -50%').some((r) => kind(r) === 'rec')).toBe(true);
+  });
+});
+
+describe('the light-powered robot (Di Paolo 2003): numbers quoted on the page', () => {
+  const sw = BATTERY_RUNS.swap, alt = BATTERY_RUNS.alternate;
+
+  it('the stored runs are reproduced: robot 4 over 20,000 lights with the swap halfway', () => {
+    const rec = sw.results.find((r) => r.seed === 4)!, r = runBattery(defaultBattery, 4, { sources: sw.sources, swapAt: sw.sources / 2 });
+    expect(settledAt(r.meanE, 0, sw.sources / 2, defaultBattery.Emin)).toBe(rec.settled);
+    expect(settledAt(r.meanE, sw.sources / 2, sw.sources, defaultBattery.Emin)).toBe(rec.resettled);
+    let a = 0;
+    for (let s = sw.sources / 2 - 1000; s < sw.sources / 2; s++) a += r.approached[s];
+    expect(a / 1000).toBeCloseTo(rec.approachedBefore, 3);
+  }, 60000);
+
+  it('19 of 20 settle before the swap (median 1,204 lights); the swap breaks 15, all 15 settle again (median 2,305); 5 are not broken', () => {
+    const settled = sw.results.filter((r) => r.settled >= 0), lost = sw.results.filter((r) => r.lost);
+    const med = (xs: number[]) => { const q = [...xs].sort((p, r) => p - r); return q.length % 2 ? q[(q.length - 1) / 2] : (q[q.length / 2 - 1] + q[q.length / 2]) / 2; };
+    expect(sw.results).toHaveLength(20);
+    expect(settled).toHaveLength(19);
+    expect(med(settled.map((r) => r.settled))).toBe(1204);
+    expect(lost).toHaveLength(15);
+    expect(lost.every((r) => r.resettled >= 0)).toBe(true);
+    expect(med(lost.map((r) => r.resettled))).toBe(2305);
+  });
+
+  it('robot 1, the first in the live figure: settles after about 1,200 lights and again some thousands after the swap', () => {
+    const r1 = sw.results.find((r) => r.seed === 1)!;
+    expect(Math.round(r1.settled / 100)).toBe(12);
+    expect(r1.lost).toBe(true);
+    expect(r1.resettled).toBeGreaterThan(2000);
+    expect(r1.resettled).toBeLessThan(9000);
+  });
+
+  it('a settled robot approaches 5% to 63% of the lights, 38% for the median robot', () => {
+    const a = sw.results.map((r) => r.approachedBefore).sort((p, q) => p - q);
+    expect(Math.round(a[0] * 100)).toBe(5);
+    expect(Math.round(a[a.length - 1] * 100)).toBe(63);
+    expect(Math.round(((a[9] + a[10]) / 2) * 100)).toBe(38);
+  });
+
+  it('with the eyes swapped at every light all 10 robots settle, after 50 to 3,424 lights, and then stay mostly in bounds, approaching about a third of the lights', () => {
+    expect(alt.results).toHaveLength(10);
+    const s = alt.results.map((r) => r.settled);
+    expect(Math.min(...s)).toBe(50);
+    expect(Math.max(...s)).toBe(3424);
+    for (const r of alt.results) { expect(r.inBoundsAfter!).toBeGreaterThan(0.97); expect(r.approachedEnd).toBeGreaterThan(0.25); expect(r.approachedEnd).toBeLessThan(0.45); }
   });
 });

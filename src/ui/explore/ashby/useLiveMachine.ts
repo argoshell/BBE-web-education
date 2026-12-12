@@ -61,7 +61,11 @@ export function useLiveMachine<M extends Machine, V>(opts: LiveMachineOptions<M,
       last = now;
       s.acc += real * latest.current.speed;
       let k = 0;
-      for (; s.acc >= dt; s.acc -= dt, k++) { s.m.step(dt); if (k % 3 === 2) record(); }
+      // At most ~12 ms of stepping a frame: on a slow device a high speed runs slower rather than freezing the page
+      for (; s.acc >= dt; s.acc -= dt, k++) {
+        s.m.step(dt); if (k % 3 === 2) record();
+        if ((k & 15) === 15 && performance.now() - now > 12) { s.acc = 0; k++; break; }
+      }
       if (k % 3) record();
       if (k) publish();
       raf = requestAnimationFrame(loop);

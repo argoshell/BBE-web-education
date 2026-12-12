@@ -7,7 +7,9 @@ import { neuronColor, useTheme } from '../../theme';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Goal, Predict, WhenNear } from '../widgets';
 import { HardeningFigure, LifeFigure, SynapseFigure, TrialsFigure, type LifeEvent, type RobotChoice, type SynEvent } from './figures';
-import type { Reading } from './homeoData';
+import { batterySummary, type Reading } from './homeoData';
+import { BatteryFigure, BatteryRunsFigure, type BatteryEvent } from './battery';
+import { fmtInt } from './homeoDraw';
 
 const sections: SectionInfo[] = [
   { id: 'question', title: 'Goggles' },
@@ -19,6 +21,8 @@ const sections: SectionInfo[] = [
   { id: 'later', title: 'Later swaps' },
   { id: 'gains', title: 'Other disruptions' },
   { id: 'why', title: 'Why it might work' },
+  { id: 'light', title: 'A robot that feeds on light' },
+  { id: 'goggles', title: 'Goggles on and off' },
   { id: 'sandbox', title: 'Sandbox' },
 ];
 
@@ -45,6 +49,9 @@ export function HomeostaticExplorable() {
   const onNormal = useCallback((k: LifeEvent) => mark(`normal:${k}`), [mark]);
   const onSwap = useCallback((k: LifeEvent) => mark(`swap:${k}`), [mark]);
   const onGain = useCallback((k: LifeEvent) => mark(`gain:${k}`), [mark]);
+  const onBattery = useCallback((k: BatteryEvent) => mark(`bat:${k}`), [mark]);
+  const onGoggles = useCallback((k: BatteryEvent) => mark(`gog:${k}`), [mark]);
+  const bs = batterySummary();
   const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2), c3 = neuronColor(theme, 3), c4 = neuronColor(theme, 4);
 
   return (
@@ -348,14 +355,122 @@ export function HomeostaticExplorable() {
           their sensors were swapped back.
         </p>
         <p>
-          Later work changed the model to tighten the link between internal stability and behaviour: Di Paolo (2003)
-          and Iizuka and Di Paolo (2008). Izquierdo, Aguilera and Beer (2013) went the other way and asked how much of
+          Later work tightened the link between internal stability and behaviour: Di Paolo's own light-powered robot
+          (2003), in the next two sections, and Iizuka and Di Paolo (2008). Izquierdo, Aguilera and Beer (2013) went the other way and asked how much of
           Ashby's ultrastability a few neurons can show with no plasticity at all;
           see <a href="#/explore/ultrastable">Ultrastability in a few neurons</a>.
         </p>
       </Section>
 
-      <Section id="sandbox" n={9} title="Sandbox">
+      <Section id="light" n={9} title="A robot that feeds on light">
+        <p>
+          Three years later Di Paolo (2003) listed what was wrong with these robots. Their rules of plastic change
+          settle into stable weights rather than searching, the positional damping pins weights to the ends of their
+          range, and initial weights come from the genome. The task allows only three kinds of behaviour: approach,
+          avoid or ignore the light. Above all, performance and internal stability are disjoint. Evolution is asked
+          for both, and it may find robots in which each needs the other, which adapt, or robots in which the two
+          simply do not interfere, which keep their neurons in bounds whatever happens to phototaxis. The robot
+          evolved with T = 800 on this page is one of those.
+        </p>
+        <p>
+          His answer was a second robot in which the link is built in. It is powered by light: an internal battery
+          runs down over time and recharges when light falls on the sensors. The battery is the essential variable.
+          There is no neural network and no evolution. Each sensor drives each motor through a map, a line through four
+          points, and each motor takes the mean of its two maps. While the battery is within bounds nothing changes.
+          Outside them, the points of every map take small random steps, as the Homeostat's uniselectors did. The only
+          condition stable both inside and in behaviour is phototaxis.
+        </p>
+        <WhenNear minHeight={640}>
+          <BatteryFigure onSeen={onBattery} />
+        </WhenNear>
+        <Goal done={!!seen['bat:settled']} hint={<>Robot 1 settles after about 1,200 lights. At 100,000 time units per second that takes a little over a second.</>}>
+          Watch the robot&apos;s maps stop changing, with its battery above the bound for 200 lights in a row.
+        </Goal>
+        <Goal done={!!seen['bat:resettled']} hint={<>Once robot 1 has settled, swap its eyes. Its battery runs down below the bound within about 25 lights, and it settles again after some thousands.</>}>
+          Swap the eyes of a settled robot, and watch it lose the lights and find new maps.
+        </Goal>
+        <p>
+          The paper's Figure 6 shows one run of 20,000 lights with the eyes swapped halfway: about 150,000 time units
+          of random change before the battery stays up, then the swap, a fall below the bound, and recovery. Our
+          twenty robots in this figure did the same. {bs.settled} of {bs.robots} settled before the swap, after a median
+          of {fmtInt(bs.medianSettle)} lights ({bs.timeUnit(bs.medianSettle)} time units). The swap took the battery out of
+          bounds in {bs.lost} of them, and all {bs.back} settled again, after a median of {fmtInt(bs.medianBack)} lights.
+        </p>
+        <WhenNear minHeight={420}>
+          <figure className="xp-fig wide">
+            <BatteryRunsFigure />
+            <figcaption>
+              Each row is one robot over 20,000 lights. Gray: the mean battery level over 100 lights, darker when higher;
+              tinted where it is below the bound. Dots: where the robot settled ({fmtInt(bs.settle)} lights in a row with its
+              battery above the bound), before the swap and, if the swap broke it, after.
+            </figcaption>
+          </figure>
+        </WhenNear>
+        <p>
+          Two things differ from the paper. In {bs.robots - bs.lost} of the twenty robots the swap did not take the
+          battery out of bounds at all: the maps they had found gathered enough light with the eyes either way round,
+          so nothing changed. And a settled robot comes within 25 units of between 5% and 63% of the lights, 38% for
+          the median robot. A battery bound of 3 is easy to keep above. The paper's Figure 7 also shows missed lights,
+          but fewer.
+        </p>
+        <Aside title="What the 2003 paper leaves open, and what we chose">
+          <p>
+            The paper gives the maps (four points, the outer ones at sensor values 0 and 10), the averaging at each
+            motor, the battery equation with its time constant of 2,500 and charge of 10, the clipping of the sensors at
+            10, the mean duration of a light (100), the soft bounds, and the size of the random change (a standard
+            deviation of 0.0005 to 0.001 per step of 0.2, on parameters scaled to [0, 1], reflected at the ends). We use
+            0.001; at 0.0005 the median robot took about six times as long to settle, and one of ten did not settle in
+            10,000 lights. Its Figures 5 and 8 show map outputs from −10 to 10
+            and inner points at a third and two thirds of the range, and say only the outputs changed. The bounds are
+            the figure's: below 3 and above 20, softened over 0.5 to 3 and 20 to 30.
+          </p>
+          <p>
+            The body, the light and the noise are not described. We use the 2000 robot's body and sensors (light
+            falling with the square of the distance, the body's shadow), lights 50 to 100 away with intensity 500 to
+            1,500 lasting 75 to 125, wheel speeds equal to the motor outputs, and noise of ±0.25 on each sensor and ±2.5
+            on each motor. One choice had to differ from 2000: there, sensor noise has a mean of 0.25, which alone
+            would hold this battery near 2.5. In Figure 6 a robot that has lost the lights sits near 0.6, so the noise
+            here has a mean of 0. Our robots without phototaxis sit near 1.5.
+          </p>
+        </Aside>
+      </Section>
+
+      <Section id="goggles" n={10} title="Goggles on in the morning, off in the afternoon">
+        <p>
+          James Taylor once wore left-right inverting goggles in the mornings and took them off in the afternoons, for
+          several days. In the end he was adapted to both, and could put the goggles on or take them off while riding a
+          bicycle. Di Paolo gave the light-powered robot the same treatment: its eyes swapped at every new light. In the
+          paper's Figure 8 it found maps that work both ways round, after about 4.4 million time units, some 44,000
+          lights.
+        </p>
+        <WhenNear minHeight={640}>
+          <BatteryFigure alternate onSeen={onGoggles} />
+        </WhenNear>
+        <Goal done={!!seen['gog:both']}>Watch a robot settle with its eyes swapped at every light.</Goal>
+        <p>
+          Ours found such maps far sooner. All {bs.alt} robots we ran settled, after {fmtInt(bs.altMin)} to{' '}
+          {fmtInt(bs.altMax)} lights, and afterwards their battery stayed within bounds almost all the time. That fits
+          the difference above: a robot that only has to keep its battery above 3, and gets there by approaching a third
+          of the lights, has many maps to choose from that work with the eyes either way.
+        </p>
+        <p>
+          Di Paolo named two more problems this robot makes plain. Nothing guarantees how long adaptation takes, and
+          nothing guarantees that a new adaptation will not undo an old one. The link between battery and behaviour is
+          so direct that the result is almost trivial, and maps have none of a neural network&apos;s inner dynamics.
+          His proposal for bringing the link back into a neural network (a single generic rule, random initial weights,
+          damping that depends on the direction of change) is what Iizuka and Di Paolo (2008) later built on.
+        </p>
+        <p>
+          We tried the last of those changes alone in the 2000 robot: damping that slows a weight only as it moves toward
+          the nearer end of its range, so nothing pins it there. Six evolutions, otherwise as before, gave 1,080 test
+          trials. In 67 of them the robot lost the light after the swap, held it again by the strict reading, and did not
+          get it back with plasticity frozen, against 27 of 7,200 with the 2000 rule. One run supplied nine robots
+          that recovered in at least two of their three trials. A small change to the rule that pins weights made
+          adaptation far more common, though still not usual.
+        </p>
+      </Section>
+
+      <Section id="sandbox" n={11} title="Sandbox">
         <p>
           Every robot evolved here, every disruption, and every plot. The robots are described in the project plan,
           with the commands that evolved them.
@@ -365,7 +480,10 @@ export function HomeostaticExplorable() {
         </WhenNear>
         <p className="muted small">
           Ezequiel A. Di Paolo (2000), "Homeostatic adaptation to inversion of the visual field and other sensorimotor
-          disruptions", <i>From Animals to Animats 6</i>, MIT Press, pages 440–449. J. G. Taylor (1962), <i>The
+          disruptions", <i>From Animals to Animats 6</i>, MIT Press, pages 440–449. Ezequiel A. Di Paolo (2003),
+          "Organismically-inspired robotics: homeostatic adaptation and teleology beyond the closed sensorimotor loop", in
+          K. Murase and T. Asakura (eds), <i>Dynamical Systems Approach to Embodiment and Sociality</i>, pages 19–42.
+          J. G. Taylor (1962), <i>The
           Behavioral Basis of Perception</i>. W. Ross Ashby (1960), <i>Design for a Brain</i>, 2nd edition. The robots
           were evolved here from the paper's text; the settings it does not give are ours.
         </p>

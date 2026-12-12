@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { RandomState } from '../src/sim/core/random';
 import { BODY_RADIUS, bodyVelocity, lightAtSensor, moveBody, SENSOR_ANGLE, sensorLight, type Pose } from '../src/sim/agents/phototaxis/body';
-import { damping, DT, facilitation, PlasticNetwork, ruleTerm, threshold, weightRate, type PlasticNetParams } from '../src/sim/agents/phototaxis/network';
+import { damping, directionalDamping, DT, facilitation, PlasticNetwork, ruleTerm, threshold, weightRate, type PlasticNetParams } from '../src/sim/agents/phototaxis/network';
 import { defaultEval, defaultWorld, drawSeed, fitnessTerms, GAIN_NEURON, ML, MR, PhotoSim, robotFitness, runEvaluation, SL, SR, type RobotParams, type SourceSummary, type WorldConfig } from '../src/sim/agents/phototaxis/model';
 import { decodeGenotype, encodeRobot, gainFromGene, GENE, genotypeFromSearch, randomGenotype, REAL_GENES, realGeneLabels, RULE_GENES, SEARCH_GENES, searchFromGenotype } from '../src/sim/agents/phototaxis/genome';
 import { defaultGA, linearRankPick, NO_MUTATION, PhotoGA, recombine, ruleMutate, vectorMutate, type GAEvaluator } from '../src/sim/agents/phototaxis/ga';
@@ -122,6 +122,26 @@ describe('plastic rules', () => {
     expect(n.y[0]).toBeCloseTo((DT * 2) / 2, 12);
     expect(n.y[2]).toBeCloseTo((DT * 1) / 2, 12);
     expect(n.y[1]).toBe(0);
+  });
+});
+
+describe('directional damping (Di Paolo 2003, an option)', () => {
+  it('falls from 1 at the bottom to 0 at the top when raising a weight, the other way when lowering it', () => {
+    expect(directionalDamping(-8, 1)).toBe(1);
+    expect(directionalDamping(8, 1)).toBe(0);
+    expect(directionalDamping(0, 1)).toBe(0.5);
+    expect(directionalDamping(8, -1)).toBe(1);
+    expect(directionalDamping(-8, -1)).toBe(0);
+  });
+
+  it('in the network: a weight at the top limit, pushed down, moves; pushed up, stays', () => {
+    const mk = (eta: number) => {
+      const p = new PlasticNetwork({ size: 2, taus: [1, 1], biases: [0, 0], weights: [0, 8, 0, 0], etas: [0, eta, 0, 0], rules: [3, 0, 3, 3] });
+      p.directional = true; p.y[1] = 5; p.y[0] = 5; p.z[1] = 1 / (1 + Math.exp(-5)); p.z[0] = p.z[1]; p.p[1] = 1;
+      p.step(DT); return p.w[1];
+    };
+    expect(mk(0.5)).toBe(8);
+    expect(mk(-0.5)).toBeLessThan(8);
   });
 });
 

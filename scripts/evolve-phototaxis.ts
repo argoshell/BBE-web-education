@@ -16,6 +16,7 @@
 //   --sigma 0.5 --pmut 0.1633 --prule 0.00278 --xprob 0.5 --bias 2 --elite 1 --batch 5 --pop 60   (see ga.ts)
 //   --reeval 0          existing individuals re-evaluated with each batch of births (fitness becomes the running mean)
 //   --knee 0             damping knee (see network.ts)
+//   --directional true   directional damping of Di Paolo (2003)
 //   --srange 0.25 --mrange 0.25   half-widths of the sensor and motor noise
 //   --workers 5          worker threads
 //   --minutes 0          stop (with a checkpoint) after this many minutes; 0 = no limit
@@ -31,7 +32,7 @@ const args = Object.fromEntries(
   process.argv.slice(2).reduce<[string, string][]>((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 );
 const KNOWN = ['out', 'resume', 'seed', 'gens', 'T', 'fh', 'fp', 'evals', 'sources', 'gain', 'alleles', 'sigma', 'pmut', 'prule', 'xprob', 'bias', 'elite', 'batch', 'pop', 'reeval',
-  'knee', 'srange', 'mrange', 'carry', 'workers', 'minutes', 'checkpoint'];
+  'knee', 'directional', 'srange', 'mrange', 'carry', 'workers', 'minutes', 'checkpoint'];
 const unknown = Object.keys(args).filter((k) => !KNOWN.includes(k));
 if (unknown.length || !args.out) {
   const head = readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((_l, i, all) => all.slice(0, i + 1).every((x) => x.startsWith('//'))).join('\n');
@@ -53,7 +54,7 @@ const prior: RunFile | null = args.resume === 'true' && existsSync(out) ? JSON.p
 const gens = num('gens', 2000);
 const fh = num('fh', 0.15), fp = num('fp', 0.64);
 const evalCfg: EvalConfig = prior?.settings.evalCfg ?? {
-  world: { ...defaultWorld, T: num('T', 400), dampingKnee: num('knee', 0), sensorNoiseRange: num('srange', defaultWorld.sensorNoiseRange), motorNoiseRange: num('mrange', defaultWorld.motorNoiseRange) },
+  world: { ...defaultWorld, T: num('T', 400), dampingKnee: num('knee', 0), ...(args.directional === 'true' ? { dampingDirectional: true } : {}), sensorNoiseRange: num('srange', defaultWorld.sensorNoiseRange), motorNoiseRange: num('mrange', defaultWorld.motorNoiseRange) },
   sources: num('sources', 6),
   evaluations: num('evals', 5),
   weights: { fd: Math.round((1 - fh - fp) * 1e6) / 1e6, fp, fh },

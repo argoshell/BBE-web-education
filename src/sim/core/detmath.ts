@@ -96,3 +96,68 @@ export function detCos(x: number): number {
   const n = remPio2(x) & 3;
   return n === 0 ? kernelCos(y0, y1) : n === 1 ? -kernelSin(y0, y1, 1) : n === 2 ? -kernelCos(y0, y1) : kernelSin(y0, y1, 1);
 }
+
+// ------------------------------------------------------------------ log (e_log.c)
+
+const TWO54 = 1.80143985094819840000e+16;
+const LG1 = 6.666666666666735130e-01, LG2 = 3.999999999940941908e-01, LG3 = 2.857142874366239149e-01,
+  LG4 = 2.222219843214978396e-01, LG5 = 1.818357216161805012e-01, LG6 = 1.531383769920937332e-01,
+  LG7 = 1.479819860511658591e-01;
+
+function lowWord(x: number): number { f64[0] = x; return u32[LO] | 0; }
+
+export function detLog(x: number): number {
+  let hx = highWord(x), k = 0;
+  const lx = lowWord(x);
+  if (hx < 0x00100000) {
+    if (((hx & 0x7fffffff) | lx) === 0) return -Infinity;
+    if (hx < 0) return NaN;
+    k -= 54; x *= TWO54; hx = highWord(x);
+  }
+  if (hx >= 0x7ff00000) return x + x;
+  k += (hx >> 20) - 1023;
+  hx &= 0x000fffff;
+  let i = (hx + 0x95f64) & 0x100000;
+  x = fromWords(hx | (i ^ 0x3ff00000), lowWord(x));
+  k += i >> 20;
+  const f = x - 1.0;
+  if ((0x000fffff & (2 + hx)) < 3) {
+    if (f === 0) return k === 0 ? 0 : k * LN2_HI + k * LN2_LO;
+    const R = f * f * (0.5 - 0.3333333333333333 * f);
+    return k === 0 ? f - R : k * LN2_HI - ((R - k * LN2_LO) - f);
+  }
+  const s = f / (2.0 + f), dk = k, z = s * s;
+  i = hx - 0x6147a;
+  const w = z * z, j = 0x6b851 - hx;
+  const t1 = w * (LG2 + w * (LG4 + w * LG6)), t2 = z * (LG1 + w * (LG3 + w * (LG5 + w * LG7)));
+  i |= j;
+  const R = t2 + t1;
+  if (i > 0) {
+    const hfsq = 0.5 * f * f;
+    return k === 0 ? f - (hfsq - s * (hfsq + R)) : dk * LN2_HI - ((hfsq - (s * (hfsq + R) + dk * LN2_LO)) - f);
+  }
+  return k === 0 ? f - s * (f - R) : dk * LN2_HI - ((s * (f - R) - dk * LN2_LO) - f);
+}
+
+/**
+ * A normal deviate from a RandomState-like uniform source by the same polar method as RandomState.gaussianRandom, with
+ * detLog in place of Math.log so that every engine gives the same bits. Call through a `DetGaussian` per stream.
+ */
+export class DetGaussian {
+  private spare = 0;
+  private has = false;
+  private readonly uniform: (lo: number, hi: number) => number;
+  constructor(uniform: (lo: number, hi: number) => number) { this.uniform = uniform; }
+  next(mean: number, sd: number): number {
+    if (this.has) { this.has = false; return mean + sd * this.spare; }
+    let v1: number, v2: number, s: number;
+    do {
+      v1 = this.uniform(-1.0, 1.0);
+      v2 = this.uniform(-1.0, 1.0);
+      s = v1 * v1 + v2 * v2;
+    } while (s >= 1.0 || s === 0.0);
+    const d = Math.sqrt((-2 * detLog(s)) / s);
+    this.spare = v2 * d; this.has = true;
+    return mean + sd * v1 * d;
+  }
+}

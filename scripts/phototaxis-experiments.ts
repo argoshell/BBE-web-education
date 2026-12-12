@@ -187,6 +187,7 @@ function evolveCommand(run: RunFile): string {
   if (cfg.sources !== defaultEval.sources) flags.push(`--sources ${cfg.sources}`);
   if (cfg.carryWeights) flags.push('--carry true');
   if (world.dampingKnee !== defaultWorld.dampingKnee) flags.push(`--knee ${world.dampingKnee}`);
+  if (world.dampingDirectional) flags.push('--directional true');
   if (world.sensorNoiseRange !== defaultWorld.sensorNoiseRange) flags.push(`--srange ${world.sensorNoiseRange}`);
   if (world.motorNoiseRange !== defaultWorld.motorNoiseRange) flags.push(`--mrange ${world.motorNoiseRange}`);
   const names: [keyof typeof defaultGA, string][] = [['alleles', 'alleles'], ['mutationSigma', 'sigma'], ['vectorMutationProbability', 'pmut'], ['ruleMutationRate', 'prule'],
