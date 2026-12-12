@@ -38,6 +38,9 @@ import { forgetting, LEARNERS, memoryCorrelation, type ForgetKind } from './agen
 import type { Recording } from './core/recording';
 import { constantCurve } from './agents/legged/neuromod';
 import { landscape, learnPath } from './agents/rlctrnn/explore';
+import { inputPlane } from './agents/ultrastable/analysis';
+import { portraits } from './agents/ultrastable/explore';
+import type { UltrastableCircuit } from './agents/ultrastable/model';
 import type { Circuit, RlParams } from './agents/rlctrnn/model';
 import type { TaskParams } from './agents/rlctrnn/task';
 import type { WalkerParams } from './agents/legged/walker';
@@ -152,6 +155,9 @@ export const jobs = {
   'nm.curves': (a: { walkers: WalkerParams[]; ms: number[] }): number[][] => a.walkers.map((p) => constantCurve(p, a.ms)),
   // ---- RL-CTRNN explorable: one learning run in weight space, and a slice of the fitness landscape
   'rl.path': (a: { start: Circuit; seed: number; duration: number; net?: Partial<RlParams>; task?: Partial<TaskParams> }) => learnPath(a.start, a.seed, a.duration, a.net, a.task),
+  // ---- ultrastability (Izquierdo, Aguilera & Beer 2013): equilibria over the proxy, basins and the exploratory cycle
+  'ultra.portraits': (a: { circuit: UltrastableCircuit }) => portraits(a.circuit),
+  'ultra.inputPlane': (a: { circuit: UltrastableCircuit; others?: number[][] }) => inputPlane(a.circuit, { others: a.others }),
   'rl.landscape': (a: { base: Circuit; a: number; b: number; size: number; transients: boolean }) => landscape(a.base, a.a, a.b, a.size, a.transients),
   'walker.evolve': (a: Parameters<typeof evolveWalkerDemo>[0]) => evolveWalkerDemo(a),
 

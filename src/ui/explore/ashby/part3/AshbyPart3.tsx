@@ -522,11 +522,12 @@ export function AshbyPart3() {
           cover.
         </p>
         <p>
-          Two later papers carried the idea into simulated agents controlled by small neural networks, and each has an
-          explorable planned here. Di Paolo (2000) evolved robots that seek light while keeping their own neurons within
-          bounds, and then inverted their visual field, as Marina and Sperry rearranged their monkeys. Izquierdo,
+          Two later papers carried the idea into simulated agents controlled by small neural networks. Izquierdo,
           Aguilera and Beer (2013) asked how small a continuous network can be and still re-adapt as the Homeostat does,
-          with no random switch inside it.
+          with no random switch inside it: <a href="#/explore/ultrastable">Ultrastability in a few neurons</a> follows
+          their answer. Di Paolo (2000) evolved robots that seek light while keeping their own neurons within bounds, and
+          then inverted their visual field, as Marina and Sperry rearranged their monkeys; an explorable on that paper is
+          planned here.
         </p>
         <p className="muted small">
           W. Ross Ashby (1960), <i>Design for a Brain: The Origin of Adaptive Behaviour</i>, 2nd edition, Chapman &amp;

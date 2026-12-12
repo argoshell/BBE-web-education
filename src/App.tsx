@@ -30,6 +30,7 @@ const routes: Record<string, Page> = {
   'explore/ashby1': page(() => import('./ui/explore/ashby/part1/AshbyPart1'), (m) => m.AshbyPart1),
   'explore/ashby2': page(() => import('./ui/explore/ashby/part2/AshbyPart2'), (m) => m.AshbyPart2),
   'explore/ashby3': page(() => import('./ui/explore/ashby/part3/AshbyPart3'), (m) => m.AshbyPart3),
+  'explore/ultrastable': page(() => import('./ui/explore/ultrastable/UltrastableExplorable'), (m) => m.UltrastableExplorable),
   oscillator: page(() => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),
   walker: page(() => import('./ui/agents/legged/WalkerPage'), (m) => m.WalkerPage),
   visual: page(() => import('./ui/agents/visual/VisualPage'), (m) => m.VisualPage),

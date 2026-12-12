@@ -5,6 +5,7 @@ import { jobs, type JobName } from '../src/sim/jobs';
 import { agentModules } from '../src/sim/agents/registry';
 import { defaultGrid } from '../src/sim/agents/visual/guided';
 import { trialSizes } from '../src/sim/agents/relcat/body';
+import { presetCircuits } from '../src/sim/agents/ultrastable/presets';
 
 const p = (id: string) => agentModules[id].defaultParams();
 const osc = p('oscillator');
@@ -43,6 +44,8 @@ const cases: [JobName, unknown][] = [
   ['attention.summary', { state: p('attention'), trials: 5, seed: 1 }],
   ['learning.summary', p('learning')],
   ['pce.trials', p('pce')],
+  ['ultra.portraits', { circuit: presetCircuits.paperFigure10 }],
+  ['ultra.inputPlane', { circuit: presetCircuits.paperFigure10 }],
 ];
 
 describe('background analysis jobs', () => {

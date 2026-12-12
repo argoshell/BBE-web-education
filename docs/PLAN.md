@@ -151,6 +151,7 @@ physics, an evaluation function and a body renderer.
 | 29. Design for a Brain walkthrough, part 1 (2026-12-11) | W. Ross Ashby, *Design for a Brain*, 2nd ed. (1960), chapters 1-9 in three explorables; the scans (Internet Archive `designforbrainor00ashb`, MBLWHOI Library, no known copyright restrictions) and chapter digests stay in gitignored `reference/ashby/`. All 43 numbered figures of chapters 2-9 are cropped into `src/ui/explore/ashby/book/` with `manifest.json` (caption, book page, scan page) and shown only through `BookFigure` ('Ashby's original', with credit and a link to the page of the scan). Part 1, `#/explore/ashby1` (chapters 1-3): microscope exercise (S. 1/4), engine-driver's cab (S. 1/8), Table 2/13/1 as a line of behaviour, the 40 cm pendulum and its field built by primary operations (S. 2/14, 2/15), the state-determined test (Table 2/15/1), Table 3/5/1 as a moving man (our reading: a run; Ashby does not say), bicycle and rider with the two actions that can be cut (S. 3/10, 3/11), survival as a line that keeps the lean within limits (S. 3/14, 3/15). Ashby gives no equations in these chapters: the pendulum and the point-mass bicycle are ours (`src/sim/analysis/ashby.ts`, claims in `tests/ashby.test.ts`); live figures use `useLiveFlow`. Parts 2 (chapters 4-5) and 3 (chapters 6-9, the Homeostat) and explorables on Di Paolo (2000) and Izquierdo, Aguilera & Beer (2013) are listed as coming. |
 | 30. Design for a Brain walkthrough, part 2 (2026-12-11) | `#/explore/ashby2` (chapters 4-5, ten sections). Chapters 4 and 5 contain no equations, so every system is the simplest one that does what the text says, in `src/sim/analysis/ashby2.ts` with `tests/ashby2.test.ts` (17 tests): the ball on the corrugated surface with Ashby's region test (S. 4/8: a region is stable when lines that start in it stay in it, checked against simulation; a region holding a ridge between two troughs is stable); the non-bouncing cube rocking on an edge (lines reach the vertical axis and run to the centre as in Figure 4/5/1; tilts past 45 degrees or pushes past 2.5 rad/s go over); Watt's governor as a three-variable ring with lags (stable when the loop gain is between -8 and 1: one or three links reversed run away, too strong a correction hunts, four of the eight assemblies fail at the designed strength); the experiment of S. 4/12 recovering exactly the ring speed -> weights -> steam -> speed; an on-off thermostat with element and capsule lags (ends in a small steady swing, follows its setting, runs to an extreme with a component reversed); two stable one-variable systems joined (whole stable iff the product of the couplings is below 1); body temperature with saturating shivering and sweating; the cat by the fire (`hearthFlow`: the cat keeps its skin within limits as the fire burns up or down and when a coal falls; a kitten with the reaction reversed ends on the hearth or at the wall; one that does not react is at the mercy of the fire) and a two-variable machine with a roundabout return (Figure 5/12/1). Shared pieces: `ashby/plots.tsx` (`FieldPlane`, a clickable field in a plane) and `ashby/plotDraw.ts` (`drawTraces`). Book figures revealed: 4/3/1, 4/5/1-3, 4/10/1, 4/15/1, 4/16/1, 5/11/1-2, 5/12/1, 5/13/1. Checked like part 1 (desktop and phone, every figure exercised, long tasks at 1x and 4x). |
 | 31. Design for a Brain walkthrough, part 3 (2026-12-11) | `#/explore/ashby3` (chapters 6-9, ten sections), model in `src/sim/analysis/ashby3.ts` with `tests/ashby3.test.ts` (22 tests). Ashby's Table 6/3/1 checked against the pendulum (it fits the small-swing pendulum, not the exact one); his parameter example of S. 21/8 (equilibrium at (a/(1-a), 1/(1-a)), none at a = 1, unstable beyond); the veto of S. 6/8-6/10 as two one-variable parts (rest points are where both rest); the second feedback drawn in four stages (Figure 7/5/1); part 2's kitten with a step-mechanism S over three ways of behaving, changed blindly while skin temperature is out of limits (always ends with the cat's way; ours, Ashby gives no model); tanh at growing time scales for the step-function (S. 7/13); a two-variable system that throws away its field (diagonals U(-1,0), off-diagonals U(-1,1), equilibrium anywhere in the plane, |det| < 0.02 skipped) and, with the critical states moved, seeks region A or B (Figure 9/16/1). The Homeostat (`Homeostat`): four units, dx_i/dt = sum a_ij x_j (S. 19/11), relay limit 45 degrees, 25-position uniselectors holding each unit's three inputs with values U(-1, 1) (S. 22/6), relays tested every 3 s, needles not reset at a step; Hurwitz test by Routh array checked against simulation; fractions stable for random matrices (0.25, 0.105, 0.04 for n = 2-4, compare Table 20/10/1's 77/320, 12/100, 1/100; higher with negative diagonals, as in Table 20/10/2). Figures: two units set by hand, the reversal experiment of S. 8/4 (Figure 8/4/1: one commutator reversed by hand, the uniselector finds a compensating value), and all four units (push, a unit's output turned round, a needle held hard over, the strength of self-effect). Shared: `useLiveMachine`, `homeostatDraw.ts` (needles and Ashby-style records), `hearthDraw.ts` (the hearth, also used by part 2). Book figures revealed: 6/3/1, 6/4/1, 7/5/1, 7/13/1, 7/15/1, 7/20/1, 7/23/1, 8/2/1-3, 8/4/1, 8/5/1, 8/9/1, 8/10/1, 8/11/1, 9/5/1, 9/16/1. Also: part 2's reversed kitten relabelled 'moves the wrong way' (it was 'goes toward warmth', but put down on the cool side it walks to the cold wall); wide explorable figures paint over the contents rail; Predict answers wrap. Checked like parts 1 and 2. |
+| 32. Ultrastability in a few neurons (2026-12-11) | `#/explore/ultrastable`, ten sections, on Izquierdo, Aguilera & Beer (2013); model and evolution described in the section "Ultrastability in small CTRNNs" below. Live figures step `UltrastableNet` in `useLiveMachine` (the output square with nullclines at the present E from `outputNullclines`, equilibria and basins from the `ultra.portraits` job, the time trace with adapted stretches shaded); the task with no network; the paper's circuit with E held (three resting states at 0, the cycle at 1); re-adapting (a change counts as re-adapted after 30 unbroken time units adapted: the cycle's visits to region 4 last at most about 14); Figure 5's input plane (`ultra.inputPlane`); the paper's test run in a worker for the paper's circuit, the evolved three-attractor circuit and the slow-transient counter-example with environments of 200 or 1000; the three-neuron and gain circuits; the mechanistic results as a table; a sandbox with all six circuits. Claims in `tests/ultrastableExplore.test.ts` (exact nullclines, the two portraits, equilibrium counts changing only at saddle-node curves along the proxy's line, re-adaptation and its times: three neurons 7 to 39 time units between any two environments). Desktop and phone checked with every goal reached by script; no long tasks during interaction at 1x and 4x. |
 
 ### Ideas / next steps
 
@@ -213,3 +214,190 @@ Measured with `node scripts/perf-check.mjs [--throttle 4]` against the productio
    refactor anything walker-specific that leaks.
 5. **Analysis extras**: equilibrium points and their movement with leg angle (Beer's
    stance/swing "dynamical module" analysis), more agents.
+
+## Ultrastability in small CTRNNs (Izquierdo, Aguilera & Beer 2013)
+
+A re-implementation, from the paper alone, of "Analysis of Ultrastability in Small Dynamical Recurrent Neural
+Networks" (ECAL 2013, pp. 51-58). No code was published. Model, evolution, analysis, presets and tests are in; the page is `#/explore/ultrastable`
+(row 32).
+
+### What was built
+
+- `src/sim/agents/ultrastable/model.ts`: the network with the proxy to the essential variable E (on the inputs or on
+  the gains), the adapted test (within 0.49 of the environment's corner), trials, eq. 2 with both stages of the
+  incremental evolution, and the two mechanistic fitness functions (attractor count, coverage, and their product).
+- `index.ts`: the `ultrastable` agent (registered in `registry.ts`): `simulate` returns `o1..`, `y1..`, `I1..`,
+  `g1..`, `E`, `env` (1-based), `adapted`, `distance`, plus per-environment results in `segments`; genome, ranges,
+  center-crossing seeding.
+- `evolve.ts` and `scripts/evolve-ultrastable.ts`: the two-stage evolution (stage 1 on the cycle 1-2-3-4-1; a
+  population whose best exceeds 0.98 goes on to random sequences). `scripts/evolve.ts --agent ultrastable` runs one
+  stage only and does not seed, so the two-stage script is the one to use. `--summary runs.jsonl` prints the counts
+  below; `--entry` prints a preset entry with the command that reproduces it.
+- `analysis.ts`: equilibria and stability with E held anywhere in [0, 1] (`equilibriaAt`), the limit cycle
+  (`limitCycleAt`), basins of the adapted portrait on a grid (`basinGrid`), which basins the cycle crosses
+  (`basinsCrossed`), the (I1, I2) plane with saddle-node and Hopf curves and the proxy's path (`inputPlane`, one path
+  per setting of the free neurons for Figure 9), `planeSpecAt` for nullclines through the existing `phase.analysis`
+  job, and `readaptationTimes`.
+- `presets.ts` and `evolved.json`: four evolved circuits and the two circuits read off the paper's figures.
+- `tests/ultrastable.test.ts` (model, fitness arithmetic, genome, agent, analysis, the paper's two circuits) and
+  `tests/ultrastable-presets.test.ts` (the evolved circuits).
+
+### The paper's own circuits, read off its figures
+
+The PDF's figures are vector graphics, so the drawn curves can be read to about three decimals.
+
+- **Figure 4 (2C2N).** Fitting logit(o_i) = w_ii o_i + w_ji o_j + theta_i + gw_i E to the nullclines of both panels
+  gives w11 = 6.62, w21 = 5.97, w12 = -2.05, w22 = 7.485, theta = (-8.99, -2.904), gw = (4.33, 0.309) (residuals
+  below 0.003; Figure 5's path ends at the same (4.3, 0.31)). Time constants fitted to the traces of Figure 3:
+  tau = (7.5, 7.03), tau_E = 8.14 (rms 0.014 over the 1000 time units). This circuit (`paperFigure4`) has the three
+  attractors and two saddles the figure draws, to the third decimal; one unstable point and a limit cycle through
+  all four regions at E = 1; it re-adapts to environments 2 and 3 after 48.5 and 11.4 time units, never settles in
+  4, and scores 0.771 on eq. 2 as implemented here: the paper's "around 75%".
+- **Figure 10 (gains).** Weights (9.896, -3.066; 3.062, 9.998), biases (-6.543, -3.222), gain weights (-0.4997,
+  -0.485). The drawn limit cycle fixes tau_2 / tau_1 = 3.0 (it reproduces the curve to 0.001); the scale and tau_E
+  are not recoverable and are chosen (tau = (1, 3), tau_E = 2). Four attractors, four saddles and an unstable point
+  at rest; a limit cycle through all four basins at E = 1; fitness 0.9998, all twelve ordered transitions above 0.99.
+- Figures 3 and 7 are sampled every 0.1 time units; E decays with a time constant of about 8.1 in Figure 3 and
+  8.8 in Figure 7. Figure 7's re-adaptation takes 12 to 14 time units. Figure 9's path goes from (0, 0) to
+  (-3.81, 2.82) and on to (-9.61, 8.68).
+
+### Evolution results next to the paper's
+
+Settings of every run unless said otherwise: population 100, rank selection (maximum expected offspring 1.1),
+elitist fraction 0.04, Gaussian mutation variance 0.1, uniform crossover with probability 0.5, center-crossing
+seeding, stage 1 for at most 1000 generations, stage 2 for 300, forward Euler at 0.1, tau_E evolved in [1, 10],
+proxy weights in [-10, 10] onto inputs and [-0.5, 0.5] onto gains (the "figures" reading, see below). "Holds" means
+the stage-1 score changes by less than 0.05 when every environment lasts 1000 time units instead of 200.
+
+**Two neurons, both constrained (2C2N), proxy on the inputs.** The paper: "The best two-node circuits attained a
+fitness of around 75%", a circuit that "can only adapt to 3 of the four possible environments and transition between
+them in order", found "93 out of 100 times"; most have three attractors at rest and a limit cycle when unadapted.
+
+| Runs (stage 1, 1000 generations) | Best | Median | 0.70 or more | Above 0.98 | Three attractors at rest and a limit cycle at E = 1 |
+|---|---|---|---|---|---|
+| 40 (seeds 1-40), input weights in [-10, 10] | 0.971 | 0.750 | 24 (60%) | 0 | 0 |
+| 30 (seeds 1-30), input weights in [-0.5, 0.5] (`--ranges text`) | 0.814 | 0.716 | 16 (53%) | 0 | 3 |
+| 10 (seeds 1-10), [-10, 10] with `--hold 5` (not the paper's fitness) | 0.765 | 0.750 | 10 | 0 | 5 |
+
+The level is reproduced (a plateau near 0.75, nothing above 0.98); the frequency is lower (60% and 53% against 93%);
+and the mechanism mostly is not the paper's. Of the 24 runs at 0.70 or more with the wide range, none has three
+attractors at rest: 22 have no limit cycle at all (with E = 1 they go to a resting state in another region) and hold
+the third environment on a slow transient. The state lingers inside the adapted region for longer than the 200 time
+units an environment lasts, and the fixed order of the environments does the rest. None of the 24 keeps its score
+when environments last 1000 time units (22 fall below 0.35). The best run (seed 12, the preset `2c2n-transient`)
+scores 0.971 this way, well above anything the paper reports for two neurons, and 0.003 with the longer
+environments. Of the 16 runs below 0.70, 11 have a limit cycle through all four regions (nine with two attractors
+at rest, two with one), and nine of them score about 0.54 whatever the duration. Three-attractor circuits like the
+paper's appeared only with the narrow input range (seeds 3, 12, 17 of 30; seed 3 is the preset `2c2n`) and when
+the fitness also had to hold with environments five times longer (five of ten runs; their two input weights are
+one small, 0.18 to 0.25 in size, and one large, 2.4 to 5.5, like the 0.31 and 4.33 of the paper's Figure 4). What
+in the paper's unstated setup made its searches find the three-attractor circuit 93 times in 100 could not be
+determined.
+
+**Three neurons, two constrained (2C3N).** The paper: fitness "close to 100%", "successful networks (i.e., fitness
+greater than 98%) 38 out of 100 runs", which "can also transition successfully between any possible two regions".
+Here, of 40 runs (seeds 1-40): stage 1 exceeded 0.98 in 17 (42%); after stage 2, 9 (22%) end with a circuit above
+0.98 on random sequences that makes every ordered transition (worst of the twelve above 0.9), and 7 of those have
+an attractor in every region and keep their score with environments of 1000 time units. The paper does not say at
+which stage its 38 were counted; it lies between the two counts. The other 8 populations that passed stage 1 ended
+stage 2 without a circuit that makes every transition (five with a three-attractor circuit near 0.75, two near
+0.52, and one at 0.99 whose worst transition scores 0.78). The circuits that passed stage 1, where they were kept
+(seeds 4, 11, 31, 39, 40), could not yet make every transition (worst 0.00 to 0.01): stage 2 is doing real work,
+and this stage 2 (gap 8) loses the stage-1 solution about as often as it completes it. The preset `2c3n` (seed 22)
+has four attractors at rest, the free neuron off in environments 1 and 4 and on in 2 and 3 (as in Figure 7), no
+resting state at E = 1, a limit cycle (period 45) through all four basins, and re-adapts in 7 to 16 time units
+(Figure 7: 12 to 14).
+
+**Two neurons, proxy on the gains.** The paper shows one circuit (Figure 10) that reaches all four environments and
+gives no count. Of 20 runs (seeds 1-20, gain weights in [-0.5, 0.5]): 9 passed stage 1, and all 9 end above 0.98
+on random sequences with every ordered transition above 0.99; 8 of them have four attractors at rest and keep their
+score with longer environments. The preset `2c2n-gain` (seed 8) has the four attractors, four saddles and one
+unstable point of Figure 10 at rest, and its evolved weights are close to the ones read off that figure.
+
+**The text's ranges.** With the ranges as the text assigns them, three neurons with input weights in [-0.5, 0.5]
+never passed stage 1 (0 of 10 runs, best 0.751) and gain weights in [-10, 10] never did either (0 of 10, best
+0.750). That, the weights visible in the figures, and the two-neuron runs above are why 'figures' is the default.
+
+**Integration step.** The stage-1 fitness of the final circuit at a step of 0.05 is within 0.02 of its value at 0.1
+in 37 of 40 (2C2N), 28 of 30 (2C2N, text ranges), 35 of 40 (2C3N) and 20 of 20 (gains) runs; none of the circuits
+counted as a success above is among the exceptions. All presets are tested at half the step and with RK4.
+
+**Mechanistic fitness functions (three constrained neurons, a quick check only).** The paper ran 5000 generations:
+5C5N succeeded (above 0.99) in 9 of 10 runs on f_a and 5 of 10 on f_b; the product f_a f_b succeeded in 0 of 50 runs
+for 3C3N and 3C4N and 4 of 50 for 3C5N. Here, 3C3N only and far fewer generations: f_a alone reached all eight
+attractors in 2 of 3 runs (1000 generations); f_b alone reached 1.0 from every one of 20 test starts in 4 of 5 runs
+(2000 generations); the product stayed at 0.33 or less in 4 of 4 runs (1500 generations; the best has eight
+attractors and a coverage of 0.32). That agrees with the paper's direction. 5C5N, 3C4N and 3C5N were not run
+(one generation of f_a on 5C5N takes about 5 s here).
+
+**Presets** (`evolved.json`; each entry records its command, and re-running each command gave the identical
+circuit): `2c2n` (0.754; attractors for environments 2, 3 and 4, limit cycle of period 89 through all three basins,
+never settles in environment 1), `2c2n-transient` (0.971 by slow transients, described above), `2c3n` (0.9998; every
+ordered transition at least 0.99), `2c2n-gain` (0.99999; every ordered transition at least 0.999). One 1000-generation
+run takes about 66 s for two neurons and 95 s for three; a run that goes through stage 2 takes 4 to 6 minutes.
+
+### Gaps and choices
+
+Most are marked "Gap:" in a comment where they apply.
+
+1. **Equation 1 as printed** has sigma(g_i (y_j + theta_j)) and sigma(x) = 1/(1 + e^x). Both are taken as misprints
+   of Beer's CTRNN, sigma(g_j (y_j + theta_j)) with sigma(x) = 1/(1 + e^-x); Figure 10's nullclines confirm that a
+   neuron's gain scales its own logit.
+2. **Integration.** Neither method nor step is given. Figures 3 and 7 are sampled every 0.1, so forward Euler at 0.1
+   (the same operations as Beer's `EulerStep`, bit for bit when the proxy acts on the inputs). RK4 is available;
+   presets are tested at half the step and with RK4.
+3. **The proxy's time constant** is a bare tau in the text and is not in the list of evolved parameters. The two
+   figures show two values (about 8.1 and 8.8), both inside the neurons' [1, 10], so it is evolved in [1, 10] by default
+   (`--taue` fixes it).
+4. **Ranges of the proxy's weights: the text and the figures disagree.** The text writes I_i = gw_i E and
+   g_i = g_i + sw_i E with gw in [-0.5, 0.5] and sw in [-10, 10]. The figures show input weights of 4.33 (Figure 4),
+   -3.8 and 2.8 (Figure 9) and gain weights of -0.50 and -0.49 (Figure 10, one of them at the bound), and the
+   mechanistic experiments widen "sw_i" to [-50, 50] although the proxy acts only on inputs there. Read as "sensor
+   weight" and "gain weight", the two symbols are swapped in the two equations. Default (`--ranges figures`):
+   inputs [-10, 10], gains [-0.5, 0.5]. `--ranges text` follows the text.
+5. **Order of the environments.** Figure 4 gives it for two constrained neurons: 1 = (0,0), 2 = (0,1), 3 = (1,1),
+   4 = (1,0). For more, the same reflected Gray code (ours).
+6. **Trials.** A trial starts from y = 0, E = 0 in the first environment of its sequence. Stage 1 uses the cycle
+   1-2-3-4-1 of Figures 3 and 7 (the paper says only "always in the same sequence"). The plotted runs do not start
+   from y = 0 (Figure 3 starts at outputs (0.098, 0.00002); Figure 7 starts settled); the text is followed.
+7. **Eq. 2 over a trial of several environments.** The integral runs over one environment (0 to 200) and c is "the
+   number of times the agent becomes unadapted within a trial". Here: eq. 2 per environment, c counted per
+   environment with the change itself as the first time (so re-adapting once costs nothing), and the mean over the
+   environments after the first (the first is the settling from rest, not a change; with it, a three-of-four circuit
+   would score 80%, not the paper's 75%). The integral is a sum over the samples after each step.
+8. **Stage 2.** "Any one environment to any other one, in random sequence": a random first environment, then each
+   next one uniform among the other three; 4 sequences of 12 changes per evaluation, redrawn every generation
+   (the elite is re-evaluated); the reported circuit is the best of the final top ten on a fixed test of 20
+   sequences. None of this is in the paper.
+9. **From stage 1 to stage 2** when the population's best exceeds 0.98 (the paper: "populations that are
+   successful"; 0.98 is its criterion for a successful run).
+10. **The search.** The paper gives a real-valued genetic algorithm (Back 1996), population 100, genes in [-1, 1]
+    mapped linearly, center-crossing seeding. Everything else above is ours (this site's port of Beer's TSearch),
+    chosen from a small tuning run of six seeds per setting (mutation variance 0.02, 0.05, 0.1, 0.2; no crossover;
+    elitist fraction 0.1). Number of generations: ours.
+11. **Center-crossing seeding**: the bias genes of the initial population are overwritten with
+    theta_i = -sum_j w_ji / 2 (clipped to the range).
+12. **f_a.** "3^C starting points that cover the full range": outputs 0.01, 0.5, 0.99 for each constrained neuron,
+    the others at y = 0. "Attractors found": distinct points at which the network is at rest after 100 time units
+    (speed below 0.001, tolerance 0.05), at most 2^C. An exactly center-crossing circuit keeps the middle start on
+    its unstable equilibrium, which is then counted.
+13. **f_b.** One start drawn uniformly in output space for every neuron; d includes the start; m as printed (it is
+    negative beyond a distance of 1); a negative mean counts as 0.
+14. **Ranges of the mechanistic experiments.** "sw_i [-50, 50]" is read as the proxy's input weights (see 4).
+15. **holdFactor (`--hold`), not in the paper and off by default**: the lower of eq. 2 on the paper's environments
+    and on environments h times longer. See the results for why it exists.
+
+### For a page
+
+- `paperFigure4` is the circuit of the paper's Figures 3 to 6 and the safest one to explain the two-neuron case
+  with; the evolved `2c2n` shows the same structure. `2c3n` and `2c2n-gain` match Figures 7-9 and 10.
+- Measured with six evolution processes running: simulate 2-6 ms, equilibria under 10 ms, `limitCycleAt` 10-50 ms,
+  `transitionTable` about 20 ms, `basinGrid` 25-110 ms at 32 x 32 (90-440 ms at 64 x 64), `inputPlane` 100-160 ms.
+  The page runs them as the jobs `ultra.portraits` and `ultra.inputPlane`.
+- For circuits with the proxy on the inputs, the existing `dynamics.branches` job draws equilibria against E with
+  `family: { circuit, inputsPer: proxyWeights }` and range [0, 1]. With the proxy on the gains no job fits:
+  `proxyFamily` gives the family for a direct call (it holds functions, so it cannot be sent to a worker).
+- The evolved `2c2n-transient` is the counter-example worth showing: a high score on the paper's task with no
+  exploratory dynamics at all.
+- Sample k of a recording belongs to the environment in force up to t[k]: the sample at a change still carries the
+  old environment.

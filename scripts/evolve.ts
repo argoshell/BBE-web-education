@@ -5,12 +5,15 @@
 //   npx tsx scripts/evolve.ts --agent guided --task size|aperture|both --xmode uniform --xprob 0.5 --gens 1000
 //   npx tsx scripts/evolve.ts --agent orientation --kind reactive|dynamical --pop 50 --gens 200
 //   npx tsx scripts/evolve.ts --agent chemotaxis --gens 100 --xprob 0.5 --xmode uniform --elitism 0.1 (main.cpp's settings)
+//   npx tsx scripts/evolve.ts --agent ultrastable --size 3 --constrained 2 --target input|gain --ranges figures|text --stage 1
+//     (one stage, no center-crossing seeding; the paper's two-stage runs are scripts/evolve-ultrastable.ts)
 // Prints progress to stderr and the best individual's parameters as JSON.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { AnyAgentModule } from '../src/sim/agent';
 import { agentModules } from '../src/sim/agents/registry';
 import type { ControllerKind } from '../src/sim/agents/legged/body';
+import { defaultUltrastableEvo, type RangeReading } from '../src/sim/agents/ultrastable';
 import { defaultSearchConfig, localEvaluator, TSearch } from '../src/sim/core/tsearch';
 
 const args = Object.fromEntries(
@@ -19,7 +22,7 @@ const args = Object.fromEntries(
 // A mistyped flag would otherwise be ignored and start a long default run
 const KNOWN = ['agent', 'controller', 'size', 'duration', 'randomize', 'cc', 'fitness', 'period', 'task', 'posstep', 'sizestep', 'dt', 'mode', 'blind',
   'inter', 'trials', 'trialseed', 'kind', 'sequences', 'stage', 'symmetric', 'pop', 'gens', 'seed', 'mutvar', 'repro', 'crossover', 'xprob', 'xmode',
-  'elitism', 'init', 'radius', 'out'];
+  'elitism', 'init', 'radius', 'out', 'constrained', 'target', 'ranges'];
 const unknown = Object.keys(args).filter((k) => !KNOWN.includes(k));
 if (unknown.length) {
   const head = readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((_l, i, all) => all.slice(0, i + 1).every((x) => x.startsWith('//'))).join('\n');
@@ -67,6 +70,13 @@ if (agent.id === 'attention') evo = { ...evo, inter: Number(args.inter ?? evo.in
 if (agent.id === 'orientation') evo = { ...evo, kind: args.kind ?? 'dynamical' };
 if (agent.id === 'learning') evo = { ...evo, mode: args.mode ?? evo.mode, size: Number(args.size ?? evo.size), stage: Number(args.stage ?? evo.stage), sequences: Number(args.sequences ?? evo.sequences) };
 if (agent.id === 'relcat') evo = { ...evo, symmetric: args.symmetric === 'true' };
+if (agent.id === 'ultrastable') {
+  evo = {
+    ...defaultUltrastableEvo(Number(args.size ?? 2), Number(args.constrained ?? 2), args.target === 'gain' ? 'gain' : 'input', (args.ranges ?? 'figures') as RangeReading),
+    stage: Number(args.stage ?? 1),
+    trials: Number(args.trials ?? 4),
+  };
+}
 const search = {
   ...defaultSearchConfig,
   vectorSize: agent.genomeSize(evo),
