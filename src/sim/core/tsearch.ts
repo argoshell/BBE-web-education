@@ -114,6 +114,31 @@ export interface GenerationRecord {
   bestSoFarId: number;
 }
 
+/**
+ * Everything a search needs to carry on exactly where it stopped: the random streams, the population and its
+ * performances, and the statistics that selection reads. Plain JSON (JSON.stringify round-trips every double).
+ * The lineage archive and the generation records are not part of it.
+ */
+export interface TSearchState {
+  version: 1;
+  config: SearchConfig;
+  gen: number;
+  rs: RandomStateSnapshot;
+  globalRs: RandomStateSnapshot;
+  randomStates: RandomStateSnapshot[];
+  population: number[][];
+  ids: number[];
+  perf: number[];
+  bestPerf: number;
+  bestVector: number[];
+  bestId: number;
+  minPerf: number;
+  maxPerf: number;
+  avgPerf: number;
+  perfVar: number;
+  nextId: number;
+}
+
 export class TSearch {
   readonly config: SearchConfig;
   private rs: RandomState;
@@ -157,6 +182,59 @@ export class TSearch {
 
   get populationSize(): number {
     return this.population.length;
+  }
+
+  /** The state after the last completed generation (call between generations, not during one). */
+  saveState(): TSearchState {
+    if (!this.initialized) throw new Error('saveState: the search has not been initialized');
+    return {
+      version: 1,
+      config: { ...this.config, crossoverTemplate: this.config.crossoverTemplate?.slice() },
+      gen: this.gen,
+      rs: this.rs.snapshot(),
+      globalRs: this.globalRs.snapshot(),
+      randomStates: this.randomStates.map((r) => r.snapshot()),
+      population: this.population.map((v) => Array.from(v)),
+      ids: this.ids.slice(),
+      perf: this.perf.slice(),
+      bestPerf: this.bestPerf,
+      bestVector: Array.from(this.bestVector),
+      bestId: this.bestId,
+      minPerf: this.minPerf,
+      maxPerf: this.maxPerf,
+      avgPerf: this.avgPerf,
+      perfVar: this.perfVar,
+      nextId: this.nextId,
+    };
+  }
+
+  /**
+   * A search that continues from a saved state and gives the same generations as one that never stopped.
+   * Only maxGenerations may change (to extend a run). The restored search starts with an empty lineage archive
+   * and no generation records.
+   */
+  static fromState(state: TSearchState, evaluator: BatchEvaluator, opts: { maxGenerations?: number } = {}): TSearch {
+    if (state.version !== 1) throw new Error(`Unknown TSearch state version ${String(state.version)}`);
+    const s = new TSearch({ ...state.config, maxGenerations: opts.maxGenerations ?? state.config.maxGenerations }, evaluator);
+    if (state.population.length !== s.populationSize || state.randomStates.length !== s.populationSize)
+      throw new Error('fromState: population size does not match the configuration');
+    s.gen = state.gen;
+    s.rs.restore(state.rs);
+    s.globalRs.restore(state.globalRs);
+    state.randomStates.forEach((r, i) => s.randomStates[i].restore(r));
+    s.population = state.population.map((v) => Float64Array.from(v));
+    s.ids = state.ids.slice();
+    s.perf = state.perf.slice();
+    s.bestPerf = state.bestPerf;
+    s.bestVector = Float64Array.from(state.bestVector);
+    s.bestId = state.bestId;
+    s.minPerf = state.minPerf;
+    s.maxPerf = state.maxPerf;
+    s.avgPerf = state.avgPerf;
+    s.perfVar = state.perfVar;
+    s.nextId = state.nextId;
+    s.initialized = true;
+    return s;
   }
 
   get done(): boolean {
@@ -263,10 +341,12 @@ export class TSearch {
     return this.generations[this.generations.length - 1];
   }
 
-  /** Run to completion. Return false from onGeneration to stop early. */
+  /** Run to completion. Return false from onGeneration to stop early. A restored search reports only new generations. */
   async run(onGeneration?: (g: GenerationRecord) => boolean | void): Promise<void> {
-    await this.initialize();
-    if (onGeneration?.(this.generations[0]) === false) return;
+    if (!this.initialized) {
+      await this.initialize();
+      if (onGeneration?.(this.generations[0]) === false) return;
+    }
     while (!this.done) {
       const g = await this.step();
       if (onGeneration?.(g) === false) return;
