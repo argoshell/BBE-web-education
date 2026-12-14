@@ -1,4 +1,4 @@
-// The explorable explanations as trees: each entry lists what it builds on. The first entry of `requires` is its
+// The explorable explanations as a tree: each entry lists what it builds on. The first entry of `requires` is its
 // parent in the tree on the home page; any others are listed on its card. Siblings appear in the order of this list,
 // which is the suggested reading order. Lab pages hold the full tools for each system.
 
@@ -17,18 +17,26 @@ export interface ExplorableEntry {
 /** The trees on the home page, by their first explorable. */
 export const trees: { root: string; title: string; blurb: string }[] = [
   {
-    root: 'ctrnn', title: 'Circuits, bodies and behaviour',
-    blurb: "Randall Beer's continuous-time recurrent neural networks, and agents evolved to use them: walking, smelling, seeing, learning, and finding each other.",
-  },
-  {
-    root: 'ashby1', title: 'Adaptation and homeostasis',
-    blurb: "W. Ross Ashby's Design for a Brain, and the robots and networks that took up his idea of ultrastability.",
+    root: 'ashby1', title: 'From Ashby to Beer',
+    blurb: "W. Ross Ashby's Design for a Brain first: states, fields, stability and the Homeostat. Then Randall Beer's continuous-time recurrent neural networks and the agents evolved to use them, and the robots and networks that took up Ashby's ultrastability.",
   },
 ];
 
 export const explorables: ExplorableEntry[] = [
   {
-    id: 'ctrnn', title: 'What can a few neurons do?', short: 'Neurons', lab: 'oscillator', requires: [],
+    id: 'ashby1', title: 'Design for a Brain 1: behaviour as a line', short: 'Lines of behaviour', requires: [],
+    question: "How could a machine get better at something when no part of it can be told what better means? The first three chapters of W. Ross Ashby's book: the problem, and his language of states, lines of behaviour and fields.",
+  },
+  {
+    id: 'ashby2', title: 'Design for a Brain 2: stability and adaptation', short: 'Stability', requires: ['ashby1'],
+    question: "Ashby's chapters 4 and 5: stability as a property of a whole field, feedback, and the claim that adapted behaviour is the behaviour of a stable system that keeps its essential variables within limits.",
+  },
+  {
+    id: 'ashby3', title: 'Design for a Brain 3: the Homeostat', short: 'The Homeostat', requires: ['ashby2'],
+    question: "Ashby's chapters 6 to 9: parameters, step-functions and the ultrastable system, with a working Homeostat that searches for a stable field after you reverse its wiring.",
+  },
+  {
+    id: 'ctrnn', title: 'What can a few neurons do?', short: 'Neurons', lab: 'oscillator', requires: ['ashby3'],
     question: 'How can a circuit with no clock keep a beat? Build a continuous-time recurrent neural network one neuron at a time: leak, output, memory, rhythm.',
   },
   {
@@ -74,18 +82,6 @@ export const explorables: ExplorableEntry[] = [
   {
     id: 'pce', title: 'Finding each other', short: 'Each other', lab: 'pce', requires: ['ctrnn'],
     question: 'Two agents on a line, each with a single touch sensor, must find each other among decoys that move exactly like them. Is recognizing another mind something either of them does?',
-  },
-  {
-    id: 'ashby1', title: 'Design for a Brain 1: behaviour as a line', short: 'Lines of behaviour', requires: [],
-    question: "How could a machine get better at something when no part of it can be told what better means? The first three chapters of W. Ross Ashby's book: the problem, and his language of states, lines of behaviour and fields.",
-  },
-  {
-    id: 'ashby2', title: 'Design for a Brain 2: stability and adaptation', short: 'Stability', requires: ['ashby1'],
-    question: "Ashby's chapters 4 and 5: stability as a property of a whole field, feedback, and the claim that adapted behaviour is the behaviour of a stable system that keeps its essential variables within limits.",
-  },
-  {
-    id: 'ashby3', title: 'Design for a Brain 3: the Homeostat', short: 'The Homeostat', requires: ['ashby2'],
-    question: "Ashby's chapters 6 to 9: parameters, step-functions and the ultrastable system, with a working Homeostat that searches for a stable field after you reverse its wiring.",
   },
   {
     id: 'homeostatic', title: 'Adapting to an upside-down world', short: 'Upside-down', requires: ['ashby3', 'ctrnn'],

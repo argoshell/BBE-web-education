@@ -6,8 +6,8 @@ export interface NodeBox { id: string; depth: number; x: number; y: number; w: n
 export interface TreeEdge { from: string; to: string; d: string }
 export interface TreeLayout { mode: TreeMode; nodes: NodeBox[]; edges: TreeEdge[]; width: number; height: number }
 
-export const WIDE = { nodeH: 60, gapX: 40, gapY: 12, minW: 150, maxW: 230, icon: 44, pad: 8 };
-export const NARROW = { nodeH: 52, gapY: 8, indent: 36, icon: 40, pad: 6 };
+export const WIDE = { nodeH: 64, gapX: 36, gapY: 12, minW: 150, maxW: 220, icon: 44, pad: 8 };
+export const NARROW = { nodeH: 52, gapY: 8, indent: 36, icon: 40, pad: 6, maxWidth: 560 };
 
 /** Wide if every column of the deepest tree fits at its minimum width. */
 export function treeMode(width: number, maxDepth: number): TreeMode {
@@ -48,11 +48,13 @@ export function layoutTree(root: string, children: (id: string) => string[], wid
     return { mode, nodes, edges, width, height: (lastRow + 1) * (h + gapY) - gapY };
   }
 
+  // An outline wider than a phone would only stretch its nodes
   const { nodeH: h, gapY, indent, icon, pad } = NARROW;
+  const outer = Math.min(width, NARROW.maxWidth);
   let i = 0;
   const place = (id: string, depth: number) => {
     const x = depth * indent;
-    add({ id, depth, x, y: i++ * (h + gapY), w: width - x, h });
+    add({ id, depth, x, y: i++ * (h + gapY), w: outer - x, h });
     for (const k of children(id)) place(k, depth + 1);
   };
   place(root, 0);

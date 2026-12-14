@@ -1,4 +1,4 @@
-// Home page: the explorables as two trees, each explorable after the ones it builds on. The lab pages hold the full
+// Home page: the explorables as a tree, each explorable after the ones it builds on. The lab pages hold the full
 // all-in-one tools.
 
 import { ExploreTrees } from './tree/ExploreTree';
@@ -12,10 +12,10 @@ export function ExploreHome() {
         <h1>Evolved brains and bodies, one idea at a time</h1>
         <p>
           Each explorable takes one model system and builds it up piece by piece: you read a little, change something,
-          predict what will happen, and see whether you were right. They form two trees. Most come from Randall Beer&apos;s
-          evolutionary robotics and start from the neural circuit the others use; the rest go back to W. Ross Ashby&apos;s{' '}
-          <i>Design for a Brain</i> and the work that followed it. Each one comes after the explorables it builds on. Tap
-          one to see what it is about.
+          predict what will happen, and see whether you were right. They start where Randall Beer&apos;s evolutionary
+          robotics did, with W. Ross Ashby&apos;s <i>Design for a Brain</i>: a machine that adapts by staying stable. Then
+          come Beer&apos;s neural circuits and the agents evolved to use them, and the robots that took up Ashby&apos;s idea.
+          Each one comes after the explorables it builds on. Tap one to see what it is about.
         </p>
       </header>
       <ExploreTrees />

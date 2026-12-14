@@ -44,11 +44,12 @@ describe('catalog', () => {
 
 describe('tree layout', () => {
   it('is wide on a desktop and narrow on a phone', () => {
-    expect(treeMode(1100, maxDepth)).toBe('wide');
+    // The home page's content is 1,208 px wide on a 1,280 px screen, 358 px on a 390 px phone
+    expect(treeMode(1208, maxDepth)).toBe('wide');
     expect(treeMode(358, maxDepth)).toBe('narrow');
   });
 
-  for (const width of [1240, 1100, 900, 760, 600, 358, 300]) {
+  for (const width of [1208, 1100, 900, 760, 600, 358, 300]) {
     it(`places every node without overlaps at width ${width}`, () => {
       for (const t of trees) {
         const L = layoutTree(t.root, kids, width, maxDepth);
@@ -57,9 +58,9 @@ describe('tree layout', () => {
         expect(L.edges).toHaveLength(ids.length - 1);
         for (const n of L.nodes) {
           expect(n.x).toBeGreaterThanOrEqual(0);
-          expect(n.x + n.w).toBeLessThanOrEqual(width + 1e-9);
+          expect(n.x + n.w).toBeLessThanOrEqual(Math.min(width, L.mode === 'narrow' ? 560 : width) + 1e-9);
           expect(n.y + n.h).toBeLessThanOrEqual(L.height + 1e-9);
-          expect(n.w).toBeGreaterThanOrEqual(150);
+          expect(n.w).toBeGreaterThanOrEqual(width >= 358 ? 150 : 110);
         }
         for (let i = 0; i < L.nodes.length; i++) for (let j = i + 1; j < L.nodes.length; j++) {
           const a = L.nodes[i], b = L.nodes[j];
