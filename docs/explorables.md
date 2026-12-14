@@ -2,7 +2,10 @@
 
 Each model system gets its own explorable explanation: a page that builds the system up one idea at
 a time, interactively, before the reader meets the all-in-one lab page. The overview lives at `#/explore`
-(the site's home); explorables at `#/explore/<id>`. The catalog is `src/ui/explore/catalog.ts`.
+(the site's home), where the explorables form two trees, each one after what it builds on, with an animated icon
+per node and a card (a modal dialog) on tap; the home page also shows which explorables this browser has opened and
+how many of their goals it has met (`src/ui/explore/progress.ts`, localStorage only). Explorables live at
+`#/explore/<id>`. The catalog is `src/ui/explore/catalog.ts`; the tree is in `src/ui/explore/tree/`.
 
 ## References (from https://explorabl.es/tutorials/)
 

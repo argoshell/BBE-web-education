@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { explorableIdFromHash, recordGoal } from './progress';
 import { reducedMotion } from './useLive';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -156,11 +157,17 @@ export function Sym({ c, children }: { c?: string; children: ReactNode }) {
 /** A goal for the reader, with a check mark once the widget reports it reached, and an optional hint to reveal. */
 export function Goal({ done, hint, children }: { done: boolean; hint?: ReactNode; children: ReactNode }) {
   const [showHint, setShowHint] = useState(false);
+  // Remembered in this browser (by the goal's text) for the home page's tree
+  const text = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const id = explorableIdFromHash(location.hash), key = text.current?.textContent?.trim().slice(0, 160);
+    if (id && key) recordGoal(id, key, done);
+  }, [done]);
   return (
     <div className={`xp-goal${done ? ' done' : ''}`} aria-live="polite">
       <span className="xp-goal-mark" aria-hidden>{done ? '✓' : '○'}</span>
       <span>
-        {children}
+        <span ref={text}>{children}</span>
         {hint && !done && !showHint && <> <button className="xp-hint-btn" onClick={() => setShowHint(true)}>Hint</button></>}
         {hint && showHint && <span className="xp-hint">{hint}</span>}
       </span>

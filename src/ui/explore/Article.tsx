@@ -3,12 +3,15 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import './explore.css';
+import { explorableIdFromHash, markVisited } from './progress';
 import { reducedMotion } from './useLive';
 
 export interface SectionInfo { id: string; title: string }
 
 export function Article({ title, kicker, sections, children }: { title: string; kicker: ReactNode; sections: SectionInfo[]; children: ReactNode }) {
   const [active, setActive] = useState(sections[0]?.id);
+  // Remembered in this browser for the home page's tree
+  useEffect(() => { const id = explorableIdFromHash(location.hash); if (id) markVisited(id); }, []);
   useEffect(() => {
     const els = sections.map((s) => document.getElementById(s.id)).filter((e): e is HTMLElement => !!e);
     const io = new IntersectionObserver((entries) => {

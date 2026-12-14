@@ -43,7 +43,9 @@ analysis and in-browser evolution. Plan and status: `docs/PLAN.md`.
 
 Explorable explanations (`src/ui/explore/`; design notes, references and the lessons from review in
 `docs/explorables.md`, read before starting a new one) build one
-model system up an idea at a time. Add an entry to `src/ui/explore/catalog.ts`, a page under
+model system up an idea at a time. Add an entry to `src/ui/explore/catalog.ts` (with `requires`: what it builds on,
+its parent in the home page's tree first, placed after its prerequisites; and a `short` node name), an animated icon
+in `src/ui/explore/tree/iconArt.tsx` (animations in `tree.css`; its still frame must make sense too), a page under
 `src/ui/explore/<id>/` built from `Article`/`Section` and the widgets in `src/ui/explore/widgets.tsx`
 (`Scrub`, `Predict`, `Goal`, `Act`, `Aside`, `WhenNear`), live figures from `useLiveCircuit`, and a route in
 `src/App.tsx`. Put the page's math in `src/sim/analysis/` with tests, and check its claims numerically.
