@@ -9,6 +9,7 @@ import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Goal, Predict, WhenNear } from '../widgets';
 import { InputPlaneFigure, LiveFigure, PortraitFigure, ScoreFigure, TaskFigure, type CircuitChoice } from './figures';
 import { proxyColor } from './ultraDraw';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'question', title: 'No switch inside' },
@@ -354,13 +355,12 @@ export function UltrastableExplorable() {
           neurons: each neuron's own activity is the essential variable, and its synapses change while that activity is
           out of bounds. See <a href="#/explore/homeostatic">Homeostatic plasticity</a>.
         </p>
-        <p className="muted small">
-          Eduardo J. Izquierdo, Miguel Aguilera and Randall D. Beer (2013), "Analysis of ultrastability in small
-          dynamical recurrent neural networks", <i>Advances in Artificial Life, ECAL 2013</i>, MIT Press, pages 51–58,
-          doi 10.7551/978-0-262-31709-2-ch008. W. Ross Ashby (1960), <i>Design for a Brain</i>, 2nd edition. The
-          paper's two circuits on this page were reconstructed from its figures; the others were evolved here from its
-          text, and the evolution's settings that the paper does not give are ours.
-        </p>
+        <Sources ids={['izquierdoAguilera2013']} more={['ashby1960', 'diPaolo2000']}>
+          <p>
+            The paper&apos;s two circuits on this page were reconstructed from its figures; the others were evolved here from
+            its text, and the evolution&apos;s settings that the paper does not give are ours.
+          </p>
+        </Sources>
         <p><a href="#/explore/ashby3">← Ultrastability and the Homeostat</a> · <a href="#/explore">All explorables</a></p>
       </Section>
     </Article>

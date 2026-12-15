@@ -4,6 +4,7 @@
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Predict, WhenNear } from '../widgets';
 import { GhostFigure, HookFigure, PairsFigure, SandboxFigure, SharesFigure } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Is anyone there?' },
@@ -191,16 +192,7 @@ export function PceExplorable() {
             <li>Recognizing another can be a property of the interaction, not of either individual.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: M. Auvray, C. Lenay & J. Stewart (2009), Perceptual interactions in a minimalist virtual
-          environment, <i>New Ideas in Psychology</i> 27: 32–47. M. Auvray & M. Rohde (2012), Perceptual crossing: the simplest
-          online paradigm, <i>Frontiers in Human Neuroscience</i> 6: 181. E. Di Paolo, M. Rohde & H. Iizuka (2008), Sensitivity to
-          social contingency or stability of interaction? Modelling the dynamics of perceptual crossing, <i>New Ideas in
-          Psychology</i> 26: 278–294. F. Sangati & R. Fukushima (2023), PCE simulation toolkit: a platform for perceptual crossing
-          experiment research, <i>Frontiers in Neurorobotics</i> 17: 1048817. E. J. Izquierdo, G. J. Severino & H. Merritt (2022),
-          Perpetual crossers without sensory delay, <i>ALIFE 2022</i>. H. De Jaegher & E. Di Paolo (2007), Participatory
-          sense-making, <i>Phenomenology and the Cognitive Sciences</i> 6: 485–507.
-        </p>
+        <Sources ids={['auvray2009', 'sangati2023']} more={['auvray2012', 'diPaoloRohde2008', 'izquierdo2022', 'deJaegher2007']} />
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

@@ -5,6 +5,7 @@ import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Predict, WhenNear } from '../widgets';
 import { BodyFigure, BothFigure, BoundaryFigure, DecideFigure, EyeFigure, HoldFigure, HookFigure, SandboxFigure } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Will I fit?' },
@@ -211,14 +212,9 @@ export function GuidedExplorable() {
             <li>The agent's standard of its own size is set by evolution in its body, not measured: change the body and its perception no longer fits.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: J. J. Gibson (1979), <i>The Ecological Approach to Visual Perception</i>. W. H. Warren & S. Whang
-          (1987), Visual guidance of walking through apertures: body-scaled information for affordances, <i>J. Experimental
-          Psychology: Human Perception and Performance</i> 13: 371–383. A. C. Slocum, D. C. Downey & R. D. Beer (2000), Further
-          experiments in the evolution of minimally cognitive behavior: from perceiving affordances to selective attention,
-          <i> From Animals to Animats 6</i>. R. D. Beer (1996), Toward the evolution of dynamical neural networks for minimally
-          cognitive behavior, <i>From Animals to Animats 4</i>. E. J. Izquierdo, VisuallyGuidedAgent (github.com/edizquierdo).
-        </p>
+        <Sources ids={['gibson1979', 'slocum2000']} more={['warren1987', 'beer1996']}>
+          <p>The agent is ported from <a href="https://github.com/edizquierdo/VisuallyGuidedAgent" target="_blank" rel="noreferrer">VisuallyGuidedAgent</a>, C++ code by Matthew Setzler and Eduardo Izquierdo.</p>
+        </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

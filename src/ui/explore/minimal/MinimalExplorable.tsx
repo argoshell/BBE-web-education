@@ -5,6 +5,7 @@ import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Predict, WhenNear } from '../widgets';
 import { AccuracyFigure, AttentionFigure, HookFigure, MemoryFigure, PersistenceFigure, SandboxFigure } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Out of sight' },
@@ -180,13 +181,7 @@ export function MinimalExplorable() {
             <li>The internal states that do this work are timings, momentum and scanning, meaningful only in the loop with body and world.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: R. D. Beer (1996), Toward the evolution of dynamical neural networks for minimally cognitive
-          behavior, <i>From Animals to Animats 4</i>, 421–429. A. C. Slocum, D. C. Downey & R. D. Beer (2000), Further
-          experiments in the evolution of minimally cognitive behavior: from perceiving affordances to selective attention,
-          <i> From Animals to Animats 6</i>. E. Goldenberg, J. Garcowski & R. D. Beer (2004), May we have your attention: analysis of
-          a selective attention task, <i>From Animals to Animats 8</i>. A. Clark (1997), <i>Being There</i>.
-        </p>
+        <Sources ids={['beer1996', 'slocum2000']} more={['goldenberg2004', 'clark1997']} />
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

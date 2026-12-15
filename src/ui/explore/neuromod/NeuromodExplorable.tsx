@@ -4,6 +4,7 @@
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Predict, WhenNear } from '../widgets';
 import { BreakFigure, EnsembleFigure, HookFigure, SandboxFigure, SensorFigure, SwitchFigure } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Through the day' },
@@ -241,14 +242,7 @@ export function NeuromodExplorable() {
             <li>Evolved under modulation, walkers become robust, with small biases and strong sensor connections.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: J. A. Yoder & E. J. Izquierdo (2018), Behavioral stability in the face of neuromodulation in
-          brain-body-environment systems, <i>ALIFE 2018</i>, pp. 268–275. E. Marder (2012), Neuromodulation of neuronal circuits:
-          back to the future, <i>Neuron</i> 76: 1–11. C. I. Bargmann (2012), Beyond the connectome: how neuromodulators shape neural
-          circuits, <i>BioEssays</i> 34: 458–465. R. D. Beer, H. J. Chiel & J. C. Gallagher (1999), Evolution and analysis of
-          model CPGs for walking II, <i>J Comput Neurosci</i> 7: 119–147. M. S. Goldman, J. Golowasch, E. Marder & L. Abbott (2001),
-          Global structure, robustness, and modulation of neuronal models, <i>J Neurosci</i> 21: 5229–5238.
-        </p>
+        <Sources ids={['yoder2018']} more={['marder2012', 'bargmann2012', 'beer1999', 'goldman2001']} />
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

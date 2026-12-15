@@ -5,6 +5,7 @@ import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Predict, WhenNear } from '../widgets';
 import { EditFigure, HookFigure, SandboxFigure, TaskFigure, TimerFigure, TwoWaysFigure, WhereFigure } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Smaller than the last one?' },
@@ -203,12 +204,9 @@ export function RelcatExplorable() {
             <li>The second circle is never stored: the comparison is a matter of timing, a different kind of "representation".</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: P. L. Williams, R. D. Beer & M. Gasser (2008), An embodied dynamical approach to relational
-          categorization, <i>Proceedings of the 30th Annual Conference of the Cognitive Science Society</i>, 223–228. R. D. Beer &
-          P. L. Williams (2015), Information processing and dynamics in minimally cognitive agents, <i>Cognitive Science</i> 39:
-          1–38. The task code used here is a port of N. Rodriguez's relcat (github.com/Nathaniel-Rodriguez/relcat).
-        </p>
+        <Sources ids={['williams2008']} more={['beerWilliams2015']}>
+          <p>The task code is a port of Nathaniel Rodriguez&apos;s <a href="https://github.com/Nathaniel-Rodriguez/relcat" target="_blank" rel="noreferrer">relcat</a>.</p>
+        </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

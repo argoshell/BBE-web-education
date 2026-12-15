@@ -6,6 +6,7 @@ import { Article, Section, type SectionInfo } from '../Article';
 import { useCallback, useState } from 'react';
 import { Aside, Goal, Predict, WhenNear } from '../widgets';
 import { CompareFigure, GameFigure, GridFigure, HookFigure, MetaFigure, PathFigure, RuleGameFigure, SandboxFigure, SingleFigure, SizesFigure, TaskFigure } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Learning to oscillate' },
@@ -265,15 +266,9 @@ export function RlctrnnExplorable() {
             <li>Knowing when to stop is the hard part: the metaparameters set how far it explores and when it settles.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: J. A. Yoder, C. B. Anderson, C. Wang & E. J. Izquierdo (2022), Reinforcement learning for central
-          pattern generation in dynamical recurrent neural networks, <i>Frontiers in Computational Neuroscience</i> 16: 818985;
-          code at github.com/jasonayoder/RL_CTRNN (MIT license), ported here. T. Wei & B. Webb (2018), A bio-inspired
-          reinforcement learning rule to optimise dynamical neural networks for robot control, <i>IROS 2018</i>, 556–561.
-          T. Wei & B. Webb (2018), A model of operant learning based on chaotically varying synaptic strength, <i>Neural
-          Networks</i> 108: 114–127. R. D. Beer (1995), On the dynamics of small continuous-time recurrent neural networks,{' '}
-          <i>Adaptive Behavior</i> 3: 469–509.
-        </p>
+        <Sources ids={['yoder2022']} more={['weiWebb2018a', 'weiWebb2018b', 'beer1995']}>
+          <p>The learner on this page is ported from the paper&apos;s code.</p>
+        </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

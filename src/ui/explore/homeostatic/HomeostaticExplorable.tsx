@@ -10,6 +10,7 @@ import { HardeningFigure, LifeFigure, SynapseFigure, TrialsFigure, type LifeEven
 import { batterySummary, measured, storyPace, type Reading } from './homeoData';
 import { BatteryFigure, BatteryRunsFigure, type BatteryEvent } from './battery';
 import { fmtInt } from './homeoDraw';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'question', title: 'Goggles' },
@@ -483,15 +484,9 @@ export function HomeostaticExplorable() {
         <WhenNear minHeight={760}>
           <LifeFigure robots={ALL} panels={['distance', 'weights', 'homeo']} tools={{ trial: true, speed: true, options: EVERYTHING }} speed={500} span={60000} />
         </WhenNear>
-        <p className="muted small">
-          Ezequiel A. Di Paolo (2000), "Homeostatic adaptation to inversion of the visual field and other sensorimotor
-          disruptions", <i>From Animals to Animats 6</i>, MIT Press, pages 440–449. Ezequiel A. Di Paolo (2003),
-          "Organismically-inspired robotics: homeostatic adaptation and teleology beyond the closed sensorimotor loop", in
-          K. Murase and T. Asakura (eds), <i>Dynamical Systems Approach to Embodiment and Sociality</i>, pages 19–42.
-          J. G. Taylor (1962), <i>The
-          Behavioral Basis of Perception</i>. W. Ross Ashby (1960), <i>Design for a Brain</i>, 2nd edition. The robots
-          were evolved here from the paper's text; the settings it does not give are ours.
-        </p>
+        <Sources ids={['diPaolo2000', 'diPaolo2003']} more={['taylor1962', 'ashby1960']}>
+          <p>The robots were evolved here from the paper&apos;s text; the settings it does not give are ours.</p>
+        </Sources>
         <p><a href="#/explore/ashby3">← Ultrastability and the Homeostat</a> · <a href="#/explore/extended">Extended homeostatic adaptation →</a> · <a href="#/explore">All explorables</a></p>
       </Section>
     </Article>

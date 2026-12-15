@@ -9,6 +9,7 @@ import { BOOK } from '../book';
 import { BookFigure } from '../BookFigure';
 import { ArrowsFigure, CubeFigure, GovernorFigure, JoinFigure, RegionFigure, ThermostatFigure } from './figures4';
 import { BodyFigure, FireFigure, RoundaboutFigure } from './figures5';
+import { Sources } from '../../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'ball', title: 'A ball on a slope' },
@@ -387,13 +388,12 @@ export function AshbyPart2() {
           subject of chapters 6 to 9 and of part 3: parameters, step-functions, the ultrastable system, and the machine
           Ashby built to show it working, the Homeostat.
         </p>
-        <p className="muted small">
-          W. Ross Ashby (1960), <i>Design for a Brain: The Origin of Adaptive Behaviour</i>, 2nd edition, Chapman &amp;
-          Hall, chapters 4–5. The scanned copy is{' '}
-          <a href={BOOK.scan} target="_blank" rel="noreferrer">at the Internet Archive</a> (MBLWHOI Library; no known
-          copyright restrictions). Every model on this page, and every number in one, is ours; the figures shown as
-          "Ashby's original" are his.
-        </p>
+        <Sources ids={['ashby1960']}>
+          <p>
+            This page follows chapters 4–5. The scan, from the MBLWHOI Library, has no known copyright restrictions. Every
+            model on this page, and every number in one, is ours; the figures shown as &quot;Ashby&apos;s original&quot; are his.
+          </p>
+        </Sources>
         <p><a href="#/explore/ashby1">← Part 1: behaviour as a line</a> · <a href="#/explore">All explorables</a></p>
       </Section>
     </Article>

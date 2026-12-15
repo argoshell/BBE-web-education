@@ -49,8 +49,8 @@ plain words, the `source` it follows, and a `short` node name), an animated icon
 in `src/ui/explore/tree/iconArt.tsx` (animations in `tree.css`; its still frame must make sense too), a page under
 `src/ui/explore/<id>/` built from `Article` (given the `id`, it takes its heading from the catalog), `Section`, and the widgets in
 `src/ui/explore/widgets.tsx`
-(`Scrub`, `Predict`, `Goal`, `Act`, `Aside`, `WhenNear`), live figures from `useLiveCircuit`, and a route in
-`src/App.tsx`. Put the page's math in `src/sim/analysis/` with tests, and check its claims numerically.
+(`Scrub`, `Predict`, `Goal`, `Act`, `Aside`, `WhenNear`), live figures from `useLiveCircuit`, `Sources` at the foot (the works go in
+`src/ui/explore/bibliography.ts`, each with its DOI or another link to it), and a route in `src/App.tsx`. Put the page's math in `src/sim/analysis/` with tests, and check its claims numerically.
 
 Explorable rules (permanent):
 - Controls that change a figure (scrubbable numbers, sliders, checkboxes) go in the caption closest to the plot they

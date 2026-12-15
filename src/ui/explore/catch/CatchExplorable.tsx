@@ -4,6 +4,7 @@
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Predict, WhenNear } from '../widgets';
 import { DecideFigure, FreezeFigure, HookFigure, SeeFigure, SizeFigure, SwitchFigure } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Seven rays, two shapes' },
@@ -232,14 +233,7 @@ export function CatchExplorable() {
             <li>Beer's analysis found no representation-like units, raising the question of what "representation" should mean in cognitive science.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: R. D. Beer (1996), Toward the evolution of dynamical neural networks for minimally cognitive behavior,
-          in <i>From Animals to Animats 4</i>, pp. 421–429. R. D. Beer (2003), The dynamics of active categorical perception in
-          an evolved model agent, <i>Adaptive Behavior</i> 11(4): 209–243. R. D. Beer (2021), Some historical context for minimal
-          cognition, <i>Adaptive Behavior</i> 29(1): 89–92. A. Clark & J. Toribio (1994), Doing without representing?,
-          <i> Synthese</i> 101: 401–431. R. D. Beer & P. L. Williams (2015), Information processing and dynamics in minimally
-          cognitive agents, <i>Cognitive Science</i> 39: 1–38.
-        </p>
+        <Sources ids={['beer1996', 'beer2003']} more={['beer2021', 'clarkToribio1994', 'beerWilliams2015']} />
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

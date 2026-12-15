@@ -10,6 +10,7 @@ import { BookFigure } from '../BookFigure';
 import { KittenFigure, ParameterFieldFigure, PendulumLengthFigure, SecondFeedbackDiagram, TimeScaleFigure, VetoFigure } from './figures6';
 import { SeekerFigure } from './figures7';
 import { HandFigure, MachineFigure, ReversalFigure } from './figures8';
+import { Sources } from '../../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'knob', title: 'A knob outside' },
@@ -529,15 +530,15 @@ export function AshbyPart3() {
           then inverted their visual field, as Marina and Sperry rearranged their monkeys:{' '}
           <a href="#/explore/homeostatic">Homeostatic plasticity</a> follows that paper.
         </p>
-        <p className="muted small">
-          W. Ross Ashby (1960), <i>Design for a Brain: The Origin of Adaptive Behaviour</i>, 2nd edition, Chapman &amp;
-          Hall, chapters 6–9, with sections 19/11, 20/10, 21/8 and 22/6–7 of its appendix. The scanned copy is{' '}
-          <a href={BOOK.scan} target="_blank" rel="noreferrer">at the Internet Archive</a> (MBLWHOI Library; no known
-          copyright restrictions). The Homeostat here follows his equations and his description of the machine; its
-          time-scale, its units' effects on themselves and the values on its uniselectors are ours, as are the kitten,
-          the two joined parts and the fields of the system that changes its own field. The figures shown as "Ashby's
-          original" are his.
-        </p>
+        <Sources ids={['ashby1960']} more={['izquierdoAguilera2013', 'diPaolo2000']}>
+          <p>
+            This page follows chapters 6–9, with sections 19/11, 20/10, 21/8 and 22/6–7 of the book&apos;s appendix. The scan,
+            from the MBLWHOI Library, has no known copyright restrictions. The Homeostat here follows his equations and his
+            description of the machine; its time-scale, its units&apos; effects on themselves and the values on its uniselectors
+            are ours, as are the kitten, the two joined parts and the fields of the system that changes its own field. The
+            figures shown as &quot;Ashby&apos;s original&quot; are his.
+          </p>
+        </Sources>
         <p><a href="#/explore/ashby2">← Part 2: stability and adaptation</a> · <a href="#/explore">All explorables</a></p>
       </Section>
     </Article>

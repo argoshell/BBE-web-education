@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Goal, Predict, WhenNear } from '../widgets';
 import { HookFigure, KlinoFigure, PhaseFigure, SensorFigure, SteerFigure, WeaveFigure } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'One nose, one number' },
@@ -210,14 +211,7 @@ export function ScentExplorable() {
             <li>Steering, like walking, is a property of brain, body and environment together.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: E. J. Izquierdo & S. R. Lockery (2010), Evolution and analysis of minimal neural circuits for
-          klinotaxis in <i>Caenorhabditis elegans</i>, <i>J. Neuroscience</i> 30(39): 12908–12917. E. J. Izquierdo & R. D. Beer
-          (2013), Connecting a connectome to behavior: an ensemble of neuroanatomical models of <i>C. elegans</i> klinotaxis,
-          <i> PLoS Computational Biology</i> 9(2): e1002890. E. J. Izquierdo & R. D. Beer (2016), The whole worm:
-          brain–body–environment models of <i>C. elegans</i>, <i>Current Opinion in Neurobiology</i> 40: 23–30. R. D. Beer (2003),
-          The dynamics of active categorical perception in an evolved model agent, <i>Adaptive Behavior</i> 11(4): 209–243.
-        </p>
+        <Sources ids={['izquierdoLockery2010', 'izquierdo2013']} more={['izquierdo2016', 'beer2003']} />
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

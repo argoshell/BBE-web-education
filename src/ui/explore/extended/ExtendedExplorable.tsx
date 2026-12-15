@@ -9,6 +9,7 @@ import { LifeFigure, RestFigure, SineFigure, type LifeEvent } from './figures';
 import { MeasuredSections } from './measured';
 import { MEASURED, PRESETS } from './extData';
 import { fmtInt } from '../homeostatic/homeoDraw';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'question', title: 'A link that may or may not evolve' },
@@ -168,11 +169,9 @@ export function ExtendedExplorable() {
           </p>
         </Aside>
 
-        <p className="muted small">
-          Hiroyuki Iizuka and Ezequiel A. Di Paolo (2008), "Extended homeostatic adaptation: improving the link between
-          internal and behavioural stability", <i>From Animals to Animats 10</i>, Springer. The robots were
-          evolved here from the paper&apos;s text; the settings it does not give are ours.
-        </p>
+        <Sources ids={['iizuka2008']} more={['diPaolo2000']}>
+          <p>The robots were evolved here from the paper&apos;s text; the settings it does not give are ours.</p>
+        </Sources>
         <p><a href="#/explore/homeostatic">← Homeostatic plasticity</a> · <a href="#/explore">All explorables</a></p>
       </MeasuredSections>
     </Article>

@@ -24,6 +24,11 @@
 .xp-head { margin-bottom: 28px; }
 .xp-head h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; margin-top: 6px; }
 .xp-article .xp-subtitle { font-size: 19px; line-height: 1.45; color: var(--text-secondary); max-width: 640px; margin: 10px 0 0; }
+.xp-article .xp-sources { font-size: 14px; line-height: 1.5; color: var(--text-secondary); margin: 0 0 1em; }
+.xp-article .xp-sources-head { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--text-muted); margin: 0 0 0.4em; }
+.xp-article .xp-sources ul { list-style: none; padding-left: 0; margin: 0 0 1em; }
+.xp-article .xp-sources li { padding-left: 1.5em; text-indent: -1.5em; margin-bottom: 0.4em; overflow-wrap: anywhere; }
+.xp-article .xp-sources p:not(.xp-sources-head) { margin: 0 0 0.6em; }
 .xp-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; }
 .xp-lede { font-size: 19px; color: var(--text-secondary); }
 

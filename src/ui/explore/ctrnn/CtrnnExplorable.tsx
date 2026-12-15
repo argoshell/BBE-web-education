@@ -12,6 +12,7 @@ import { centerCrossing, twoNeuron } from './circuits';
 import {
   EulerFigure, HookFigure, LeakyFigure, MemoryFigure, ParamTable, PlaneFigure, SelfLoopFigure, SigmoidFigure, StepResponseFigure, TimeStepFigure,
 } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'A steady push, a rhythm back' },
@@ -427,13 +428,7 @@ export function CtrnnExplorable() {
           weights. Evolution finds the weights, and the analysis tools on this site, which part 2 introduces, help us
           understand what it found.
         </p>
-        <p className="muted small">
-          Further reading: R. D. Beer (1995), On the dynamics of small continuous-time recurrent neural networks, <i>Adaptive
-          Behavior</i> 3(4): 469–509. R. D. Beer (2006), Parameter space structure of continuous-time recurrent neural
-          networks, <i>Neural Computation</i> 18: 3009–3051. K. Funahashi and Y. Nakamura (1993), Approximation of dynamical
-          systems by continuous time recurrent neural networks, <i>Neural Networks</i> 6(6): 801–806. J. L. Elman (1990),
-          Finding structure in time, <i>Cognitive Science</i> 14: 179–211.
-        </p>
+        <Sources ids={['beer1995']} more={['beer2006', 'funahashi1993', 'elman1990']} />
         <p>
           <b>Next, <a href="#/explore/ctrnn-maps">part 2: two-neuron parameter space</a>.</b> Instead of one circuit at a time, step
           back to see how behavior changes across all of them, through bifurcation diagrams and Beer's maps of parameter

@@ -10,6 +10,7 @@ import { BodyFigure, CoupledDiagram, EvolveFigure, KindsFigure, LoopFigure, Manu
 import { SandboxFigure } from './sandbox';
 import { InsectCoordinationFigure, InsectHookFigure, InsectInsideFigure, InsectZoomFigure } from './insectFigures';
 import { NORMAL_BODY, WALKERS, type BodyChange, type WalkerId } from './walkers';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'An insect walks by' },
@@ -423,14 +424,7 @@ export function WalkerExplorable() {
             <li>Behavior belongs to the coupled brain–body–environment system, which is the core of Beer's computational neuroethology.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: R. D. Beer & J. C. Gallagher (1992), Evolving dynamical neural networks for adaptive behavior,
-          <i> Adaptive Behavior</i> 1(1): 91–122. R. D. Beer (1995), A dynamical systems perspective on agent-environment
-          interaction, <i>Artificial Intelligence</i> 72: 173–215. H. J. Chiel & R. D. Beer (1997), The brain has a body,
-          <i> Trends in Neurosciences</i> 20: 553–557. H. J. Chiel, R. D. Beer & J. C. Gallagher (1999), Evolution and analysis of
-          model CPGs for walking I: Dynamical modules, <i>J. Computational Neuroscience</i> 7: 99–118. R. D. Beer (2021), Some
-          historical context for minimal cognition, <i>Adaptive Behavior</i> 29(1): 89–92.
-        </p>
+        <Sources ids={['beer1992', 'chiel1999']} more={['beer1995ai', 'chiel1997', 'beer2021']} />
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

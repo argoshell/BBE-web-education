@@ -10,6 +10,7 @@ import { BOOK } from '../book';
 import { BookFigure } from '../BookFigure';
 import { CabFigure, FieldFigure, MicroscopeFigure, PendulumFigure, StateDeterminedFigure, TableLineFigure } from './figures';
 import { BicycleFigure, BicycleGoals, LegsFigure, SurvivalFigure } from './figures3';
+import { Sources } from '../../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'better', title: 'Getting better at something' },
@@ -331,13 +332,13 @@ export function AshbyPart1() {
           send lines of behaviour outside the limits; the cat's field keeps them in. Chapters 4 and 5, in part 2, give
           the property that separates the two kinds of field its name: stability.
         </p>
-        <p className="muted small">
-          W. Ross Ashby (1960), <i>Design for a Brain: The Origin of Adaptive Behaviour</i>, 2nd edition, Chapman &amp;
-          Hall, chapters 1–3. The scanned copy is{' '}
-          <a href={BOOK.scan} target="_blank" rel="noreferrer">at the Internet Archive</a> (MBLWHOI Library; no known
-          copyright restrictions). The pendulum, the bicycle and the stick figure's proportions are ours; the tables and
-          the figures shown as "Ashby's original" are his.
-        </p>
+        <Sources ids={['ashby1960']}>
+          <p>
+            This page follows chapters 1–3. The scan, from the MBLWHOI Library, has no known copyright restrictions. The
+            pendulum, the bicycle and the stick figure&apos;s proportions are ours; the tables and the figures shown as
+            &quot;Ashby&apos;s original&quot; are his.
+          </p>
+        </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

@@ -8,6 +8,7 @@ import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Act, Aside, Goal, Predict, Scrub, WhenNear } from '../widgets';
 import { CenterFigure, InputSpaceFigure, LineFigure, MapFigure, SampleFigure, type LineSpec, type MapLine, type Point, type Weights } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Ten numbers, how many behaviors?' },
@@ -359,12 +360,7 @@ export function MapsExplorable() {
             <li>Saturation makes most of parameter space simple, and more so for bigger circuits. The richest dynamics sit near center-crossing.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: R. D. Beer (1995), On the dynamics of small continuous-time recurrent neural networks, <i>Adaptive
-          Behavior</i> 3(4): 469–509. R. D. Beer (2006), Parameter space structure of continuous-time recurrent neural
-          networks, <i>Neural Computation</i> 18: 3009–3051. R. D. Beer (2022), Codimension-2 parameter space structure of
-          continuous-time recurrent neural networks, <i>Biological Cybernetics</i> 116: 501–515.
-        </p>
+        <Sources ids={['beer1995', 'beer2006']} more={['beer2022']} />
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>

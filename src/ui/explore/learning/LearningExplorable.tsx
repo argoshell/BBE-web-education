@@ -5,6 +5,7 @@ import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Predict, WhenNear } from '../widgets';
 import { CorrelationFigure, EditFigure, ForgetFigure, HookFigure, MapFigure, SandboxFigure, StrobeFigure } from './figures';
+import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Which temperature means food?' },
@@ -190,13 +191,7 @@ export function LearningExplorable() {
             <li>Learning and activity differ in timescale, not in kind.</li>
           </ul>
         </div>
-        <p className="muted small">
-          Further reading: E. Izquierdo, I. Harvey & R. D. Beer (2008), Associative learning on a continuum in evolved
-          dynamical neural networks, <i>Adaptive Behavior</i> 16(6): 361–384. P. Phattanasri, H. J. Chiel & R. D. Beer (2007), The
-          dynamics of associative learning in evolved model circuits, <i>Adaptive Behavior</i> 15(4): 377–396. B. Yamauchi & R. D.
-          Beer (1994), Sequential behavior and learning in evolved dynamical neural networks, <i>Adaptive Behavior</i> 2(3):
-          219–246.
-        </p>
+        <Sources ids={['izquierdo2008']} more={['phattanasri2007', 'yamauchi1994']} />
         <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
