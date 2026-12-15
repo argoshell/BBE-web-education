@@ -549,8 +549,14 @@ itself after about 190 sources; under half its neurons in bounds, and the swap d
 (often unbroken at first; frozen it keeps phototaxis, plastic it loses it), `nofh` (no F_H term, never recovers),
 `alleles3` (a3n_s2 #120048: three alleles and half the noise; recovers in 9 of 10 trials, 31,071 to 102,550, never
 frozen, and 8 of the 9 then hold over 80% of the remaining sources; but in normal life it holds about 20 early sources
-and then loses phototaxis, so it is not long-term stable). By the loose reading `adapts` recovers in 5 trials (the
-strict 3 and two more), all between 21,750 and 24,841.
+and then loses phototaxis, so it is not long-term stable), `directional` (dir_s3 #119920, added 2026-12-15:
+directional damping, the best of the nine robots of that run; recovers in all 10 trials, 23,726 to 91,518, never
+frozen by the strict reading, one frozen trial back by the loose one; loses phototaxis within the first ten sources
+after the swap, sometimes after holding up to five; Figure 5: 5, 5, 4 and 5 of 5; in normal life it holds 63-70% of
+the sources in the first quarter of 400 and 25-36% in the last, so it is not long-term stable; picked over #119980
+and #120058, 9 of 10 each, one of them once frozen). It is only in section 10 and the Sandbox, not in the "How
+often?" figure. By the loose reading `adapts` recovers in 5 trials (the strict 3 and two more), all between 21,750
+and 24,841.
 Figure 5 on `adapts`: 0, 1, 1 and 4 of 5 trials recover for swaps at 1000, 2000, 4000 and 6000, times not rising
 (the paper: rising from about 16,000 to 54,000). Gains (§5.3): mixed, listed in `tests/homeostaticExplore.test.ts`.
 After recovery the robot turns one way more than 99% of the time (the paper's cycloidal approach, Figure 7). In trial

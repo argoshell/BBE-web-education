@@ -10,6 +10,8 @@ import { BATTERY_RUNS, measured, storyPace, SWAP_AT, trialSeed } from '../src/ui
 import { defaultBattery, runBattery, settledAt } from '../src/sim/agents/battery/model';
 
 const robot = presetRobot('adapts'), world = presetWorld('adapts');
+/** The robots of the trials figure in "How often?" (the directional-damping robot is only in section 10 and the sandbox). */
+const FIGURE_ROBOTS = photoPresets.filter((p) => p.id !== 'directional');
 
 describe('the live life', () => {
   it('reproduces the inversion experiment step for step: the same swap, the same recovery', () => {
@@ -173,8 +175,8 @@ describe('numbers quoted on the page', () => {
     for (const p of photoPresets) for (const o of measured(p.id).frozenInversion) expect(o.adapted && o.timeToAdaptation! > 0).toBe(false);
   });
 
-  it('only that robot and the three-allele one recover at all; the T = 800 robot keeps phototaxis frozen and loses it plastic', () => {
-    for (const p of photoPresets) {
+  it('of the robots in the trials figure, only that robot and the three-allele one recover at all; the T = 800 robot keeps phototaxis frozen and loses it plastic', () => {
+    for (const p of FIGURE_ROBOTS) {
       const n = measured(p.id).inversion.filter((o) => o.adapted && o.timeToAdaptation! > 0).length;
       expect(n).toBe(p.id === 'adapts' ? 3 : p.id === 'alleles3' ? 9 : 0);
     }
@@ -193,7 +195,24 @@ describe('numbers quoted on the page', () => {
       expect(m.inversion[k].looseTime!).toBeLessThan(25000);
     }
     for (const k of strict) expect(m.inversion[k].looseTime!).toBeLessThan(m.inversion[k].timeToAdaptation!);
-    for (const p of photoPresets) for (const o of measured(p.id).frozenInversion) expect(o.looseTime ?? 0).toBe(0);
+    for (const p of FIGURE_ROBOTS) for (const o of measured(p.id).frozenInversion) expect(o.looseTime ?? 0).toBe(0);
+  });
+
+  it('directional damping (section 10, in the sandbox): recovers in all ten trials, never frozen by the strict reading and once by the loose one; its phototaxis fades from about two thirds to about a third', () => {
+    const p = photoPresets.find((x) => x.id === 'directional')!, d = measured('directional');
+    expect(presetWorld('directional').dampingDirectional).toBe(true);
+    expect(p.evolved.command).toContain('--directional true');
+    const rec = d.inversion.filter((o) => o.adapted && o.timeToAdaptation! > 0);
+    expect(d.inversion).toHaveLength(10);
+    expect(rec).toHaveLength(10);
+    expect(d.frozenInversion.filter((o) => o.adapted && o.timeToAdaptation! > 0)).toHaveLength(0);
+    expect(d.frozenInversion.filter((o) => (o.looseTime ?? 0) > 0)).toHaveLength(1);
+    const st = (p.measured as { stability: { quarters: number[]; stable: boolean }[] }).stability;
+    for (const s of st) {
+      expect(s.stable).toBe(false);
+      expect(s.quarters[0]).toBeGreaterThan(0.6); expect(s.quarters[0]).toBeLessThan(0.72);
+      expect(s.quarters[3]).toBeGreaterThan(0.24); expect(s.quarters[3]).toBeLessThan(0.4);
+    }
   });
 
   it('three alleles: 9 of 10 trials recover, 8 of them then hold over 80% of the remaining sources; in normal life about 20 sources held, early', () => {

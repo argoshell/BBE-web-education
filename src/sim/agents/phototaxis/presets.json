@@ -5110,5 +5110,858 @@
     }
    ]
   }
+ },
+ {
+  "id": "directional",
+  "name": "Directional damping, recovers in every trial",
+  "note": "Evolved with the directional damping Di Paolo (2003) proposed, in which a weight slows only as it nears the end of its range it is moving toward (seed 3). After its sensors are swapped it recovers in all ten trials, never with plasticity frozen. But in normal life its phototaxis fades, from about two thirds of the sources held early in a 400-source life to about a third late, so the paper's test of long-term stability would have rejected it.",
+  "genotype": {
+   "real": [
+    0.00830736835343775,
+    0.5665944236648803,
+    0.2545097863110203,
+    0.335043356914866,
+    0.23336441853825884,
+    0.1561479662164588,
+    0.1424202680752994,
+    0.25893473948668827,
+    0.24557331043945602,
+    0.6649977942560772,
+    0.06081730469603568,
+    0.7508250524013143,
+    0.35327273504372425,
+    0.17401417098116212,
+    0.18152678771397374,
+    0.12239005967073141,
+    0.1632040588129008,
+    0.907032935771736,
+    0.12172340910493751,
+    0.4925543355469774,
+    0.28994780835331324,
+    0.6342148104167541,
+    0.237088933161655,
+    0.9085316009714633,
+    0.39123617478245115,
+    0.5183909822942785,
+    0.763576740040239,
+    0.33512323326765664,
+    0.5712855591302994,
+    0.1251180394964038,
+    0.4714010029934472,
+    0.49858128430972015,
+    0.1190539282120517,
+    0.3892320587910957,
+    0.8725921223051307,
+    0.06326115314975675,
+    0.9609024467130621,
+    0.32890635627402,
+    0.9429965166499507,
+    0.011481074726677035,
+    0.5790773256663247,
+    0.3054410141094777,
+    0.1580825795223753,
+    0.2191563784940206,
+    0.07712561090877203,
+    0.8207445753805539,
+    0.7486434914940336,
+    0.8466468723962917,
+    0.7296779075866341,
+    0.17199300246773871,
+    0.07409586654437554,
+    0.4640863742383171,
+    0.8498033815196323,
+    0.6908308594018089,
+    0.0453906765512617,
+    0.9575563789904833,
+    0.4281835836232749,
+    0.8612653556428349,
+    0.9425518653086612,
+    0.6072899808095569,
+    0.9292873842271009,
+    0.41970706428763044,
+    0.12859765805705003,
+    0.0006644274126960735,
+    0.45285394426975334,
+    0.5757979011200395,
+    0.6964679677250283,
+    0.8324706271457615,
+    0.9456664129905373,
+    0.41960851354800766,
+    0.4992713294620569,
+    0.49802651701623457,
+    0.832079899493195,
+    0.3994988233689765,
+    0.16161274187446684,
+    0.7025541377646101,
+    0.9680191861172747,
+    0.9577374644513956,
+    0.4590699439226652,
+    0.09749480787106976,
+    0.9157704455695845,
+    0.1522920432199369,
+    0.46830186353455255,
+    0.49025730943784507,
+    0.233715822757747,
+    0.4351638186310841,
+    0.4976510746025602,
+    0.5851157703255122,
+    0.6062950096732161,
+    0.676097490282631,
+    0.34073655806640757,
+    0.5785531398793987,
+    0.3313315345695102,
+    0.11995310299944541,
+    0.0912229805325059,
+    0.5990868116030056,
+    0.7825650685282822,
+    0.7389431831133942,
+    0.061398855084164795,
+    0.1832536293228835,
+    0.0409228189211305,
+    0.5855906649616247,
+    0.8272574239552274,
+    0.6766420487054855,
+    0.7148282043997276,
+    0.45794320656189214,
+    0.32098852844057224,
+    0.5303186383950579,
+    0.023126984180078036,
+    0.03097521912745324,
+    0.9897271479981674,
+    0.9874162365302394,
+    0.2501417317241524,
+    0.45774688855088924,
+    0.6405484653643481,
+    0.32690786383118436,
+    0.1873429518272342,
+    0.3599700803351019,
+    0.8486347387853335,
+    0.21445865366445901,
+    0.9493857354248072,
+    0.6187310047288945,
+    0.16061063726855734,
+    0.7136868070544435,
+    0.187698541784311,
+    0.3285390620561192,
+    0.5162775636260436,
+    0.5011198294127444,
+    0.14587176766023524,
+    0.44845390497966464,
+    0.17794142280024625,
+    0.19317349180189922,
+    0.39254145127530876,
+    0.002620240273169373,
+    0.7379696241676497,
+    0.43068886907661497,
+    0.46676988380919604,
+    0.22480187070512453,
+    0.4683875815142656,
+    0.5470159807395828,
+    0.4242992454307751,
+    0.1982876906914721,
+    0.22174711232476257,
+    0.8618255996319457,
+    0.8419333396980055,
+    0.9303738476205917
+   ],
+   "rules": [
+    1,
+    2,
+    0,
+    3,
+    0,
+    1,
+    1,
+    1,
+    2,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    2,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    2,
+    0,
+    1,
+    3,
+    0,
+    3,
+    2,
+    3,
+    3,
+    2,
+    3,
+    3,
+    2,
+    2,
+    2,
+    2,
+    3,
+    1,
+    3,
+    0,
+    0,
+    2,
+    3,
+    2,
+    1,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    0,
+    1,
+    1,
+    3,
+    3,
+    3,
+    2,
+    2,
+    0
+   ]
+  },
+  "gainMode": "genetic",
+  "evolved": {
+   "seed": 3,
+   "generations": 2000,
+   "T": 400,
+   "weights": {
+    "fd": 0.21,
+    "fp": 0.64,
+    "fh": 0.15
+   },
+   "rank": 19,
+   "command": "npx tsx scripts/evolve-phototaxis.ts --out run.json --seed 3 --gens 2000 --T 400 --directional true (individual #119920 of the final population)",
+   "world": {
+    "T": 400,
+    "durationJitter": 0.25,
+    "distance": [
+     50,
+     100
+    ],
+    "intensity": [
+     500,
+     1500
+    ],
+    "dt": 0.2,
+    "sensorJitter": 0.08726646259971647,
+    "sensorNoiseMean": 0.25,
+    "sensorNoiseRange": 0.25,
+    "motorNoiseRange": 0.25,
+    "nearRadius": 16,
+    "dampingKnee": 0,
+    "dampingDirectional": true
+   }
+  },
+  "fitness": {
+   "birth": 0.7843545342862553,
+   "re": 0.7671548707281773,
+   "fd": 0.8812546784288151,
+   "fp": 0.7557453235707541,
+   "fh": 0.6964727732344695
+  },
+  "measured": {
+   "seeds": {
+    "stability": 101,
+    "inversion": 200,
+    "fig5": 300,
+    "gains": 400
+   },
+   "protocol": {
+    "stabilitySources": 400,
+    "inversionAt": 1000,
+    "sourcesAfter": 300,
+    "gainAt": 2000,
+    "gainSourcesAfter": 100
+   },
+   "stability": [
+    {
+     "sources": 400,
+     "held": 0.48,
+     "quarters": [
+      0.7,
+      0.6,
+      0.32,
+      0.3
+     ],
+     "stable": false,
+     "homeo": 0.77,
+     "weightDrift": 2.964
+    },
+    {
+     "sources": 400,
+     "held": 0.502,
+     "quarters": [
+      0.63,
+      0.57,
+      0.45,
+      0.36
+     ],
+     "stable": false,
+     "homeo": 0.769,
+     "weightDrift": 2.98
+    },
+    {
+     "sources": 400,
+     "held": 0.417,
+     "quarters": [
+      0.65,
+      0.56,
+      0.21,
+      0.25
+     ],
+     "stable": false,
+     "homeo": 0.772,
+     "weightDrift": 2.947
+    }
+   ],
+   "inversion": [
+    {
+     "atTime": 1244,
+     "early": 0.4,
+     "adapted": true,
+     "timeToAdaptation": 37663.6,
+     "heldAfter": 0.839,
+     "weightChange": 1.097,
+     "looseTime": 19045
+    },
+    {
+     "atTime": 1032.6,
+     "early": 0.2,
+     "adapted": true,
+     "timeToAdaptation": 31720.8,
+     "heldAfter": 0.836,
+     "weightChange": 1.116,
+     "looseTime": 20125.2
+    },
+    {
+     "atTime": 1246.6,
+     "early": 0.3,
+     "adapted": true,
+     "timeToAdaptation": 28373.4,
+     "heldAfter": 0.844,
+     "weightChange": 1.212,
+     "looseTime": 17555
+    },
+    {
+     "atTime": 1077,
+     "early": 0,
+     "adapted": true,
+     "timeToAdaptation": 88426.8,
+     "heldAfter": 0.829,
+     "weightChange": 1.191,
+     "looseTime": 32423.2
+    },
+    {
+     "atTime": 1170.2,
+     "early": 0,
+     "adapted": true,
+     "timeToAdaptation": 58038.8,
+     "heldAfter": 0.791,
+     "weightChange": 1.19,
+     "looseTime": 29033
+    },
+    {
+     "atTime": 1213.2,
+     "early": 0.5,
+     "adapted": true,
+     "timeToAdaptation": 41279.6,
+     "heldAfter": 0.859,
+     "weightChange": 1.247,
+     "looseTime": 32797.8
+    },
+    {
+     "atTime": 1192,
+     "early": 0.5,
+     "adapted": true,
+     "timeToAdaptation": 35234.2,
+     "heldAfter": 0.815,
+     "weightChange": 1.129,
+     "looseTime": 16743.2
+    },
+    {
+     "atTime": 1155.8,
+     "early": 0.1,
+     "adapted": true,
+     "timeToAdaptation": 91518.4,
+     "heldAfter": 0.784,
+     "weightChange": 1.095,
+     "looseTime": 23653.6
+    },
+    {
+     "atTime": 1191.4,
+     "early": 0.3,
+     "adapted": true,
+     "timeToAdaptation": 58127.6,
+     "heldAfter": 0.764,
+     "weightChange": 1.156,
+     "looseTime": 18249.2
+    },
+    {
+     "atTime": 1127.6,
+     "early": 0.5,
+     "adapted": true,
+     "timeToAdaptation": 23725.8,
+     "heldAfter": 0.917,
+     "weightChange": 1.179,
+     "looseTime": 0
+    }
+   ],
+   "frozenInversion": [
+    {
+     "atTime": 1244,
+     "early": 0.5,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": 11871.8
+    },
+    {
+     "atTime": 1032.6,
+     "early": 0.2,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1246.6,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1077,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1170.2,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1213.2,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1192,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1155.8,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1191.4,
+     "early": 0,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    },
+    {
+     "atTime": 1127.6,
+     "early": 0.3,
+     "adapted": false,
+     "timeToAdaptation": null,
+     "heldAfter": null,
+     "weightChange": 0,
+     "looseTime": null
+    }
+   ],
+   "fig5": [
+    {
+     "requested": 1000,
+     "time": 1139,
+     "adapted": 5,
+     "runs": 5,
+     "mean": 66296,
+     "std": 28515,
+     "times": [
+      20703,
+      53893,
+      106732,
+      70408,
+      79744
+     ]
+    },
+    {
+     "requested": 2000,
+     "time": 2192,
+     "adapted": 5,
+     "runs": 5,
+     "mean": 44634,
+     "std": 23757,
+     "times": [
+      22541,
+      88025,
+      51517,
+      32373,
+      28713
+     ]
+    },
+    {
+     "requested": 4000,
+     "time": 4129,
+     "adapted": 4,
+     "runs": 5,
+     "mean": 73612,
+     "std": 13510,
+     "times": [
+      82488,
+      86497,
+      null,
+      51584,
+      73877
+     ]
+    },
+    {
+     "requested": 6000,
+     "time": 6256,
+     "adapted": 5,
+     "runs": 5,
+     "mean": 79515,
+     "std": 9714,
+     "times": [
+      70193,
+      77735,
+      93021,
+      68401,
+      88224
+     ]
+    }
+   ],
+   "gains": [
+    {
+     "name": "right motor -50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0.3,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 1.086,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.3,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 1.099,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0.6,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 1.132,
+       "looseTime": 0
+      }
+     ]
+    },
+    {
+     "name": "right motor +50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.769,
+       "looseTime": null
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.2,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.744,
+       "looseTime": null
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0.2,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.756,
+       "looseTime": null
+      }
+     ]
+    },
+    {
+     "name": "right motor -40% (Fig. 9)",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0.3,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 1.072,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.4,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 1.097,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0.7,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 1.126,
+       "looseTime": 0
+      }
+     ]
+    },
+    {
+     "name": "left motor -50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.779,
+       "looseTime": null
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.7,
+       "looseTime": null
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0.1,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.741,
+       "looseTime": null
+      }
+     ]
+    },
+    {
+     "name": "left motor +50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.78,
+       "weightChange": 1.063,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.8,
+       "adapted": true,
+       "timeToAdaptation": 3044,
+       "heldAfter": 0.88,
+       "weightChange": 1.079,
+       "looseTime": 369.6
+      },
+      {
+       "atTime": 2432.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.76,
+       "weightChange": 1.125,
+       "looseTime": 2629.2
+      }
+     ]
+    },
+    {
+     "name": "right sensor -25%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0.7,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.981,
+       "looseTime": 7894
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.8,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.999,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2432.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.58,
+       "weightChange": 1.029,
+       "looseTime": 0
+      }
+     ]
+    },
+    {
+     "name": "right sensor +50%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0.5,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.996,
+       "looseTime": 2382.8
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.8,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 1.013,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0.9,
+       "adapted": true,
+       "timeToAdaptation": 6784.4,
+       "heldAfter": 0.69,
+       "weightChange": 1.055,
+       "looseTime": 9366.6
+      }
+     ]
+    },
+    {
+     "name": "left sensor -75%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 0,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.669,
+       "looseTime": null
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.2,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.614,
+       "looseTime": null
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0.4,
+       "adapted": false,
+       "timeToAdaptation": null,
+       "heldAfter": null,
+       "weightChange": 0.726,
+       "looseTime": null
+      }
+     ]
+    },
+    {
+     "name": "left sensor +100%",
+     "results": [
+      {
+       "atTime": 2022.8,
+       "early": 1,
+       "adapted": true,
+       "timeToAdaptation": 0,
+       "heldAfter": 0.7,
+       "weightChange": 0.968,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2286.8,
+       "early": 0.8,
+       "adapted": true,
+       "timeToAdaptation": 3044,
+       "heldAfter": 0.641,
+       "weightChange": 1.05,
+       "looseTime": 0
+      },
+      {
+       "atTime": 2432.8,
+       "early": 0.9,
+       "adapted": true,
+       "timeToAdaptation": 3531,
+       "heldAfter": 0.685,
+       "weightChange": 1.007,
+       "looseTime": 0
+      }
+     ]
+    }
+   ]
+  }
  }
 ]

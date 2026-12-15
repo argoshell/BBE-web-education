@@ -33,7 +33,19 @@ const QUIET: RobotChoice = { preset: 'quiet', label: 'half the noise, stable for
 const T800: RobotChoice = { preset: 't800', label: 'evolved with T = 800', short: 'T = 800' };
 const NOFH: RobotChoice = { preset: 'nofh', label: 'evolved without F_H', short: 'no F_H' };
 const ALLELES: RobotChoice = { preset: 'alleles3', label: 'three alleles, not stable', short: '3 alleles' };
+const DIRECTIONAL: RobotChoice = { preset: 'directional', label: 'directional damping, not stable', short: 'directional' };
 const PREVIEW = [ADAPTS], ALL = [ADAPTS, ALLELES, STABLE, QUIET, T800, NOFH], GAINS = [ADAPTS, STABLE, T800];
+/** The sandbox also has the robot evolved with Di Paolo's (2003) directional damping (section 10). */
+const SANDBOX = [ADAPTS, DIRECTIONAL, ALLELES, STABLE, QUIET, T800, NOFH];
+
+/** What the text says about the directional-damping robot, from its measured trials. */
+function directionalSummary() {
+  const m = measured('directional');
+  const rec = m.inversion.filter((o) => o.adapted && o.timeToAdaptation! > 0).map((o) => o.timeToAdaptation!);
+  const frozen = m.frozenInversion.filter((o) => o.adapted && o.timeToAdaptation! > 0).length;
+  const frozenLoose = m.frozenInversion.filter((o) => (o.looseTime ?? 0) > 0).length;
+  return { trials: m.inversion.length, recovered: rec.length, min: Math.min(...rec), max: Math.max(...rec), frozen, frozenLoose };
+}
 const SWAPS = ['swap', 'swapFrozen', 'unswap', 'freeze', 'thaw'];
 const GAIN_OPTIONS = ['gain2', 'gain0', 'gain1', 'gain3', 'gain4', 'gain5', 'gain6', 'gain7', 'gain8'];
 const EVERYTHING = [...SWAPS, ...GAIN_OPTIONS, 'restore'];
@@ -56,6 +68,7 @@ export function HomeostaticExplorable() {
   const onBattery = useCallback((k: BatteryEvent) => mark(`bat:${k}`), [mark]);
   const onGoggles = useCallback((k: BatteryEvent) => mark(`gog:${k}`), [mark]);
   const bs = batterySummary();
+  const ds = directionalSummary();
   const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2), c3 = neuronColor(theme, 3), c4 = neuronColor(theme, 4);
 
   return (
@@ -474,6 +487,16 @@ export function HomeostaticExplorable() {
           that recovered in at least two of their three trials. A small change to the rule that pins weights made
           adaptation far more common, though still not usual.
         </p>
+        <p>
+          The best of those nine is in the <a href="#sandbox">sandbox</a> as <i>directional damping, not stable</i>.
+          Tested like the robots above, it recovered in{' '}
+          {ds.recovered === ds.trials ? `all ${ds.trials} of its trials` : `${ds.recovered} of its ${ds.trials} trials`}, after {fmtInt(Math.round(ds.min))} to {fmtInt(Math.round(ds.max))} time units, and{' '}
+          {ds.frozen ? `in ${ds.frozen}` : 'never'} with its weights frozen at the swap
+          {ds.frozenLoose > ds.frozen ? <> (by the looser reading, {ds.frozenLoose === 1 ? 'one frozen trial comes' : `${ds.frozenLoose} frozen trials come`} back)</> : null}.
+          Like the three-allele robot, though, its phototaxis fades by
+          itself: it holds about two thirds of the lights early in its life and about a third late, so the paper&apos;s
+          test of long-term stability would have rejected it too.
+        </p>
       </Section>
 
       <Section id="sandbox" n={11} title="Sandbox">
@@ -482,7 +505,7 @@ export function HomeostaticExplorable() {
           with the commands that evolved them.
         </p>
         <WhenNear minHeight={760}>
-          <LifeFigure robots={ALL} panels={['distance', 'weights', 'homeo']} tools={{ trial: true, speed: true, options: EVERYTHING }} speed={500} span={60000} />
+          <LifeFigure robots={SANDBOX} panels={['distance', 'weights', 'homeo']} tools={{ trial: true, speed: true, options: EVERYTHING }} speed={500} span={60000} />
         </WhenNear>
         <Sources ids={['diPaolo2000', 'diPaolo2003']} more={['taylor1962', 'ashby1960']}>
           <p>The robots were evolved here from the paper&apos;s text; the settings it does not give are ours.</p>

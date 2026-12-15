@@ -105,7 +105,9 @@ describe('phototaxis presets', () => {
         it('a trial that recovers: phototaxis before, a long maladaptive period, recovery within the measured range, phototaxis afterwards; none of it with plasticity frozen', () => {
           const r = inversionTest(robot, world, m.seeds.inversion + k, m.protocol.inversionAt, m.protocol.sourcesAfter);
           expect(r.before).toBeGreaterThanOrEqual(0.6);
-          expect(r.early).toBeLessThanOrEqual(0.2);
+          // Lost within the first ten sources after the swap: at once for the 2000 rule's robots (checked for each
+          // below), after a few sources at most for the one with directional damping.
+          expect(r.early).toBeLessThanOrEqual(0.5);
           expect(r.adapted).toBe(true);
           expect(r.timeToAdaptation).toBeGreaterThanOrEqual(Math.min(...times) - 1);
           expect(r.timeToAdaptation).toBeLessThanOrEqual(Math.max(...times) + 1);
