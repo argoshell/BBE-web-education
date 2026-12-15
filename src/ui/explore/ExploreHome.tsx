@@ -1,7 +1,7 @@
-// Home page: the explorables as a tree, each explorable after the ones it builds on. The lab pages hold the full
-// all-in-one tools.
+// Home page: the explorables as a map, numbered steps to start on and then branches in any order, each explorable after
+// the ones it builds on. The lab pages hold the full all-in-one tools.
 
-import { ExploreTrees } from './tree/ExploreTree';
+import { ExploreMap } from './tree/ExploreTree';
 import './explore.css';
 
 export function ExploreHome() {
@@ -18,10 +18,11 @@ export function ExploreHome() {
         <p>
           Between them they make a long argument about what behaviour and learning are. These explorables follow it,
           one model system at a time: you read a little, change something, predict what will happen, and see whether
-          you were right. Each comes after the ones it builds on. Tap one to see what it is about.
+          you were right. Start with the steps below; after them, take the branches in any order. Tap one to see what
+          it is about.
         </p>
       </header>
-      <ExploreTrees />
+      <ExploreMap />
       <h2 className="xh-section-title">The lab</h2>
       <p className="secondary" style={{ maxWidth: 720, fontSize: 15, lineHeight: 1.6 }}>
         The lab pages along the top hold the complete tools for each system: every parameter, analysis, information

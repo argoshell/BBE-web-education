@@ -2,10 +2,13 @@
 
 Each model system gets its own explorable explanation: a page that builds the system up one idea at
 a time, interactively, before the reader meets the all-in-one lab page. The overview lives at `#/explore`
-(the site's home), where the explorables form one tree from Ashby to Beer, each one after what it builds on, with an animated icon
-per node and a card (a modal dialog) on tap; the home page also shows which explorables this browser has opened and
-how many of their goals it has met (`src/ui/explore/progress.ts`, localStorage only). Branches fold away and stay
-folded (`src/ui/explore/tree/folds.ts`); a first visit folds the branch after "Neurons". Explorables live at
+(the site's home), where the explorables form a map: numbered steps to start on (Ashby's three parts, then CTRNNs:
+the root and each only child after it, up to the first explorable with several), then the branches after the last step,
+in any order, in balanced columns on wide screens (`src/ui/explore/tree/layout.ts`). Each explorable sits after what it
+builds on, with an animated icon per node and a card (a modal dialog) on tap; a branch node that also builds on a step
+other than its parent's carries that step's number. The home page also shows which explorables this browser has opened and
+how many of their goals it has met (`src/ui/explore/progress.ts`, localStorage only). What follows an explorable in a
+branch folds away and stays folded (`src/ui/explore/tree/folds.ts`); a first visit shows everything. Explorables live at
 `#/explore/<id>`. The catalog is `src/ui/explore/catalog.ts`; the tree is in `src/ui/explore/tree/`.
 
 ## References (from https://explorabl.es/tutorials/)

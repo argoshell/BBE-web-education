@@ -1,25 +1,19 @@
-// Which branches of the home page's tree are folded away, remembered in localStorage. A first visit folds the branch
-// after "CTRNNs", so the tree starts with Ashby's chain leading to Beer's neural networks.
+// Which branches of the home page's map are folded away, remembered in localStorage. A first visit shows everything.
 
 const KEY = 'bbe-explore-folded';
-
-/** Folded on a first visit. */
-export const DEFAULT_FOLDED: readonly string[] = ['ctrnn'];
 
 function store(): Storage | null {
   try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
 }
 
-/** The folded branches, by the explorable they follow; only explorables with children count. */
-export function readFolds(hasChildren: (id: string) => boolean, s: Pick<Storage, 'getItem'> | null = store()): Set<string> {
+/** The folded branches, by the explorable they follow; only explorables that can fold count (a fold stored by an
+ * earlier version of the map, such as the start path's, is dropped). */
+export function readFolds(foldable: (id: string) => boolean, s: Pick<Storage, 'getItem'> | null = store()): Set<string> {
   try {
-    const raw = s?.getItem(KEY);
-    if (raw == null) return new Set(DEFAULT_FOLDED.filter(hasChildren));
-    const v: unknown = JSON.parse(raw);
-    if (!Array.isArray(v)) return new Set(DEFAULT_FOLDED.filter(hasChildren));
-    return new Set(v.filter((x): x is string => typeof x === 'string' && hasChildren(x)));
+    const v: unknown = JSON.parse(s?.getItem(KEY) ?? '[]');
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && foldable(x)) : []);
   } catch {
-    return new Set(DEFAULT_FOLDED.filter(hasChildren));
+    return new Set();
   }
 }
 

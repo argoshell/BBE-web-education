@@ -18,13 +18,21 @@ export interface ExplorableEntry {
   requires: string[];
 }
 
-/** The trees on the home page, by their first explorable. */
-export const trees: { root: string; title: string; blurb: string }[] = [
-  {
-    root: 'ashby1', title: 'From Ashby to Beer',
-    blurb: "W. Ross Ashby's Design for a Brain first: states, fields, stability and the Homeostat. Then Randall Beer's continuous-time recurrent neural networks and the agents evolved to use them, and the robots and networks that took up Ashby's ultrastability.",
+/**
+ * The home page's map: the path to start on (the root, then each only child, up to the first explorable with several),
+ * then the branches after its last step, in any order.
+ */
+export const homeMap = {
+  root: 'ashby1',
+  start: {
+    title: 'Start here',
+    blurb: "W. Ross Ashby's *Design for a Brain* in three parts: how a machine can adapt, stability, and the Homeostat. Then Randall Beer's continuous-time recurrent neural networks, the model every explorable after them is built on.",
   },
-];
+  branches: {
+    title: 'Then, in any order',
+    blurb: 'What CTRNNs open up: circuits mapped, agents evolved to walk, steer, categorize, learn and meet each other, and networks that re-adapt as the Homeostat did.',
+  },
+};
 
 export const explorables: ExplorableEntry[] = [
   {
@@ -150,3 +158,9 @@ export const childrenOf = (id: string) => explorables.filter((e) => e.requires[0
 
 /** The explorables that build on this one in any way, in catalog order. */
 export const leadsTo = (id: string) => explorables.filter((e) => e.requires.includes(id));
+
+/** Steps of a path (counted from 1) that an explorable off it also builds on, beyond its parent in the tree. */
+export function alsoSteps(id: string, path: string[]): number[] {
+  if (path.includes(id)) return [];
+  return explorableById.get(id)!.requires.slice(1).filter((r) => path.includes(r)).map((r) => path.indexOf(r) + 1);
+}

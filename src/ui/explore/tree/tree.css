@@ -1,11 +1,11 @@
-/* The explorables tree on the home page: nodes, connectors, the card dialog, and the icons' animations. */
+/* The explorables map on the home page: its sections, nodes, connectors, the card dialog, and the icons' animations. */
 
 .xt-tree { margin-top: 26px; }
 .xt-tree + .xt-tree { margin-top: 44px; }
 .xt-tree-head h2 { font-size: 20px; margin: 0; }
 .xt-tree-head p { margin: 4px 0 0; color: var(--text-secondary); font-size: 15px; line-height: 1.5; max-width: 720px; }
-.xt-tools { display: flex; gap: 6px; margin-top: 10px; }
-.xt-canvas { position: relative; margin-top: 12px; }
+.xt-canvas { position: relative; margin-top: 16px; }
+.xt-nodes { list-style: none; margin: 0; padding: 0; }
 .xt-edges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .xt-edges path { fill: none; stroke: var(--axis); stroke-width: 1.5; stroke-linejoin: round; }
 .xt-edges marker path { fill: none; stroke: var(--axis); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -25,16 +25,26 @@
 .xt-node-title { font-size: 14px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .xt-node-status { font-size: 12px; line-height: 1.4; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xt-node-status.on { color: var(--accent); font-weight: 600; }
-.xt-node.narrow.has-kids { padding-right: 40px; }
+.xt-node.has-kids { padding-right: 40px; }
 
-/* Fold a branch away: a small pill at the right end of its node; folded, it counts what it hides */
+/* A step's number on its node's corner; the steps of the path an explorable also builds on, on the other corner */
+.xt-step, .xt-also-n {
+  display: inline-grid; place-items: center; border-radius: 50%; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--surface-1); border: 1.5px solid var(--accent); color: var(--accent);
+}
+.xt-step { position: absolute; z-index: 1; width: 22px; height: 22px; font-size: 12px; transform: translate(-40%, -40%); pointer-events: none; }
+.xt-also { position: absolute; z-index: 1; display: flex; gap: 2px; transform: translate(-60%, -40%); }
+.xt-also-n { width: 18px; height: 18px; font-size: 11px; border-style: dashed; }
+.xt-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; font-size: 13px; color: var(--text-muted); }
+.xt-legend .xt-also-n { margin-right: 4px; vertical-align: middle; }
+
+/* Fold a branch away: a small pill inside the right end of its node; folded, it counts what it hides */
 .xt-fold {
-  position: absolute; z-index: 1; min-width: 26px; height: 24px; padding: 0 5px; display: grid; place-items: center;
-  transform: translate(-50%, -50%);
+  position: absolute; z-index: 1; min-width: 30px; height: 24px; padding: 0 5px; display: grid; place-items: center;
+  transform: translate(-100%, -50%);
   border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-muted);
   font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
 }
-.xt-fold.narrow { min-width: 30px; height: 24px; padding: 0 5px; transform: translate(-100%, -50%); }
 .xt-fold svg path { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .xt-fold:hover { border-color: var(--accent); color: var(--text-primary); }
 .xt-fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
