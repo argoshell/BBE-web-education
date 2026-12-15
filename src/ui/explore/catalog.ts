@@ -12,7 +12,7 @@ export interface ExplorableEntry {
   /** The work it follows, shown above the title. *Asterisks* mark italics. */
   source: string;
   question: string;
-  /** Lab page with the full tools for this system. */
+  /** The lab that reproduces the work this explorable follows (only then: a lab is named for its papers). */
   lab?: string;
   /** Explorables this one builds on: the first is its parent in the tree. Empty for the start of a tree. */
   requires: string[];
@@ -64,7 +64,7 @@ export const explorables: ExplorableEntry[] = [
     question: 'A leg, a foot that can grip, and a few neurons. How does an evolved circuit turn rhythm into forward motion, with and without sensory feedback?',
   },
   {
-    id: 'neuromod', title: 'Walking under neuromodulation', short: 'Modulated walking', lab: 'walker', requires: ['walker'],
+    id: 'neuromod', title: 'Walking under neuromodulation', short: 'Modulated walking', requires: ['walker'],
     subtitle: 'A pattern generator whose connections are turned up and down all day: what keeps it stepping?',
     source: 'Yoder and Izquierdo (2018)',
     question: 'Neuromodulators turn every connection in a circuit up or down, all day long. Why do some walkers break under modulation, and how do others, especially those that feel their own leg, keep walking?',
@@ -106,7 +106,7 @@ export const explorables: ExplorableEntry[] = [
     question: 'A circuit whose weights never change can still learn which temperature is rewarding. How can dynamics alone hold what was learned?',
   },
   {
-    id: 'rlctrnn', title: 'Learning by fluctuation and reward', short: 'Wobble and reward', lab: 'oscillator', requires: ['ctrnn'],
+    id: 'rlctrnn', title: 'Learning by fluctuation and reward', short: 'Wobble and reward', requires: ['ctrnn'],
     subtitle: 'Weights that wobble, and a reward that decides which wobbles stay',
     source: 'Yoder, Anderson, Wang and Izquierdo (2022)',
     question: 'Instead of evolving a circuit, let its weights wobble and reward it when it does better. Can a CTRNN learn to oscillate during its own lifetime, and how does it know when to stop learning?',

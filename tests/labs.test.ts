@@ -27,4 +27,15 @@ describe('labs catalog', () => {
   it("every explorable's lab is in the catalog", () => {
     for (const e of explorables) if (e.lab) expect(labs.some((l) => l.id === e.lab), e.id).toBe(true);
   });
+
+  it('an explorable names a lab only if it follows one of the papers that lab reproduces', () => {
+    // the first author's surname and the year of one of the lab's papers both appear in the explorable's source
+    const firstAuthor = (authors: string) => authors.split(/,| and /)[0].trim().split(' ').pop()!;
+    for (const e of explorables) {
+      if (!e.lab) continue;
+      const lab = labs.find((l) => l.id === e.lab)!;
+      const follows = lab.papers.some((id) => e.source.includes(firstAuthor(WORKS[id].authors)) && e.source.includes(WORKS[id].year));
+      expect(follows, `${e.id} (${e.source}) is not about the papers of lab ${lab.id}`).toBe(true);
+    }
+  });
 });
