@@ -7,8 +7,7 @@ import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Goal, Predict, WhenNear } from '../widgets';
 import { LifeFigure, RestFigure, SineFigure, type LifeEvent } from './figures';
 import { MeasuredSections } from './measured';
-import { MEASURED, PRESETS } from './extData';
-import { fmtInt } from '../homeostatic/homeoDraw';
+import { MEASURED, PRESETS, START, inWords } from './extData';
 import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
@@ -24,6 +23,7 @@ const sections: SectionInfo[] = [
 
 type Flags = Record<string, boolean>;
 const presetSwap = MEASURED.runs.find((r) => PRESETS.extended.source.startsWith(r.name + ' '))!;
+const extRuns = MEASURED.runs.filter((r) => r.condition === 'extended').length;
 
 export function ExtendedExplorable() {
   const [seen, setSeen] = useState<Flags>({});
@@ -110,12 +110,12 @@ export function ExtendedExplorable() {
 
       <Section id="life" n={4} title="From random weights to the light">
         <p>
-          Here is a robot evolved for this page with the extended network: of our four runs, the one whose best robot
-          found the light from the most random starts. It starts each run with random weights; choose others in the
-          caption. While it misses the lights, its neurons keep dropping below γ and its weights drift. Once it has
-          the knack, its neurons stay above γ nearly all the time and its weights change only in brief bursts.
+          Here is a robot evolved for this page with the extended network: of our {inWords(extRuns)} runs, the one
+          whose best robot spent the most time near the light from random weights. It starts from one set of random
+          weights; choose others in the caption. While it misses the lights, its neurons keep dropping below γ and its
+          weights drift. Once it has the knack, its neurons stay above γ and its weights stop changing.
         </p>
-        <WhenNear minHeight={760}><LifeFigure onSeen={onLife} /></WhenNear>
+        <WhenNear minHeight={760}><LifeFigure onSeen={onLife} seed={START.life} /></WhenNear>
         <Goal done={!!seen['life:adapted']}>Watch the robot approach ten lights in a row.</Goal>
       </Section>
 
@@ -125,14 +125,14 @@ export function ExtendedExplorable() {
           back-right neuron, and so on. To the robot the light is now behind it when it is ahead. Iizuka and Di Paolo
           also swapped them back later, which the 2000 robots could not cope with.
         </p>
-        <WhenNear minHeight={760}><LifeFigure onSeen={onSwap} span={60000} /></WhenNear>
+        <WhenNear minHeight={760}><LifeFigure onSeen={onSwap} span={60000} seed={START.swap} /></WhenNear>
         <Goal done={!!seen['swap:recovered']}>Swap the sensors of a robot that has found the light, and watch it approach ten in a row again.</Goal>
         <Goal done={!!seen['swap:back']}>Then swap them back, and watch it adapt once more.</Goal>
         <p>
-          It does not always work. In {presetSwap.recovered} of {presetSwap.adapted} tested trials this robot found the
-          light again within 300 lights; in the others it settled with its neurons above γ and the light out of reach,
-          and nothing changed after that. The link that the extensions make likely is still not guaranteed. If that
-          happens, start again or choose other initial weights.
+          It does not always work: in {presetSwap.recovered} of {presetSwap.adapted} tested trials this robot found the
+          light again within 300 lights. In the others it settled with every neuron above γ and the light out of reach,
+          and nothing changed after that. Swapping back is no surer. If either gets stuck here, start again or choose
+          other initial weights.
         </p>
       </Section>
 
@@ -164,8 +164,7 @@ export function ExtendedExplorable() {
             less than 2 of input, too little to lift a network resting at α = −5 above γ, and evolution found only
             robots that never left their region or never entered it; we use 10. With one light and one dark trial per
             evaluation, the best of 60 robots was usually just the luckiest, and lucky trivial robots took over; we use
-            three of each. Our robots ran {fmtInt(MEASURED.gens)} generations, not 4,000; the paper found nothing
-            gained beyond its 4,000.
+            three of each.
           </p>
         </Aside>
 

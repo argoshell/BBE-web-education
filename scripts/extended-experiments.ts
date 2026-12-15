@@ -109,7 +109,7 @@ if (!isMainThread) {
     }
     const runs = page.map((p) => ({
       name: p.name, condition: p.run.condition,
-      fresh: round(p.fresh.F), stored: round((p.run.best.fitness as { F: number }).F),
+      fresh: round(p.fresh.F), freshParts: { fs: round(p.fresh.fs), fh: round(p.fresh.fh), fNh: round(p.fresh.fNh) }, stored: round((p.run.best.fitness as { F: number }).F),
       initGood: p.init.near.filter((v) => v > 0.5).length, initTrials: p.init.near.length, initHomeo: round(mean(p.init.homeo)), initCorr: round(p.init.corr, 2),
       seeds: p.swap.seeds, adapted: p.swap.adapted, recovered: p.swap.recovered,
     }));

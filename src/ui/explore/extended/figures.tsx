@@ -87,16 +87,16 @@ const CONDITION_CHOICES: { id: Condition; label: string }[] = [
  * One robot, live: the arena, its eight neurons against gamma, and over the whole run the distance to each source,
  * the fraction of neurons in their homeostatic region, and the connection strengths that changed most.
  */
-export function LifeFigure({ condition: c0 = 'extended', allowConditions = false, span = 30000, onSeen }: {
-  condition?: Condition; allowConditions?: boolean; span?: number; onSeen?: (e: LifeEvent) => void;
+export function LifeFigure({ condition: c0 = 'extended', seed: seed0 = 1, allowConditions = false, span = 30000, onSeen }: {
+  condition?: Condition; seed?: number; allowConditions?: boolean; span?: number; onSeen?: (e: LifeEvent) => void;
 }) {
   const theme = useTheme();
   const box = useRef<HTMLDivElement>(null);
   const [condition, setCondition] = useState<Condition>(c0);
-  const [seed, setSeed] = useState(1);
+  const [seed, setSeed] = useState(seed0);
   const [speed, setSpeed] = useState(2000);
   const live = useLiveMachine({
-    make: () => new ExtMachine(c0, 1), box, speed, dt: speed >= 2000 ? 1 : 0.1, window: 1,
+    make: () => new ExtMachine(c0, seed0), box, speed, dt: speed >= 2000 ? 1 : 0.1, window: 1,
     view: (m) => {
       const s = m.sim, trail: number[] = [];
       const start = (m.trailHead - m.trailLen + TRAIL) % TRAIL;

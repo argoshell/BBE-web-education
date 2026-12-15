@@ -9,6 +9,11 @@ export interface Preset { source: string; condition: Condition; robot: Robot; ge
 export const PRESETS = presets as unknown as Record<Condition, Preset>;
 export const presetRobot = (c: Condition): Robot => PRESETS[c].robot;
 
+/** The initial weights the live figures start from (any can be chosen in their captions). From 37 the preset extended
+ *  robot misses a few lights while its weights drift, then settles; from 16 it adapts quickly, recovers from a swap
+ *  made at any of the ten lights after it adapts, and from most swaps back (tests/extendedExplore.test.ts, docs/PLAN.md). */
+export const START = { life: 37, swap: 16 };
+
 export const CONDITION_ORDER: Condition[] = ['extended', 'basic', 'basicDark'];
 export const CONDITION_TITLES: Record<Condition, string> = { extended: 'Extended', basic: 'Basic', basicDark: 'Basic, with dark trials' };
 
@@ -17,6 +22,8 @@ export interface RunResult {
   name: string; condition: Condition;
   /** Mean fitness over `evals` new evaluations, and the stored best fitness of the last generation. */
   fresh: number; stored: number;
+  /** The parts of the fresh fitness: time near the light, homeostasis in the light, and its absence in the dark. */
+  freshParts: { fs: number; fh: number; fNh: number };
   initGood: number; initTrials: number; initHomeo: number; initCorr: number;
   seeds: number; adapted: number; recovered: number;
 }
@@ -38,6 +45,9 @@ const range = (xs: number[], f: (v: number) => string) => {
   return f(lo) === f(hi) ? f(lo) : `${f(lo)} to ${f(hi)}`;
 };
 const pct = (v: number) => `${Math.round(100 * v)}%`;
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/** A count in words up to ten, in figures beyond. */
+export const inWords = (n: number) => WORDS[n] ?? String(n);
 
 export function summary() {
   const m = MEASURED;
@@ -53,5 +63,9 @@ export function summary() {
     return rs.length ? range(rs.map((r) => r.recovered / r.adapted), pct) : '';
   });
   const corr = of('extended').map((r) => r.initCorr);
-  return { runs, fitnessEnd, fresh, init, initRange, recovery, corr };
+  /** The runs whose robot's homeostasis went with its success across trials (as in the paper's Figure 2), and the others. */
+  const corrWith = corr.filter((v) => v > 0.3), corrWithout = corr.filter((v) => v <= 0.3);
+  const darkMin = Math.min(...of('extended').map((r) => r.freshParts.fNh));
+  const basicHomeoMin = Math.min(...m.runs.filter((r) => r.condition !== 'extended').map((r) => r.initHomeo));
+  return { runs, fitnessEnd, fresh, init, initRange, recovery, corr, corrWith, corrWithout, darkMin, basicHomeoMin };
 }
