@@ -99,7 +99,6 @@ export function MemoryPage() {
               ))}
             </div>
           </div>
-          <p className="small muted" style={{ marginTop: 0 }}>{agent.citation}</p>
           <p className="small secondary" style={{ marginBottom: 8 }}>
             The agent must catch a falling circle, but its eyes switch off for good <b>as soon as it starts to move</b>. So it has to watch, decide
             when to go, and then move by just the right amount without seeing anything. Whatever it learned about the object while waiting has to be

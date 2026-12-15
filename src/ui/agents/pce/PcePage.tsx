@@ -114,7 +114,7 @@ export function PcePage() {
 
       <div className="main-col">
         <div className="card">
-          <div className="card-head"><h2>Perceptual crossing</h2><span className="muted small">{agent.citation}</span></div>
+          <div className="card-head"><h2>Perceptual crossing</h2></div>
           <p className="small secondary" style={{ marginBottom: 8 }}>
             Two agents on a ring of length 300, each with one binary touch sensor that responds to the other agent, the other agent&apos;s shadow
             (75 units behind it) and the fixed object facing it. Scored on staying close: 1 − mean distance / 150 (0.5 is about what random

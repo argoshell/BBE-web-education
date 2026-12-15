@@ -100,7 +100,6 @@ export function AttentionPage() {
         <div className="card">
           <div className="card-head">
             <h2>Selective attention</h2>
-            <span className="muted small">{agent.citation}</span>
           </div>
           <p className="small secondary" style={{ marginBottom: 8 }}>
             Two circles fall at once, one fast and one slow, and the agent must catch <b>both</b>. It has to attend to the one that will land first

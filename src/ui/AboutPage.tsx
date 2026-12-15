@@ -17,33 +17,37 @@ export function AboutPage() {
           and short TSearch runs agree to within floating-point rounding (random numbers match bit-for-bit;
           JavaScript's <code>Math.exp</code> can differ from C's <code>exp</code> in the last bit).
         </p>
+        <p>
+          The <a href="#/labs">labs</a> reproduce published work, each named for its paper; the{' '}
+          <a href="#/explore">explorables</a> build the same systems up an idea at a time. Below, the code and works behind each.
+        </p>
         <h3>Feedback</h3>
         <p style={{ display: 'flex', flexDirection: 'column', gap: 4, margin: 0 }}>
           <span>If something on the site is wrong, broken or unclear, or you have an idea for it, please say so:</span>
           <FeedbackLinks />
         </p>
-        <h3>CTRNN oscillator</h3>
+        <h3>Small CTRNNs: oscillation and center-crossing</h3>
         <ul>
           <li><Cite id="beer1995" /></li>
           <li><Cite id="mathayomchan2002" /></li>
           <li>Default circuit: <code>SimpleCTRNNMain.cpp</code> from EvolutionaryAgents.</li>
         </ul>
-        <h3>One-legged walker</h3>
+        <h3>Model CPGs for walking</h3>
         <ul>
           <li><Cite id="beer1992" /></li>
           <li><Cite id="chiel1999" /></li>
           <li><Cite id="beer1999" /></li>
         </ul>
-        <h3>Visual categorizer</h3>
+        <h3>Active categorical perception</h3>
         <ul>
           <li><Cite id="beer2003" /></li>
           <li>C++ implementation by Matthew Setzler (EvolutionaryAgents v1.2).</li>
         </ul>
-        <h3>Visually guided tasks</h3>
+        <h3>Perceiving size and affordances</h3>
         <ul>
           <li>Izquierdo, E.J., Beer, R.D. and Setzler, M. <a href="https://github.com/edizquierdo/VisuallyGuidedAgent" target="_blank" rel="noreferrer">VisuallyGuidedAgent</a>: object-size discrimination and perceiving affordances (C++; agent by Matthew Setzler and Eduardo Izquierdo). Ported from commit df626ab, which carries no license, so it is fetched for testing and not redistributed.</li>
         </ul>
-        <h3>C. elegans klinotaxis</h3>
+        <h3>Klinotaxis in <i>C. elegans</i></h3>
         <ul>
           <li>Model and C++ code by Eduardo Izquierdo: <a href="https://github.com/edizquierdo/CE_orientation" target="_blank" rel="noreferrer">CE_orientation</a> (built on Beer's CTRNN and TSearch; earlier parts in collaboration with Shawn Lockery and Randall Beer). The code has no license, so it is downloaded for testing, not redistributed.</li>
           <li><Cite id="izquierdoLockery2010" /></li>
@@ -65,7 +69,7 @@ export function AboutPage() {
           <li><Cite id="goldenberg2004" /></li>
           <li>No code was published for these experiments. The orientation, delayed response and selective attention pages follow the papers, reuse the tested geometry of Beer&apos;s VisualAgent, and match the papers&apos; parameter counts. Each page lists what the papers leave open.</li>
         </ul>
-        <h3>Associative learning</h3>
+        <h3>Associative learning on a continuum</h3>
         <ul>
           <li><Cite id="izquierdo2008" /></li>
           <li><Cite id="phattanasri2007" /></li>

@@ -7,6 +7,7 @@ import { childrenOf, explorableById, leadsTo, trees, type ExplorableEntry } from
 import { nodeStatus, readProgress, type NodeStatus, type Progress } from '../progress';
 import { descendants, readFolds, shownChildren, writeFolds } from './folds';
 import { Rich } from '../Rich';
+import { labById } from '../../labs/catalog';
 import { ExplorableIcon } from './icons';
 import { layoutTree, NARROW, treeDepth, WIDE } from './layout';
 import './tree.css';
@@ -208,7 +209,7 @@ function Card({ id, progress, onOpen, onClose }: { id: string | null; progress: 
           <Chips label="Leads to" entries={leadsTo(e.id)} onOpen={onOpen} />
           <div className="xt-actions">
             <a className="xt-start" href={`#/explore/${e.id}`}>{s?.visited ? 'Continue exploring →' : 'Start exploring →'}</a>
-            {e.lab && <a className="xt-lab" href={`#/${e.lab}`}>Open the lab page</a>}
+            {e.lab && <a className="xt-lab" href={`#/${e.lab}`}>Lab: <Rich text={labById(e.lab)?.name ?? e.lab} /></a>}
           </div>
         </div>
       )}

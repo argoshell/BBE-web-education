@@ -104,7 +104,6 @@ export function RelcatPage() {
         <div className="card">
           <div className="card-head">
             <h2>Relational categorization</h2>
-            <span className="muted small">{agent.citation}</span>
           </div>
           <p className="small secondary" style={{ marginBottom: 8 }}>
             A circle falls while the agent is held still; then a second circle falls and the agent may move. It must <b>catch</b> the second circle

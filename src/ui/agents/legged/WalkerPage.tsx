@@ -107,7 +107,6 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
         <div className="card">
           <div className="card-head">
             <h2>One-legged walker</h2>
-            <span className="muted small">{agent.citation}</span>
           </div>
           <LoadedBanner loaded={ex.loaded} onPin={ex.pin} onRevert={ex.selectIndividual} />
           <div className="stats" style={{ marginBottom: 8 }}>

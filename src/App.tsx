@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState, type ComponentType, type LazyExoti
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { FeedbackFooter, FeedbackLink } from './ui/Feedback';
 import { StaleBuildBanner } from './ui/StaleBuildBanner';
+import { labs } from './ui/labs/catalog';
 import { loadFresh } from './ui/staleBuild';
 import { parseHash } from './ui/urlState';
 
@@ -10,6 +11,14 @@ type Page = LazyExoticComponent<ComponentType>;
 /** Each page is loaded on demand so the first page loads quickly (and reloads the site if it was deployed again since). */
 function page<M>(load: () => Promise<M>, pick: (m: M) => ComponentType): Page {
   return lazy(() => loadFresh(load).then((m) => ({ default: pick(m) })));
+}
+
+/** A lab page, loaded with the head that names the work it reproduces (`src/ui/labs/catalog.ts`). */
+function labPage<M>(id: string, load: () => Promise<M>, pick: (m: M) => ComponentType): Page {
+  return lazy(() => loadFresh(() => Promise.all([load(), import('./ui/labs/LabHeader')])).then(([m, h]) => {
+    const Body = pick(m), Head = h.LabHeader, lab = labs.find((l) => l.id === id)!;
+    return { default: () => <><Head lab={lab} /><Body /></> };
+  }));
 }
 
 /** Pages by the route in the URL hash (`#/<route>`). */
@@ -33,41 +42,27 @@ const routes: Record<string, Page> = {
   'explore/homeostatic': page(() => import('./ui/explore/homeostatic/HomeostaticExplorable'), (m) => m.HomeostaticExplorable),
   'explore/ultrastable': page(() => import('./ui/explore/ultrastable/UltrastableExplorable'), (m) => m.UltrastableExplorable),
   'explore/extended': page(() => import('./ui/explore/extended/ExtendedExplorable'), (m) => m.ExtendedExplorable),
-  oscillator: page(() => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),
-  walker: page(() => import('./ui/agents/legged/WalkerPage'), (m) => m.WalkerPage),
-  visual: page(() => import('./ui/agents/visual/VisualPage'), (m) => m.VisualPage),
-  guided: page(() => import('./ui/agents/visual/GuidedPage'), (m) => m.GuidedPage),
-  relcat: page(() => import('./ui/agents/relcat/RelcatPage'), (m) => m.RelcatPage),
-  pce: page(() => import('./ui/agents/pce/PcePage'), (m) => m.PcePage),
-  chemotaxis: page(() => import('./ui/agents/chemotaxis/ChemotaxisPage'), (m) => m.ChemotaxisPage),
-  orientation: page(() => import('./ui/agents/minimal/OrientationPage'), (m) => m.OrientationPage),
-  memory: page(() => import('./ui/agents/minimal/MemoryPage'), (m) => m.MemoryPage),
-  attention: page(() => import('./ui/agents/minimal/AttentionPage'), (m) => m.AttentionPage),
-  learning: page(() => import('./ui/agents/learning/LearningPage'), (m) => m.LearningPage),
+  oscillator: labPage('oscillator', () => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),
+  walker: labPage('walker', () => import('./ui/agents/legged/WalkerPage'), (m) => m.WalkerPage),
+  visual: labPage('visual', () => import('./ui/agents/visual/VisualPage'), (m) => m.VisualPage),
+  guided: labPage('guided', () => import('./ui/agents/visual/GuidedPage'), (m) => m.GuidedPage),
+  relcat: labPage('relcat', () => import('./ui/agents/relcat/RelcatPage'), (m) => m.RelcatPage),
+  pce: labPage('pce', () => import('./ui/agents/pce/PcePage'), (m) => m.PcePage),
+  chemotaxis: labPage('chemotaxis', () => import('./ui/agents/chemotaxis/ChemotaxisPage'), (m) => m.ChemotaxisPage),
+  orientation: labPage('orientation', () => import('./ui/agents/minimal/OrientationPage'), (m) => m.OrientationPage),
+  memory: labPage('memory', () => import('./ui/agents/minimal/MemoryPage'), (m) => m.MemoryPage),
+  attention: labPage('attention', () => import('./ui/agents/minimal/AttentionPage'), (m) => m.AttentionPage),
+  learning: labPage('learning', () => import('./ui/agents/learning/LearningPage'), (m) => m.LearningPage),
+  labs: page(() => import('./ui/labs/LabsPage'), (m) => m.LabsPage),
   about: page(() => import('./ui/AboutPage'), (m) => m.AboutPage),
 };
-
-/** The lab pages, in the order of their tabs. */
-const labPages = [
-  { id: 'oscillator', label: 'Oscillator' },
-  { id: 'walker', label: 'One-legged walker' },
-  { id: 'visual', label: 'Visual categorizer' },
-  { id: 'guided', label: 'Visually guided tasks' },
-  { id: 'relcat', label: 'Relational categorization' },
-  { id: 'pce', label: 'Perceptual crossing' },
-  { id: 'chemotaxis', label: 'Klinotaxis (C. elegans)' },
-  { id: 'orientation', label: 'Orientation' },
-  { id: 'memory', label: 'Delayed response' },
-  { id: 'attention', label: 'Selective attention' },
-  { id: 'learning', label: 'Associative learning' },
-  { id: 'about', label: 'About' },
-];
 
 export default function App() {
   // `visit` changes when the reader opens a link to the page they are already on with other settings in it
   // (a shared configuration), so the page starts again from that link
   const [{ page, visit }, setRoute] = useState(() => ({ page: parseHash().page, visit: 0 }));
   const explore = page === 'explore' || page.startsWith('explore/');
+  const lab = page === 'labs' || labs.some((l) => l.id === page);
   useEffect(() => {
     // (Pages rewrite their own address with history.replaceState, which doesn't fire this event)
     const onHash = () => {
@@ -87,15 +82,12 @@ export default function App() {
     <>
       <header className="app-header">
         <h1><a href="#/explore" className="app-home">Evolutionary Agents</a></h1>
-        <nav aria-label="Explorables">
-          <a className="tab tab-explore" href="#/explore" aria-current={explore ? 'page' : undefined}>Explorable explanations</a>
+        <nav aria-label="Sections" className="main-nav">
+          <a className="tab" href="#/explore" aria-current={explore ? 'page' : undefined}>Explorables</a>
+          <a className="tab" href="#/labs" aria-current={lab ? 'page' : undefined}>Labs</a>
+          <a className="tab" href="#/about" aria-current={page === 'about' ? 'page' : undefined}>About</a>
         </nav>
-        <nav aria-label="Lab pages" className="lab-nav">
-          <span className="lab-label">Lab</span>
-          {labPages.map((p) => (
-            <a key={p.id} className="tab" href={`#/${p.id}`} aria-current={page === p.id ? 'page' : undefined}>{p.label}</a>
-          ))}
-        </nav>
+        <span className="header-spacer" />
         <FeedbackLink className="tab app-feedback">Feedback</FeedbackLink>
         <span className="muted small app-tagline">Web port of Randall Beer's EvolutionaryAgents</span>
       </header>

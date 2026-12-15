@@ -79,7 +79,6 @@ export function VisualPage() {
         <div className="card">
           <div className="card-head">
             <h2>Visual categorization</h2>
-            <span className="muted small">{agent.citation}</span>
           </div>
           <LoadedBanner loaded={ex.loaded} onPin={ex.pin} onRevert={ex.selectIndividual} />
           <div className="inline small" style={{ marginBottom: 8 }}>

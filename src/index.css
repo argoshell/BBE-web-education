@@ -183,18 +183,16 @@ table.data tr.sel { background: var(--surface-2); }
 @media (prefers-reduced-motion: reduce) { .busy-dot { animation: none; border-top-color: var(--text-muted); opacity: 0.6; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Header: explorables link, then the lab pages */
+/* Header: the explorables, the labs and About */
 .app-home { color: inherit; text-decoration: none; }
-.tab-explore { color: var(--accent); font-weight: 600; border-color: var(--border); }
-.tab-explore[aria-current='page'] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-.lab-nav { align-items: center; }
-.lab-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; margin: 0 4px 0 8px; }
-.app-header .lab-nav { flex: 1 1 0; overflow-x: auto; scrollbar-width: thin; white-space: nowrap; }
-.app-header .lab-nav .tab { flex: none; }
+.main-nav { align-items: center; }
+.main-nav .tab { font-weight: 600; color: var(--accent); flex: none; }
+.main-nav .tab[aria-current='page'] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.header-spacer { flex: 1 1 0; }
 .app-feedback { flex: none; border-color: var(--border); }
 .app-tagline { white-space: nowrap; }
-@media (max-width: 1600px) { .app-tagline { display: none; } }
-@media (max-width: 640px) { .app-header h1, .app-feedback { display: none; } .tab-explore { font-size: 13px; } }
+@media (max-width: 1000px) { .app-tagline { display: none; } }
+@media (max-width: 640px) { .app-header h1, .app-feedback { display: none; } .app-header { gap: 8px; } }
 
 /* Feedback links at the foot of every page (and on the About page) */
 .app-footer {

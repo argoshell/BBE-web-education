@@ -96,7 +96,6 @@ export function OrientationPage() {
         <div className="card">
           <div className="card-head">
             <h2>Visual orientation</h2>
-            <span className="muted small">{agent.citation}</span>
           </div>
           <p className="small secondary" style={{ marginBottom: 8 }}>
             Circles fall at different speeds and angles, and the agent must catch each one by moving under it. A <b>reactive</b> agent (rays wired

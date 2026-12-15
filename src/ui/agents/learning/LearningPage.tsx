@@ -149,7 +149,6 @@ export function LearningPage() {
         <div className="card">
           <div className="card-head">
             <h2>Associative learning without synaptic plasticity</h2>
-            <span className="muted small">{agent.citation}</span>
           </div>
           <p className="small secondary" style={{ marginBottom: 8 }}>
             Food arrives together with a temperature (<b>pairing</b>). Later a temperature is presented alone (<b>test</b>), and the agent must open its
