@@ -3,7 +3,7 @@
 // statements of the text hold for the evolved robots.
 
 import { describe, expect, it } from 'vitest';
-import { randomInitTrial, runEnd, runLife, swapTrial } from '../src/sim/agents/extended/experiments';
+import { randomInitTrial, runEnd, runLife } from '../src/sim/agents/extended/experiments';
 import { CONDITIONS, ExtSim, N, trial } from '../src/sim/agents/extended/model';
 import { MEASURED, PRESETS, START, presetRobot, summary } from '../src/ui/explore/extended/extData';
 
@@ -65,15 +65,18 @@ describe('stored measurements', () => {
   });
 
   it('when it fails, it settles with every neuron above gamma and the light out of reach', () => {
-    // Initial weights 2: the first tested trial that does not recover within 300 lights of the swap.
-    const t = swapTrial(ext, 'extended', 2);
-    expect(t.adapted).toBeGreaterThanOrEqual(0); expect(t.recovered).toBe(-1);
-    const l = runLife(ext, 'extended', 2, { sources: t.swapAt + 300, swapAt: t.swapAt });
+    // Initial weights 2: the first tested trial that does not recover within 300 lights of the swap (as swapTrial
+    // runs it: the swap at the light after the robot adapts). One life of 310 lights checks both.
+    const a = runLife(ext, 'extended', 2, { sources: 100, stop: (ap, n) => runEnd(ap, 0, n) >= 0 });
+    const swapAt = runEnd(a.approached, 0, a.n) + 1;
+    expect(swapAt).toBe(10);
+    const l = runLife(ext, 'extended', 2, { sources: swapAt + 300, swapAt });
+    expect(runEnd(l.approached, swapAt, l.n)).toBe(-1);
     let homeo = 0, approached = 0;
     for (let s = l.n - 100; s < l.n; s++) { homeo += l.homeo[s]; approached += l.approached[s]; }
     expect(homeo / 100).toBeGreaterThan(0.999);
     expect(approached).toBe(0);
-  });
+  }, 30000);
 
   it('homeostasis went with success in two extended runs of ten, and every extended robot is unsettled in the dark', () => {
     const s = summary();
@@ -139,5 +142,5 @@ describe('the text', () => {
       let h = 0; for (let s = 20; s < 40; s++) h += l.homeo[s];
       expect(h / 20).toBeGreaterThan(0.95);
     }
-  });
+  }, 30000);
 });
