@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { childrenOf, explorableById, explorables, leadsTo, trees } from '../src/ui/explore/catalog';
 import { explorableIdFromHash, markVisited, nodeStatus, readProgress, recordGoal } from '../src/ui/explore/progress';
+import { DEFAULT_FOLDED, descendants, readFolds, shownChildren, writeFolds } from '../src/ui/explore/tree/folds';
 import { ICONS } from '../src/ui/explore/tree/iconArt';
 import { layoutTree, treeDepth, treeMode } from '../src/ui/explore/tree/layout';
 
@@ -78,6 +79,58 @@ describe('tree layout', () => {
       }
     });
   }
+});
+
+describe('folding', () => {
+  const fake = () => {
+    const m = new Map<string, string>();
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+  };
+  const hasKids = (id: string) => kids(id).length > 0;
+  const root = trees[0].root;
+
+  it('starts with the branch after Neurons folded: the Ashby chain and the pages that build on it', () => {
+    const f = readFolds(hasKids, fake());
+    expect([...f]).toEqual([...DEFAULT_FOLDED]);
+    const shown = members(root).length - descendants('ctrnn', kids).length;
+    expect(layoutTree(root, shownChildren(f, kids), 1208, maxDepth).nodes.map((n) => n.id))
+      .toEqual(['ashby1', 'ashby2', 'ashby3', 'ctrnn', 'homeostatic', 'extended', 'ultrastable']);
+    expect(shown).toBe(7);
+  });
+
+  it('remembers what was folded, keeps only explorables with children, and survives broken storage', () => {
+    const s = fake();
+    writeFolds(new Set(['visual', 'walker']), s);
+    expect([...readFolds(hasKids, s)].sort()).toEqual(['visual', 'walker']);
+    writeFolds(new Set(), s);
+    expect(readFolds(hasKids, s).size).toBe(0);
+    s.setItem('bbe-explore-folded', JSON.stringify(['ctrnn', 'pce', 'nope', 3]));
+    expect([...readFolds(hasKids, s)]).toEqual(['ctrnn']);
+    s.setItem('bbe-explore-folded', '{broken');
+    expect([...readFolds(hasKids, s)]).toEqual([...DEFAULT_FOLDED]);
+    expect([...readFolds(hasKids, null)]).toEqual([...DEFAULT_FOLDED]);
+    const throws = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
+    expect([...readFolds(hasKids, throws)]).toEqual([...DEFAULT_FOLDED]);
+    expect(() => writeFolds(new Set(['ctrnn']), throws)).not.toThrow();
+  });
+
+  it('lays out any folding without overlaps, in the columns of the whole tree', () => {
+    const branches = members(root).filter(hasKids);
+    const full = layoutTree(root, kids, 1208, maxDepth);
+    for (let mask = 0; mask < 1 << branches.length; mask++) {
+      const f = new Set(branches.filter((_, i) => mask & (1 << i)));
+      for (const width of [1208, 358]) {
+        const L = layoutTree(root, shownChildren(f, kids), width, maxDepth);
+        const hidden = new Set([...f].flatMap((id) => descendants(id, kids)));
+        expect(L.nodes.map((n) => n.id).sort()).toEqual(members(root).filter((id) => !hidden.has(id)).sort());
+        for (let i = 0; i < L.nodes.length; i++) for (let j = i + 1; j < L.nodes.length; j++) {
+          const a = L.nodes[i], b = L.nodes[j];
+          expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
+        }
+        if (width === 1208) for (const n of L.nodes) expect(n.x).toBe(full.nodes.find((m) => m.id === n.id)!.x);
+      }
+    }
+  });
 });
 
 describe('progress', () => {

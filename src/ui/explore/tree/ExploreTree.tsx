@@ -1,10 +1,11 @@
 // The home page's trees of explorables: each node is an animated icon and a short name; a tap opens a card with the
 // question, what it builds on and leads to, and a link in. Visited explorables and met goals come from this
-// browser's progress (../progress.ts).
+// browser's progress (../progress.ts). Branches fold away, and stay folded (./folds.ts).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { childrenOf, explorableById, leadsTo, trees, type ExplorableEntry } from '../catalog';
 import { nodeStatus, readProgress, type NodeStatus, type Progress } from '../progress';
+import { descendants, readFolds, shownChildren, writeFolds } from './folds';
 import { ExplorableIcon } from './icons';
 import { layoutTree, NARROW, treeDepth, WIDE } from './layout';
 import './tree.css';
@@ -48,20 +49,30 @@ function useOnScreen<T extends Element>() {
   return { ref, on };
 }
 
-function Tree({ root, title, blurb, progress, paused, onOpen }: {
-  root: string; title: string; blurb: string; progress: Progress; paused: boolean; onOpen: (id: string) => void;
+const hasKids = (id: string) => kids(id).length > 0;
+
+function Tree({ root, title, blurb, progress, paused, folded, onFold, onOpen }: {
+  root: string; title: string; blurb: string; progress: Progress; paused: boolean;
+  folded: Set<string>; onFold: (ids: string[], fold: boolean) => void; onOpen: (id: string) => void;
 }) {
   const { ref, width } = useWidth();
   const { ref: seenRef, on } = useOnScreen<HTMLElement>();
-  const layout = useMemo(() => (width ? layoutTree(root, kids, width, MAX_DEPTH) : null), [root, width]);
+  // Columns keep the width of the whole tree, so folding a branch never moves the rest sideways
+  const layout = useMemo(() => (width ? layoutTree(root, shownChildren(folded, kids), width, MAX_DEPTH) : null), [root, width, folded]);
   const narrow = layout?.mode === 'narrow';
   const icon = narrow ? NARROW.icon : WIDE.icon;
   const markerId = `xt-arrow-${root}`;
+  const branches = useMemo(() => [root, ...descendants(root, kids)].filter(hasKids), [root]);
+  const allOpen = branches.every((id) => !folded.has(id)), allFolded = branches.every((id) => folded.has(id));
   return (
     <section ref={seenRef} className={`xt-tree${paused || !on ? ' xt-paused' : ''}`} aria-labelledby={`xt-h-${root}`}>
       <div className="xt-tree-head">
         <h2 id={`xt-h-${root}`}>{title}</h2>
         <p>{blurb}</p>
+        <div className="xt-tools">
+          <button type="button" className="btn small" disabled={allOpen} onClick={() => onFold(branches, false)}>Expand all</button>
+          <button type="button" className="btn small" disabled={allFolded} onClick={() => onFold(branches, true)}>Collapse all</button>
+        </div>
       </div>
       <div ref={ref} className="xt-canvas" style={{ height: layout?.height ?? 0 }}>
         {layout && (
@@ -79,10 +90,14 @@ function Tree({ root, title, blurb, progress, paused, onOpen }: {
                 const entry = explorableById.get(n.id)!;
                 const s = nodeStatus(n.id, entry.requires, progress);
                 const st = statusText(s, n.id === root);
+                const below = descendants(n.id, kids), isFolded = folded.has(n.id);
+                // A folded branch that holds a next explorable says so
+                const nextInside = isFolded && below.some((k) => nodeStatus(k, explorableById.get(k)!.requires, progress).next);
+                const many = below.length === 1 ? 'the explorable' : `the ${below.length} explorables`;
                 return (
                   <li key={n.id}>
                     <button type="button" aria-haspopup="dialog"
-                      className={`xt-node${narrow ? ' narrow' : ''}${s.visited ? ' visited' : ''}${st.on ? ' next' : ''}`}
+                      className={`xt-node${narrow ? ' narrow' : ''}${s.visited ? ' visited' : ''}${st.on ? ' next' : ''}${below.length ? ' has-kids' : ''}`}
                       style={{ left: n.x, top: n.y, width: n.w, height: n.h }}
                       aria-label={`${entry.title}${st.text ? `, ${st.text.replace('✓ ', '')}` : ''}`}
                       onClick={() => onOpen(n.id)}>
@@ -92,6 +107,17 @@ function Tree({ root, title, blurb, progress, paused, onOpen }: {
                         {st.text && <span className={`xt-node-status${st.on ? ' on' : ''}`}>{st.text}</span>}
                       </span>
                     </button>
+                    {below.length > 0 && (
+                      // Wide: a knob on the node's edge, where its branch leaves; narrow: inside the node's right end
+                      <button type="button" className={`xt-fold${narrow ? ' narrow' : ''}${isFolded ? ' folded' : ''}${nextInside ? ' on' : ''}`}
+                        style={{ left: narrow ? n.x + n.w - 8 : n.x + n.w, top: n.y + n.h / 2 }}
+                        aria-expanded={!isFolded}
+                        aria-label={`${isFolded ? 'Show' : 'Fold away'} ${many} after ${entry.short}`}
+                        title={`${isFolded ? 'Show' : 'Fold away'} ${many} after ${entry.short}`}
+                        onClick={() => onFold([n.id], !isFolded)}>
+                        {isFolded ? `+${below.length}` : <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><path d="M2.5 6h7" /></svg>}
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -164,11 +190,20 @@ const rootOf = (id: string): string => {
 export function ExploreTrees() {
   const [progress] = useState(() => readProgress());
   const [open, setOpen] = useState<string | null>(null);
+  const [folded, setFolded] = useState(() => readFolds(hasKids));
   const onClose = useCallback(() => setOpen(null), []);
+  const onFold = useCallback((ids: string[], fold: boolean) => {
+    setFolded((f) => {
+      const next = new Set(f);
+      for (const id of ids) { if (fold) next.add(id); else next.delete(id); }
+      writeFolds(next);
+      return next;
+    });
+  }, []);
   return (
     <>
       {trees.map((t) => (
-        <Tree key={t.root} {...t} progress={progress} paused={open !== null} onOpen={setOpen} />
+        <Tree key={t.root} {...t} progress={progress} paused={open !== null} folded={folded} onFold={onFold} onOpen={setOpen} />
       ))}
       <Card id={open} progress={progress} onOpen={setOpen} onClose={onClose} />
     </>

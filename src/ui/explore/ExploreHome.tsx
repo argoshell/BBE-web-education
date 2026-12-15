@@ -9,13 +9,16 @@ export function ExploreHome() {
     <div className="xh">
       <header className="xh-hero">
         <div className="xp-kicker">Explorable explanations</div>
-        <h1>Evolved brains and bodies, one idea at a time</h1>
+        <h1>Behaviour and learning, one idea at a time</h1>
         <p>
-          Each explorable takes one model system and builds it up piece by piece: you read a little, change something,
-          predict what will happen, and see whether you were right. They start where Randall Beer&apos;s evolutionary
-          robotics did, with W. Ross Ashby&apos;s <i>Design for a Brain</i>: a machine that adapts by staying stable. Then
-          come Beer&apos;s neural circuits and the agents evolved to use them, and the robots that took up Ashby&apos;s idea.
-          Each one comes after the explorables it builds on. Tap one to see what it is about.
+          In <i>Design for a Brain</i>, W. Ross Ashby asked how a machine could learn to behave well when nothing inside
+          it knows what behaving well means. Decades later, Randall Beer began evolving tiny neural circuits for
+          simulated bodies, to ask what behaviour is when brain, body and world act as one system.
+        </p>
+        <p>
+          Between them they make a long argument about what behaviour and learning are. These explorables follow it,
+          one model system at a time: you read a little, change something, predict what will happen, and see whether
+          you were right. Each comes after the ones it builds on. Tap one to see what it is about.
         </p>
       </header>
       <ExploreTrees />

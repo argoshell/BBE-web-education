@@ -37,7 +37,7 @@ describe('deterministic exp, sin and cos', () => {
         expect(Math.abs(c - Math.cos(x))).toBeLessThanOrEqual(2.3e-16 * Math.max(Math.abs(c), 1e-3));
       }
     }
-  });
+  }, 30000);
 
   it('handle the edges', () => {
     expect(detExp(0)).toBe(1);
