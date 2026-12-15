@@ -102,13 +102,20 @@ describe('folding', () => {
   const hasKids = (id: string) => kids(id).length > 0;
   const root = trees[0].root;
 
-  it('starts with the branch after Neurons folded: the Ashby chain and the pages that build on it', () => {
+  it('starts with the branch after CTRNNs folded: the Ashby chain leading to Beer', () => {
     const f = readFolds(hasKids, fake());
     expect([...f]).toEqual([...DEFAULT_FOLDED]);
     const shown = members(root).length - descendants('ctrnn', kids).length;
     expect(layoutTree(root, shownChildren(f, kids), 1208, maxDepth).nodes.map((n) => n.id))
-      .toEqual(['ashby1', 'ashby2', 'ashby3', 'ctrnn', 'homeostatic', 'extended', 'ultrastable']);
-    expect(shown).toBe(7);
+      .toEqual(['ashby1', 'ashby2', 'ashby3', 'ctrnn']);
+    expect(shown).toBe(4);
+  });
+
+  it('puts the networks that take up ultrastability after the CTRNN pages they need, still after the Homeostat', () => {
+    const parent = (id: string) => explorables.find((e) => e.id === id)!.requires[0];
+    expect(parent('homeostatic')).toBe('ctrnn');
+    expect(parent('ultrastable')).toBe('ctrnn-maps');
+    for (const id of ['homeostatic', 'ultrastable']) expect(explorables.find((e) => e.id === id)!.requires).toContain('ashby3');
   });
 
   it('remembers what was folded, keeps only explorables with children, and survives broken storage', () => {
@@ -179,7 +186,7 @@ describe('progress', () => {
     expect(nodeStatus('ctrnn', [], p)).toEqual({ visited: true, goalsMet: 1, goalsSeen: 2, next: false });
     // Next: not visited and everything it builds on visited
     expect(nodeStatus('walker', ['ctrnn'], p).next).toBe(true);
-    expect(nodeStatus('homeostatic', ['ashby3', 'ctrnn'], p).next).toBe(false);
+    expect(nodeStatus('homeostatic', ['ctrnn', 'ashby3'], p).next).toBe(false);
     expect(nodeStatus('ashby1', [], p).next).toBe(false);
   });
 

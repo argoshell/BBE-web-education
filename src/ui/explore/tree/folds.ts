@@ -1,5 +1,5 @@
 // Which branches of the home page's tree are folded away, remembered in localStorage. A first visit folds the branch
-// after "Neurons", so the tree starts with Ashby's chain and the pages that build on it.
+// after "CTRNNs", so the tree starts with Ashby's chain leading to Beer's neural networks.
 
 const KEY = 'bbe-explore-folded';
 

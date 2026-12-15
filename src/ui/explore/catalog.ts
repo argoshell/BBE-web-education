@@ -118,7 +118,7 @@ export const explorables: ExplorableEntry[] = [
     question: 'Two agents on a line, each with a single touch sensor, must find each other among decoys that move exactly like them. Is recognizing another mind something either of them does?',
   },
   {
-    id: 'homeostatic', title: 'Homeostatic plasticity', short: 'Neural homeostasis', requires: ['ashby3', 'ctrnn'],
+    id: 'homeostatic', title: 'Homeostatic plasticity', short: 'Neural homeostasis', requires: ['ctrnn', 'ashby3'],
     subtitle: 'Robots evolved to keep their neurons in bounds, tested by swapping their light sensors',
     source: 'Di Paolo (2000, 2003)',
     question: 'Di Paolo (2000) evolved robots to seek light while keeping their own neurons in bounds, then swapped their eyes. Can a plastic network that was never trained for it recover? And what changes when the robot runs on light (Di Paolo 2003)?',
@@ -130,7 +130,7 @@ export const explorables: ExplorableEntry[] = [
     question: 'Iizuka and Di Paolo (2008) made the link between inner stability and behaviour less of an accident: neurons that fall quiet without light, connection strengths that go round a circle, and selection for restlessness in the dark.',
   },
   {
-    id: 'ultrastable', title: 'Ultrastability in dynamical networks', short: 'Ultrastable CTRNNs', requires: ['ashby3', 'ctrnn-maps'],
+    id: 'ultrastable', title: 'Ultrastability in dynamical networks', short: 'Ultrastable CTRNNs', requires: ['ctrnn-maps', 'ashby3'],
     subtitle: 'How small a CTRNN can be and still re-adapt like the Homeostat, with no random switches',
     source: 'Izquierdo, Aguilera and Beer (2013)',
     question: 'Izquierdo, Aguilera and Beer (2013) asked how small a dynamical network can be and still re-adapt like the Homeostat, with no random switches inside it.',
