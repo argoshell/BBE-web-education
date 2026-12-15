@@ -110,6 +110,20 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <rect className="ag xt-rel-agent" x="10" y="40" width="12" height="4" rx="2" />
     </>
   ),
+  infodyn: () => (
+    // Two lenses on one agent: through one, bars of information rising and falling; through the other, the state
+    // moving along a trajectory
+    <>
+      <circle className="st" cx="13.5" cy="25" r="9.5" />
+      <circle className="st" cx="34.5" cy="25" r="9.5" />
+      <path className="st" d="M23 23.5Q24 21.5 25 23.5" />
+      <rect className="wo xt-id-bar" x="8" y="22" width="3" height="9" />
+      <rect className="wo xt-id-bar xt-id-bar2" x="12" y="22" width="3" height="9" />
+      <rect className="wo xt-id-bar xt-id-bar3" x="16" y="22" width="3" height="9" />
+      <path className="mu" d="M28 30C29 21 35 18 41 23" />
+      <circle className="ag xt-id-dot" cx="28" cy="30" r="2.4" />
+    </>
+  ),
   minimal: () => (
     <>
       <g className="xt-min-agent">

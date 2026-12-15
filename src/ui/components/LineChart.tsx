@@ -25,11 +25,13 @@ interface Props {
   marker?: number;
   height?: number;
   onClickX?: (x: number) => void;
+  /** Show a chip per series (default true; off when the caller draws its own legend). */
+  legend?: boolean;
 }
 
 const PAD = { l: 48, r: 12, t: 10, b: 34 };
 
-export function LineChart({ x, series, band, yRange, xLabel, yLabel, marker, height = 200, onClickX }: Props) {
+export function LineChart({ x, series, band, yRange, xLabel, yLabel, marker, height = 200, onClickX, legend = true }: Props) {
   const theme = useTheme();
   const [hover, setHover] = useState<{ i: number; px: number; py: number } | null>(null);
   const geom = useRef({ w: 0 });
@@ -106,7 +108,7 @@ export function LineChart({ x, series, band, yRange, xLabel, yLabel, marker, hei
 
   return (
     <div>
-      <div className="legend" style={{ marginBottom: 4 }}>
+      {legend && <div className="legend" style={{ marginBottom: 4 }}>
         {series.map((s) => (
           <span key={s.label} className="chip">
             <svg width="18" height="8" aria-hidden><line x1="1" y1="4" x2="17" y2="4" stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash?.join(' ')} /></svg>
@@ -114,7 +116,7 @@ export function LineChart({ x, series, band, yRange, xLabel, yLabel, marker, hei
           </span>
         ))}
         {band && <span className="chip"><span className="swatch" style={{ background: theme.stance, border: `1px solid ${theme.axis}` }} />{band.label}</span>}
-      </div>
+      </div>}
       <div ref={boxRef} className="canvas-box">
         <canvas ref={canvasRef} style={{ cursor: onClickX ? 'pointer' : 'crosshair' }} role="img"
           aria-label={`${series.map((s) => s.label).join(', ')}${xLabel ? ` against ${xLabel}` : ''}`}
@@ -123,7 +125,7 @@ export function LineChart({ x, series, band, yRange, xLabel, yLabel, marker, hei
         {hover && (
           <div className="tooltip num" style={{ left: Math.min(hover.px + 12, width - 190), top: 8 }}>
             <div>{xLabel ?? 'x'} = {fmt(x[hover.i], 2)}</div>
-            {series.map((s) => <div key={s.label}>{s.label}: {fmt(s.values[hover.i], 3)}</div>)}
+            {(legend ? series : series.slice(0, 8)).map((s) => <div key={s.label}>{s.label}: {fmt(s.values[hover.i], 3)}</div>)}
             {band && <div className="muted">{band.label}: {fmt(band.values[hover.i], 3)}</div>}
           </div>
         )}

@@ -93,6 +93,23 @@ export const labs: LabEntry[] = [
       + 'to 50, and a ray that crosses a circle ends at its far side.',
   },
   {
+    id: 'infodyn', name: 'Information processing and dynamics', papers: ['beerWilliams2015', 'williams2008'], year: 2015,
+    basis: 'Built from the papers, which published no code: the agent of equation (1) of Beer & Williams, the task and evolutionary '
+      + 'setup of Williams, Beer & Gasser, and the analyses of both lenses. The agents were evolved for this site on the same task: '
+      + 'the passive one with its fitness divided by 1 + (largest movement during a cue / 5)², which selects for keeping still, '
+      + 'the active one without.',
+    reproduces: 'The temporal relational categorization task, the information flow through sensors, interneurons and motors in '
+      + 'the cue and probe stages (Figures 2 to 4), memory offloaded to position in an active agent (Figure 5), the cue trajectories and ray-crossing discontinuities in interneuron state '
+      + 'space (Figure 6), the quasistatic equilibria of the frozen interneurons in the probe stage (Figure 7), and the two read together '
+      + '(Figures 8 to 10).',
+    differs: "The paper's own agent is not available, so its numbers (times, which neuron stores the cue) are not expected to "
+      + 'match; its interneurons are renumbered so that roles line up where they can. The object size is read as a radius; the '
+      + '40 evaluation pairs are replaced by all 42 ordered pairs of 20, 25, …, 50; information is sampled every 0.5 time units; '
+      + 'position is binned over ±200 around the drop line (the paper does not give its range), so a drift of a fraction of a '
+      + 'unit carries no information. The passive agent decides differently from the paper\'s: not by two basins and a race to '
+      + 'their boundary but by a single stable point that swings, with the cue acting mostly through a slow creep of the body.',
+  },
+  {
     id: 'learning', name: 'Associative learning on a continuum', papers: ['izquierdo2008'], year: 2008,
     basis: "Built from the paper, which published no code; the paper's evolved circuits (Tables A1 and A2) are the presets.",
     reproduces: 'The temperature-preference task: learn which of two temperatures means food, with weights that never change. '

@@ -15,6 +15,8 @@ import { approachCurve, boundary, correctFraction, CURVE_POSITIONS, guidedAgents
 import type { GuidedTask } from './agents/visual/guided';
 import { relcatEnsemble, runAllRelcatTrials, type RelcatState } from './agents/relcat';
 import { relAccuracy, relcatAgents, relMatrix, relTrial } from './agents/relcat/explore';
+import { cueAnalysis, probeAnalysis, raceAnalysis } from './agents/infodyn/analysis';
+import type { InfoNet } from './agents/infodyn/model';
 import { refinedFitness as refinedChemoFitness, runAllTrials as runAllChemoTrials, trialSetFitness, type ChemoState } from './agents/chemotaxis';
 import { mapCell, mapCircuit, refinedFitness, type MapCell, type MapMetric, type OscState, type ParamKey } from './agents/oscillator';
 import { bifurcationCurves } from './analysis/bifurcation2';
@@ -242,6 +244,9 @@ export const jobs = {
   'guided.ensemble': (a: { state: GuidedState; grid: TrialGrid }) => guidedEnsemble(a.state, a.grid),
   'relcat.trials': (s: RelcatState) => runAllRelcatTrials(s),
   'relcat.ensemble': (a: { state: RelcatState; sizes: number[] }) => relcatEnsemble(a.state, a.sizes),
+  'infodyn.cue': (net: InfoNet) => cueAnalysis(net),
+  'infodyn.probe': (net: InfoNet) => probeAnalysis(net),
+  'infodyn.race': (a: { net: InfoNet; cue: number; probes: number[]; focus: number }) => raceAnalysis(a.net, a.cue, a.probes, a.focus),
   'chemotaxis.trials': (s: ChemoState) => { const results = runAllChemoTrials(s); return { results, fitness: trialSetFitness(results) }; },
   'chemotaxis.pinFits': (states: ChemoState[]) => states.map((s) => trialSetFitness(runAllChemoTrials(s))),
   'chemotaxis.refined': (s: ChemoState) => refinedChemoFitness(s),

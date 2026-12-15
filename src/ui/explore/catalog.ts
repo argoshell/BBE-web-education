@@ -94,6 +94,12 @@ export const explorables: ExplorableEntry[] = [
     question: 'Catch the second object only if it is smaller than the first. Where does a circuit keep the first size while it waits?',
   },
   {
+    id: 'infodyn', title: 'Two lenses on one agent', short: 'Two lenses', lab: 'infodyn', requires: ['visual', 'relcat'],
+    subtitle: 'Information theory and dynamical systems theory explain the same relational decision, each in its own terms',
+    source: 'Beer and Williams (2015)',
+    question: 'Where is the first circle kept, and how does the decision get made? Answer twice: by following information about the sizes through the agent, and by following its state through a changing dynamical landscape.',
+  },
+  {
     id: 'minimal', title: 'Minimally cognitive behaviour', short: 'Minimal cognition', lab: 'orientation', requires: ['visual'],
     subtitle: 'Orienting, catching blind, and catching two objects at once with a small evolved circuit',
     source: 'Beer (1996); Slocum, Downey and Beer (2000)',

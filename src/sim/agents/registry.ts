@@ -6,6 +6,7 @@ import { leggedAgent } from './legged';
 import { oscillatorAgent } from './oscillator';
 import { visualAgent } from './visual';
 import { relcatAgent } from './relcat';
+import { infodynAgent } from './infodyn';
 import { guidedAgent } from './visual/guided';
 import { learningAgent } from './learning';
 import { orientationAgent } from './minimal/orientation';
@@ -19,6 +20,7 @@ export const agentModules: Record<string, AnyAgentModule> = {
   [leggedAgent.id]: leggedAgent,
   [visualAgent.id]: visualAgent,
   [relcatAgent.id]: relcatAgent,
+  [infodynAgent.id]: infodynAgent,
   [guidedAgent.id]: guidedAgent,
   [oscillatorAgent.id]: oscillatorAgent,
   [chemotaxisAgent.id]: chemotaxisAgent,

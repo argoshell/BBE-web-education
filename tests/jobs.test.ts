@@ -6,6 +6,7 @@ import { agentModules } from '../src/sim/agents/registry';
 import { defaultGrid } from '../src/sim/agents/visual/guided';
 import { trialSizes } from '../src/sim/agents/relcat/body';
 import { presetCircuits } from '../src/sim/agents/ultrastable/presets';
+import { presetNet } from '../src/sim/agents/infodyn';
 
 const p = (id: string) => agentModules[id].defaultParams();
 const osc = p('oscillator');
@@ -46,6 +47,9 @@ const cases: [JobName, unknown][] = [
   ['pce.trials', p('pce')],
   ['ultra.portraits', { circuit: presetCircuits.paperFigure10 }],
   ['ultra.inputPlane', { circuit: presetCircuits.paperFigure10 }],
+  ['infodyn.cue', presetNet('passive')],
+  ['infodyn.probe', presetNet('passive')],
+  ['infodyn.race', { net: presetNet('passive'), cue: 35, probes: [25, 45], focus: 25 }],
 ];
 
 describe('background analysis jobs', () => {

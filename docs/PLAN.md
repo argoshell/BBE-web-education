@@ -155,6 +155,7 @@ physics, an evaluation function and a body renderer.
 | 33. Homeostatic plasticity (2026-12-12) | `#/explore/homeostatic`, twelve sections, on Di Paolo (2000) and, in sections 9 and 10, the light-powered robot of Di Paolo (2003) (see "The light-powered robot" below); model, evolution and results in the section "Homeostatic adaptation (Di Paolo 2000)" below. Live figures step `PhotoLife` in `useLiveMachine` at 20, 500 or 5,000 time units per second: the arena around the current source (sensors colored by the sensory neuron that receives their light, so a swap shows), the whole life's distance to the sources (one stroke per pixel column, as in the paper's Figure 3), the weights into the motor neurons (the three per motor that changed most, colored by sending neuron, as in Figure 8), the share of neurons in bounds. The paper's protocols run in the figures with the measured seeds (swap at the first change of source after t = 1000; gain changes after t = 2000), so the figures reproduce the stored trials exactly, in any engine (deterministic exp, sin and cos). A one-synapse figure with Figure 2 redrawn: rule, rate and input; R0 with a negative rate returns the neuron to the edge of its bounds, a positive rate runs the weight to its limit, R1 can leave the neuron out of bounds with its weight at rest. Static figures: every measured trial of six robots (plastic and frozen) against the span of the paper's examples, by either reading of recovery (a choice in the caption: 10 held in a row, or 8 of 10 approached), and Figure 5 against ours. Claims in `tests/homeostaticExplore.test.ts` (24 tests). Desktop and phone checked with all 8 goals reached by script; no long tasks during interaction at 1x and 4x (load: the first layout of the text, as on the other explorables). |
 | 34. Extended homeostatic adaptation (2026-12-12) | `#/explore/extended`, eight sections, on Iizuka & Di Paolo (2008); model, evolution and results in the section "Extended homeostatic adaptation (Iizuka & Di Paolo 2008)" below. Live figures step `ExtSim` (`src/sim/agents/extended/model.ts`) at 200, 2,000 or 20,000 time units per second: arena, the eight neurons on a log scale against γ, distance to the light, share of neurons above γ, connection strengths β sin(w); swap and swap back in the caption; robots of the three conditions. A resting-potential figure (α, γ) and a sine figure. Measured section (ten runs per condition, 4,000 generations): best fitness per generation and each run's best robot evaluated afresh, the paper's Figure 2 for each condition's preset and every run's share of good trials, Figure 3 for every run; runs are dots in one row per condition. Claims in `tests/extendedExplore.test.ts` (14 tests), model in `tests/extended.test.ts` (9). |
 | 35. Explorables and Labs (2026-12-15) | The header has two sections, *Explorables* (the tree home page) and *Labs* (`#/labs`), plus About, replacing the strip of lab tabs. Each lab is named for the work it reproduces (`src/ui/labs/catalog.ts`): the Labs page lists them in the order of their first paper, with full linked citations, what each reproduces, what the model is (a port of the authors' code and how it was checked, or built from the paper) and the explorables on the same system; every lab page opens with the same head plus where it differs from the papers. `tests/labs.test.ts` checks that every lab has a route and cites works in the bibliography. |
+| 36. Information processing and dynamics (2026-12-15) | The lab `#/labs/infodyn` and the explorable `#/explore/infodyn` ("Two lenses on one agent", ten sections, after Relational categorization in the tree) on Beer & Williams (2015); model, evolution and results in the section "Information processing and dynamics (Beer & Williams 2015)" below. The lab: evolution, every trial, information flow through sensors, interneurons and motors in the cue and probe stages (Figures 2 to 4, with averaged-shifted-histogram estimates, transfer and its sources), body and world (Figure 5), cue trajectories with ray crossings (Figure 6), the frozen interneurons' equilibria in the probe stage (Figure 7), and the two read together. The explorable runs the analyses as jobs (`infodyn.cue`, `infodyn.probe`, `infodyn.race`) for both presets. Claims in `tests/infodynExplore.test.ts` (16 tests), model and estimators in `tests/infodyn.test.ts` and `tests/infoflow.test.ts`. Explorables now name a lab only if they follow one of its papers (`tests/labs.test.ts`); Neural homeostasis and Ultrastable CTRNNs hang under the CTRNN pages in the tree. |
 
 ### Ideas / next steps
 
@@ -669,3 +670,60 @@ checkpoint, every 50 generations, with the same result as an uninterrupted run).
   cases; no start in 1-40 does better than 50 of 60 (from 37: 8 of 10 and 44 of 60), so the page says swapping back is
   no surer and suggests starting again. Failed swaps (initial weights 2, 11, 12, 19, 22, 24 among
   the first 60) end with every neuron above γ and no light approached.
+
+## Information processing and dynamics (Beer & Williams 2015)
+
+Beer & Williams (2015), "Information processing and dynamics in minimally cognitive agents", Cognitive Science 39(1):1-38,
+with the task and evolutionary setup of Williams, Beer & Gasser (2008). The paper's text is in gitignored
+`reference/papers/bw.txt`. The pages are `#/labs/infodyn` and `#/explore/infodyn` (status row 36).
+
+### What was built
+
+- `src/sim/agents/infodyn/model.ts`: the agent of the paper's equation (1) (7 rays, 3 interneurons, 2 motors; 46 genes),
+  the temporal relational task (a cue circle falls and vanishes, then a probe falls; catch the probe if it is smaller,
+  avoid it if larger), fitness as the smaller of the row and column averages over all 42 ordered pairs of 20, 25, ..., 50,
+  `generalization` over 1,000 random pairs (`randomPairs`, sizes in [20, 50] at least 5 apart).
+- `ensemble.ts` (trials of the cue stage over cue sizes and of the probe stage over pairs, sampled every 0.5 time units,
+  plus the state at each ray's first crossing), `flow.ts` (information about a stimulus variable over time, transfer
+  and its sources, synergy), `dynamics.ts` (the frozen interneurons' equilibria, where the state would settle and which
+  way the agent would then move), `analysis.ts` (what the pages draw). Information comes from `src/sim/analysis/infoflow.ts`:
+  averaged shifted histograms (50 bins, 4 shifts), normalized by the stimulus entropy.
+- `scripts/evolve-infodyn.ts` (TSearch, population 200, 1,000 generations, as in Williams, Beer & Gasser; `--still s`
+  divides the fitness by 1 + (largest movement during a cue / s)^2).
+
+### Choices where the papers leave gaps
+
+- The object size is read as a radius; the paper's 40 evaluation pairs are replaced by all 42 ordered pairs.
+- Sensors and neuron outputs are binned on [0, 1]; position on a fixed ±200 around the drop line (the paper gives no range).
+  With a range taken from the data, a passive agent's drift of a few hundredths of a unit looked like perfect information.
+- The paper only says its results are "qualitatively robust" from 20 to 200 bins: values grow with the bins (N3's peak
+  0.42 at 20, 0.87 at 200) while the peak times stay within two time units.
+- The paper's agent is not available. Ours were evolved for the site: of 20 runs without the stillness term, 15 moved
+  more than 50 units during a cue (memory in position); with `--still 5`, all 20 kept within one unit and 12 categorized
+  all 1,000 random pairs.
+
+### Presets
+
+- **passive** (`--seed 115 --still 5`): fitness 0.978, 1,000 of 1,000 random pairs, at most 0.03 units of movement during
+  a cue. Chosen because its roles match the paper's without renumbering: N3's output holds the cue.
+- **active** (`--seed 10`, mirrored so that it moves right like the paper's Figure 5): fitness 0.961, 1,000 of 1,000,
+  moves up to 122 units during a cue.
+
+### Results (2026-12-15; checked in `tests/infodynExplore.test.ts`)
+
+- Cue stage (passive): information reaches the inner pair of rays first (S3/S5 at 3.5), then S2/S6 (10.0), then S1/S7 (32.0);
+  the central ray never. At the end N3 holds 0.61, N1 0.05, N2 none. N3's end output falls monotonically with the cue size;
+  N2 is pinned at an output of 1 and N1 near 0 though their states vary. No pair of rays transfers information before it
+  first meets a circle; transfer comes inside out on average (into N3: 18.9, 26.3, 51.8). The end states lie along a curve.
+- Probe stage (passive): the relation passes 0.5 in N1 at 89.4, in MR at 105.4, in position at 119.4; N3 starts with 0.49
+  (the cue alone says something about the relation) and has none left by 90.
+- The decision differs from the paper's (two basins and a race to their boundary). There is a single stable point
+  until the decision (two only now and then after S7 sees the probe). It would carry the agent away at first, turns
+  toward staying as the probe falls (only part of the way for probes of 45 and 50), and swings back to moving away when
+  the probe enters S7. For a larger probe the swing holds; for a smaller one it is undone before the agent has gone
+  25 units. The cue acts through the state it leaves and the slow creep to the left this state causes (after a larger
+  cue, slower, so S7 sees the probe later). Given the memory of one cue but forced along the creep of another, the agent
+  follows the creep in 13 of 16 such pairs (the exceptions are among probes of 40 and 45; the test asks for 12).
+- Active agent: ends the cue 61 to 122 units to the right, further for bigger cues in 56 of 60 steps. Its position holds
+  0.40 of the cue's entropy at the end, against at most 0.13 in any interneuron. The outer ray S1 carries the relation
+  (above 0.5 at 80.4) while saying little about the probe's size (at most 0.23).

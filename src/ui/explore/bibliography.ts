@@ -214,6 +214,14 @@ const LIST = {
     authors: 'P. L. Williams, R. D. Beer and M. Gasser', year: '2008', title: 'An embodied dynamical approach to relational categorization',
     venue: '*Proceedings of the 30th Annual Conference of the Cognitive Science Society*, pp. 223–228', url: 'https://escholarship.org/uc/item/7gb1k0rs',
   },
+  williamsBeer2010: {
+    authors: 'P. L. Williams and R. D. Beer', year: '2010', title: 'Nonnegative decomposition of multivariate information',
+    venue: 'arXiv:1004.2515', url: 'https://arxiv.org/abs/1004.2515',
+  },
+  williamsBeer2010sab: {
+    authors: 'P. L. Williams and R. D. Beer', year: '2010', title: 'Information dynamics of evolved agents',
+    venue: '*From Animals to Animats 11* (SAB 2010), LNCS 6226, pp. 38–49', url: doi('10.1007/978-3-642-15193-4_4'),
+  },
   williamsBeer2013: {
     authors: 'P. L. Williams and R. D. Beer', year: '2013', title: 'Environmental feedback drives multiple behaviors from the same neural circuit',
     venue: '*Advances in Artificial Life, ECAL 2013*, pp. 268–275, MIT Press', url: doi('10.1162/978-0-262-31709-2-ch041'),
