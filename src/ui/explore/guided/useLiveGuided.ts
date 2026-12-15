@@ -1,4 +1,4 @@
-// The visually guided agent (Izquierdo, Beer & Setzler) running in scaled real time, for "Size and affordances".
+// The visually guided agent (Izquierdo, Beer & Setzler) running in scaled real time, for "Perceiving affordances".
 // A trial is a falling circle (size task) or a falling wall with a gap (aperture task).
 
 import { useCallback, useEffect, useRef, useState } from 'react';

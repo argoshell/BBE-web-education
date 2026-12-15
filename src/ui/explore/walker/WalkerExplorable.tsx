@@ -1,4 +1,4 @@
-// "Learning to walk": the one-legged walker (Beer & Gallagher 1992; Beer 1995; Chiel, Beer & Gallagher 1999),
+// "Evolved locomotion": the one-legged walker (Beer & Gallagher 1992; Beer 1995; Chiel, Beer & Gallagher 1999),
 // and with it the founding ideas of Beer's computational neuroethology.
 
 import { useCallback, useState } from 'react';
@@ -43,7 +43,7 @@ export function WalkerExplorable() {
   const [bodyKind, setBodyKind] = useState<WalkerId>('beer');
 
   return (
-    <Article title="Learning to walk" kicker="Explorable explanation · From six legs to one" sections={sections}>
+    <Article id="walker" sections={sections}>
       <Section id="hook" n={0} title="An insect walks by">
         <p className="xp-lede">
           Imagine watching an insect, an ant say, walking across the ground. It doesn't stop to think about where to put its

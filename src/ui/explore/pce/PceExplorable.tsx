@@ -1,4 +1,4 @@
-// "Finding each other": the perceptual crossing experiment (Auvray, Lenay & Stewart 2009; Auvray & Rohde 2012) and
+// "Perceptual crossing": the perceptual crossing experiment (Auvray, Lenay & Stewart 2009; Auvray & Rohde 2012) and
 // evolved CTRNN agents from Sangati & Fukushima's PCE Simulation Toolkit (2023).
 
 import { Article, Section, type SectionInfo } from '../Article';
@@ -19,7 +19,7 @@ const sections: SectionInfo[] = [
 
 export function PceExplorable() {
   return (
-    <Article title="Finding each other" kicker="Explorable explanation · Perceptual crossing" sections={sections}>
+    <Article id="pce" sections={sections}>
       <Section id="hook" n={0} title="Is anyone there?">
         <p className="xp-lede">
           Imagine moving a finger along a line in the dark, feeling a buzz whenever you touch something. Somewhere on the

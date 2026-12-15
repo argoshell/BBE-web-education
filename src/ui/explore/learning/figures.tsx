@@ -1,4 +1,4 @@
-// Figures for "Learning without changing weights": the temperature-preference task of Izquierdo, Harvey & Beer (2008),
+// Figures for "Learning without synaptic plasticity": the temperature-preference task of Izquierdo, Harvey & Beer (2008),
 // with the circuits printed in the paper's appendix.
 
 import { useEffect, useMemo, useRef, useState } from 'react';

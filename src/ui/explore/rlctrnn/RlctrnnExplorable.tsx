@@ -1,4 +1,4 @@
-// "Learning a rhythm by trial and error": reinforcement learning in CTRNNs with reward-modulated fluctuating
+// "Learning by fluctuation and reward": reinforcement learning in CTRNNs with reward-modulated fluctuating
 // synapses, after Yoder, Anderson, Wang & Izquierdo (2022), Front. Comput. Neurosci. 16:818985, and Wei & Webb (2018).
 // Numbers on the page are checked in tests/rlctrnnExplore.test.ts.
 
@@ -26,7 +26,7 @@ export function RlctrnnExplorable() {
   const [won, setWon] = useState(false);
   const onWin = useCallback(() => setWon(true), []);
   return (
-    <Article title="Learning a rhythm by trial and error" kicker="Explorable explanation · Reinforcement learning in CTRNNs" sections={sections}>
+    <Article id="rlctrnn" sections={sections}>
       <Section id="hook" n={0} title="Learning to oscillate">
         <p className="xp-lede">
           Every circuit on this site so far was found by evolution: thousands of circuits tried, the best kept, over many
@@ -219,8 +219,8 @@ export function RlctrnnExplorable() {
         </p>
         <p>
           It connects to two other pages here. The reward is a global, neuromodulatory signal, like the one in{' '}
-          <a href="#/explore/neuromod">Walking through a changing brain</a>, but here modulation drives learning instead of
-          threatening behavior. And <a href="#/explore/learning">Learning without changing weights</a> shows the opposite
+          <a href="#/explore/neuromod">Walking under neuromodulation</a>, but here modulation drives learning instead of
+          threatening behavior. And <a href="#/explore/learning">Learning without synaptic plasticity</a> shows the opposite
           possibility: a circuit that learns with no change in its weights at all, using only its dynamics.
         </p>
         <Aside title="What this study leaves out">

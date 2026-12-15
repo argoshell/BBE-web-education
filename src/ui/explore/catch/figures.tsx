@@ -1,4 +1,4 @@
-// Figures for "Catch or avoid" (Beer 1996, 2003): an evolved agent with seven rays that catches circles and
+// Figures for "Active categorical perception" (Beer 1996, 2003): an evolved agent with seven rays that catches circles and
 // avoids lines.
 
 import { useMemo, useRef, useState } from 'react';

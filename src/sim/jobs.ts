@@ -178,13 +178,13 @@ export const jobs = {
     const sizes = Array.from({ length: 21 }, (_, k) => 10 + 2 * k);
     return { sizes, circle: catchCurve(a.circuit, 'circle', sizes), line: catchCurve(a.circuit, 'line', sizes) };
   },
-  // Size and affordances (explorable): the page's agents by name, so the worker builds them itself
+  // Perceiving affordances (explorable): the page's agents by name, so the worker builds them itself
   'guided.curves': (a: { agent: 'size' | 'aperture' | 'both'; task: GuidedTask; sizes: number[]; opts?: TrialOptions }) => approachCurve(guidedAgents()[a.agent], a.task, a.sizes, a.opts),
   'guided.correct': (a: { agents: ('size' | 'aperture' | 'both')[]; tasks: GuidedTask[]; opts?: TrialOptions }) =>
     a.agents.map((ag) => a.tasks.map((t) => correctFraction(guidedAgents()[ag], t, a.opts))),
   'guided.holds': (a: { holds: number[] }) => a.holds.map((h) => [correctFraction(guidedAgents().size, 'size', { hold: h }), correctFraction(guidedAgents().aperture, 'aperture', { hold: h })]),
   'guided.bodies': (a: { bodies: number[]; sizes: number[] }) => a.bodies.map((b) => boundary(a.sizes, approachCurve(guidedAgents().aperture, 'aperture', a.sizes, { bodySize: b }))),
-  // Comparing two things (explorable): agents by name, built in the worker
+  // Relational categorization (explorable): agents by name, built in the worker
   'relcat.matrix': (a: { agent: 'A' | 'B'; sizes: number[]; setStates?: Record<number, number> }) => relMatrix(relcatAgents()[a.agent], a.sizes, { setStates: a.setStates }),
   'relcat.mid': (a: { agent: 'A' | 'B'; sizes: number[] }) => a.sizes.map((f) => { const r = relTrial(relcatAgents()[a.agent], f, 35); return { states: r.midStates, outputs: r.midOutputs }; }),
   'relcat.traces': (a: { agent: 'A' | 'B'; firsts: number[]; second: number }) => a.firsts.map((f) => {
@@ -192,17 +192,17 @@ export const jobs = {
     return { first: f, caught: r.caught, gap: r.samples.filter((x) => x.phase === 2).map((x) => x.gap), outputs: r.samples.filter((x) => x.phase === 2).map((x) => x.outputs) };
   }),
   'relcat.accuracy': (a: { agent: 'A' | 'B'; n: number; minDiff: number }) => relAccuracy(relcatAgents()[a.agent], a.n, a.minDiff),
-  // When the object is gone (explorable): agents by name, built in the worker
+  // Minimally cognitive behaviour (explorable): agents by name, built in the worker
   'minimal.persistence': (a: { agent: MinimalAgentKey }) => persistenceStats(minimalAgents()[a.agent]),
   'minimal.memoryVelocity': (a: { xs: number[] }) => a.xs.map((x) => memoryVelocity(minimalAgents().vertical, x)),
   'minimal.memoryAccuracy': (a: { task: 'vertical' | 'diagonal' }) => memoryAccuracy(minimalAgents()[a.task], a.task),
   'minimal.attention': (a: { n: number }) => attentionStats(minimalAgents().attention, a.n),
-  // Learning without changing weights (explorable): the paper's circuits by name
+  // Learning without synaptic plasticity (explorable): the paper's circuits by name
   'learning.strobes': (a: { which: 'discrete' | 'continuum'; sequences: number }) => strobes(LEARNERS[a.which].ctl, LEARNERS[a.which].mode, a.sequences, 0.1).map((s) => ({ kind: s.kind, pair: s.pair, state: Array.from(s.state) })),
   'learning.map': (a: { steps: number }) => learningMap(LEARNERS.continuum.ctl, a.steps, 0.1).map((r) => Array.from(r)),
   'learning.corr': (a: { which: 'discrete' | 'continuum' }) => memoryCorrelation(a.which),
   'learning.forget': (a: { kinds: ForgetKind[]; tests: number; sequences: number }) => a.kinds.map((k) => forgetting(k, a.tests, a.sequences)),
-  // Finding each other (perceptual crossing explorable): published pairs by name
+  // Perceptual crossing (perceptual crossing explorable): published pairs by name
   'pce.trials': (s: PceState) => pceTrialScores(s),
   'pce.shares': (a: { pairs: PairKey[] }) => a.pairs.map((k) => touchShares(pcePair(k))),
   'pce.ghost': (a: { key: PairKey; shifts: number[] }) => a.shifts.map((s) => ({ shift: s, ...ghostCompare(pcePair(a.key), s) })),

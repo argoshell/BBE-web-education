@@ -36,7 +36,7 @@ export function AshbyPart3() {
   const onMachine = useCallback((v: string) => mark(v === 'pushed' ? 'pushed4' : v), [mark]);
 
   return (
-    <Article title="Design for a Brain, part 3: ultrastability and the Homeostat" kicker="Explorable explanation · W. Ross Ashby's Design for a Brain, chapters 6–9" sections={sections}>
+    <Article id="ashby3" sections={sections}>
       <Section id="knob" n={0} title="The same state, a different line">
         <p className="xp-lede">
           A pendulum hanging straight down is given a push, so that it leaves the vertical at 147 degrees a second, and
@@ -524,10 +524,10 @@ export function AshbyPart3() {
         <p>
           Two later papers carried the idea into simulated agents controlled by small neural networks. Izquierdo,
           Aguilera and Beer (2013) asked how small a continuous network can be and still re-adapt as the Homeostat does,
-          with no random switch inside it: <a href="#/explore/ultrastable">Ultrastability in a few neurons</a> follows
+          with no random switch inside it: <a href="#/explore/ultrastable">Ultrastability in dynamical networks</a> follows
           their answer. Di Paolo (2000) evolved robots that seek light while keeping their own neurons within bounds, and
           then inverted their visual field, as Marina and Sperry rearranged their monkeys:{' '}
-          <a href="#/explore/homeostatic">Adapting to an upside-down world</a> follows that paper.
+          <a href="#/explore/homeostatic">Homeostatic plasticity</a> follows that paper.
         </p>
         <p className="muted small">
           W. Ross Ashby (1960), <i>Design for a Brain: The Origin of Adaptive Behaviour</i>, 2nd edition, Chapman &amp;

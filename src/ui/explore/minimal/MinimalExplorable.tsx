@@ -1,4 +1,4 @@
-// "When the object is gone": three minimally cognitive tasks in which the agent must act on something it can no longer
+// "Minimally cognitive behaviour": three minimally cognitive tasks in which the agent must act on something it can no longer
 // see: object persistence (Beer 1996), short-term memory and selective attention (Slocum, Downey & Beer 2000).
 
 import { hashFor } from '../../urlState';
@@ -19,7 +19,7 @@ const sections: SectionInfo[] = [
 
 export function MinimalExplorable() {
   return (
-    <Article title="When the object is gone" kicker="Explorable explanation · Persistence, memory and attention" sections={sections}>
+    <Article id="minimal" sections={sections}>
       <Section id="hook" n={0} title="Out of sight">
         <p className="xp-lede">
           Toss a ball behind a sofa and a toddler crawls around to find it. Duck behind a wall and a dog waits for you on the
@@ -29,7 +29,7 @@ export function MinimalExplorable() {
         <p>
           This agent catches two falling circles. To do it, it has to choose which to go for first, ignore the other for a
           while, and then go back for one that may have left its view entirely. It has a body like the agents in{' '}
-          <a href="#/explore/visual">Catch or avoid</a>, a fan of nine rays and a circuit of 21 neurons.
+          <a href="#/explore/visual">Active categorical perception</a>, a fan of nine rays and a circuit of 21 neurons.
         </p>
       </Section>
 
@@ -92,7 +92,7 @@ export function MinimalExplorable() {
           Slocum and colleagues' best agent solved the same task differently: it set off when the object crossed its
           outermost ray, at a speed (0.53) that the geometry of that ray makes exactly right for every offset. Ours stores
           the offset as a delay instead. Both are memories made of timing rather than of a stored number, like the timer in{' '}
-          <a href="#/explore/relcat">Comparing two things</a>. Ours misses only at the edge of its view, where there is no
+          <a href="#/explore/relcat">Relational categorization</a>. Ours misses only at the edge of its view, where there is no
           longer time to cover the distance; Slocum's also made small errors near the midline, where the object reached its
           outermost ray too late.
         </p>
@@ -152,7 +152,7 @@ export function MinimalExplorable() {
           are absent. But look at what they are: a motor neuron's lingering activity, a delay before setting off, a pattern of
           sweeps. None looks like a stored description of the object, and each only works in the loop with the body and the
           falling object, with the right speeds and the right geometry. Beer's suggestion, developed in{' '}
-          <a href="#/explore/visual">Catch or avoid</a>, is that the useful question is not whether an agent "has
+          <a href="#/explore/visual">Active categorical perception</a>, is that the useful question is not whether an agent "has
           representations" but how its dynamics, coupled to its world, make behavior depend on things that aren't there.
         </p>
       </Section>

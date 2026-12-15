@@ -1,4 +1,4 @@
-// Figures for "When the object is gone": object persistence (Beer 1996), short-term memory and selective attention
+// Figures for "Minimally cognitive behaviour": object persistence (Beer 1996), short-term memory and selective attention
 // (Slocum, Downey & Beer 2000; Goldenberg, Garcowski & Beer 2004).
 
 import { useMemo, useRef, useState } from 'react';

@@ -1,4 +1,4 @@
-// "Comparing two things": relational categorization in an evolved agent (Williams, Beer & Gasser 2008), where the
+// "Relational categorization": relational categorization in an evolved agent (Williams, Beer & Gasser 2008), where the
 // first object is remembered, how the memory is used, and what that says about representation.
 
 import { hashFor } from '../../urlState';
@@ -20,7 +20,7 @@ const sections: SectionInfo[] = [
 
 export function RelcatExplorable() {
   return (
-    <Article title="Comparing two things" kicker="Explorable explanation · Relational categorization" sections={sections}>
+    <Article id="relcat" sections={sections}>
       <Section id="hook" n={0} title="Smaller than the last one?">
         <p className="xp-lede">
           A circle falls toward the agent, and vanishes. Then a second circle falls. Catch it if it is smaller than the first
@@ -53,7 +53,7 @@ export function RelcatExplorable() {
 
       <Section id="task" n={2} title="The task">
         <p>
-          The agent is the seven-ray circle catcher from <a href="#/explore/visual">Catch or avoid</a>. A first circle, between
+          The agent is the seven-ray circle catcher from <a href="#/explore/visual">Active categorical perception</a>. A first circle, between
           20 and 50 wide, falls straight at it while it is held still. Once it arrives, a second circle falls from the same
           place, and now the agent may move. It is scored on catching the second circle when it is smaller and avoiding it
           when it is bigger.

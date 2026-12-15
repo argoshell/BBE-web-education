@@ -1,4 +1,4 @@
-// "The map of all two-neuron circuits": CTRNN explorable, part 2. Climbs from one circuit to a line of
+// "Two-neuron parameter space": CTRNN explorable, part 2. Climbs from one circuit to a line of
 // circuits (bifurcation diagrams) to a plane of circuits (Beer 1995's bias maps), then to how weights reshape
 // the map and how saturation dominates larger circuits (Beer 2006).
 
@@ -79,7 +79,7 @@ export function MapsExplorable() {
   const setW6 = (k: number, v: number) => { const next = [...sw]; next[k] = v; setSw(next); setP6(centerCrossingBiases(next)); };
 
   return (
-    <Article title="The map of all two-neuron circuits" kicker="Explorable explanation · CTRNNs, part 2" sections={sections}>
+    <Article id="ctrnn-maps" sections={sections}>
       <Section id="hook" n={0} title="Ten numbers, how many behaviors?">
         <p className="xp-lede">
           In <a href="#/explore/ctrnn">part 1</a> you met a handful of two-neuron circuits: a switch, a winner-take-all

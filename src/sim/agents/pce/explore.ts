@@ -1,4 +1,4 @@
-// Analyses for the "Finding each other" explorable on the perceptual crossing port: where the agents' stimulation
+// Analyses for the "Perceptual crossing" explorable on the perceptual crossing port: where the agents' stimulation
 // comes from, the "ghost" (replay) condition, and partners swapped between evolved pairs.
 
 import { decodePce, runPce, wrap, type PceAgentParams } from './body';

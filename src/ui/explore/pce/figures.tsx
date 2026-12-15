@@ -1,4 +1,4 @@
-// Figures for "Finding each other": the perceptual crossing experiment (Auvray, Lenay & Stewart 2009) with agents
+// Figures for "Perceptual crossing": the perceptual crossing experiment (Auvray, Lenay & Stewart 2009) with agents
 // evolved by Sangati & Fukushima's toolkit.
 
 import { useMemo, useRef, useState } from 'react';

@@ -119,7 +119,7 @@ export function PcePage() {
             Two agents on a ring of length 300, each with one binary touch sensor that responds to the other agent, the other agent&apos;s shadow
             (75 units behind it) and the fixed object facing it. Scored on staying close: 1 − mean distance / 150 (0.5 is about what random
             positions give). Ported from the <a href="https://github.com/oist/ecsu-cnru-pce-simulation" target="_blank" rel="noreferrer">PCE Simulation Toolkit</a> and checked against it.
-            The <a href="#/explore/pce">Finding each other</a> explorable walks through the experiment.
+            The <a href="#/explore/pce">Perceptual crossing</a> explorable walks through the experiment.
           </p>
           <LoadedBanner loaded={ex.loaded} onPin={ex.pin} onRevert={ex.selectIndividual} />
           <div className="stats" style={{ marginBottom: 8 }}>

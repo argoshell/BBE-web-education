@@ -1,5 +1,5 @@
 // The klinotaxis worm (the ported WormAgent from Izquierdo's CE_orientation) running in scaled real time for the
-// "Following a scent" explorable. The concentration at the head is computed here and fed to the sensors, so the
+// "Klinotaxis" explorable. The concentration at the head is computed here and fed to the sensors, so the
 // same worm can live in the cone-shaped gradient or in a flat dish where the reader sets the concentration.
 
 import { useCallback, useEffect, useRef, useState } from 'react';

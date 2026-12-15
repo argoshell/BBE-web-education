@@ -1,4 +1,4 @@
-// Figures for "The map of all two-neuron circuits": the plane of the two biases (each point a circuit),
+// Figures for "Two-neuron parameter space": the plane of the two biases (each point a circuit),
 // bifurcation diagrams along lines through it, and samples of random circuits.
 
 import { useEffect, useMemo, useRef, useState } from 'react';

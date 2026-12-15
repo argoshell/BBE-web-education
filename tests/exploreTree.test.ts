@@ -22,7 +22,20 @@ describe('catalog', () => {
       expect(new Set(e.requires).size).toBe(e.requires.length);
       expect(app.includes(`'explore/${e.id}'`), `route for ${e.id}`).toBe(true);
       expect(ICONS[e.id], `icon for ${e.id}`).toBeTruthy();
-      expect(e.short.length).toBeLessThanOrEqual(18);
+      expect(e.short.length).toBeLessThanOrEqual(20);
+    }
+  });
+
+  it('gives every explorable a subtitle and a source, and its page takes its heading from the catalog', () => {
+    const app = readFileSync('src/App.tsx', 'utf8');
+    for (const e of explorables) {
+      for (const text of [e.subtitle, e.source]) {
+        expect(text.trim().length).toBeGreaterThan(5);
+        expect((text.match(/\*/g) ?? []).length % 2, `italics in ${e.id}`).toBe(0);
+      }
+      const m = app.match(new RegExp(`'explore/${e.id}': page\\(\\(\\) => import\\('\\./([^']+)'\\)`));
+      expect(m, `route for ${e.id}`).toBeTruthy();
+      expect(readFileSync(`src/${m![1]}.tsx`, 'utf8')).toContain(`<Article id="${e.id}"`);
     }
   });
 
@@ -112,6 +125,23 @@ describe('folding', () => {
     const throws = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
     expect([...readFolds(hasKids, throws)]).toEqual([...DEFAULT_FOLDED]);
     expect(() => writeFolds(new Set(['ctrnn']), throws)).not.toThrow();
+  });
+
+  it('lets a narrow row grow to fit a name that wraps, keeping rows apart and connectors on their nodes', () => {
+    const grow = (id: string) => (id.length % 3 === 0 ? 90 : id.length % 3 === 1 ? 52 : 70);
+    for (const width of [358, 300]) {
+      const L = layoutTree(root, kids, width, maxDepth, grow);
+      const at = new Map(L.nodes.map((n) => [n.id, n]));
+      for (const n of L.nodes) expect(n.h).toBe(grow(n.id));
+      for (let i = 1; i < L.nodes.length; i++) expect(L.nodes[i].y).toBe(L.nodes[i - 1].y + L.nodes[i - 1].h + 8);
+      const last = L.nodes[L.nodes.length - 1];
+      expect(L.height).toBe(last.y + last.h);
+      for (const e of L.edges) {
+        const [, , y0, y1] = e.d.match(/^M([\d.]+) ([\d.]+)V([\d.]+)H/)!.map(Number);
+        expect(y0).toBe(at.get(e.from)!.y + at.get(e.from)!.h);
+        expect(y1).toBe(at.get(e.to)!.y + at.get(e.to)!.h / 2);
+      }
+    }
   });
 
   it('lays out any folding without overlaps, in the columns of the whole tree', () => {

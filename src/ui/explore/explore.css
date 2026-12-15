@@ -23,6 +23,7 @@
 .xp-article li { margin-bottom: 0.3em; }
 .xp-head { margin-bottom: 28px; }
 .xp-head h1 { font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; margin-top: 6px; }
+.xp-article .xp-subtitle { font-size: 19px; line-height: 1.45; color: var(--text-secondary); max-width: 640px; margin: 10px 0 0; }
 .xp-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; }
 .xp-lede { font-size: 19px; color: var(--text-secondary); }
 

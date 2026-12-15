@@ -1,4 +1,4 @@
-// The relational categorization agent running in scaled real time, for "Comparing two things": a first circle falls
+// The relational categorization agent running in scaled real time, for "Relational categorization": a first circle falls
 // while the agent is held still, then a second; the agent should catch the second only if it is smaller.
 
 import { useCallback, useEffect, useRef, useState } from 'react';

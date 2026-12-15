@@ -1,4 +1,4 @@
-// Ultrastability in a few neurons: Izquierdo, Aguilera & Beer (2013), "Analysis of Ultrastability in Small
+// Ultrastability in dynamical networks: Izquierdo, Aguilera & Beer (2013), "Analysis of Ultrastability in Small
 // Dynamical Recurrent Neural Networks". Ashby's ultrastable system without its random switches: a network whose
 // proxy to an essential variable turns its resting portrait into an exploratory cycle and back.
 
@@ -47,7 +47,7 @@ export function UltrastableExplorable() {
   const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2), c3 = neuronColor(theme, 3), red = proxyColor(theme);
 
   return (
-    <Article title="Ultrastability in a few neurons" kicker="Explorable explanation · Izquierdo, Aguilera & Beer (2013)" sections={sections}>
+    <Article id="ultrastable" sections={sections}>
       <Section id="question" n={0} title="A Homeostat with no switch inside">
         <p className="xp-lede">
           Ashby's Homeostat re-adapted by throwing switches: whenever a needle went past its limit, a uniselector jumped
@@ -352,7 +352,7 @@ export function UltrastableExplorable() {
         <p>
           A different line of work, begun by Ezequiel Di Paolo (2000), kept Ashby's separation and put it inside the
           neurons: each neuron's own activity is the essential variable, and its synapses change while that activity is
-          out of bounds. See <a href="#/explore/homeostatic">Adapting to an upside-down world</a>.
+          out of bounds. See <a href="#/explore/homeostatic">Homeostatic plasticity</a>.
         </p>
         <p className="muted small">
           Eduardo J. Izquierdo, Miguel Aguilera and Randall D. Beer (2013), "Analysis of ultrastability in small
@@ -361,7 +361,7 @@ export function UltrastableExplorable() {
           paper's two circuits on this page were reconstructed from its figures; the others were evolved here from its
           text, and the evolution's settings that the paper does not give are ours.
         </p>
-        <p><a href="#/explore/ashby3">← Design for a Brain, part 3</a> · <a href="#/explore">All explorables</a></p>
+        <p><a href="#/explore/ashby3">← Ultrastability and the Homeostat</a> · <a href="#/explore">All explorables</a></p>
       </Section>
     </Article>
   );

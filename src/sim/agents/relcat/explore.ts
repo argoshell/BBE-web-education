@@ -1,4 +1,4 @@
-// Analyses for the "Comparing two things" explorable, on the ported relational categorization agent (body.ts, after
+// Analyses for the "Relational categorization" explorable, on the ported relational categorization agent (body.ts, after
 // Williams, Beer & Gasser 2008): where the first circle's size is kept, and what happens when that memory is edited.
 
 import { Circle, decodeNet, defaultRelcatParams, SensorAgent, type RelcatNet } from './body';

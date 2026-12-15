@@ -34,7 +34,7 @@ export function AshbyPart1() {
   const T = TABLE_3_5_1;
 
   return (
-    <Article title="Design for a Brain, part 1: behaviour as a line" kicker="Explorable explanation · W. Ross Ashby's Design for a Brain, chapters 1–3" sections={sections}>
+    <Article id="ashby1" sections={sections}>
       <Section id="better" n={0} title="Getting better at something">
         <p className="xp-lede">
           Look down a microscope for the first time and try to bring a speck to the middle of the view. Your hand goes the

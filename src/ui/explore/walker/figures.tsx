@@ -1,4 +1,4 @@
-// Figures for "Learning to walk": the one-legged walker of Beer & Gallagher (1992) and Chiel, Beer &
+// Figures for "Evolved locomotion": the one-legged walker of Beer & Gallagher (1992) and Chiel, Beer &
 // Gallagher (1999), driven by hand, evolved in the browser, lesioned, and analyzed.
 
 import { useEffect, useMemo, useRef, useState } from 'react';

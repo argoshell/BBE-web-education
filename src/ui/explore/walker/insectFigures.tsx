@@ -1,4 +1,4 @@
-// Figures for the opening of "Learning to walk": a six-legged insect (Beer & Gallagher 1992; Beer 1995) walking over
+// Figures for the opening of "Evolved locomotion": a six-legged insect (Beer & Gallagher 1992; Beer 1995) walking over
 // hills and growing, its legs' coordination, and the zoom from six legs to one.
 
 import { useEffect, useMemo, useRef, useState } from 'react';

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { childrenOf, explorableById, leadsTo, trees, type ExplorableEntry } from '../catalog';
 import { nodeStatus, readProgress, type NodeStatus, type Progress } from '../progress';
 import { descendants, readFolds, shownChildren, writeFolds } from './folds';
+import { Rich } from '../Rich';
 import { ExplorableIcon } from './icons';
 import { layoutTree, NARROW, treeDepth, WIDE } from './layout';
 import './tree.css';
@@ -51,6 +52,27 @@ function useOnScreen<T extends Element>() {
 
 const hasKids = (id: string) => kids(id).length > 0;
 
+// Text measured as the browser will set it, so that a phone's rows grow to fit a name that wraps
+let measurer: CanvasRenderingContext2D | null | undefined;
+function textWidth(text: string, font: string): number {
+  if (measurer === undefined) measurer = document.createElement('canvas').getContext('2d');
+  if (!measurer) return 0;
+  measurer.font = font;
+  return measurer.measureText(text).width;
+}
+/** Lines a name takes, wrapped at spaces in a box this wide (a word wider than the box is broken). */
+function lineCount(text: string, avail: number, font: string): number {
+  let lines = 1, line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (!line || textWidth(next, font) <= avail) { line = next; continue; }
+    lines += 1; line = word;
+  }
+  // Words too wide for the box break inside themselves
+  for (const word of text.split(' ')) lines += Math.max(0, Math.ceil(textWidth(word, font) / avail) - 1);
+  return lines;
+}
+
 function Tree({ root, title, blurb, progress, paused, folded, onFold, onOpen }: {
   root: string; title: string; blurb: string; progress: Progress; paused: boolean;
   folded: Set<string>; onFold: (ids: string[], fold: boolean) => void; onOpen: (id: string) => void;
@@ -58,7 +80,19 @@ function Tree({ root, title, blurb, progress, paused, folded, onFold, onOpen }: 
   const { ref, width } = useWidth();
   const { ref: seenRef, on } = useOnScreen<HTMLElement>();
   // Columns keep the width of the whole tree, so folding a branch never moves the rest sideways
-  const layout = useMemo(() => (width ? layoutTree(root, shownChildren(folded, kids), width, MAX_DEPTH) : null), [root, width, folded]);
+  const layout = useMemo(() => {
+    if (!width) return null;
+    const font = `600 14px ${getComputedStyle(document.body).fontFamily}`;
+    // A narrow node: 1px borders, padding (more on the right beside a fold knob), the icon and a gap; the name's lines
+    // are 17.5px and a status line adds 1px + 16.8px (tree.css)
+    const heightOf = (id: string, w: number) => {
+      const e = explorableById.get(id)!;
+      const avail = w - 2 - NARROW.pad - (hasKids(id) ? NARROW.knob : NARROW.pad) - NARROW.icon - NARROW.gap;
+      const status = statusText(nodeStatus(id, e.requires, progress), id === root).text;
+      return 2 + 2 * NARROW.pad + lineCount(e.short, avail, font) * 17.5 + (status ? 17.8 : 0);
+    };
+    return layoutTree(root, shownChildren(folded, kids), width, MAX_DEPTH, heightOf);
+  }, [root, width, folded, progress]);
   const narrow = layout?.mode === 'narrow';
   const icon = narrow ? NARROW.icon : WIDE.icon;
   const markerId = `xt-arrow-${root}`;
@@ -108,9 +142,9 @@ function Tree({ root, title, blurb, progress, paused, folded, onFold, onOpen }: 
                       </span>
                     </button>
                     {below.length > 0 && (
-                      // Wide: a knob on the node's edge, where its branch leaves; narrow: inside the node's right end
+                      // Wide: a knob just past the node, where its branch leaves; narrow: inside the node's right end
                       <button type="button" className={`xt-fold${narrow ? ' narrow' : ''}${isFolded ? ' folded' : ''}${nextInside ? ' on' : ''}`}
-                        style={{ left: narrow ? n.x + n.w - 8 : n.x + n.w, top: n.y + n.h / 2 }}
+                        style={{ left: narrow ? n.x + n.w - 6 : n.x + n.w + 15, top: n.y + n.h / 2 }}
                         aria-expanded={!isFolded}
                         aria-label={`${isFolded ? 'Show' : 'Fold away'} ${many} after ${entry.short}`}
                         title={`${isFolded ? 'Show' : 'Fold away'} ${many} after ${entry.short}`}
@@ -153,7 +187,6 @@ function Card({ id, progress, onOpen, onClose }: { id: string | null; progress: 
     if (!id && d.open) d.close();
   }, [id]);
   const e = id ? explorableById.get(id) : undefined;
-  const tree = e && trees.find((t) => t.root === rootOf(e.id));
   const s = e && nodeStatus(e.id, e.requires, progress);
   return (
     <dialog ref={ref} className="xt-dialog" aria-labelledby="xt-card-title" onClose={onClose}
@@ -164,8 +197,9 @@ function Card({ id, progress, onOpen, onClose }: { id: string | null; progress: 
           <div className="xt-card-top">
             <span className="xt-icon-box" style={{ width: 96, height: 96 }}><ExplorableIcon id={e.id} size={84} /></span>
             <div>
-              {tree && <div className="xt-card-kicker">{tree.title}</div>}
+              <div className="xt-card-kicker"><Rich text={e.source} /></div>
               <h2 id="xt-card-title">{e.title}</h2>
+              <p className="xt-card-sub"><Rich text={e.subtitle} /></p>
               {s?.visited && <div className="xt-card-status">{s.goalsSeen ? `Visited: ${s.goalsMet} of ${s.goalsSeen} goals met` : 'Visited'}</div>}
             </div>
           </div>
@@ -181,11 +215,6 @@ function Card({ id, progress, onOpen, onClose }: { id: string | null; progress: 
     </dialog>
   );
 }
-
-const rootOf = (id: string): string => {
-  const e = explorableById.get(id);
-  return e?.requires.length ? rootOf(e.requires[0]) : id;
-};
 
 export function ExploreTrees() {
   const [progress] = useState(() => readProgress());

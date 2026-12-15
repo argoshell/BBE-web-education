@@ -1,4 +1,4 @@
-// Helpers for the "Following a scent" explorable: the evolved worms, lesions, and stimulus experiments run
+// Helpers for the "Klinotaxis" explorable: the evolved worms, lesions, and stimulus experiments run
 // on the ported model (WormAgent).
 
 import { RandomState } from '../../core/random';

@@ -1,4 +1,4 @@
-// "Size and affordances": perceiving what the world affords in body-scaled terms (Gibson 1979; Warren & Wang; Slocum,
+// "Perceiving affordances": perceiving what the world affords in body-scaled terms (Gibson 1979; Warren & Wang; Slocum,
 // Downey & Beer 2000), with Izquierdo, Beer & Setzler's visually guided agent.
 
 import { hashFor } from '../../urlState';
@@ -21,7 +21,7 @@ const sections: SectionInfo[] = [
 
 export function GuidedExplorable() {
   return (
-    <Article title="Size and affordances" kicker="Explorable explanation · Perceiving what the world affords" sections={sections}>
+    <Article id="guided" sections={sections}>
       <Section id="hook" n={0} title="Will I fit?">
         <p className="xp-lede">
           Walking through a crowd, you turn your shoulders to slip through a narrow gap without thinking about it. You
@@ -45,7 +45,7 @@ export function GuidedExplorable() {
         </p>
         <p>
           That makes affordances a natural target for Randall Beer's program of <b>minimally cognitive behavior</b> (see{' '}
-          <a href="#/explore/visual">Catch or avoid</a>): the simplest behavior that raises a cognitively interesting
+          <a href="#/explore/visual">Active categorical perception</a>): the simplest behavior that raises a cognitively interesting
           question. Andrew Slocum, Douglas Downey and Beer (2000) put it this way: an embodied agent "must be able to perceive
           the actions that this environment affords in somatic terms", and to know whether an aperture is passable "it must
           judge the aperture's width relative to its own body", following experiments in which Warren and Whang (1987) studied
@@ -61,7 +61,7 @@ export function GuidedExplorable() {
 
       <Section id="eye" n={2} title="What the agent sees">
         <p>
-          The agent is a cousin of the one in Catch or avoid, with a better eye: fifteen rays fanned over 30°, each reporting
+          The agent is a cousin of the circle catcher in Active categorical perception, with a better eye: fifteen rays fanned over 30°, each reporting
           how near the nearest surface is along it. The rays feed seven interneurons, which drive two motor neurons that push
           the agent left and right. The circuit is left-right symmetric, like the agent and the task.
         </p>
@@ -175,7 +175,7 @@ export function GuidedExplorable() {
           So where is the affordance? Not in the wall, which is just a gap of some width; not in the circuit, which knows
           nothing of walls or widths; and not in the body alone. It is in the relation between all three, exactly where Gibson
           put it. Beer's agents make that claim concrete: a dynamical system whose behavior only makes sense coupled to a body
-          in a world (see <a href="#/explore/walker">Learning to walk</a> for the same idea in walking).
+          in a world (see <a href="#/explore/walker">Evolved locomotion</a> for the same idea in walking).
         </p>
         <Aside title="What these models leave out">
           <p>

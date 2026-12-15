@@ -1,4 +1,4 @@
-// Figures for "Learning a rhythm by trial and error": the RL-CTRNN of Yoder, Anderson, Wang & Izquierdo (2022), with
+// Figures for "Learning by fluctuation and reward": the RL-CTRNN of Yoder, Anderson, Wang & Izquierdo (2022), with
 // Wei & Webb's (2018) reward-modulated fluctuating synapses. Live figures run the port in src/sim/agents/rlctrnn;
 // ensemble figures read precomputed.json (scripts/rlctrnn-precompute.ts).
 

@@ -1,4 +1,4 @@
-// Adapting to an upside-down world: Di Paolo (2000), "Homeostatic adaptation to inversion of the visual field and
+// Homeostatic plasticity: Di Paolo (2000), "Homeostatic adaptation to inversion of the visual field and
 // other sensorimotor disruptions". Robots evolved for phototaxis while keeping their neurons within bounds, then
 // tested with their sensors swapped. Our replication: src/sim/agents/phototaxis/ (choices listed in docs/PLAN.md).
 
@@ -58,7 +58,7 @@ export function HomeostaticExplorable() {
   const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2), c3 = neuronColor(theme, 3), c4 = neuronColor(theme, 4);
 
   return (
-    <Article title="Adapting to an upside-down world" kicker="Explorable explanation · Di Paolo (2000)" sections={sections}>
+    <Article id="homeostatic" sections={sections}>
       <Section id="question" n={0} title="Goggles that turn the world around">
         <p className="xp-lede">
           Put on goggles that swap left and right, and at first you walk into furniture and reach for things that
@@ -84,7 +84,7 @@ export function HomeostaticExplorable() {
         </p>
         <p>
           It builds on <a href="#/explore/ashby3">part 3 of the Design for a Brain walkthrough</a> (essential
-          variables and ultrastability). <a href="#/explore/ultrastable">Ultrastability in a few neurons</a> is a later
+          variables and ultrastability). <a href="#/explore/ultrastable">Ultrastability in dynamical networks</a> is a later
           look at the same idea, with no plasticity at all.
         </p>
       </Section>
@@ -360,9 +360,9 @@ export function HomeostaticExplorable() {
         <p>
           Later work tightened the link between internal stability and behaviour: Di Paolo's own light-powered robot
           (2003), in the next two sections, and Iizuka and Di Paolo (2008), in
-          <a href="#/explore/extended">Homeostasis that has to be earned</a>. Izquierdo, Aguilera and Beer (2013) went the other way and asked how much of
+          <a href="#/explore/extended">Extended homeostatic adaptation</a>. Izquierdo, Aguilera and Beer (2013) went the other way and asked how much of
           Ashby's ultrastability a few neurons can show with no plasticity at all;
-          see <a href="#/explore/ultrastable">Ultrastability in a few neurons</a>.
+          see <a href="#/explore/ultrastable">Ultrastability in dynamical networks</a>.
         </p>
       </Section>
 
@@ -463,7 +463,7 @@ export function HomeostaticExplorable() {
           so direct that the result is almost trivial, and maps have none of a neural network&apos;s inner dynamics.
           His proposal for bringing the link back into a neural network (a single generic rule, random initial weights,
           damping that depends on the direction of change) is what Iizuka and Di Paolo (2008) later built on; see{' '}
-          <a href="#/explore/extended">Homeostasis that has to be earned</a>.
+          <a href="#/explore/extended">Extended homeostatic adaptation</a>.
         </p>
         <p>
           We tried the last of those changes alone in the 2000 robot: damping that slows a weight only as it moves toward
@@ -492,7 +492,7 @@ export function HomeostaticExplorable() {
           Behavioral Basis of Perception</i>. W. Ross Ashby (1960), <i>Design for a Brain</i>, 2nd edition. The robots
           were evolved here from the paper's text; the settings it does not give are ours.
         </p>
-        <p><a href="#/explore/ashby3">← Design for a Brain, part 3</a> · <a href="#/explore/extended">Homeostasis that has to be earned →</a> · <a href="#/explore">All explorables</a></p>
+        <p><a href="#/explore/ashby3">← Ultrastability and the Homeostat</a> · <a href="#/explore/extended">Extended homeostatic adaptation →</a> · <a href="#/explore">All explorables</a></p>
       </Section>
     </Article>
   );

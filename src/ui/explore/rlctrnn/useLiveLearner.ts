@@ -1,4 +1,4 @@
-// An RL-CTRNN learning in (scaled) real time, for "Learning a rhythm by trial and error". It keeps the last few
+// An RL-CTRNN learning in (scaled) real time, for "Learning by fluctuation and reward". It keeps the last few
 // seconds of neuron outputs and fluctuating weights, and a coarse record of the whole run (running performance,
 // fluctuation amplitude, and the 10 s fitness of the weight centers). It pauses off screen and starts paused for
 // readers who prefer reduced motion.

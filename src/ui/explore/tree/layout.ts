@@ -7,7 +7,7 @@ export interface TreeEdge { from: string; to: string; d: string }
 export interface TreeLayout { mode: TreeMode; nodes: NodeBox[]; edges: TreeEdge[]; width: number; height: number }
 
 export const WIDE = { nodeH: 64, gapX: 36, gapY: 12, minW: 150, maxW: 220, icon: 44, pad: 8 };
-export const NARROW = { nodeH: 52, gapY: 8, indent: 36, icon: 40, pad: 6, maxWidth: 560 };
+export const NARROW = { nodeH: 52, gapY: 8, indent: 32, icon: 36, pad: 6, gap: 8, knob: 40, maxWidth: 560 };
 
 /** Wide if every column of the deepest tree fits at its minimum width. */
 export function treeMode(width: number, maxDepth: number): TreeMode {
@@ -22,9 +22,11 @@ export function treeDepth(root: string, children: (id: string) => string[]): num
 
 /**
  * Place one tree. `maxDepth` is the deepest of all the trees shown, so that every tree gets the same columns and
- * mode. Arrowheads end at the child's edge.
+ * mode. Arrowheads end at the child's edge. Narrow rows grow to `heightOf` a node at its width, when that is taller
+ * (a name that wraps on a phone).
  */
-export function layoutTree(root: string, children: (id: string) => string[], width: number, maxDepth: number): TreeLayout {
+export function layoutTree(root: string, children: (id: string) => string[], width: number, maxDepth: number,
+  heightOf?: (id: string, w: number) => number): TreeLayout {
   const mode = treeMode(width, maxDepth);
   const nodes: NodeBox[] = [];
   const edges: TreeEdge[] = [];
@@ -51,17 +53,18 @@ export function layoutTree(root: string, children: (id: string) => string[], wid
   // An outline wider than a phone would only stretch its nodes
   const { nodeH: h, gapY, indent, icon, pad } = NARROW;
   const outer = Math.min(width, NARROW.maxWidth);
-  let i = 0;
+  let y = 0;
   const place = (id: string, depth: number) => {
-    const x = depth * indent;
-    add({ id, depth, x, y: i++ * (h + gapY), w: outer - x, h });
+    const x = depth * indent, w = outer - x, hh = Math.max(h, Math.ceil(heightOf?.(id, w) ?? h));
+    add({ id, depth, x, y, w, h: hh });
+    y += hh + gapY;
     for (const k of children(id)) place(k, depth + 1);
   };
   place(root, 0);
   for (const n of nodes) for (const k of children(n.id)) {
     const c = byId.get(k)!;
     const trunk = n.x + pad + icon / 2;
-    edges.push({ from: n.id, to: k, d: `M${trunk} ${n.y + h}V${c.y + h / 2}H${c.x}` });
+    edges.push({ from: n.id, to: k, d: `M${trunk} ${n.y + n.h}V${c.y + c.h / 2}H${c.x}` });
   }
-  return { mode, nodes, edges, width, height: i * (h + gapY) - gapY };
+  return { mode, nodes, edges, width, height: y - gapY };
 }

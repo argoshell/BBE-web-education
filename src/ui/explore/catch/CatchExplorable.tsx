@@ -1,4 +1,4 @@
-// "Catch or avoid": visually guided categorization (Beer 1996, 2003), the minimally cognitive behavior program,
+// "Active categorical perception": visually guided categorization (Beer 1996, 2003), the minimally cognitive behavior program,
 // idealized "frictionless" models, and the debate over representation.
 
 import { Article, Section, type SectionInfo } from '../Article';
@@ -19,7 +19,7 @@ const sections: SectionInfo[] = [
 
 export function CatchExplorable() {
   return (
-    <Article title="Catch or avoid" kicker="Explorable explanation · Minimal cognition" sections={sections}>
+    <Article id="visual" sections={sections}>
       <Section id="hook" n={0} title="Seven rays, two shapes">
         <p className="xp-lede">
           An agent with a crude eye, seven rays that measure how far away things are, watches objects fall toward it. It

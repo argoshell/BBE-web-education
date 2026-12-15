@@ -1,4 +1,4 @@
-// The perceptual crossing simulation running in real time, for "Finding each other". Optionally the second agent is
+// The perceptual crossing simulation running in real time, for "Perceptual crossing". Optionally the second agent is
 // a "ghost" replaying a recording of an earlier live trial, with the first agent started elsewhere.
 
 import { useCallback, useEffect, useRef, useState } from 'react';

@@ -1,4 +1,4 @@
-// "Walking through a changing brain": behavioral stability in the face of neuromodulation, after Yoder & Izquierdo
+// "Walking under neuromodulation": behavioral stability in the face of neuromodulation, after Yoder & Izquierdo
 // (2018), ALIFE 2018, pp. 268–275. Every claim about our walkers is checked in tests/neuromodExplore.test.ts.
 
 import { Article, Section, type SectionInfo } from '../Article';
@@ -19,7 +19,7 @@ const sections: SectionInfo[] = [
 
 export function NeuromodExplorable() {
   return (
-    <Article title="Walking through a changing brain" kicker="Explorable explanation · Neuromodulation" sections={sections}>
+    <Article id="neuromod" sections={sections}>
       <Section id="hook" n={0} title="Through the day">
         <p className="xp-lede">
           Your brain is bathed in chemicals that change over the day: hormones rise and fall, and neuromodulators such as
@@ -28,7 +28,7 @@ export function NeuromodExplorable() {
         </p>
         <HookFigure />
         <p>
-          Both walkers come from the <a href="#/explore/walker">Learning to walk</a> explorable: one leg, a foot that can grip,
+          Both walkers come from the <a href="#/explore/walker">Evolved locomotion</a> explorable: one leg, a foot that can grip,
           five neurons. Watch a whole day. As M falls below 1, the CPG slows down and then stops dead; the MPG, which feels its
           leg's angle, keeps walking. This page follows Jason Yoder and Eduardo Izquierdo's (2018) study of what lets a walker
           cope with neuromodulation and what makes it break.

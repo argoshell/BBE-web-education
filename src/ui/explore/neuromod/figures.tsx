@@ -1,4 +1,4 @@
-// Figures for "Walking through a changing brain": the one-legged walker under neuromodulation, after Yoder &
+// Figures for "Walking under neuromodulation": the one-legged walker under neuromodulation, after Yoder &
 // Izquierdo (2018). M scales every neuron's state inside its sigmoid (the paper's equation (1)) and the sensor input; the walkers are the walking explorable's five
 // and 3-neuron walkers evolved with and without modulation (neuromodWalkers.json).
 

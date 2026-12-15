@@ -1,4 +1,4 @@
-// Figures for "Size and affordances": the visually guided agent (Izquierdo, Beer & Setzler; after Slocum, Downey &
+// Figures for "Perceiving affordances": the visually guided agent (Izquierdo, Beer & Setzler; after Slocum, Downey &
 // Beer 2000) judging circles and gaps against its own body.
 
 import { useMemo, useRef, useState } from 'react';

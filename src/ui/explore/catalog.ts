@@ -7,6 +7,10 @@ export interface ExplorableEntry {
   title: string;
   /** Name on the tree's node (a word or two). */
   short: string;
+  /** Shown under the title on the page and the card: the idea in plain words. *Asterisks* mark italics. */
+  subtitle: string;
+  /** The work it follows, shown above the title. *Asterisks* mark italics. */
+  source: string;
   question: string;
   /** Lab page with the full tools for this system. */
   lab?: string;
@@ -24,75 +28,111 @@ export const trees: { root: string; title: string; blurb: string }[] = [
 
 export const explorables: ExplorableEntry[] = [
   {
-    id: 'ashby1', title: 'Design for a Brain 1: behaviour as a line', short: 'Lines of behaviour', requires: [],
+    id: 'ashby1', title: 'How can a machine adapt?', short: 'Adapting machines', requires: [],
+    subtitle: "Nothing inside it knows what better means: Ashby's problem, and the language he built for it",
+    source: 'W. Ross Ashby, *Design for a Brain* (1960), chapters 1–3 · part 1 of 3',
     question: "How could a machine get better at something when no part of it can be told what better means? The first three chapters of W. Ross Ashby's book: the problem, and his language of states, lines of behaviour and fields.",
   },
   {
-    id: 'ashby2', title: 'Design for a Brain 2: stability and adaptation', short: 'Stability', requires: ['ashby1'],
+    id: 'ashby2', title: 'Adaptation as stability', short: 'Adaptation', requires: ['ashby1'],
+    subtitle: "Ashby's claim that adapted behaviour is the behaviour of a stable system, feedback included",
+    source: 'W. Ross Ashby, *Design for a Brain* (1960), chapters 4–5 · part 2 of 3',
     question: "Ashby's chapters 4 and 5: stability as a property of a whole field, feedback, and the claim that adapted behaviour is the behaviour of a stable system that keeps its essential variables within limits.",
   },
   {
-    id: 'ashby3', title: 'Design for a Brain 3: the Homeostat', short: 'The Homeostat', requires: ['ashby2'],
+    id: 'ashby3', title: 'Ultrastability and the Homeostat', short: 'The Homeostat', requires: ['ashby2'],
+    subtitle: "Step-functions that change a system's parameters until its essential variables are held again",
+    source: 'W. Ross Ashby, *Design for a Brain* (1960), chapters 6–9 · part 3 of 3',
     question: "Ashby's chapters 6 to 9: parameters, step-functions and the ultrastable system, with a working Homeostat that searches for a stable field after you reverse its wiring.",
   },
   {
-    id: 'ctrnn', title: 'What can a few neurons do?', short: 'Neurons', lab: 'oscillator', requires: ['ashby3'],
+    id: 'ctrnn', title: 'Continuous-time recurrent neural networks', short: 'CTRNNs', lab: 'oscillator', requires: ['ashby3'],
+    subtitle: 'The model neuron behind every agent here: leak, sigmoid output, self-connection, oscillation',
+    source: 'Beer (1995) · part 1 of 2',
     question: 'How can a circuit with no clock keep a beat? Build a continuous-time recurrent neural network one neuron at a time: leak, output, memory, rhythm.',
   },
   {
-    id: 'ctrnn-maps', title: 'The map of all two-neuron circuits', short: 'Circuit maps', lab: 'oscillator', requires: ['ctrnn'],
+    id: 'ctrnn-maps', title: 'Two-neuron parameter space', short: 'Two-neuron map', lab: 'oscillator', requires: ['ctrnn'],
+    subtitle: "Beer's map of every two-neuron circuit, region by region",
+    source: 'Beer (1995, 2006) · part 2 of 2',
     question: "CTRNN part 2. Step back from single circuits to all of them: how do equilibria and rhythms appear and vanish as parameters change, and what does Beer's map of every two-neuron circuit look like?",
   },
   {
-    id: 'walker', title: 'Learning to walk', short: 'Walking', lab: 'walker', requires: ['ctrnn'],
+    id: 'walker', title: 'Evolved locomotion', short: 'Locomotion', lab: 'walker', requires: ['ctrnn'],
+    subtitle: 'Circuits that drive a leg, with and without sensory feedback',
+    source: 'Beer and Gallagher (1992); Chiel, Beer and Gallagher (1999)',
     question: 'A leg, a foot that can grip, and a few neurons. How does an evolved circuit turn rhythm into forward motion, with and without sensory feedback?',
   },
   {
-    id: 'neuromod', title: 'Walking through a changing brain', short: 'Modulation', lab: 'walker', requires: ['walker'],
+    id: 'neuromod', title: 'Walking under neuromodulation', short: 'Modulated walking', lab: 'walker', requires: ['walker'],
+    subtitle: 'A pattern generator whose connections are turned up and down all day: what keeps it stepping?',
+    source: 'Yoder and Izquierdo (2018)',
     question: 'Neuromodulators turn every connection in a circuit up or down, all day long. Why do some walkers break under modulation, and how do others, especially those that feel their own leg, keep walking?',
   },
   {
-    id: 'chemotaxis', title: 'Following a scent', short: 'Scent', lab: 'chemotaxis', requires: ['ctrnn'],
+    id: 'chemotaxis', title: 'Klinotaxis', short: 'Klinotaxis', lab: 'chemotaxis', requires: ['ctrnn'],
+    subtitle: 'How a model *C. elegans* steers up a chemical gradient with a single sensor',
+    source: 'Izquierdo and Lockery (2010); Izquierdo and Beer (2013)',
     question: 'A worm with one chemical sensor steers up a gradient by weaving. How do two neurons turn a single number into a heading?',
   },
   {
-    id: 'visual', title: 'Catch or avoid', short: 'Catch or avoid', lab: 'visual', requires: ['ctrnn'],
+    id: 'visual', title: 'Active categorical perception', short: 'Categorization', lab: 'visual', requires: ['ctrnn'],
+    subtitle: 'An evolved agent with seven eye rays sorts falling circles from lines by moving',
+    source: 'Beer (1996, 2003)',
     question: 'An agent with seven eye rays must catch circles and avoid lines. Watch a decision form while it scans the falling object.',
   },
   {
-    id: 'guided', title: 'Size and affordances', short: 'Size', lab: 'guided', requires: ['visual'],
+    id: 'guided', title: 'Perceiving affordances', short: 'Affordances', lab: 'guided', requires: ['visual'],
+    subtitle: "Is it bigger than me? Will I fit through the gap? Perception scaled to the agent's own body",
+    source: 'Gibson (1979); Slocum, Downey and Beer (2000)',
     question: 'Is the object bigger than me? Will I fit through the gap? Perceiving what the world affords through active movement.',
   },
   {
-    id: 'relcat', title: 'Comparing two things', short: 'Comparing', lab: 'relcat', requires: ['visual'],
+    id: 'relcat', title: 'Relational categorization', short: 'Relations', lab: 'relcat', requires: ['visual'],
+    subtitle: 'Catch the second object only if it is smaller than the first',
+    source: 'Williams, Beer and Gasser (2008)',
     question: 'Catch the second object only if it is smaller than the first. Where does a circuit keep the first size while it waits?',
   },
   {
-    id: 'minimal', title: 'When the object is gone', short: 'Out of sight', lab: 'orientation', requires: ['visual'],
+    id: 'minimal', title: 'Minimally cognitive behaviour', short: 'Minimal cognition', lab: 'orientation', requires: ['visual'],
+    subtitle: 'Orienting, catching blind, and catching two objects at once with a small evolved circuit',
+    source: 'Beer (1996); Slocum, Downey and Beer (2000)',
     question: 'Orientation when the object leaves view, catching while blind, and catching two objects at once: how little does it take to act on what you can no longer see?',
   },
   {
-    id: 'learning', title: 'Learning without changing weights', short: 'Learning', lab: 'learning', requires: ['ctrnn'],
+    id: 'learning', title: 'Learning without synaptic plasticity', short: 'Associative learning', lab: 'learning', requires: ['ctrnn'],
+    subtitle: 'A circuit whose weights never change still learns which temperature means food',
+    source: 'Izquierdo, Harvey and Beer (2008)',
     question: 'A circuit whose weights never change can still learn which temperature is rewarding. How can dynamics alone hold what was learned?',
   },
   {
-    id: 'rlctrnn', title: 'Learning a rhythm by trial and error', short: 'Trial and error', lab: 'oscillator', requires: ['ctrnn'],
+    id: 'rlctrnn', title: 'Learning by fluctuation and reward', short: 'Wobble and reward', lab: 'oscillator', requires: ['ctrnn'],
+    subtitle: 'Weights that wobble, and a reward that decides which wobbles stay',
+    source: 'Yoder, Anderson, Wang and Izquierdo (2022)',
     question: 'Instead of evolving a circuit, let its weights wobble and reward it when it does better. Can a CTRNN learn to oscillate during its own lifetime, and how does it know when to stop learning?',
   },
   {
-    id: 'pce', title: 'Finding each other', short: 'Each other', lab: 'pce', requires: ['ctrnn'],
+    id: 'pce', title: 'Perceptual crossing', short: 'Perceptual crossing', lab: 'pce', requires: ['ctrnn'],
+    subtitle: 'Two agents with one touch sensor each tell a partner from a shadow that moves just like it',
+    source: 'Auvray, Lenay and Stewart (2009); Sangati and Fukushima (2023)',
     question: 'Two agents on a line, each with a single touch sensor, must find each other among decoys that move exactly like them. Is recognizing another mind something either of them does?',
   },
   {
-    id: 'homeostatic', title: 'Adapting to an upside-down world', short: 'Upside-down', requires: ['ashby3', 'ctrnn'],
+    id: 'homeostatic', title: 'Homeostatic plasticity', short: 'Neural homeostasis', requires: ['ashby3', 'ctrnn'],
+    subtitle: 'Robots evolved to keep their neurons in bounds, tested by swapping their light sensors',
+    source: 'Di Paolo (2000, 2003)',
     question: 'Di Paolo (2000) evolved robots to seek light while keeping their own neurons in bounds, then swapped their eyes. Can a plastic network that was never trained for it recover? And what changes when the robot runs on light (Di Paolo 2003)?',
   },
   {
-    id: 'extended', title: 'Homeostasis that has to be earned', short: 'Earned', requires: ['homeostatic'],
+    id: 'extended', title: 'Extended homeostatic adaptation', short: 'Extended adaptation', requires: ['homeostatic'],
+    subtitle: "Tying a robot's inner stability to how it behaves, not just to what its neurons do",
+    source: 'Iizuka and Di Paolo (2008)',
     question: 'Iizuka and Di Paolo (2008) made the link between inner stability and behaviour less of an accident: neurons that fall quiet without light, connection strengths that go round a circle, and selection for restlessness in the dark.',
   },
   {
-    id: 'ultrastable', title: 'Ultrastability in a few neurons', short: 'Few neurons', requires: ['ashby3', 'ctrnn-maps'],
+    id: 'ultrastable', title: 'Ultrastability in dynamical networks', short: 'Ultrastable CTRNNs', requires: ['ashby3', 'ctrnn-maps'],
+    subtitle: 'How small a CTRNN can be and still re-adapt like the Homeostat, with no random switches',
+    source: 'Izquierdo, Aguilera and Beer (2013)',
     question: 'Izquierdo, Aguilera and Beer (2013) asked how small a dynamical network can be and still re-adapt like the Homeostat, with no random switches inside it.',
   },
 ];

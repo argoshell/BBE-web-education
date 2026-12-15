@@ -33,14 +33,14 @@ export function ExtendedExplorable() {
   const onBasic = useCallback((k: LifeEvent) => mark(`basic:${k}`), [mark]);
 
   return (
-    <Article title="Homeostasis that has to be earned" kicker="Explorable explanation · Iizuka and Di Paolo (2008)" sections={sections}>
+    <Article id="extended" sections={sections}>
       <Section id="question" n={0} title="A link that may or may not evolve">
         <p className="xp-lede">
           A robot that recovers from having its eyes swapped, because losing the light upsets something inside it, has
           to be built so that the two go together. What has to be true of it for that link to be there every time?
         </p>
         <p>
-          In Di Paolo&apos;s robots of 2000 (see <a href="#/explore/homeostatic">Adapting to an upside-down world</a>)
+          In Di Paolo&apos;s robots of 2000 (see <a href="#/explore/homeostatic">Homeostatic plasticity</a>)
           plasticity switched on whenever a neuron fired outside its bounds, and evolution selected for phototaxis and
           for neurons within bounds. Nothing made the two depend on each other. Some evolved robots lost their inner
           stability when they lost the light, and searched until they found both again. Many kept their neurons in
@@ -173,7 +173,7 @@ export function ExtendedExplorable() {
           internal and behavioural stability", <i>From Animals to Animats 10</i>, Springer. The robots were
           evolved here from the paper&apos;s text; the settings it does not give are ours.
         </p>
-        <p><a href="#/explore/homeostatic">← Adapting to an upside-down world</a> · <a href="#/explore">All explorables</a></p>
+        <p><a href="#/explore/homeostatic">← Homeostatic plasticity</a> · <a href="#/explore">All explorables</a></p>
       </MeasuredSections>
     </Article>
   );

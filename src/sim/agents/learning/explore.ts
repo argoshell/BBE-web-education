@@ -1,4 +1,4 @@
-// Analyses for the "Learning without changing weights" explorable, on the circuits printed in Izquierdo, Harvey & Beer
+// Analyses for the "Learning without synaptic plasticity" explorable, on the circuits printed in Izquierdo, Harvey & Beer
 // (2008, Tables A1 and A2): accuracy, where the memory is, editing it, and forgetting.
 
 import { RandomState } from '../../core/random';

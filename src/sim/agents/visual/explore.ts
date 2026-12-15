@@ -1,4 +1,4 @@
-// Analyses for the "Catch or avoid" explorable, on the ported visual agent (VisualAgent.cpp): the steady-state
+// Analyses for the "Active categorical perception" explorable, on the ported visual agent (VisualAgent.cpp): the steady-state
 // horizontal velocity field (Beer 2003, Plate 1), switching object identity mid-fall (Beer 2003, Fig. 8), and
 // catch probability against object size.
 

@@ -1,4 +1,4 @@
-// Figures for "Comparing two things": relational categorization (Williams, Beer & Gasser 2008) in an evolved agent.
+// Figures for "Relational categorization": relational categorization (Williams, Beer & Gasser 2008) in an evolved agent.
 
 import { useMemo, useRef, useState } from 'react';
 import { relcatAgents } from '../../../sim/agents/relcat/explore';

@@ -1,4 +1,4 @@
-// Figures for "Following a scent": steering blind, ON/OFF sensing, head sweeps, the evolved klinotaxis worm with
+// Figures for "Klinotaxis": steering blind, ON/OFF sensing, head sweeps, the evolved klinotaxis worm with
 // lesions, and the timing of sensory responses within the head sweep (after Izquierdo & Beer 2013).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

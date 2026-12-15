@@ -1,4 +1,4 @@
-// Analyses for the "Size and affordances" explorable, on the ported visually guided agent (guided.ts): categorization
+// Analyses for the "Perceiving affordances" explorable, on the ported visually guided agent (guided.ts): categorization
 // curves, holding the agent still while it watches, and a body of a different size (rays starting on a larger circle).
 
 import { CTRNN } from '../../core/ctrnn';

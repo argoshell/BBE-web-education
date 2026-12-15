@@ -37,7 +37,7 @@ export function AshbyPart2() {
   const onJoin = useCallback((v: { unstable: boolean; strongStable: boolean }) => { if (v.unstable) mark('join-unstable'); if (v.strongStable) mark('join-strong'); }, [mark]);
 
   return (
-    <Article title="Design for a Brain, part 2: stability and adaptation" kicker="Explorable explanation · W. Ross Ashby's Design for a Brain, chapters 4–5" sections={sections}>
+    <Article id="ashby2" sections={sections}>
       <Section id="ball" n={0} title="Is the ball stable?">
         <p className="xp-lede">
           A ball is rolling down the side of a ridge toward the hollow beside it. Someone photographs it half-way down

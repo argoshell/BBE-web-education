@@ -1,4 +1,4 @@
-// "Following a scent": klinotaxis in a model C. elegans (Izquierdo's CE_orientation model; Izquierdo & Lockery
+// "Klinotaxis": klinotaxis in a model C. elegans (Izquierdo's CE_orientation model; Izquierdo & Lockery
 // 2010; Izquierdo & Beer 2013, 2016), and the place of empirically grounded models in Beer's program.
 
 import { useCallback, useState } from 'react';
@@ -23,7 +23,7 @@ export function ScentExplorable() {
   const onArrive = useCallback(() => setArrived(true), []);
 
   return (
-    <Article title="Following a scent" kicker="Explorable explanation · Klinotaxis in a model worm" sections={sections}>
+    <Article id="chemotaxis" sections={sections}>
       <Section id="hook" n={0} title="One nose, one number">
         <p className="xp-lede">
           A tiny worm smells food. Its chemical sensors are on its head, and at any moment they report one thing: how strong

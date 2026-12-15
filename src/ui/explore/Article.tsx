@@ -2,16 +2,20 @@
 // that shows where the reader is.
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { explorableById } from './catalog';
 import './explore.css';
-import { explorableIdFromHash, markVisited } from './progress';
+import { markVisited } from './progress';
+import { Rich } from './Rich';
 import { reducedMotion } from './useLive';
 
 export interface SectionInfo { id: string; title: string }
 
-export function Article({ title, kicker, sections, children }: { title: string; kicker: ReactNode; sections: SectionInfo[]; children: ReactNode }) {
+/** An explorable's page: its title, subtitle and source come from the catalog (catalog.ts). */
+export function Article({ id, sections, children }: { id: string; sections: SectionInfo[]; children: ReactNode }) {
+  const entry = explorableById.get(id);
   const [active, setActive] = useState(sections[0]?.id);
   // Remembered in this browser for the home page's tree
-  useEffect(() => { const id = explorableIdFromHash(location.hash); if (id) markVisited(id); }, []);
+  useEffect(() => { markVisited(id); }, [id]);
   useEffect(() => {
     const els = sections.map((s) => document.getElementById(s.id)).filter((e): e is HTMLElement => !!e);
     const io = new IntersectionObserver((entries) => {
@@ -22,6 +26,7 @@ export function Article({ title, kicker, sections, children }: { title: string; 
     return () => io.disconnect();
   }, [sections]);
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  if (!entry) throw new Error(`No explorable ${id} in the catalog`);
   return (
     <div className="xp">
       <nav className="xp-toc" aria-label="Contents">
@@ -36,8 +41,9 @@ export function Article({ title, kicker, sections, children }: { title: string; 
       </nav>
       <article className="xp-article">
         <header className="xp-head">
-          <div className="xp-kicker">{kicker}</div>
-          <h1>{title}</h1>
+          <div className="xp-kicker">Explorable explanation · <Rich text={entry.source} /></div>
+          <h1>{entry.title}</h1>
+          <p className="xp-subtitle"><Rich text={entry.subtitle} /></p>
         </header>
         {children}
       </article>

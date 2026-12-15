@@ -78,7 +78,7 @@ export function AboutPage() {
         <ul>
           <li>Yoder and Izquierdo (2018). Behavioral stability in the face of neuromodulation in brain-body-environment systems. <i>ALIFE 2018</i>.</li>
         </ul>
-        <h3>Learning a rhythm by trial and error (RL-CTRNN)</h3>
+        <h3>Reinforcement learning in CTRNNs (RL-CTRNN)</h3>
         <ul>
           <li>Yoder, Anderson, Wang and Izquierdo (2022). Reinforcement learning for central pattern generation in dynamical recurrent neural networks. <i>Frontiers in Computational Neuroscience</i> 16:818985.</li>
           <li>Ported from their code, <a href="https://github.com/jasonayoder/RL_CTRNN" target="_blank" rel="noreferrer">RL_CTRNN</a> (MIT license, Copyright (c) 2021 rl-ctrnn), and tested against it.</li>

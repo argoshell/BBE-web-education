@@ -1,4 +1,4 @@
-// "Learning without changing weights": associative learning in CTRNNs with fixed parameters (Izquierdo, Harvey & Beer
+// "Learning without synaptic plasticity": associative learning in CTRNNs with fixed parameters (Izquierdo, Harvey & Beer
 // 2008), using the circuits printed in the paper's appendix.
 
 import { hashFor } from '../../urlState';
@@ -20,7 +20,7 @@ const sections: SectionInfo[] = [
 
 export function LearningExplorable() {
   return (
-    <Article title="Learning without changing weights" kicker="Explorable explanation · Associative learning in a fixed circuit" sections={sections}>
+    <Article id="learning" sections={sections}>
       <Section id="hook" n={0} title="Which temperature means food?">
         <p className="xp-lede">
           The worm <i>C. elegans</i> learns which temperature it found food at, and afterwards heads for that temperature.

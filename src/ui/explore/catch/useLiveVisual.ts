@@ -1,4 +1,4 @@
-// The visual categorizer (ported VisualAgent) running in scaled real time for the "Catch or avoid" explorable.
+// The visual categorizer (ported VisualAgent) running in scaled real time for the "Active categorical perception" explorable.
 // The object can fall (a normal trial) or be held still where the reader puts it.
 
 import { useCallback, useEffect, useRef, useState } from 'react';

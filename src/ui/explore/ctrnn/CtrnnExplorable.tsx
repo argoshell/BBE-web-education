@@ -1,4 +1,4 @@
-// "What can a few neurons do?": an explorable explanation of continuous-time recurrent neural
+// "Continuous-time recurrent neural networks": an explorable explanation of continuous-time recurrent neural
 // networks (CTRNNs), built up one idea at a time, after Beer (1995).
 
 import { useCallback, useMemo, useState } from 'react';
@@ -70,7 +70,7 @@ export function CtrnnExplorable() {
   const [sandbox, setSandbox] = useState<CTRNNParams>(oscillator);
 
   return (
-    <Article title="What can a few neurons do?" kicker="Explorable explanation · Continuous-time recurrent neural networks" sections={sections}>
+    <Article id="ctrnn" sections={sections}>
       <Section id="hook" n={0} title="A steady push, a rhythm back">
         <p className="xp-lede">
           Give a network a single, steady signal that means "go", and ask it to answer with a rhythm: on, off, on,
@@ -435,7 +435,7 @@ export function CtrnnExplorable() {
           Finding structure in time, <i>Cognitive Science</i> 14: 179–211.
         </p>
         <p>
-          <b>Next, <a href="#/explore/ctrnn-maps">part 2: the map of all two-neuron circuits</a>.</b> Instead of one circuit at a time, step
+          <b>Next, <a href="#/explore/ctrnn-maps">part 2: two-neuron parameter space</a>.</b> Instead of one circuit at a time, step
           back to see how behavior changes across all of them, through bifurcation diagrams and Beer's maps of parameter
           space.
         </p>
