@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   frozenInversionTest, inversionTest, isHeld, PhotoLife, photoPresets, presetRobot, presetWorld, synapseNet, synWeight,
 } from '../src/sim/agents/phototaxis';
-import { BATTERY_RUNS, measured, SWAP_AT, trialSeed } from '../src/ui/explore/homeostatic/homeoData';
+import { BATTERY_RUNS, measured, storyPace, SWAP_AT, trialSeed } from '../src/ui/explore/homeostatic/homeoData';
 import { defaultBattery, runBattery, settledAt } from '../src/sim/agents/battery/model';
 
 const robot = presetRobot('adapts'), world = presetWorld('adapts');
@@ -24,6 +24,22 @@ describe('the live life', () => {
         expect(life.recovery!.after).toBeCloseTo(d.timeToAdaptation, 6);
       } else expect(life.recovery).toBeNull();
     }
+  }, 60000);
+
+  it('the opening figure plays trial 2 slowly through the swap and the recovery, fast between, in about half a minute', () => {
+    const o = measured('adapts').inversion[1], pace = storyPace(o), rec = o.atTime + o.timeToAdaptation!;
+    for (let t = 0; t <= o.atTime + 2000; t += 50) expect(pace(t)).toBe(250);
+    for (let t = o.atTime + 3000; t <= rec - 3000; t += 50) expect(pace(t)).toBe(5000);
+    for (let t = rec - 1000; t <= 36000; t += 50) expect(pace(t)).toBe(400);
+    let real = 0, prev = Infinity;
+    for (let t = 0; t < 36000; t++) { const s = pace(t); real += 1 / s; if (t > rec - 3000) { expect(s).toBeLessThanOrEqual(prev + 1e-9); prev = s; } }
+    expect(real).toBeGreaterThan(25);
+    expect(real).toBeLessThan(45);
+    // The figure shows 36,000 time units: enough for the swap, the recovery and the ten held sources that mark it
+    const life = new PhotoLife(robot, world, trialSeed(2), { at: SWAP_AT, disruption: { swap: true } });
+    while (!life.recovery) life.step();
+    expect(life.recovery.time).toBeCloseTo(rec, 6);
+    expect(life.time).toBeLessThan(36000);
   }, 60000);
 
   it('and the frozen control', () => {

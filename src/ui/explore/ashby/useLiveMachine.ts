@@ -17,8 +17,8 @@ export interface LiveMachineOptions<M extends Machine, V> {
   channels: (m: M) => number[];
   /** The figure's container: the simulation pauses while it is off screen. */
   box: React.RefObject<HTMLElement | null>;
-  /** Simulated seconds per real second. */
-  speed?: number;
+  /** Simulated seconds per real second, or a pace read from the machine at every frame. */
+  speed?: number | ((m: M) => number);
   dt?: number;
   /** Seconds of history kept. */
   window?: number;
@@ -59,7 +59,8 @@ export function useLiveMachine<M extends Machine, V>(opts: LiveMachineOptions<M,
     const loop = (now: number) => {
       const s = sim.current!, real = Math.min(0.05, (now - last) / 1000);
       last = now;
-      s.acc += real * latest.current.speed;
+      const sp = latest.current.speed;
+      s.acc += real * (typeof sp === 'function' ? sp(s.m) : sp);
       let k = 0;
       // At most ~12 ms of stepping a frame: on a slow device a high speed runs slower rather than freezing the page
       for (; s.acc >= dt; s.acc -= dt, k++) {

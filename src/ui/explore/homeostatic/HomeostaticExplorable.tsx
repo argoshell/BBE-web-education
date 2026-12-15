@@ -7,7 +7,7 @@ import { neuronColor, useTheme } from '../../theme';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Goal, Predict, WhenNear } from '../widgets';
 import { HardeningFigure, LifeFigure, SynapseFigure, TrialsFigure, type LifeEvent, type RobotChoice, type SynEvent } from './figures';
-import { batterySummary, type Reading } from './homeoData';
+import { batterySummary, measured, storyPace, type Reading } from './homeoData';
 import { BatteryFigure, BatteryRunsFigure, type BatteryEvent } from './battery';
 import { fmtInt } from './homeoDraw';
 
@@ -38,6 +38,9 @@ const GAIN_OPTIONS = ['gain2', 'gain0', 'gain1', 'gain3', 'gain4', 'gain5', 'gai
 const EVERYTHING = [...SWAPS, ...GAIN_OPTIONS, 'restore'];
 
 type Flags = Record<string, boolean>;
+
+/** The opening figure plays trial 2 slowly around the swap and the recovery, and fast in between. */
+const PREVIEW_PACE = storyPace(measured('adapts').inversion[1]);
 
 export function HomeostaticExplorable() {
   const theme = useTheme();
@@ -71,9 +74,9 @@ export function HomeostaticExplorable() {
         <p>
           In 2000 Ezequiel Di Paolo put the idea into a simulated robot. It was evolved to find lights while keeping
           the activity of its own neurons within bounds. Then its two light sensors were swapped. Here is one of the
-          robots evolved for this page, run fast: phototaxis, the swap, a long time lost, and then phototaxis again.
+          robots evolved for this page: phototaxis, the swap, a long time lost (played fast), and then phototaxis again.
         </p>
-        <LifeFigure robots={PREVIEW} trial={2} experiment="swap" panels={['distance']} tools={{ options: [] }} speed={5000} span={36000} />
+        <LifeFigure robots={PREVIEW} trial={2} experiment="swap" panels={['distance']} tools={{ options: [], speed: true }} pace={PREVIEW_PACE} span={36000} />
         <p>
           This page follows Di Paolo's paper. Nothing in it comes with code, so every robot here was re-implemented
           from the paper and evolved here, and where our results differ from the paper's, the page says so. They

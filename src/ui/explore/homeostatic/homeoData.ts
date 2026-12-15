@@ -15,6 +15,25 @@ export const gainSeed = (k: number) => SEEDS.gains + k - 1;
 export const SWAP_AT = 1000;
 export const GAIN_AT = 2000;
 
+/**
+ * A pace for watching one measured inversion trial: slow enough to follow the robot through phototaxis and the swap,
+ * fast through the long stretch without phototaxis, and slow again a little before the trial's recovery. Time units
+ * per second against the robot's time, changing smoothly (log-linear) between the keyframes.
+ */
+export function storyPace(o: Outcome, slow = 250, fast = 5000, after = 400): (t: number) => number {
+  const rec = o.adapted && o.timeToAdaptation ? o.atTime + o.timeToAdaptation : Infinity;
+  const keys: [number, number][] = [[0, slow], [o.atTime + 2000, slow], [o.atTime + 3000, fast]];
+  if (rec < Infinity) keys.push([rec - 3000, fast], [rec - 1000, after]);
+  return (t) => {
+    if (t <= keys[0][0]) return keys[0][1];
+    for (let i = 1; i < keys.length; i++) {
+      const [t1, s1] = keys[i];
+      if (t < t1) { const [t0, s0] = keys[i - 1], f = (t - t0) / (t1 - t0); return s0 * Math.pow(s1 / s0, f); }
+    }
+    return keys[keys.length - 1][1];
+  };
+}
+
 export interface Outcome {
   atTime: number; early: number; adapted: boolean; timeToAdaptation: number | null; heldAfter: number | null;
   /** Time to recovery under the looser reading (8 of 10 sources ended close; null: never). */

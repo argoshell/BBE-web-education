@@ -145,13 +145,15 @@ const markOf = (d: Disruption) => OPTIONS.find((o) => JSON.stringify(o.d) === JS
 export type LifeEvent = 'swapped' | 'lost' | 'recovered' | 'recovered-gain' | 'frozen-lost' | 'fast' | 'decayed';
 
 const SPEEDS = [20, 500, 5000];
+/** Two significant figures, for showing a changing pace. */
+const roundPace = (s: number) => { const e = Math.pow(10, Math.floor(Math.log10(s)) - 1); return Math.round(s / e) * e; };
 
 /**
  * A robot living through a series of light sources, live: the arena around the current source and, optionally, the
  * whole life's distance to the sources, the weights into the motor neurons and the share of neurons in bounds.
  * Disruptions apply at the next change of source, as in the paper.
  */
-export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [], tools = {}, speed: speed0 = 20, span = 40000, onSeen }: {
+export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [], tools = {}, speed: speed0 = 20, pace, span = 40000, onSeen }: {
   robots: RobotChoice[];
   trial?: number;
   /** Run one of the paper's experiments: in 'gain', the chosen change is made after t = 2000 and choosing restarts. */
@@ -159,6 +161,8 @@ export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [],
   panels?: ('distance' | 'weights' | 'homeo')[];
   tools?: { trial?: boolean; options?: string[]; speed?: boolean };
   speed?: number;
+  /** An automatic speed against the robot's time, the default when given (the Auto button). */
+  pace?: (t: number) => number;
   span?: number;
   onSeen?: (k: LifeEvent) => void;
 }) {
@@ -166,12 +170,13 @@ export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [],
   const box = useRef<HTMLDivElement>(null);
   const [pick, setPick] = useState(0);
   const [trial, setTrial] = useState(trial0);
-  const [speed, setSpeed] = useState(speed0);
+  const [speed, setSpeed] = useState<number | 'auto'>(pace ? 'auto' : speed0);
   const options = useMemo(() => OPTIONS.filter((o) => (tools.options ?? ['swap']).includes(o.id)), [tools.options]);
   const [option, setOption] = useState(options[0]?.id ?? 'swap');
   const preset = robots[pick].preset;
   const live = useLiveMachine({
-    make: () => new LifeMachine(preset, trial0, experiment, OPTIONS.find((o) => o.id === option)!.d), box, speed, dt: 0.2, window: 1,
+    make: () => new LifeMachine(preset, trial0, experiment, OPTIONS.find((o) => o.id === option)!.d), box, dt: 0.2, window: 1,
+    speed: speed === 'auto' && pace ? (m: LifeMachine) => pace(m.t) : speed === 'auto' ? speed0 : speed,
     view: (m) => {
       const l = m.life, s = l.sim, trail: number[] = [];
       const n = l.trailLen, start = (l.trailHead - n + 2 * l.trailX.length) % l.trailX.length;
@@ -196,7 +201,7 @@ export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [],
     // A recovery counts only if phototaxis was lost first
     if (v.recovery && v.recovery.source > last.source) onSeen?.(v.swapped ? 'recovered' : 'recovered-gain');
   }, [v.applied, v.sources, v.recovery, v.swapped, v.plastic, life, onSeen]);
-  useEffect(() => { if (speed >= 5000 && live.playing) onSeen?.('fast'); }, [speed, live.playing, onSeen]);
+  useEffect(() => { if (speed !== 'auto' && speed >= 5000 && live.playing) onSeen?.('fast'); }, [speed, live.playing, onSeen]);
 
   const restart = (p: number, k: number, o = option) => { live.reset(new LifeMachine(robots[p].preset, k, experiment, OPTIONS.find((x) => x.id === o)!.d)); live.setPlaying(true); };
   const chooseOption = (o: string) => { setOption(o); if (experiment === 'gain') restart(pick, trial, o); };
@@ -234,6 +239,7 @@ export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [],
   const last = life.latest;
   const status = <>
     t = <span className="num">{fmtInt(v.time)}</span>, source {v.source + 1}; held {v.held.held} of the last {v.held.of}.{' '}
+    {speed === 'auto' && pace ? <>Running at {fmtInt(roundPace(pace(v.time)))} time units a second.{' '}</> : null}
     {v.pending ? <>At the next source: {markOf(v.pending)}. </> : null}
     {v.auto ? <>At the first new source after t = {fmtInt(experiment === 'gain' ? GAIN_AT : SWAP_AT)}: {markOf(life.auto!.disruption)}. </> : null}
     {last ? <>Last change: <b>{markOf(last.disruption)}</b> at t = <span className="num">{fmtInt(last.time)}</span> (source {last.source + 1}).{' '}
@@ -259,7 +265,8 @@ export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [],
         ) : options.length === 1 ? <button className="btn small" onClick={apply}>{options[0].id === 'swap' ? 'Swap the eyes at the next source' : options[0].label}</button> : null}
         {tools.speed && (
           <span role="group" aria-label="Speed" style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
-            Speed: {SPEEDS.map((s) => <button key={s} className="btn small" aria-pressed={speed === s} onClick={() => { setSpeed(s); live.setPlaying(true); }}>{fmtInt(s)}/s</button>)}
+            Speed: {pace && <button className="btn small" aria-pressed={speed === 'auto'} onClick={() => { setSpeed('auto'); live.setPlaying(true); }}>Auto</button>}
+            {SPEEDS.map((s) => <button key={s} className="btn small" aria-pressed={speed === s} onClick={() => { setSpeed(s); live.setPlaying(true); }}>{fmtInt(s)}/s</button>)}
           </span>
         )}
         <button className="btn small" onClick={() => live.setPlaying(!live.playing)}>{live.playing ? '❚❚ Pause' : '▶ Play'}</button>
