@@ -11,6 +11,10 @@ how many of their goals it has met (`src/ui/explore/progress.ts`, localStorage o
 branch folds away and stays folded (`src/ui/explore/tree/folds.ts`); a first visit shows everything. Explorables live at
 `#/explore/<id>`. The catalog is `src/ui/explore/catalog.ts`; the tree is in `src/ui/explore/tree/`.
 
+Open framing work (2026-12-16): `docs/framing-review.md` lists proposed changes to how the site presents Beer's program,
+and new ecological and autopoietic branches with a bigger map. Its items wait for review; check it before changing the home
+page, the start path or the map, or starting a new branch.
+
 ## References (from https://explorabl.es/tutorials/)
 
 - Bret Victor, *Explorable Explanations* (2011), http://worrydream.com/ExplorableExplanations/: reactive

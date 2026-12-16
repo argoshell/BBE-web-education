@@ -160,6 +160,18 @@ physics, an evaluation function and a body renderer.
 
 ### Ideas / next steps
 
+### Framing review (2026-12-16): awaiting review
+
+`docs/framing-review.md` compares the site with Beer's five most cited works. Nothing in it is to be built until its review
+line is filled in.
+
+- [ ] A1 theme "Behaviour and learning" · A2 Ashby as the only ancestor · A3 where Beer started · A4 CTRNN hook ·
+  A5 CTRNN and GA caveats · A6 representation agnosticism · A7 whose site this is
+- [ ] B1 home intro rewrite · B2 Locomotion as step 5 · B3 Ashby pages point to Beer · B4 the approach in three parts
+- [ ] C1 partial information decomposition explorable · C2 what the body contributes · C3 open questions · C4 fitness
+- [ ] D1 ecological explorables and labs · D2 autopoietic explorables and labs · D3 a bigger map
+- [ ] E reading still to do (Beer 2026, 2021, 2020; the 1990 book; sources for D)
+
 ### Task roadmap (chosen 2026-10-23)
 
 None of these ship in the original C++ package, so each port follows the papers. Verify
