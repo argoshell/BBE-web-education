@@ -1,4 +1,4 @@
-// Analyses for the "Minimal cognition" explorable: orientation and object persistence (Beer 1996), short-term memory
+// Analyses for the "Minimally cognitive behaviour" explorable: orientation and object persistence (Beer 1996), short-term memory
 // (Slocum, Downey & Beer 2000; Gallagher & Beer 1999) and selective attention (Slocum et al. 2000; Goldenberg,
 // Garcowski & Beer 2004), on the ported agents of this folder.
 

@@ -1,9 +1,6 @@
-/* The explorables map on the home page: its sections, nodes, connectors, the card dialog, and the icons' animations. */
+/* The explorables map on the home page (ChapterMap.tsx): its chapters, nodes, connectors, the card dialog, and the icons'
+   animations. */
 
-.xt-tree { margin-top: 26px; }
-.xt-tree + .xt-tree { margin-top: 44px; }
-.xt-tree-head h2 { font-size: 20px; margin: 0; }
-.xt-tree-head p { margin: 4px 0 0; color: var(--text-secondary); font-size: 15px; line-height: 1.5; max-width: 720px; }
 .xt-canvas { position: relative; margin-top: 16px; }
 .xt-nodes { list-style: none; margin: 0; padding: 0; }
 .xt-edges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
@@ -25,16 +22,10 @@
 .xt-node-title { font-size: 14px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .xt-node-status { font-size: 12px; line-height: 1.4; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xt-node-status.on { color: var(--accent); font-weight: 600; }
-.xt-node.has-kids { padding-right: 40px; }
 
-/* A step's number on its node's top-left corner. On the top-right corner of a branch's node, each step it also builds
-   on, as a small still copy of that step's icon (strokes thickened to stay legible at this size) */
-.xt-step {
-  position: absolute; z-index: 1; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
-  background: var(--surface-1); border: 1.5px solid var(--accent); color: var(--accent);
-  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; transform: translate(-40%, -40%); pointer-events: none;
-}
-/* It clears the node above (gapY in ./layout.ts) and the fold knob, at 22px on wide nodes and 20px on narrow ones */
+/* On the top-right corner of a node, each explorable in an earlier chapter that it builds on, as a small still copy of
+   that explorable's icon (strokes thickened to stay legible at this size). */
+/* It clears the node above (gapY in ./layout.ts), at 22px on wide nodes and 20px on narrow ones */
 .xt-also { position: absolute; top: 0; right: 0; display: flex; gap: 2px; transform: translate(30%, -40%); }
 .xt-also-mark {
   display: inline-grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 6px;
@@ -50,18 +41,26 @@
 .xt-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; font-size: 13px; color: var(--text-muted); }
 .xt-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 
-/* Fold a branch away: a small pill inside the right end of its node; folded, it counts what it hides */
-.xt-fold {
-  position: absolute; z-index: 1; min-width: 30px; height: 24px; padding: 0 5px; display: grid; place-items: center;
-  transform: translate(-100%, -50%);
-  border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text-muted);
-  font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+/* Chapters as panels, in columns on wide screens, each with its number, claim, explorables and the ones proposed for it */
+.xc-map { margin-top: 30px; }
+.xc-chapters { columns: 3 300px; column-gap: 24px; }
+.xc-chapter {
+  break-inside: avoid; margin: 0 0 24px; padding: 16px 16px 18px; border: 1px solid var(--border); border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-2) 35%, transparent);
 }
-.xt-fold svg path { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
-.xt-fold:hover { border-color: var(--accent); color: var(--text-primary); }
-.xt-fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.xt-fold.folded { color: var(--text-secondary); }
-.xt-fold.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.xc-head { display: flex; gap: 12px; align-items: flex-start; }
+.xc-num {
+  flex: none; width: 30px; height: 30px; margin-top: 2px; display: grid; place-items: center; border-radius: 50%;
+  border: 1.5px solid var(--accent); color: var(--accent); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.xc-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; }
+.xc-head h2 { font-size: 18px; line-height: 1.25; margin: 2px 0 0; }
+.xc-head p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.45; }
+.xc-chapter .xt-canvas { margin-top: 16px; }
+.xc-planned { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 14px; font-size: 12.5px; }
+.xc-planned-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600; margin-right: 2px; }
+.xc-ghost { display: inline-block; padding: 2px 9px; border: 1px dashed var(--axis); border-radius: 999px; color: var(--text-muted); line-height: 1.5; }
+.xc-map .xt-legend { margin-top: 0; }
 
 /* The card: a modal dialog; a sheet from the bottom on phones */
 .xt-dialog {

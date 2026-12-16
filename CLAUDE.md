@@ -44,7 +44,9 @@ analysis and in-browser evolution. Plan and status: `docs/PLAN.md`.
 Explorable explanations (`src/ui/explore/`; design notes, references and the lessons from review in
 `docs/explorables.md`, read before starting a new one) build one
 model system up an idea at a time. Add an entry to `src/ui/explore/catalog.ts` (with `requires`: what it builds on,
-its parent in the home page's tree first, placed after its prerequisites; a concept-first `title`, a `subtitle` with the idea in
+its parent on the home page's map first, placed after its prerequisites; put its id in one of the home page's `chapters` there,
+the step of Beer's argument it illustrates, in the same chapter as what it builds on or a later one, and take it off that
+chapter's `planned` list; a concept-first `title`, a `subtitle` with the idea in
 plain words, the `source` it follows, and a `short` node name), an animated icon
 in `src/ui/explore/tree/iconArt.tsx` (animations in `tree.css`; its still frame must make sense too), a page under
 `src/ui/explore/<id>/` built from `Article` (given the `id`, it takes its heading from the catalog), `Section`, and the widgets in

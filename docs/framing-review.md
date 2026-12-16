@@ -161,8 +161,8 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
 - **Issue:** Beer (1995, section 5.4) is explicitly agnostic: internal state isn't representation, and whether representation
   fits a given agent is an empirical question about that agent; Beer (2000) leaves open whether dynamics replaces or adds to
   the older approaches. The 2003 quotations on the Categorization page are accurate; the agnostic baseline should sit beside them.
-  The Minimal cognition line is a step stronger than his stated position.
-- **Proposal:** add the 1995 agnostic position to Categorization section 1; soften the Minimal cognition sentence to the
+  The line on the Minimally cognitive behaviour page is a step stronger than his stated position.
+- **Proposal:** add the 1995 agnostic position to Categorization section 1; soften that page's sentence to the
   empirical framing.
 - **Beer (2021), (2023):** correct part of this item. The grouping on Categorization is Beer's own telling (2021): Clark and
   Toribio criticized work by Brooks, van Gelder and Beer that questioned the need for representations, and minimally cognitive
@@ -170,7 +170,7 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   2023, section 2), and his position now is that information processing, representation, prediction or inference can describe
   particular features of a dynamical agent in particular circumstances, which the framework accommodates without requiring
   (2023, section 5). So: keep section 1's grouping, add a sentence on how Beer differs from van Gelder and on that position, and
-  soften the Minimal cognition line as before.
+  soften the Minimally cognitive behaviour page's line as before.
 - **Review:** _pending_
 
 ### A7. Whose site this is
@@ -188,7 +188,9 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   about what cognition minimally requires, which the program never set out to define. The page title is right; only the map's
   short name uses the other term.
 - **Proposal:** a short name such as "Minimally cognitive", and one sentence on the page about the two readings.
-- **Review:** _pending_
+- **Review:** accepted (2026-12-16). Keep the page and its title; the map's node becomes "Out of sight", after the
+  page's opening section and its question (acting on what the agent can no longer see). Tried in the mock-up first.
+  Still open: the sentence on the page about the two readings of the term.
 
 ## B. Reorganization
 
@@ -204,7 +206,7 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
     one system and adaptation as keeping essential variables within limits. The steps below begin with Ashby, build Beer's
     networks, then put one in a body; after that, take the branches in any order.
 - **Beer (2023):** a second draft, following the essay's opening, is in F2; choose one, or neither.
-- **Review:** _pending_
+- **Review:** superseded by F2, which the user chose (2026-12-16).
 
 ### B2. Locomotion as step 5 of the start path
 - **Why:** it is Beer's own worked example of the framework (1995, section 4) and already has the coupled-system figure, the
@@ -217,7 +219,7 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
 - **Cost:** the other branches would nominally "build on" Locomotion; defensible, since it introduces the method.
 - **Beer (2023):** taken in by F1, where Locomotion opens the brain, body and world chapter. If F1 is rejected, this item
   stands on its own.
-- **Review:** _pending_
+- **Review:** taken in by F1 (2026-12-16): Locomotion opens chapter 4, Brain, body and world.
 
 ### B3. Ashby pages point forward to Beer
 - **Where:** Ashby part 1 (`src/ui/explore/ashby/part1/`), part 2 (`src/ui/explore/ashby/part2/`).
@@ -231,7 +233,7 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   system (Locomotion, "Where is the walking?"); idealized model agents and minimally cognitive behavior (Categorization,
   sections 1–2); explaining with dynamics and with information (Two-neuron map; Two lenses).
 - **Beer (2023):** the chapter headings in F1 would do this job.
-- **Review:** _pending_
+- **Review:** taken in by F1 (2026-12-16): the chapter headings and claims do this job.
 
 ## C. Missing from the current scope
 
@@ -314,7 +316,7 @@ Named by Beer (1995) alongside Ashby, and the subject of much of his work since 
 - **Touches:** `src/ui/explore/catalog.ts` (`homeMap`), `src/ui/explore/tree/layout.ts`, `src/ui/explore/tree/ExploreTree.tsx`,
   `tests/exploreTree.test.ts`, `docs/explorables.md`; perhaps themes on the Labs page too.
 - **Beer (2023):** F1 is a worked version of option 2, with chapters in the order of Beer's argument.
-- **Review:** _pending_
+- **Review:** done through F1 (2026-12-16): chapters in the order of the essay (option 2).
 
 ## E. Reading still to do
 
@@ -398,7 +400,7 @@ is to make that sequence the site's outline.
 | 2. Dynamics as a language | A kind of model, a mathematics and a way of explaining, not a claim about what minds are. | §2 | CTRNNs, Two-neuron map | Phenomenal and mechanistic; a computer as a dynamical system (F4) |
 | 3. Life and what behavior is for | An organism has to keep itself going, and behavior is how it does. | §4.1–2 | Neural homeostasis, Extended adaptation, Ultrastable CTRNNs | Autopoiesis, the Game of Life glider, precariousness, viability (D2) |
 | 4. Brain, body and world | Behavior belongs to the coupled system, not to the brain. | §4.3–4 | Locomotion (opens the chapter), Modulated walking, Klinotaxis | What the body contributes (C2); braking by time to contact (D1) |
-| 5. Internal state | What lies between sensing and acting lets an agent use the regularities of its world. | §4.5, 4.8 | Categorization, Minimal cognition, Affordances, Relations | Reactive and dynamical agents (the orientation lab, Beer 1996); pointing; self and nonself (G1); internal state without neurons (G2) |
+| 5. Internal state | What lies between sensing and acting lets an agent use the regularities of its world. | §4.5, 4.8 | Categorization, Out of sight (was Minimal cognition), Affordances, Relations | Reactive and dynamical agents (the orientation lab, Beer 1996); pointing; self and nonself (G1); internal state without neurons (G2) |
 | 6. Many timescales | An agent needs dynamics as slow and as fast as its world's; switching and learning live there. | §4.6 | Associative learning, Wobble and reward | Action switching; sequential behavior and learning; associative learning circuits; several behaviors from one circuit (G1) |
 | 7. Other agents | Each agent is part of the others' world. | §4.7 | Perceptual crossing | Referential communication (G1) |
 | 8. Explaining what evolved | Take the models apart with dynamics and, where it helps, information, and say what the method can't do yet. | §5 | Two lenses | Partial information decomposition (C1); criticisms and open questions (C3) |
@@ -415,7 +417,9 @@ is to make that sequence the site's outline.
     throughout; to be tried on a phone.
 - **Touches:** `src/ui/explore/catalog.ts` (`homeMap` chapters), `src/ui/explore/tree/layout.ts`, `ExploreTree.tsx`, `tree.css`,
   `src/ui/explore/ExploreHome.tsx`, `tests/exploreTree.test.ts`, `docs/explorables.md`.
-- **Review:** _pending_
+- **Review:** accepted and live (2026-12-16), with the chapters and placements in the table above. Still open: the
+  choices listed above (homeostasis pages before or after chapter 4, Affordances in chapter 4 or 5, column or row order on
+  wide screens).
 
 ### F2. An intro that follows the essay's opening (alternative to the B1 draft)
 - *Heading:* Brain, body and world, one idea at a time
@@ -430,7 +434,7 @@ is to make that sequence the site's outline.
   enaction, neuroethology, artificial life and biogenic approaches. Its method is the one these pages follow: build small
   brain–body–environment models one behavior at a time, evolve them, then take them apart with the mathematics of dynamics and,
   where it helps, information theory. The chapters below follow his argument in order.
-- **Review:** _pending_
+- **Review:** accepted and live (2026-12-16), as drafted.
 
 ### F3. Labs grouped by the same chapters
 - **Proposal:** the Labs page lists labs under the chapter headings (with year and papers, as now), so a reader can move between

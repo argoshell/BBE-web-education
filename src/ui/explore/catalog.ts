@@ -1,11 +1,13 @@
-// The explorable explanations as a tree: each entry lists what it builds on. The first entry of `requires` is its
-// parent in the tree on the home page; any others are listed on its card. Siblings appear in the order of this list,
-// which is the suggested reading order. Lab pages hold the full tools for each system.
+// The explorable explanations, each listing what it builds on, and the home page's chapters, which follow the order of
+// Beer's (2023) essay "On the proper treatment of dynamics in cognitive science" (docs/framing-review.md, F1). Inside a
+// chapter, an explorable sits under the first entry of its `requires` when that is in the same chapter; any others are
+// listed on its card. Siblings appear in the order of this list, which is the suggested reading order. Lab pages hold
+// the full tools for each system.
 
 export interface ExplorableEntry {
   id: string;
   title: string;
-  /** Name on the tree's node (a word or two). */
+  /** Name on the map's node (a word or two). */
   short: string;
   /** Shown under the title on the page and the card: the idea in plain words. *Asterisks* mark italics. */
   subtitle: string;
@@ -14,25 +16,66 @@ export interface ExplorableEntry {
   question: string;
   /** The lab that reproduces the work this explorable follows (only then: a lab is named for its papers). */
   lab?: string;
-  /** Explorables this one builds on: the first is its parent in the tree. Empty for the start of a tree. */
+  /** Explorables this one builds on: the first is its parent in the map. Empty for the start of the map. */
   requires: string[];
 }
 
-/**
- * The home page's map: the path to start on (the root, then each only child, up to the first explorable with several),
- * then the branches after its last step, in any order.
- */
-export const homeMap = {
-  root: 'ashby1',
-  start: {
-    title: 'Start here',
-    blurb: "W. Ross Ashby's *Design for a Brain* in three parts: how a machine can adapt, stability, and the Homeostat. Then Randall Beer's continuous-time recurrent neural networks, the model every explorable after them is built on.",
+/** A chapter of the home page: one step of Beer's (2023) argument, with the explorables that illustrate it. */
+export interface Chapter {
+  id: string;
+  title: string;
+  /** The chapter's claim, in one sentence. */
+  claim: string;
+  /** Where the essay makes it. */
+  essay: string;
+  /** Its explorables, each in exactly one chapter; what they build on is in the same chapter or an earlier one. */
+  members: string[];
+  /** Explorables proposed for it, not yet built (docs/framing-review.md). */
+  planned: string[];
+}
+
+/** The home page as chapters in the order of Beer's (2023) essay; what an explorable builds on is in its own chapter or
+ * an earlier one. */
+export const chapters: Chapter[] = [
+  {
+    id: 'origins', title: 'Where the ideas come from', essay: '§1', members: ['ashby1', 'ashby2', 'ashby3'], planned: [],
+    claim: 'Ashby treated a brain and its world as one dynamical system, and adaptation as staying within limits.',
   },
-  branches: {
-    title: 'Then, in any order',
-    blurb: 'What CTRNNs open up: circuits mapped, agents evolved to walk, steer, categorize, learn and meet each other, and networks that re-adapt as the Homeostat did.',
+  {
+    id: 'dynamics', title: 'Dynamics as a language', essay: '§2', members: ['ctrnn', 'ctrnn-maps'],
+    planned: ['Phenomenal and mechanistic laws', 'A computer as a dynamical system'],
+    claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
-};
+  {
+    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: ['homeostatic', 'extended', 'ultrastable'],
+    planned: ['A factory that makes itself', 'Is a glider alive?', 'Precarious and viable'],
+    claim: 'An organism has to keep itself going, and behaviour is how it does.',
+  },
+  {
+    id: 'bbe', title: 'Brain, body and world', essay: '§4.3–4', members: ['walker', 'neuromod', 'chemotaxis'],
+    planned: ['What the body contributes', 'Braking by time to contact'],
+    claim: 'Behaviour belongs to the coupled system, not to the brain.',
+  },
+  {
+    id: 'state', title: 'Internal state', essay: '§4.5, 4.8', members: ['visual', 'guided', 'relcat', 'minimal'],
+    planned: ['Reactive and dynamical agents', 'Pointing', 'Self and nonself'],
+    claim: 'What lies between sensing and acting lets an agent use the regularities of its world.',
+  },
+  {
+    id: 'time', title: 'Many timescales', essay: '§4.6', members: ['learning', 'rlctrnn'],
+    planned: ['Action switching', 'Sequential behaviour and learning', 'Several behaviours, one circuit'],
+    claim: "An agent needs dynamics as slow and as fast as its world's; switching and learning live there.",
+  },
+  {
+    id: 'others', title: 'Other agents', essay: '§4.7', members: ['pce'], planned: ['Referential communication'],
+    claim: "Each agent is part of the others' world.",
+  },
+  {
+    id: 'explain', title: 'Explaining what evolved', essay: '§5', members: ['infodyn'],
+    planned: ['Partial information', 'What the method can’t do yet'],
+    claim: 'Take the models apart with dynamics and, where it helps, information.',
+  },
+];
 
 export const explorables: ExplorableEntry[] = [
   {
@@ -108,7 +151,7 @@ export const explorables: ExplorableEntry[] = [
     question: 'Where is the first circle kept, and how does the decision get made? Answer twice: by following information about the sizes through the agent, and by following its state through a changing dynamical landscape.',
   },
   {
-    id: 'minimal', title: 'Minimally cognitive behaviour', short: 'Minimal cognition', lab: 'orientation', requires: ['visual'],
+    id: 'minimal', title: 'Minimally cognitive behaviour', short: 'Out of sight', lab: 'orientation', requires: ['visual'],
     subtitle: 'Orienting, catching blind, and catching two objects at once with a small evolved circuit',
     source: 'Beer (1996); Slocum, Downey and Beer (2000)',
     question: 'Orientation when the object leaves view, catching while blind, and catching two objects at once: how little does it take to act on what you can no longer see?',
@@ -159,8 +202,20 @@ export const childrenOf = (id: string) => explorables.filter((e) => e.requires[0
 /** The explorables that build on this one in any way, in catalog order. */
 export const leadsTo = (id: string) => explorables.filter((e) => e.requires.includes(id));
 
-/** Steps of a path (counted from 1) that an explorable off it also builds on, beyond its parent in the tree. */
-export function alsoSteps(id: string, path: string[]): number[] {
-  if (path.includes(id)) return [];
-  return explorableById.get(id)!.requires.slice(1).filter((r) => path.includes(r)).map((r) => path.indexOf(r) + 1);
-}
+/** Where the map starts: the one explorable that builds on nothing. */
+export const mapStart = chapters[0].members[0];
+
+/** The chapter an explorable sits in, by index. */
+const chapterIndex = new Map(chapters.flatMap((c, i) => c.members.map((id) => [id, i] as const)));
+export const chapterOf = (id: string) => chapterIndex.get(id) ?? -1;
+
+/** A chapter's explorables that start an outline: those whose parent is in an earlier chapter. */
+export const chapterRoots = (c: Chapter) => c.members.filter((id) => !c.members.includes(explorableById.get(id)!.requires[0]));
+
+/** Inside a chapter, the explorables after one that are in the same chapter. */
+export const childrenInChapter = (c: Chapter) => (id: string) => childrenOf(id).map((e) => e.id).filter((k) => c.members.includes(k));
+
+/** What an explorable builds on in earlier chapters, marked on its node: all but the CTRNN page, which chapters 3-8
+ * build on throughout. */
+export const earlierPrereqs = (id: string) =>
+  explorableById.get(id)!.requires.filter((r) => r !== 'ctrnn' && chapterOf(r) < chapterOf(id));

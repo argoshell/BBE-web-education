@@ -2,18 +2,22 @@
 
 Each model system gets its own explorable explanation: a page that builds the system up one idea at
 a time, interactively, before the reader meets the all-in-one lab page. The overview lives at `#/explore`
-(the site's home), where the explorables form a map: numbered steps to start on (Ashby's three parts, then CTRNNs:
-the root and each only child after it, up to the first explorable with several), then the branches after the last step,
-in any order, in balanced columns on wide screens (`src/ui/explore/tree/layout.ts`). Each explorable sits after what it
-builds on, with an animated icon per node and a card (a modal dialog) on tap; a branch node that also builds on a step
-other than its parent's carries a small still copy of that step's icon on its corner. The home page also shows which explorables this browser has opened and
-how many of their goals it has met (`src/ui/explore/progress.ts`, localStorage only). What follows an explorable in a
-branch folds away and stays folded (`src/ui/explore/tree/folds.ts`); a first visit shows everything. Explorables live at
-`#/explore/<id>`. The catalog is `src/ui/explore/catalog.ts`; the tree is in `src/ui/explore/tree/`.
+(the site's home). Its intro follows the opening of Beer's (2023) essay "On the proper treatment of dynamics in cognitive
+science", and the explorables form a map in eight chapters, in the order of the essay's argument (`chapters` in the
+catalog): where the ideas come from (Ashby); dynamics as a language; life and what behaviour is for; brain, body and world;
+internal state; many timescales; other agents; explaining what evolved. Each chapter is a panel with its claim in one
+sentence, the essay section it follows, its explorables as outlines (an explorable, the ones after it in the chapter
+indented below it; `src/ui/explore/tree/layout.ts`) and, as dashed labels, the explorables proposed for it. Panels flow in
+columns on wide screens and stack on phones. What an explorable builds on is in its own chapter or an earlier one; a node
+that builds on an explorable in an earlier chapter (other than CTRNNs, which chapters 3-8 build on throughout) carries a
+small still copy of that explorable's icon on its corner. A tap opens a card (a modal dialog). The home page also shows
+which explorables this browser has opened and how many of their goals it has met (`src/ui/explore/progress.ts`,
+localStorage only). Explorables live at `#/explore/<id>`. The catalog is `src/ui/explore/catalog.ts`; the map is
+`src/ui/explore/tree/ChapterMap.tsx`.
 
-Open framing work (2026-12-16): `docs/framing-review.md` lists proposed changes to how the site presents Beer's program,
-and new ecological and autopoietic branches with a bigger map. Its items wait for review; check it before changing the home
-page, the start path or the map, or starting a new branch.
+Framing work (2026-12-16): `docs/framing-review.md` lists proposed changes to how the site presents Beer's program, the
+chapter layout (F1, done) and new ecological and autopoietic explorables and labs. Items wait for the user's review; check
+it before changing the home page or the map, or starting a new explorable.
 
 ## References (from https://explorabl.es/tutorials/)
 
