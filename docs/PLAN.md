@@ -166,11 +166,16 @@ physics, an evaluation function and a body renderer.
 line is filled in.
 
 - [ ] A1 theme "Behaviour and learning" · A2 Ashby as the only ancestor · A3 where Beer started · A4 CTRNN hook ·
-  A5 CTRNN and GA caveats · A6 representation agnosticism · A7 whose site this is
+  A5 CTRNN and GA caveats · A6 representation agnosticism · A7 whose site this is · A8 "minimal cognition" as a name
 - [ ] B1 home intro rewrite · B2 Locomotion as step 5 · B3 Ashby pages point to Beer · B4 the approach in three parts
 - [ ] C1 partial information decomposition explorable · C2 what the body contributes · C3 open questions · C4 fitness
 - [ ] D1 ecological explorables and labs · D2 autopoietic explorables and labs · D3 a bigger map
-- [ ] E reading still to do (Beer 2026, 2021, 2020; the 1990 book; sources for D)
+- [ ] E reading still to do (Beer 2023 and 2021 read; Beer 2020, 1995b, 1998, 2003b, Beer & Williams 2009; the 1990 book; sources for D)
+- [ ] F the whole site laid out as Beer's (2023) framework: F1 eight chapters on the home page and map · F2 intro following
+  the essay's opening · F3 labs grouped by chapter · F4 new explorables on phenomenal vs mechanistic laws and computation as dynamics
+- [ ] G works Beer (2023) names that the site lacks: G1 his own models (pointing, self/nonself, sequential learning,
+  associative learning circuits, action switching, referential communication, several behaviors from one circuit) ·
+  G2 works the framework rests on
 
 ### Task roadmap (chosen 2026-10-23)
 

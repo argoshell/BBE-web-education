@@ -6,7 +6,14 @@ built until its review is filled in.** Each item ends with a **Review** line for
 
 Items: [A](#a-not-true-to-beers-framing-or-motivation) fix what the site now says, [B](#b-reorganization) reorganize the
 front of the site, [C](#c-missing-from-the-current-scope) add what the current scope lacks, [D](#d-new-branches-ecological-and-autopoietic-explorables-and-labs)
-new branches (ecological and autopoietic explorables and labs, and a bigger map), [E](#e-reading-still-to-do) reading still to do.
+new branches (ecological and autopoietic explorables and labs, and a bigger map), [E](#e-reading-still-to-do) reading still to do, [F](#f-the-site-laid-out-as-beers-framework) the whole site laid out as
+Beer's own framework, [G](#g-works-beer-2023-names-that-the-site-lacks) works that framework names that the site lacks.
+
+**Added the same day.** Beer's essay "On the proper treatment of dynamics in cognitive science" (2023) is his own short
+statement of the whole program, from Ashby to today. Section F proposes it as the outline of the whole site, taking in B1,
+B2, B4 and D3; section G lists the models and works it names that the site lacks. His 2021 note on the history of minimally
+cognitive behavior was read too. Where either bears on an earlier item, the item has a note starting **Beer (2023)** or
+**Beer (2021)**, and A8 is new.
 
 ## Basis: the five works
 
@@ -93,6 +100,11 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   random parameter search produces the adaptation. The "long argument" glosses over that difference.
 - **Proposal:** retitle around behavior, cognition and the coupled system (draft in B1), and state the Ashby–Beer difference
   over learning where it matters (Ashby part 3, Ultrastable CTRNNs).
+- **Beer (2023), (2021):** both put behavior first. The field's basic task is to understand the mechanisms of behavior,
+  cognitive or not (2023, section 3); in the end there is an organism engaging its world on many timescales for the sake of its
+  own existence (2021). Learning isn't left out: it is one of the capacities (with memory, decision and prediction) that
+  long-timescale internal state gives an agent, and when timescales overlap it can't be cleanly separated from behavior
+  (2023, section 4). So the theme should be behavior, with learning the subject of one chapter (F1).
 - **Review:** _pending_
 
 ### A2. Ashby presented as the only ancestor, in the site's own voice
@@ -101,6 +113,9 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   strands as equally formative: Maturana and Varela, ecological psychology, situated robotics (Brooks), neuroethology. The site
   tells the Ashby link as its own narrative rather than as Beer's account.
 - **Proposal:** cite Beer's own statement of the debt and name the other strands (draft in B1; forward notes in B3).
+- **Beer (2023):** confirms it. The essay opens with Ashby as the earliest source of dynamical ideas about brain and mind,
+  then the renaissance of the late 1980s and 1990s across fields; its framework names seven other strands (situatedness,
+  embodiment, ecological psychology, enaction, neuroethology and neuroscience, artificial life, biogenic approaches).
 - **Review:** _pending_
 
 ### A3. "Randall Beer began evolving tiny neural circuits"
@@ -109,6 +124,9 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   neural data were missing (1990) and because designers build in unwarranted assumptions (1995). The Locomotion explorable
   tells this (`src/ui/explore/walker/WalkerExplorable.tsx:148`, "Why an artificial insect?"); the home page doesn't.
 - **Proposal:** say it in one clause in the intro, linking to that section.
+- **Beer (2021):** confirms it, with dates: a thesis in computational neuroethology (1985–89) with a hand-built artificial
+  insect; in spring 1990 he turned to evolution because the electrophysiological data needed to copy real mechanisms were too
+  scarce; by that autumn he had evolved CTRNNs for walking and chemotaxis (Beer & Gallagher 1992).
 - **Review:** _pending_
 
 ### A4. The CTRNN page opens with the picture Beer argued against
@@ -130,6 +148,10 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   model of evolution it has fitness imposed from outside. The reason to evolve (evolved circuits lack the clean organization a
   designer would impose, which is why they must be analyzed as dynamical systems) is missing at the front.
 - **Proposal:** two or three sentences on the CTRNN page (and one in B4) with these caveats and the reason.
+- **Beer (2023):** goes further. Dynamics plays five roles: a phenomenon, a kind of model, a mathematics, a framework and
+  language, and van Gelder's literal hypothesis, which Beer rejects. Whether a cognitive system *is* dynamical or computational
+  has no fact of the matter; the question is only which language serves research better. The CTRNN page could say which roles
+  it plays: a dynamical model, analyzed with dynamical systems theory.
 - **Review:** _pending_
 
 ### A6. Representation: Beer's agnosticism
@@ -142,6 +164,13 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   The Minimal cognition line is a step stronger than his stated position.
 - **Proposal:** add the 1995 agnostic position to Categorization section 1; soften the Minimal cognition sentence to the
   empirical framing.
+- **Beer (2021), (2023):** correct part of this item. The grouping on Categorization is Beer's own telling (2021): Clark and
+  Toribio criticized work by Brooks, van Gelder and Beer that questioned the need for representations, and minimally cognitive
+  behavior was his answer. What still needs adding: he has always rejected van Gelder's "Dynamical Hypothesis" (Beer 1998;
+  2023, section 2), and his position now is that information processing, representation, prediction or inference can describe
+  particular features of a dynamical agent in particular circumstances, which the framework accommodates without requiring
+  (2023, section 5). So: keep section 1's grouping, add a sentence on how Beer differs from van Gelder and on that position, and
+  soften the Minimal cognition line as before.
 - **Review:** _pending_
 
 ### A7. Whose site this is
@@ -150,6 +179,15 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   Sangati and Fukushima, and Yoder. The About page covers only the code port. Readers may take the narrative as Beer's own.
 - **Proposal:** an "About the ideas" paragraph: Beer's program is the spine; what else is included and why; the framing is
   the site's reading of his work (and say so differently if he reviews it). Possibly retire the tagline or widen it.
+- **Review:** _pending_
+
+### A8. "Minimal cognition" as the map's name for minimally cognitive behavior
+- **Where:** `src/ui/explore/catalog.ts:111` (`short: 'Minimal cognition'`).
+- **Issue:** Beer (2021) says he has never used "minimal cognition" in print. He meant minimally cognitive behavior as a method:
+  start with the simplest behavior that raises cognitively interesting issues. "Minimal cognition" has since come to mean a claim
+  about what cognition minimally requires, which the program never set out to define. The page title is right; only the map's
+  short name uses the other term.
+- **Proposal:** a short name such as "Minimally cognitive", and one sentence on the page about the two readings.
 - **Review:** _pending_
 
 ## B. Reorganization
@@ -165,6 +203,7 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   - *Second paragraph:* His starting point comes from W. Ross Ashby's cybernetics, which treated a machine and its world as
     one system and adaptation as keeping essential variables within limits. The steps below begin with Ashby, build Beer's
     networks, then put one in a body; after that, take the branches in any order.
+- **Beer (2023):** a second draft, following the essay's opening, is in F2; choose one, or neither.
 - **Review:** _pending_
 
 ### B2. Locomotion as step 5 of the start path
@@ -176,6 +215,8 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   Modulated walking stays under Locomotion. Update `tests/exploreTree.test.ts` (path, columns, marks) and `docs/explorables.md`.
   Superseded if D3 declares the start path explicitly.
 - **Cost:** the other branches would nominally "build on" Locomotion; defensible, since it introduces the method.
+- **Beer (2023):** taken in by F1, where Locomotion opens the brain, body and world chapter. If F1 is rejected, this item
+  stands on its own.
 - **Review:** _pending_
 
 ### B3. Ashby pages point forward to Beer
@@ -189,6 +230,7 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
 - **Proposal:** a short strip under the intro, each part linking to where it is developed: behavior belongs to the coupled
   system (Locomotion, "Where is the walking?"); idealized model agents and minimally cognitive behavior (Categorization,
   sections 1–2); explaining with dynamics and with information (Two-neuron map; Two lenses).
+- **Beer (2023):** the chapter headings in F1 would do this job.
 - **Review:** _pending_
 
 ## C. Missing from the current scope
@@ -209,6 +251,9 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
 ### C3. Open questions
 - **Proposal:** a short panel (home or About) with the questions Beer (2000) and (1995, section 5.5) leave open, so the program
   reads as research in progress rather than settled doctrine.
+- **Beer (2023):** section 5 names the three standing criticisms of the method (does it scale to more cognitive behavior,
+  can we understand larger dynamical systems, does it make contact with experiment), and G2 lists the papers that make them and
+  Beer's replies. The panel should give both sides.
 - **Review:** _pending_
 
 ### C4. Fitness: imposed versus intrinsic
@@ -268,13 +313,199 @@ Named by Beer (1995) alongside Ashby, and the subject of much of his work since 
   3. More than one track: a second start path for life and autonomy beginning from Ashby.
 - **Touches:** `src/ui/explore/catalog.ts` (`homeMap`), `src/ui/explore/tree/layout.ts`, `src/ui/explore/tree/ExploreTree.tsx`,
   `tests/exploreTree.test.ts`, `docs/explorables.md`; perhaps themes on the Labs page too.
+- **Beer (2023):** F1 is a worked version of option 2, with chapters in the order of Beer's argument.
 - **Review:** _pending_
 
 ## E. Reading still to do
 
-1. **Beer's latest statements of the program**, to check B1 and A1–A6 against before writing: Beer (2026), "On the proper
-   treatment of dynamics in cognitive science", *Topics in Cognitive Science* 18:e12686; Beer (2021), "Some historical context
-   for minimal cognition", *Adaptive Behavior* 29(1):89–92; Beer (2020), "Lost in words", *Adaptive Behavior* 28(1):19–21.
+1. **Beer's latest statements of the program.** Read 2026-12-16: Beer (2023), "On the proper treatment of dynamics in
+   cognitive science" (section F), and Beer (2021), "Some historical context for minimal cognition", *Adaptive Behavior*
+   29(1):89–92 (notes on A1, A3, A6, A8). Still to read: Beer (2020), "Lost in words", *Adaptive Behavior* 28(1):19–21; Beer
+   (1995b), "Computational and dynamical languages for autonomous agents", the companion of the 1995 paper in *Mind as Motion*;
+   Beer (1998), his commentary on van Gelder; Beer (2003b), "Arches and stones in cognitive architecture"; Beer & Williams
+   (2009), "Animals and animats: why not both iguanas?".
 2. **The 1990 book itself**, if a copy is at hand, to confirm what B1 and A3 say about where he started.
 3. **The sources for each D candidate**, before choosing.
+- **Review:** _pending_
+
+## F. The site laid out as Beer's framework
+
+**Source:** Beer, R. D. (2023), "On the proper treatment of dynamics in cognitive science", *Topics in Cognitive Science* 18
+(2026): e12686, doi:10.1111/tops.12686; online in 2023, in an issue on the dynamical hypothesis three decades on. Open access
+under CC BY-NC-ND: the site can link to it and paraphrase it, but shouldn't reproduce or adapt its text.
+
+It is Beer's own short statement of the whole program. Its opening places Ashby, the renaissance of the 1990s and current work
+in one line, and its framework is a sequence of claims, each illustrated by some existing pages and missing others. The proposal
+is to make that sequence the site's outline.
+
+### What the essay says (paraphrased)
+
+- **Section 1, introduction.** Dynamical ideas about brain and mind go back at least to Ashby's *Design for a Brain*. They
+  returned in force in the late 1980s and early 1990s across cognitive science, psychology, neuroscience, AI, robotics and
+  philosophy (Beer, Elman, Kelso, Kugler and Turvey, Thelen and Smith, van Gelder and others), were gathered in Port and van
+  Gelder's *Mind as Motion* (1995), were cast by van Gelder (1998) as a "Dynamical Hypothesis" that drew critics, and have kept
+  growing since (Beer & Williams 2015; Chemero 2011; dynamic field theory; Spivey 2008; Warren 2006).
+- **Section 2, five roles of dynamics.** (1) A phenomenon: change over time is everywhere and needs explaining. (2) Dynamical
+  models: equations, usually studied by simulation. (3) Dynamical systems theory: the mathematics, from Poincaré, for systems
+  whose equations can't be solved; anything with a state space, a set of times and an evolution rule qualifies, cellular
+  automata and Turing machines included. (4) A framework and language: find the states, seen and hidden, and the laws that
+  generate the observed patterns. Laws can be phenomenal, written at the level of the pattern (Kepler's ellipses; Kelso's order
+  parameters for finger coordination) and so local in scope, or mechanistic, written over components whose interaction produces
+  the pattern (Newton) and so able to cover a family of behaviors. (5) A literal hypothesis that cognitive systems *are*
+  dynamical systems: Beer rejects it as confusing a system with the mathematics used to model it, and as making no testable
+  prediction. Computation plays the same five roles; a computer is a dynamical system with extra structure; the only real
+  dispute is which language serves research better.
+- **Section 3, what "cognition" means.** The word names both a kind of behavior to explain and a supposed internal mechanism
+  (computation over representations) that explains it. Where cognitive behavior begins is unclear across animals, more a matter
+  of degree than of kind. The basic task is to understand the mechanisms of behavior, cognitive or not.
+- **Section 4, the framework, in order:**
+  1. *Life:* an organism is a self-supporting network of processes far from equilibrium that has to keep itself together
+     (autopoiesis and enaction; biogenic approaches).
+  2. *What cognition is for:* contributing to the behavior that keeps the organism going. Only action has consequences that
+     selection can act on; this is not behaviorism.
+  3. *The unit of analysis:* behavior is shaped by environment, body and the internal processes between them, so the minimal
+     unit is the whole brain–body–environment system (situatedness, embodiment, neuroethology, ecological psychology, enaction).
+  4. *Coupling:* a coupled system behaves differently from its parts in isolation, so behavior belongs to the whole; studying a
+     part alone means studying the dynamics that inputs from the other parts can evoke in it.
+  5. *Internal state, depth:* a purely reactive agent is a function from stimulus to action; internal state lets an agent use
+     the regularities of its world. How much state sits between sensing and acting varies widely, needn't be neural (basal
+     cognition: metabolic and genetic networks), and should match what the environment demands.
+  6. *Internal state, timescales:* environments change on many timescales, so agents need dynamics on many. When timescales
+     overlap, the state is always in transit toward shifting attractors, behaviors correspond at best to temporary partial
+     attractors of the coupled system, and switching between actions, or learning, can't be cleanly separated from behavior.
+  7. *Evolution and other agents:* evolution tunes internal dynamics to the environment's; agents are part of each other's
+     environments, which drives an arms race. Memory, decision, prediction and learning get plain dynamical definitions.
+  8. *Continuity:* human abilities are elaborations of simpler ones, so understanding the simplest cases first is the way in
+     (minimally cognitive behavior; basal cognition).
+- **Section 5, method.** The questions: what environments offer agents, what agents can do, across which scales, how behavior
+  arises from coupling, how agents hold and switch between behaviors, the physiology underneath, and technology. Beer's own
+  method: evolve brain–body–environment models of one behavior at a time, making agent, environment and coupling richer step by
+  step, then analyze them with dynamical systems theory and, where it helps, information theory. Information processing,
+  representation, prediction or inference can describe particular features of a dynamical agent in particular circumstances;
+  the framework accommodates them without requiring them. He names the standing criticisms (scaling, understanding larger
+  systems, contact with experiment) and says other methods should be explored too.
+
+### F1. The home page and map as chapters in the essay's order
+- **Proposal:** the home page tells the argument as a sequence of chapters, each with a heading, one sentence stating its claim,
+  and its explorables beneath. Every explorable sits in one chapter; a prerequisite in an earlier chapter shows as a corner mark,
+  as the Homeostat mark does now. Chapters listed in `homeMap` replace the derived start path (`startPath` in
+  `src/ui/explore/tree/layout.ts`); this takes in B2, B4 and D3. The essay's sections 3 and 4.8 (what cognition is; continuity)
+  go into the intro (F2) rather than an explorable.
+
+| Chapter | Its claim, in one sentence on the page | Essay | On the site now | Candidates |
+|---|---|---|---|---|
+| 1. Where the ideas come from | Ashby treated a brain and its world as one dynamical system, and adaptation as staying within limits. | §1 | Adapting machines, Adaptation, The Homeostat | |
+| 2. Dynamics as a language | A kind of model, a mathematics and a way of explaining, not a claim about what minds are. | §2 | CTRNNs, Two-neuron map | Phenomenal and mechanistic; a computer as a dynamical system (F4) |
+| 3. Life and what behavior is for | An organism has to keep itself going, and behavior is how it does. | §4.1–2 | Neural homeostasis, Extended adaptation, Ultrastable CTRNNs | Autopoiesis, the Game of Life glider, precariousness, viability (D2) |
+| 4. Brain, body and world | Behavior belongs to the coupled system, not to the brain. | §4.3–4 | Locomotion (opens the chapter), Modulated walking, Klinotaxis | What the body contributes (C2); braking by time to contact (D1) |
+| 5. Internal state | What lies between sensing and acting lets an agent use the regularities of its world. | §4.5, 4.8 | Categorization, Minimal cognition, Affordances, Relations | Reactive and dynamical agents (the orientation lab, Beer 1996); pointing; self and nonself (G1); internal state without neurons (G2) |
+| 6. Many timescales | An agent needs dynamics as slow and as fast as its world's; switching and learning live there. | §4.6 | Associative learning, Wobble and reward | Action switching; sequential behavior and learning; associative learning circuits; several behaviors from one circuit (G1) |
+| 7. Other agents | Each agent is part of the others' world. | §4.7 | Perceptual crossing | Referential communication (G1) |
+| 8. Explaining what evolved | Take the models apart with dynamics and, where it helps, information, and say what the method can't do yet. | §5 | Two lenses | Partial information decomposition (C1); criticisms and open questions (C3) |
+
+- **Prerequisites stay forward:** every existing page's `requires` points into the same or an earlier chapter (Ultrastable
+  CTRNNs needs Two-neuron map and The Homeostat; Two lenses needs Categorization and Relations; and so on).
+- **Choices for review:**
+  - The homeostasis pages put a CTRNN in a robot body before Locomotion does. In chapter 3 they follow the essay's order; the
+    alternative is a chapter on adaptivity after chapter 4.
+  - Affordances is ecological (passability, after Gibson) but builds on Categorization, so it sits in chapter 5 unless its page
+    is made to stand alone, when it could join braking in chapter 4.
+  - Wobble and reward (Yoder et al. 2022) sits in chapter 6 as learning on a slow timescale.
+  - Layout: chapters 1 and 2 as the numbered "start here" steps and the rest as chapter columns, or one column of chapters
+    throughout; to be tried on a phone.
+- **Touches:** `src/ui/explore/catalog.ts` (`homeMap` chapters), `src/ui/explore/tree/layout.ts`, `ExploreTree.tsx`, `tree.css`,
+  `src/ui/explore/ExploreHome.tsx`, `tests/exploreTree.test.ts`, `docs/explorables.md`.
+- **Review:** _pending_
+
+### F2. An intro that follows the essay's opening (alternative to the B1 draft)
+- *Heading:* Brain, body and world, one idea at a time
+- *First paragraph:* Dynamical ideas about brains and behavior go back at least to W. Ross Ashby's *Design for a Brain*, and
+  returned in force in the late 1980s and 1990s across psychology, neuroscience, robotics and philosophy. Randall Beer has spent
+  the decades since building them into a framework for understanding behavior, cognitive or otherwise.
+- *Second paragraph:* In outline: a living thing has to keep itself going, and behavior is how it does so. Behavior belongs to
+  the coupled system of nervous system, body and environment, not to the brain alone. Internal state, deep and spread over many
+  timescales, lets an agent use the regularities of its world; memory, decisions and learning come from there. And the most
+  sophisticated abilities are elaborations of simpler ones, so start with the simplest.
+- *Third paragraph:* The framework joins dynamical systems theory with situated and embodied cognition, ecological psychology,
+  enaction, neuroethology, artificial life and biogenic approaches. Its method is the one these pages follow: build small
+  brain–body–environment models one behavior at a time, evolve them, then take them apart with the mathematics of dynamics and,
+  where it helps, information theory. The chapters below follow his argument in order.
+- **Review:** _pending_
+
+### F3. Labs grouped by the same chapters
+- **Proposal:** the Labs page lists labs under the chapter headings (with year and papers, as now), so a reader can move between
+  an explorable and its lab within one part of the argument:
+  - 2: Small CTRNNs: oscillation and center-crossing.
+  - 3: none yet (autopoiesis lab candidates in D2).
+  - 4: Model CPGs for walking; Klinotaxis in *C. elegans*; the braking candidate (D1).
+  - 5: Visually guided orientation: reactive and dynamical agents; Short-term memory; Selective attention; Perceiving size and
+    affordances; Active categorical perception; Relational categorization.
+  - 6: Associative learning on a continuum.
+  - 7: Perceptual crossing.
+  - 8: Information processing and dynamics.
+- **Touches:** `src/ui/labs/catalog.ts`, `src/ui/labs/LabsPage.tsx`.
+- **Review:** _pending_
+
+### F4. New explorables for chapter 2
+- **Phenomenal and mechanistic explanation.** Kelso's finger coordination: a law for relative phase alone (Haken, Kelso & Bunz
+  1985, *Biological Cybernetics* 51:347–356; Kelso 1995) predicts the switch from anti-phase to in-phase as the tempo rises, and
+  only that. Beside it, a small CTRNN with two outputs whose own dynamics produce the same switch and also behaviors the phase law
+  doesn't cover: Beer's local and global scope (2023, section 2; Zednik 2011). The CTRNN would be the site's own illustration,
+  evolved and checked here, not a model from Beer's papers, and the page must say so.
+- **A computer is a dynamical system too.** A short page or a section: a finite-state machine, or the Game of Life, drawn as a
+  state space with an evolution rule, to show that "dynamical or computational" is a choice of description (2023, section 2;
+  Beer 1995b). The Game of Life would lead on to the glider in chapter 3.
+- **Review:** _pending_
+
+## G. Works Beer (2023) names that the site lacks
+
+### G1. Beer's own models
+Section 5 lists the behaviors he has evolved models of. On the site: locomotion, chemotaxis (through Izquierdo's klinotaxis
+model), visually guided catching and object discrimination, perceiving passability, short-term memory, selective attention,
+associative learning (Izquierdo, Harvey & Beer 2008) and relational categorization. Missing (lab candidates, and explorables
+where one carries a chapter's idea):
+- **Pointing:** Beer (1996), *From Animals to Animats 4*, pp. 421–429, section 6 (already listed as remaining in `docs/PLAN.md`).
+- **Self and nonself:** Slocum, Downey & Beer (2000), section 4: an agent swings an arm with an opaque hand while objects fall,
+  and has to tell what it controls from what it doesn't (also listed as remaining).
+- **Sequential behavior and learning:** Yamauchi & Beer (1994), *Adaptive Behavior* 2:219–246; Beer (2021) places it right after
+  the first evolved walkers and chemotaxis.
+- **Associative learning in evolved circuits:** Phattanasri, Chiel & Beer (2007), *Adaptive Behavior* 15:377–396, the step
+  before Izquierdo et al. (2008).
+- **Action switching:** Agmon & Beer (2014), *Adaptive Behavior* 22:3–20, the essay's example of switching that can't be
+  separated from behavior when timescales overlap (chapter 6).
+- **Referential communication:** Williams, Beer & Gasser (2008b), *Artificial Life XI*, pp. 702–709 (chapter 7).
+- **Several behaviors from one circuit:** Williams & Beer (2013), ECAL, pp. 268–275, already a source of the relational
+  categorization lab; an explorable candidate for how one circuit holds and switches behaviors through feedback from its world
+  (chapter 6).
+- New bodies follow CLAUDE.md "Adding an agent": a port with C++ fixtures where Beer's code has the agent, otherwise a
+  reimplementation from the paper with its gaps documented.
+- **Review:** _pending_
+
+### G2. Works the framework rests on
+For intros, asides and `Sources`; the bracketed number is the chapter that would cite each.
+- **History** [1, 2]: Port & van Gelder (1995), *Mind as Motion*; van Gelder (1998), "The dynamical hypothesis in cognitive
+  science", *Behavioral and Brain Sciences* 21:615–628, with Beer's (1998) commentary; Beer (1995b), "Computational and dynamical
+  languages for autonomous agents", in *Mind as Motion*, pp. 121–147.
+- **Phenomenal laws** [2]: Haken (1983), *Synergetics*; Schöner & Kelso (1988), *Science* 239:1513–1520; Kelso (1995), *Dynamic
+  Patterns*; Zednik (2011), "The nature of dynamical explanation", *Philosophy of Science* 78:238–263.
+- **Development and fields** [5, 6]: Thelen & Smith (1994), *A Dynamic Systems Approach to the Development of Cognition and
+  Action*; Thelen, Schöner, Scheier & Smith (2001), the dynamic field model of the A-not-B error, *Behavioral and Brain Sciences*
+  24(1) (one of Beer's three examples in 2000); Schöner, Spencer et al. (2016), *Dynamic Thinking*.
+- **Ecological** [4]: Kugler & Turvey (1987), *Information, Natural Law, and the Self-Assembly of Rhythmic Movement*; Warren
+  (2006), "The dynamics of perception and action", *Psychological Review* 113:358–389; Chemero (2011), *Radical Embodied
+  Cognitive Science*.
+- **Life and enaction** [3]: Maturana & Varela (1980), *Autopoiesis and Cognition*; Varela, Thompson & Rosch (1991), *The
+  Embodied Mind*; Thompson (2007), *Mind in Life*; Beer & Di Paolo (2023).
+- **Biogenic and basal cognition** [3, 5]: Lyon (2006), "The biogenic approach to cognition", *Cognitive Processing* 7:11–29;
+  Keijzer (2021), *Synthese* 198:S137–S157; Lyon, Keijzer, Arendt & Levin (2021), *Phil. Trans. R. Soc. B* 376:20190750;
+  Levin, Keijzer, Lyon & Arendt (2021), *Phil. Trans. R. Soc. B* 376:20200458. Candidate: a page on internal state without
+  neurons (chapter 5); it lies outside Beer's own models, so it needs sources of its own.
+- **Behavior first** [intro]: Krakauer, Ghazanfar, Gomez-Marin, MacIver & Poeppel (2017), "Neuroscience needs behavior",
+  *Neuron* 93:480–490; Barrett (2012) on why this isn't behaviorism.
+- **Criticisms and replies** [8, C3]: Clark & Toribio (1994), *Synthese* 101:401–431; Edelman (2003), *Adaptive Behavior*
+  11:273–275; Webb (2009), "Animals versus animats", *Adaptive Behavior* 17:269–286; Beer (1996); Beer (2003b), "Arches and
+  stones in cognitive architecture", *Adaptive Behavior* 11:299–305; Beer & Williams (2009), "Animals and animats: why not both
+  iguanas?", *Adaptive Behavior* 17:296–302.
+- **Dynamics in language-like tasks** [2, optional]: Elman (1990), "Finding structure in time", *Cognitive Science* 14:179–211;
+  Pollack (1991), *Machine Learning* 7:227–252.
 - **Review:** _pending_
