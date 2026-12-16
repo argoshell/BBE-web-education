@@ -117,6 +117,11 @@ function Canvas({ id, layout, children }: { id: string; layout: SectionLayout | 
   );
 }
 
+/** A step that a branch also builds on, as a small still copy of that step's icon. */
+function StepMark({ step, title }: { step: number; title?: string }) {
+  return <span className="xt-also-mark" title={title} aria-hidden><ExplorableIcon id={PATH[step - 1]} size={20} /></span>;
+}
+
 /** One explorable's node, with its step number on the path, or the steps it also builds on, and a fold knob. */
 function MapNode({ n, narrow, progress, step, folded, onFold, onOpen }: {
   n: NodeBox; narrow: boolean; progress: Progress; step?: number;
@@ -147,13 +152,14 @@ function MapNode({ n, narrow, progress, step, folded, onFold, onOpen }: {
           <span className="xt-node-title">{entry.short}</span>
           {st.text && <span className={`xt-node-status${st.on ? ' on' : ''}`}>{st.text}</span>}
         </span>
+        {also.length > 0 && (
+          // Inside the node, so that a tap on it opens the card and a hover names the step
+          <span className="xt-also" aria-hidden>
+            {also.map((k) => <StepMark key={k} step={k} title={`Also builds on ${explorableById.get(PATH[k - 1])!.short}`} />)}
+          </span>
+        )}
       </button>
       {step && <span className="xt-step" style={{ left: n.x, top: n.y }} aria-hidden>{step}</span>}
-      {also.length > 0 && (
-        <span className="xt-also" style={{ left: n.x + n.w, top: n.y }} aria-hidden>
-          {also.map((k) => <span key={k} className="xt-also-n" title={`Also builds on step ${k}`}>{k}</span>)}
-        </span>
-      )}
       {below.length > 0 && (
         // At the node's right end, where its branch leaves
         <button type="button" className={`xt-fold${isFolded ? ' folded' : ''}${nextInside ? ' on' : ''}`}
@@ -266,7 +272,7 @@ export function ExploreMap() {
         {MARKED_STEPS.length > 0 && (
           <p className="xt-legend">
             {MARKED_STEPS.map((k) => (
-              <span key={k}><span className="xt-also-n" aria-hidden>{k}</span> also builds on step {k}, {explorableById.get(PATH[k - 1])!.short}</span>
+              <span key={k}><StepMark step={k} /> also builds on step {k}, {explorableById.get(PATH[k - 1])!.short}</span>
             ))}
           </p>
         )}

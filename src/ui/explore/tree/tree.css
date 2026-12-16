@@ -27,16 +27,28 @@
 .xt-node-status.on { color: var(--accent); font-weight: 600; }
 .xt-node.has-kids { padding-right: 40px; }
 
-/* A step's number on its node's corner; the steps of the path an explorable also builds on, on the other corner */
-.xt-step, .xt-also-n {
-  display: inline-grid; place-items: center; border-radius: 50%; font-weight: 700; font-variant-numeric: tabular-nums;
+/* A step's number on its node's top-left corner. On the top-right corner of a branch's node, each step it also builds
+   on, as a small still copy of that step's icon (strokes thickened to stay legible at this size) */
+.xt-step {
+  position: absolute; z-index: 1; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
   background: var(--surface-1); border: 1.5px solid var(--accent); color: var(--accent);
+  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; transform: translate(-40%, -40%); pointer-events: none;
 }
-.xt-step { position: absolute; z-index: 1; width: 22px; height: 22px; font-size: 12px; transform: translate(-40%, -40%); pointer-events: none; }
-.xt-also { position: absolute; z-index: 1; display: flex; gap: 2px; transform: translate(-60%, -40%); }
-.xt-also-n { width: 18px; height: 18px; font-size: 11px; border-style: dashed; }
+/* It clears the node above (gapY in ./layout.ts) and the fold knob, at 22px on wide nodes and 20px on narrow ones */
+.xt-also { position: absolute; top: 0; right: 0; display: flex; gap: 2px; transform: translate(30%, -40%); }
+.xt-also-mark {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 6px;
+  background: var(--surface-2); border: 1.5px solid var(--accent);
+}
+.xt-also-mark .xt-icon { width: 18px; height: 18px; }
+.xt-node.narrow .xt-also { transform: translate(30%, -45%); }
+.xt-node.narrow .xt-also-mark { width: 20px; height: 20px; border-radius: 5px; }
+.xt-node.narrow .xt-also-mark .xt-icon { width: 16px; height: 16px; }
+.xt-also-mark .xt-icon * { animation: none !important; }
+.xt-also-mark .xt-icon .st, .xt-also-mark .xt-icon .mu { stroke-width: 3.2; }
+.xt-also-mark .xt-icon .agS { stroke-width: 3.8; }
 .xt-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; font-size: 13px; color: var(--text-muted); }
-.xt-legend .xt-also-n { margin-right: 4px; vertical-align: middle; }
+.xt-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 
 /* Fold a branch away: a small pill inside the right end of its node; folded, it counts what it hides */
 .xt-fold {

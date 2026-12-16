@@ -11,7 +11,7 @@ export interface SectionLayout { mode: TreeMode; nodes: NodeBox[]; edges: TreeEd
 export interface BranchesLayout extends SectionLayout { columns: string[][] }
 
 /** Inside a node: its least height, the icon, padding, the gap after the icon and room for a fold knob. Outlines: the
- * indent of a child and the gap between rows. */
+ * indent of a child and the gap between rows (room for the mark on a node's top corner, tree.css). */
 export interface Metrics { nodeH: number; icon: number; pad: number; gap: number; knob: number; indent: number; gapY: number }
 export const WIDE = {
   nodeH: 64, icon: 44, pad: 8, gap: 10, knob: 40, indent: 44, gapY: 12,
@@ -21,7 +21,7 @@ export const WIDE = {
   colGapX: 28, colMinW: 250, colMaxW: 300, branchGap: 20,
 };
 export const NARROW = {
-  nodeH: 52, icon: 36, pad: 6, gap: 8, knob: 40, indent: 32, gapY: 8,
+  nodeH: 52, icon: 36, pad: 6, gap: 8, knob: 40, indent: 32, gapY: 10,
   /** Steps one under another: the gap holds an arrow. */
   stepGapY: 16, branchGap: 16,
   /** An outline wider than a phone would only stretch its nodes. */

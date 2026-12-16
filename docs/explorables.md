@@ -6,7 +6,7 @@ a time, interactively, before the reader meets the all-in-one lab page. The over
 the root and each only child after it, up to the first explorable with several), then the branches after the last step,
 in any order, in balanced columns on wide screens (`src/ui/explore/tree/layout.ts`). Each explorable sits after what it
 builds on, with an animated icon per node and a card (a modal dialog) on tap; a branch node that also builds on a step
-other than its parent's carries that step's number. The home page also shows which explorables this browser has opened and
+other than its parent's carries a small still copy of that step's icon on its corner. The home page also shows which explorables this browser has opened and
 how many of their goals it has met (`src/ui/explore/progress.ts`, localStorage only). What follows an explorable in a
 branch folds away and stays folded (`src/ui/explore/tree/folds.ts`); a first visit shows everything. Explorables live at
 `#/explore/<id>`. The catalog is `src/ui/explore/catalog.ts`; the tree is in `src/ui/explore/tree/`.
