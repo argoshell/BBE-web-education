@@ -88,6 +88,21 @@ export function decompose(J: Joint): Decomposition {
   };
 }
 
+/**
+ * When S is a copy of both sources, S = (A, B), the measures of Harder, Salge & Polani (2013, their identity axiom) and of
+ * Bertschinger et al. (2014, Proposition 18) both put redundancy at I(A; B), what the sources share with each other, unique
+ * information at H(A | B) and H(B | A), and synergy at 0. Valid only for such a copy.
+ */
+export function copyDecomposition(J: Joint): { redundancy: number; uniqueA: number; uniqueB: number; synergy: number } {
+  const pa = new Float64Array(J.na), pb = new Float64Array(J.nb), pab = new Float64Array(J.na * J.nb);
+  for (let a = 0; a < J.na; a++) for (let b = 0; b < J.nb; b++) for (let s = 0; s < J.ns; s++) {
+    const q = J.p[(a * J.nb + b) * J.ns + s];
+    pa[a] += q; pb[b] += q; pab[a * J.nb + b] += q;
+  }
+  const hA = entropyOf(pa), hB = entropyOf(pb), hAB = entropyOf(pab), shared = hA + hB - hAB;
+  return { redundancy: shared, uniqueA: hAB - hB, uniqueB: hAB - hA, synergy: 0 };
+}
+
 // ------------------------------------------------------------------ the page's examples
 
 export type GateId = 'copy' | 'same' | 'xor' | 'and' | 'or' | 'rdnxor' | 'twobit';

@@ -40,14 +40,15 @@ export function LawsExplorable() {
 
       <Section id="fingers" n={1} title="Two fingers">
         <p>
-          The same contrast appears in one of the best-known results of dynamical approaches to movement. Scott Kelso (1984)
-          asked people to wag their two index fingers in time with a metronome, in anti-phase: one finger in while the other is
-          out. As the metronome sped up, the fingers switched, abruptly and without being asked, to moving in phase. People who
-          started in phase never switched to anti-phase.
+          The same contrast appears in one of the best-known results of dynamical approaches to movement. Scott Kelso asked
+          people to wag their two index fingers in anti-phase, one finger in while the other is out, and to go faster. Past a
+          critical tempo the fingers switched, abruptly and without being asked, to moving in phase; hands moved at the wrist
+          did the same (Kelso 1984). People who started in phase never switched to anti-phase.
         </p>
         <p>
           The variable that captures the pattern is the <i>relative phase</i>: where one finger is in its cycle compared with the
-          other. It is 0° when the fingers move together and 180° in anti-phase. Everything else about the two hands, muscles and
+          other. It is 0° when the fingers mirror each other, coming in together and going out together, and 180° in
+          anti-phase. Everything else about the two hands, muscles and
           nerves is left out.
         </p>
       </Section>
@@ -56,18 +57,19 @@ export function LawsExplorable() {
         <p>
           Hermann Haken, Kelso and Herbert Bunz (1985) wrote a law for the relative phase φ alone. It rolls downhill on a
           landscape, V(φ) = −a cos φ − b cos 2φ, with a valley at in-phase and, while b/a is large enough, a second valley at
-          anti-phase. The ratio b/a stands for the tempo: the faster the movement, the smaller it is (Kelso 2010).
+          anti-phase. The ratio b/a stands for the tempo: they took it to fall as the movement speeds up, because the fingers
+          then swing less.
         </p>
-        <Predict question="Suppose the fingers have switched to in-phase, and the metronome then slows down again. What will the law predict?"
+        <Predict question="Suppose the fingers have switched to in-phase, and the tempo then slows down again. What will the law predict?"
           options={[{ label: 'they return to anti-phase' }, { label: 'they stay in phase', correct: true }, { label: 'they stop moving' }]}>
           They stay in phase. Slowing down brings the anti-phase valley back, but the phase is no longer in it, and nothing pushes
           it over the ridge. Depending on its history, the same tempo can show either pattern: this is hysteresis.
         </Predict>
         <WhenNear minHeight={420}><PhaseLawFigure /></WhenNear>
         <p>
-          The law also predicts something subtler. As b/a nears ¼, the anti-phase valley grows shallow, so the same small
-          kicks push the phase further and it returns more slowly. Larger fluctuations before the switch were seen in Kelso’s
-          experiments, and the slower return was later measured too (Kelso 2010 reviews both).
+          The law also implies something subtler, which Haken, Kelso and Bunz named as the next thing to test. As b/a nears
+          ¼, the anti-phase valley grows shallow, so the same small kicks push the phase further and it returns more slowly.
+          Both were later measured: larger fluctuations before the switch, and a slower return (Kelso 2010 reviews both).
         </p>
       </Section>
 
@@ -75,8 +77,8 @@ export function LawsExplorable() {
         <p>
           Haken, Kelso and Bunz also showed that the law can be derived from the parts: one nonlinear oscillator for each finger,
           and a coupling between them. Each oscillator settles on a rhythm of its own, and swings less the faster it goes. The
-          version here is of that kind; its parameter values are this site’s own choice, picked so that the switch falls at a
-          convenient tempo.
+          version here uses their coupling and their oscillator. Its parameter values are this site’s own, chosen so that it
+          can start at a slow tempo; they put the switch at the same tempo as the values Haken, Kelso and Bunz used.
         </p>
         <WhenNear minHeight={620}><OscillatorFigure /></WhenNear>
         <p>
@@ -90,14 +92,16 @@ export function LawsExplorable() {
         <p>
           How do four variables, a position and a velocity for each finger, become one? When the two oscillators have settled on
           their rhythms, each is described by where it is in its cycle, and only the difference between those phases changes
-          slowly. Averaging the coupling over a cycle leaves a law for that difference with exactly the HKB form.
+          slowly. Averaging the coupling over a cycle, as Haken, Kelso and Bunz did, leaves a law for that difference with
+          exactly the HKB form.
         </p>
         <WhenNear minHeight={720}><BridgeFigure /></WhenNear>
         <p>
           In the phase law, b/a is a free number to be fitted. Beneath it, it is set by how far the fingers swing, and that is
-          set by the tempo. Beer points to this kind of simplification: an oscillatory attractor of a high-dimensional system
+          set by the tempo, so the oscillators predict something the phase law cannot: the switch comes when the swing has
+          shrunk to a critical size, a prediction Haken, Kelso and Bunz offered for testing. Beer points to this kind of simplification: an oscillatory attractor of a high-dimensional system
           can be described by a single phase, and near a bifurcation the dynamics can become slaved to a few collective
-          variables, which Haken called order parameters. The simplification comes from a large cut in the number of
+          variables, called order parameters in Haken’s synergetics. The simplification comes from a large cut in the number of
           dimensions.
         </p>
       </Section>
@@ -107,7 +111,9 @@ export function LawsExplorable() {
           The cost of that simplicity, Beer argues, is scope. The phase law holds only while the attractor it summarizes is the
           one in play. Give the two oscillators different tempos of their own with the detuning in the Two oscillators figure:
           a little detuning shifts the phase away from 0°, and more makes it slide round without settling. The phase law as
-          written has no term for either; it would have to be rebuilt, while the oscillators beneath it stay exactly the same.
+          written has no term for either, since Haken, Kelso and Bunz assumed the two hands alike. They noted it could be
+          extended to unlike hands, but only by adding a term for that case, while the oscillators beneath it stay exactly the
+          same.
         </p>
         <p>
           So Beer calls phenomenal explanations <i>local</i>: they apply to the behaviour they target, such as the coordination
@@ -136,15 +142,21 @@ export function LawsExplorable() {
             <li>The phase law is local: detuning the oscillators takes the system out of its scope, while the same mechanism keeps working.</li>
           </ul>
         </div>
-        <Sources ids={['beer2023', 'zednik2011']} more={['haken1985', 'kelso1984', 'kelso2010']}>
+        <Sources ids={['beer2023', 'haken1985', 'zednik2011']} more={['kelso1984', 'kelso2010']}>
           <p>
-            The oscillators’ parameter values, the random kicks and the averaging that turns them into the phase law are worked
-            out by this site and checked against simulation in its tests. Haken, Kelso and Bunz (1985) was not on hand. The
-            phase law, b/a as the control parameter, the hysteresis and the critical fluctuations follow Kelso (2010). The
-            oscillator equations and their coupling are written from secondary accounts, not checked against the 1985 paper;
-            the site checks only that averaging them gives a law of the HKB form, which predicts the simulated switch to within
-            2%. Zednik (2011) was not on hand either: the phenomenal–mechanistic distinction follows Beer’s (2023) account, which
-            credits him.
+            The phase law, its critical ratio ¼, b/a falling with tempo, the hysteresis, the oscillators, their coupling and
+            the averaging that turns them into the phase law are from Haken, Kelso and Bunz (1985), read in its Haskins
+            Laboratories preprint. The coupling here is theirs. The oscillator is their combined van der Pol–Rayleigh form;
+            they derived and simulated with the Rayleigh part alone. The parameter values are this site’s: with theirs, the
+            anti-phase swing grows without bound at tempos below about 1.17, where their simulation starts, so this site adds a
+            van der Pol term and a stronger coupling, which keep the switch tempo their averaging gives, about 1.15; the
+            simulated switch falls within 2% of it. The site redid the averaging for this version; its b/a agrees with theirs
+            once their amplitude, half the swing, is converted. They put fluctuations into the oscillators as small random
+            forces, as the oscillator figure does, but left critical fluctuations and slowing down for later study; those
+            follow Kelso (2010). The random kicks in the phase-law figure and the detuning are this site’s; all of it is
+            checked in the site’s tests. Kelso (1984) was not on hand: the experiment is described as Haken, Kelso and Bunz
+            summarize it. Zednik (2011) was not on hand either: the phenomenal–mechanistic distinction follows Beer’s (2023)
+            account, which credits him.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

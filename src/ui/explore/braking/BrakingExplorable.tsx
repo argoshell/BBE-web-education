@@ -1,6 +1,6 @@
 // "Braking by time to contact": Lee's (1976) theory that a driver can control braking from tau, the image's size over its
 // rate of growth, and its rate of change tau-dot; ecological psychology's idea that information in the optic array
-// specifies action, and evolved drivers (Kadihasanoglu, Beer & Bingham 2015). Numbers checked in tests/braking.test.ts.
+// specifies action, and evolved drivers (Kadihasanoglu, Beer & Bingham 2015, 2017). Numbers checked in tests/braking.test.ts.
 
 import { Article, Section, type SectionInfo } from '../Article';
 import { Sources } from '../Sources';
@@ -109,8 +109,13 @@ export function BrakingExplorable() {
           People brake in two ways, adjusting the brake continuously or in impulses. The evolved drivers behaved like people
           only when the task’s constraints were chosen correctly. Drivers given τ, or a related variable called proportional
           rate, braked best; they used τ to decide when to start and stop braking, and regulated the braking in between with
-          proportional rate. They also produced an impulsive style of braking not reported before. Later papers by the same
-          group went on to test optical variables and to compare constant-τ and proportional-rate control.
+          proportional rate. They also produced an impulsive style of braking not reported before.
+        </p>
+        <p>
+          In a 2017 conference paper the same authors gave evolved drivers five optical variables at once, the ones tested in
+          experiments with people: the image’s size, its rate of expansion, τ, τ̇ and proportional rate. The best-performing
+          driver braked from proportional rate alone; the lowest-performing one relied mainly on τ̇, together with image size
+          and expansion rate. A 2021 paper by the group compares constant-τ and proportional-rate control.
         </p>
       </Section>
 
@@ -122,16 +127,16 @@ export function BrakingExplorable() {
             <li>Braking at a constant rate that stops exactly at the obstacle keeps τ̇ at −½; less braking leaves τ̇ below −½ and falling, more leaves it above and rising.</li>
             <li>Holding τ̇ between −½ and 0 brings the car to rest at the obstacle with braking that dies away; below −½ the braking needed grows without limit.</li>
             <li>A driver that sees only the image can close the loop and stop safely from many starts: information in the light specifies action.</li>
-            <li>Evolved model drivers (Kadihasanoglu, Beer and Bingham 2015) used τ to start and stop braking and proportional rate to regulate it.</li>
+            <li>Evolved model drivers (Kadihasanoglu, Beer and Bingham 2015) used τ to start and stop braking and proportional rate to regulate it; given five variables at once, the best one in their 2017 paper used proportional rate alone.</li>
           </ul>
         </div>
-        <Sources ids={['lee1976', 'kadihasanoglu2015']} more={['chiel1997', 'gibson1979', 'kadihasanoglu2017', 'kadihasanoglu2021']}>
+        <Sources ids={['lee1976', 'kadihasanoglu2015', 'kadihasanoglu2017']} more={['chiel1997', 'gibson1979', 'kadihasanoglu2021']}>
           <p>
             The driver that brakes from the image, its gain and target, and the five starting conditions are this site’s own;
             the critical value −½ and the strategies of holding τ̇ follow the usual account of Lee’s theory and are checked in
-            the site’s tests. Lee (1976) itself was not on hand. Of Kadihasanoglu, Beer and Bingham’s papers, only the 2015
-            abstract was read, and the evolved-driver section says no more than it does; the 2017 and 2021 papers are cited by
-            title only.
+            the site’s tests. Lee (1976) itself was not on hand. Kadihasanoglu, Beer and Bingham’s papers were not on hand
+            either: their 2015 abstract and their 2017 abstract (from the conference programme) were read, and the
+            evolved-driver section says no more than they do; the 2021 paper is cited by title only.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

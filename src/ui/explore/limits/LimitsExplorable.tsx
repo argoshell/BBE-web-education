@@ -44,7 +44,7 @@ export function LimitsExplorable() {
         <p>
           His own answer has been to study toy models, many of them on this site, and to make them a little more complicated
           at each step: locomotion, chemotaxis, categorization, affordances, memory, learning, relational categorization and
-          more. The criticisms ask whether that ladder leads where it is meant to.
+          more. The first two criticisms ask whether that ladder leads where it is meant to; the third asks what it stands on.
         </p>
       </Section>
 
@@ -101,17 +101,25 @@ export function LimitsExplorable() {
 
       <Section id="experiment" n={4} title="Contact with experiment">
         <p>
-          The third criticism is about evidence. Barbara Webb (2009) argued that models of invented animals, or animats, are
-          still hypotheses about real animals, and should be judged against them; calling them existence proofs or
-          idealizations does not excuse them from comparison with data, so modellers would learn more by choosing real
-          targets. Beer and Paul Williams replied in the same issue, under the title “Animals and animats: why not both
+          The third criticism is about evidence. Barbara Webb (2009) took Beer’s categorizing agent as her main example of
+          an animat, an invented animal, choosing it because it was some of the most thorough work of that kind. Insofar as
+          animats are meant to tell us about biology, she argued, they are models of real animals all the same and should be
+          judged against them; calling them existence proofs, idealizations or general models does not excuse them from
+          comparison with data.
+        </p>
+        <p>
+          Her quarrel was not with simplicity, nor with the dynamical analysis itself. Beer (2003) had compared such models
+          to Galileo’s frictionless planes. Webb answered that an idealization needs a real target: without one there is no
+          way to say what was left out, why it doesn’t matter or how to put it back, and a modeller can notice only the data
+          that happen to fit. Her alternative was a simplified, even inaccurate, model of a real animal, like her own robot
+          cricket. Beer and Paul Williams replied in the same issue, under the title “Animals and animats: why not both
           iguanas?”.
         </p>
         <p>
-          The program has also moved toward real targets. Eduardo Izquierdo and Beer built models of the klinotaxis circuit of
+          The program has also moved toward real targets, simplified models of real animals of the kind Webb asked for. Eduardo Izquierdo and Beer built models of the klinotaxis circuit of
           the worm <i>C. elegans</i> constrained by its connectome (2013), the model behind the{' '}
           <a href="#/explore/chemotaxis">Klinotaxis</a> page, and Kadihasanoglu, Beer and Bingham evolved braking agents
-          alongside experiments with people (see <a href="#/explore/braking">Braking by time to contact</a>).
+          on a task taken from experiments with people (see <a href="#/explore/braking">Braking by time to contact</a>).
         </p>
       </Section>
 
@@ -132,14 +140,16 @@ export function LimitsExplorable() {
             <li>Critics argued that representation-hungry tasks need representations; Beer answered with an incremental program of minimally cognitive behaviour.</li>
             <li>As random circuits grow, almost all of them have neurons pinned on or off; center-crossing circuits resist this and oscillate far more often.</li>
             <li>Drawing a circuit’s structure works only for a few neurons; active subcircuits, overall structure and information theory are ways forward.</li>
-            <li>Webb argued that animat models should be judged against real animals; later work in the program has connectomes and human experiments behind it.</li>
+            <li>Webb argued that animats meant to tell us about biology must be judged against real animals, and that simplified models of real animals would serve better; later work in the program has connectomes and experiments with people behind it.</li>
           </ul>
         </div>
-        <Sources ids={['beer2023', 'beer2006', 'beer1996']} more={['clarkToribio1994', 'beer2003', 'edelman2003', 'beer2003b', 'webb2009', 'beerWilliams2009', 'izquierdo2013', 'kadihasanoglu2015']}>
+        <Sources ids={['beer2023', 'beer2006', 'beer1996']} more={['beer2021', 'clarkToribio1994', 'beer2003', 'edelman2003', 'beer2003b', 'webb2009', 'beerWilliams2009', 'izquierdo2013', 'kadihasanoglu2015']}>
           <p>
-            The circuit sampling and its criteria for “active” and “changing” are this site’s own, after Beer (2006). The
-            critics’ positions are taken from Webb’s abstract and from the titles of the others; Beer’s 2003 and 2009 replies
-            were not on hand and are cited by title only.
+            The circuit sampling and its criteria for “active” and “changing” are this site’s own, after Beer (2006). Webb’s
+            position is taken from her paper (the author’s preprint). Clark and Toribio’s paper and Edelman’s commentary were
+            not on hand: Clark and Toribio’s term is as Beer quotes it (1996, 2021), with its usual gloss, and Edelman’s view
+            is the one his title states. Beer’s replies (“Arches and stones”, 2003, and Beer and Williams, 2009) were not on
+            hand either and are cited by title only.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

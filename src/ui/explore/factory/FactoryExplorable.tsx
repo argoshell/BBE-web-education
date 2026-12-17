@@ -91,7 +91,8 @@ export function FactoryExplorable() {
         </p>
         <WhenNear minHeight={560}><RepairFigure /></WhenNear>
         <p>
-          A gap is usually mended within about ten steps, whether a link decayed or you broke it. But gaps open so often
+          A gap left by a decayed link is usually mended within about ten steps; the two links you break leave a wider gap,
+          which takes about twenty. But gaps open so often
           that at this decay rate the membrane is open about half the time: this version’s cell is a leaky one.
           Over a thousand steps or so, every link the cell started with decays and is replaced, and the cell can still be
           there. The parts change; what persists is the way they are related.
@@ -125,12 +126,14 @@ export function FactoryExplorable() {
 
       <Section id="missing" n={5} title="The rule that went missing">
         <p>
-          When Barry McMullin tried to rebuild this model, decades later, his cells kept failing in the same way: links
-          inside the membrane bonded to one another and stopped moving, so they were not free to patch the gaps. Varela
-          found a listing of the original FORTRAN program, and in it McMullin found a rule that the paper had left out,
-          <i> chain-based bond inhibition</i>. In effect, a free link next to the middle of a chain may bond only to a
-          chain’s end, not to other free links. With it, McMullin could reproduce what the paper describes (McMullin 2004;
-          Beer 2024).
+          When Barry McMullin tried to rebuild this model in the 1990s, his cells kept failing in the same way, as did two
+          other independent attempts: links inside the membrane bonded to one another and stopped moving, so they were not
+          free to patch the gaps, and they clogged the inside until the catalyst had no room to make more. Then a shipment of
+          Varela’s old papers turned up from the University of Chile, with an early description of the model and a listing
+          of a version of the original FORTRAN program. With them, McMullin and Varela found an interaction the paper had
+          left out, <i>chain-based bond inhibition</i>: free links close to the membrane, or to any chain, may not bond to
+          one another, though they can still bond to a chain’s end. With it put back, the paper’s self-repair was easily
+          reproduced (McMullin 2004). McMullin adds that the rule is enough only while the cell is fairly small.
         </p>
         <p>
           The chart’s second series shows what happens without that rule in this version. At decay probabilities of 0.005
@@ -151,13 +154,13 @@ export function FactoryExplorable() {
             <li>A link that moves or is made bonds if it can: to two chain ends at once, else to one chain end (and perhaps a free link), else to free links. When a link decays, the chain ends around it rebond where they can.</li>
             <li>The angle at a link between its two bonds is at least 90 degrees, and two diagonal bonds may not cross.</li>
             <li>A decaying link leaves substrate where it was, and puts its second unit of substrate into a neighbouring hole if there is one. The paper does not say where it goes; here it is lost if there is no hole.</li>
-            <li>Bond inhibition (McMullin’s rule, as Beer (2024) describes it): a free link with a doubly bonded link among its eight neighbours bonds only to chain ends.</li>
+            <li>Bond inhibition: McMullin (2004) says free links near the membrane or any chain may not bond to one another; Beer (2024) puts it as bonding with a doubly bonded link. Here, a free link with a doubly bonded link among its eight neighbours bonds only to chain ends, and other free links may not bond to it.</li>
             <li>Ours: links next to a catalyst do not bond, and the catalyst tries to move on only 5% of steps.</li>
             <li>A cell counts as closed when the cells the catalyst could reach, moving sideways and never through a bonded link, do not touch the edge of the grid, and as a cell when there are at least six of them.</li>
           </ul>
           <p>
-            McMullin needed the original program to reproduce the paper; this version did not have it, so its cells are not
-            the 1974 cells, and they are leakier than the paper’s figures. What it does show is the phenomenon the paper
+            McMullin needed the original program to reproduce the paper; this version was built without it, so its cells
+            are not the 1974 cells, and they are leakier than the paper’s figures. What it does show is the phenomenon the paper
             describes: a membrane that forms, breaks, and is repaired from inside.
           </p>
         </Aside>
@@ -185,6 +188,14 @@ export function FactoryExplorable() {
           deserved.
         </p>
         <p>
+          McMullin (2004) finds the key’s exception clumsy but thinks some exception is needed anyway, since the substrate
+          comes from outside too, and later models make the catalyst as well. He raises a different doubt. With bond
+          inhibition, two cells side by side tend to merge rather than stay apart, so by his test of individuality, whether
+          two cells in contact keep their separate identities, the 1974 cell is not properly autopoietic. He calls that
+          conclusion controversial, and notes that the experiments behind it were not presented in detail. The sandbox’s
+          three catalysts are a place to look.
+        </p>
+        <p>
           The model is also hard to analyse: it is random, and what matters, the network of productions, has to be read off
           a jumble of molecules. Beer later took the same questions to a simpler world, Conway’s Game of Life, where every
           process can be listed and every perturbation counted. That is the next page,
@@ -208,16 +219,17 @@ export function FactoryExplorable() {
             <li>In the 1974 model a catalyst makes links from substrate; the links bond into a membrane round the catalyst that lets substrate in and keeps links inside.</li>
             <li>The membrane keeps breaking and is mended from inside, so the cell outlasts every one of its parts.</li>
             <li>Decay must be slow enough for repair to keep up, below about 0.01 per step, and in this version fast enough to stop the inside filling up.</li>
-            <li>The published rules were not enough: McMullin found a missing one in the original program, and this version needed two guesses of its own.</li>
-            <li>Whether the cell is autopoietic turns on the catalyst, which the cell needs but does not make.</li>
+            <li>The published rules were not enough: McMullin and Varela found a missing one in a listing of the original program, and this version needed two guesses of its own.</li>
+            <li>Whether the cell is autopoietic is argued over: it needs a catalyst it does not make, and, McMullin argues, neighbouring cells merge instead of staying apart.</li>
           </ul>
         </div>
         <Sources ids={['varela1974', 'beer2024', 'mcmullin2004']} more={['maturanaVarela1980', 'beer2015']}>
           <p>
             The model on this page is a reconstruction from the published algorithm, with the choices listed in section 5. The
             claims about it (formation, repair, turnover, the decay limit and the effect of bond inhibition) are measured by
-            the site’s tests. McMullin (2004) was not on hand: his missing rule and the story of its discovery are taken from
-            Beer’s (2024) account, and the rule’s exact form here is this site’s reading of that account.
+            the site’s tests. The story of the missing rule follows McMullin (2004). Neither he nor Beer (2024) gives the
+            rule’s exact form: here it follows Beer’s wording (a doubly bonded neighbour), which is narrower than McMullin’s
+            (any chain nearby). McMullin and Varela’s detailed account and the recovered program were not on hand.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

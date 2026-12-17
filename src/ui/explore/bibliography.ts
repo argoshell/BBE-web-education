@@ -119,6 +119,7 @@ const LIST = {
   bertschinger2014: {
     authors: 'N. Bertschinger, J. Rauh, E. Olbrich, J. Jost and N. Ay', year: '2014', title: 'Quantifying unique information',
     venue: '*Entropy* 16(4): 2161–2183', url: doi('10.3390/e16042161'),
+    also: [{ label: 'arXiv', url: 'https://arxiv.org/abs/1311.2852' }],
   },
   campos2022: {
     authors: 'B. Campos, J. Canela and P. Vindel', year: '2022', title: 'Dynamics of Newton-like root finding methods',
@@ -209,6 +210,7 @@ const LIST = {
   harder2013: {
     authors: 'M. Harder, C. Salge and D. Polani', year: '2013', title: 'Bivariate measure of redundant information',
     venue: '*Physical Review E* 87: 012130', url: doi('10.1103/PhysRevE.87.012130'),
+    also: [{ label: 'arXiv', url: 'https://arxiv.org/abs/1207.2080' }],
   },
   iizuka2008: {
     authors: 'H. Iizuka and E. A. Di Paolo', year: '2008',
@@ -319,6 +321,7 @@ const LIST = {
   webb2009: {
     authors: 'B. Webb', year: '2009', title: 'Animals versus animats: or why not model the real iguana?',
     venue: '*Adaptive Behavior* 17(4): 269–286', url: doi('10.1177/1059712309339867'),
+    also: [{ label: "author's preprint", url: 'https://homepages.inf.ed.ac.uk/bwebb/publications/animals_v_animats.pdf' }],
   },
   weiWebb2018a: {
     authors: 'T. Wei and B. Webb', year: '2018', title: 'A bio-inspired reinforcement learning rule to optimise dynamical neural networks for robot control',

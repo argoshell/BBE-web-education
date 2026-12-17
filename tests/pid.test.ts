@@ -6,7 +6,7 @@ import { presetNet } from '../src/sim/agents/infodyn';
 import { probeAnalysis } from '../src/sim/agents/infodyn/analysis';
 import { RandomState } from '../src/sim/core/random';
 import { pid } from '../src/sim/analysis/information';
-import { decompose, GATES, joint, latticeNodes, tableRows } from '../src/sim/analysis/pid';
+import { copyDecomposition, decompose, GATES, joint, latticeNodes, tableRows } from '../src/sim/analysis/pid';
 
 const gate = (id: string, pa = 0.5, pb = 0.5) => decompose(GATES.find((g) => g.id === id)!.build({ pa, pb }));
 
@@ -36,6 +36,18 @@ describe('the decomposition of the page\'s gates', () => {
     expect(d.redundancy).toBeCloseTo(1, 9);
     expect(d.synergy).toBeCloseTo(1, 9);
     expect(d.uniqueA).toBeCloseTo(0, 9);
+  });
+
+  it('gives the two-bit copy no redundancy under the later measures, which count what the inputs share', () => {
+    const d = gate('twobit'), c = copyDecomposition(joint(2, 2, 4, [[0, 0, 0, 1], [0, 1, 1, 1], [1, 0, 2, 1], [1, 1, 3, 1]]));
+    expect(c.redundancy).toBeCloseTo(0, 12);
+    expect(c.uniqueA).toBeCloseTo(1, 12);
+    expect(c.uniqueB).toBeCloseTo(1, 12);
+    // The parts still add up to what the pair gives
+    expect(c.redundancy + c.uniqueA + c.uniqueB + c.synergy).toBeCloseTo(d.iAB, 9);
+    // Inputs that agree three times in four share about 0.19 bits, and that is all the redundancy those measures see
+    const k = copyDecomposition(joint(2, 2, 4, [[0, 0, 0, 3], [0, 1, 1, 1], [1, 0, 2, 1], [1, 1, 3, 3]]));
+    expect(k.redundancy).toBeCloseTo(1 - (-(0.75 * Math.log2(0.75) + 0.25 * Math.log2(0.25))), 9);
   });
 
   it('adds up, and is never negative, on random distributions', () => {

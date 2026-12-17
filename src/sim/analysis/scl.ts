@@ -1,7 +1,7 @@
 // The artificial chemistry of Varela, Maturana & Uribe (1974), "Autopoiesis: the organization of living systems, its
 // characterization and a model" (BioSystems 5:187-196), following the algorithm in the paper's appendix as reprinted with
-// Beer's (2024) introduction, plus the chain-based bond inhibition that McMullin found in the original FORTRAN and that
-// the published description omits (Beer 2024; McMullin 2004).
+// Beer's (2024) introduction, plus the chain-based bond inhibition that McMullin and Varela found in a listing of a version
+// of the original FORTRAN IV program and that the published description omits (McMullin 2004; Beer 2024).
 //
 // A rectangular grid (not a torus) holds holes, substrate S, catalysts K and links L. Each time step runs the appendix's
 // five phases in order: holes pull in their neighbours (S can pass through one thickness of bonded links), free links
@@ -19,8 +19,9 @@
 //   may not cross.
 // - Disintegration turns a link back into S where it stood; the second S goes into a random adjacent hole if there is one
 //   and is lost otherwise (the paper does not say where it goes).
-// - Bond inhibition, our reading of McMullin's description: a free link with a doubly bonded link among its eight
-//   neighbours may bond only to the end of a chain, not to another free link.
+// - Bond inhibition, after Beer's (2024) wording (McMullin 2004 says free links near the membrane or any chain may not
+//   bond to each other): a free link with a doubly bonded link among its eight neighbours may bond only to the end of a
+//   chain, and no free link may bond to it.
 // - Lists are visited in a random order each step; random choices use RandomState.
 
 import { RandomState } from '../core/random';
@@ -172,8 +173,8 @@ export function tryBond(s: Scl, i: number) {
   if (!isFreeL(s, i)) return;
   const around: number[] = [];
   for (let k = 1; k <= 8; k++) { const j = nb(s, i, k); if (j >= 0) around.push(j); }
-  let ni = shuffle(s, around.filter((j) => isFreeL(s, j)));
-  if (inhibited(s, i)) ni = [];
+  // Inhibition stops two free links bonding with each other if either of them is inhibited
+  const ni = inhibited(s, i) ? [] : shuffle(s, around.filter((j) => isFreeL(s, j) && !inhibited(s, j)));
   const mi = shuffle(s, around.filter((j) => isSingly(s, j) && canBond(s, i, j)));
   // 6.3: two chain ends: join them through this link
   for (let x = 0; x < mi.length; x++) for (let y = x + 1; y < mi.length; y++) {

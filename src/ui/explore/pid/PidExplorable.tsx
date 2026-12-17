@@ -52,8 +52,8 @@ export function PidExplorable() {
         <p>
           The bars for the sum and for both together rarely agree. The gap between them, I(S; A, B) − I(S; A) − I(S; B), has a
           name, interaction information, and it was for a long time the usual way to measure how sources interact. When it is
-          positive, the sources give more together than apart; when negative, they overlap. (Some authors use the opposite sign
-          and call it co-information; this page follows Williams and Beer.) Its sign has puzzled people, since an amount of
+          positive, the sources give more together than apart; when negative, they overlap. (Some authors use the opposite sign,
+          under the same name or as co-information; this page follows Williams and Beer.) Its sign has puzzled people, since an amount of
           information that can be negative is hard to interpret.
         </p>
         <p>
@@ -125,9 +125,27 @@ export function PidExplorable() {
         </Predict>
         <p>
           The trouble is that I<sub>min</sub> compares how <i>much</i> each source tells about an outcome, not <i>what</i> it
-          tells. Malte Harder, Christoph Salge and Daniel Polani (2013) made this criticism and proposed another measure, and
-          others followed, among them one by Nils Bertschinger and colleagues (2014) built on unique information. The lattice
-          Williams and Beer found is widely used; which measure of redundancy should fill it is still an open question.
+          tells. Malte Harder, Christoph Salge and Daniel Polani (2013) made this criticism with this very example, a problem
+          Virgil Griffith had noted before them. They asked that when S is just a copy of both sources, the redundancy be what
+          the sources share with each other, here nothing, and built a measure that does so. For each value of A it takes the
+          picture of S that value gives, finds the nearest picture that some mix of B’s values could give, and counts only
+          what survives; the redundancy is the smaller of the two directions.
+        </p>
+        <p>
+          Nils Bertschinger and colleagues (2014) started instead from unique information: A knows something B does not only
+          if some decision about S could be made better knowing A than knowing B. That, they argued, depends only on how S
+          goes with A and how S goes with B, each pair on its own. So they consider every joint distribution with those two
+          pairings, take as A’s unique information the least that A adds to B in any of them, and derive redundancy and
+          synergy from it.
+        </p>
+        <p>
+          On the copy, both measures give no redundancy, a bit unique to each input and no synergy; in general they put the
+          redundancy of a copy at what the inputs share with each other. On XOR, AND and the shared bit with XOR, with even
+          odds, they agree with I<sub>min</sub>. AND is itself disputed: its inputs are independent, yet all three measures
+          count 0.31 bits as redundant, which Harder and colleagues defend as redundancy created by the mechanism and others
+          reject. Both new measures handle two sources only, and Bertschinger and colleagues report that the copy property
+          cannot hold on Williams and Beer’s lattice for more sources with every part nonnegative. So the lattice still frames
+          the question, but which measure should fill it, and for more than two sources whether any can, is still open.
         </p>
       </Section>
 
@@ -156,15 +174,17 @@ export function PidExplorable() {
             <li>The partial information decomposition splits what two sources give into redundant, unique and synergistic parts, none negative.</li>
             <li>It needs a measure of redundancy; Williams and Beer’s I<sub>min</sub> takes the smaller specific information, outcome by outcome.</li>
             <li>The parts form a lattice that grows very fast with the number of sources.</li>
-            <li>I<sub>min</sub> was later criticized, and other measures proposed; the choice is still open.</li>
+            <li>I<sub>min</sub> counts a bit of the two-bit copy as redundant; later measures count none but handle only two sources; the choice is still open.</li>
             <li>In an agent, synergy can show information carried by a relation, such as between a sensor and the body’s position.</li>
           </ul>
         </div>
-        <Sources ids={['williamsBeer2010', 'beerWilliams2015']} more={['harder2013', 'bertschinger2014']}>
+        <Sources ids={['williamsBeer2010', 'beerWilliams2015', 'harder2013', 'bertschinger2014']}>
           <p>
             The decomposition, the lattice and their sizes are computed by the site and checked in its tests, as is the agent
             figure’s synergy, from the active agent of Two lenses. Harder, Salge and Polani (2013) and Bertschinger and
-            colleagues (2014) were not on hand; Not settled says only what their measures were for, not how they work.
+            colleagues (2014) were read in their arXiv versions. What Not settled says their measures give on a copy is
+            computed by the site (it is what the inputs share) and checked in its tests; their values on XOR, AND and the
+            shared bit with XOR, and the dispute over AND, are taken from the two papers.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

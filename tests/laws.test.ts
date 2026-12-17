@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  antiPhaseStable, averagedLaw, freeAmplitude, hkbPotential, hkbRate, orbit, OSC_DEFAULTS, predictedSwitch, ramp, relaxPhase, settle, sweepPhase,
+  antiPhaseStable, averagedLaw, freeAmplitude, hkbPotential, hkbRate, orbit, OSC_DEFAULTS, oscStep, predictedSwitch, ramp, relaxPhase, settle, startState, sweepPhase,
 } from '../src/sim/analysis/laws';
 
 describe('Kepler and Newton', () => {
@@ -76,8 +76,22 @@ describe('two coupled oscillators beneath the law', () => {
     // The simulated switch lies within a few percent of the averaged prediction (about 1.155)
     let lo = 1, hi = 1.4;
     for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; if (Math.abs(settle({ ...P, w1: m, w2: m }, Math.PI - 0.1, 600).phi) > 3) lo = m; else hi = m; }
-    expect(Math.abs((lo + hi) / 2 / wc - 1)).toBeLessThan(0.04);
+    expect(Math.abs((lo + hi) / 2 / wc - 1)).toBeLessThan(0.02);
   }, 30000);
+
+  it('with Haken, Kelso and Bunz’s own values (Rayleigh only, beta 0.2) anti-phase blows up at slow tempos', () => {
+    const H = { ...P, gamma: 0, beta: 0.2 };
+    // Their averaging puts the switch at the same tempo as this site's values
+    expect(predictedSwitch(H)!).toBeCloseTo(predictedSwitch(P)!, 9);
+    const blowsUp = (w: number) => {
+      const q = { ...H, w1: w, w2: w };
+      let s = startState(q, Math.PI - 0.1);
+      for (let t = 0; t < 200; t += 0.01) { s = oscStep(q, s, 0.01); if (!(Math.abs(s[0]) < 1e6)) return true; }
+      return false;
+    };
+    for (const w of [0.8, 1, 1.1]) expect(blowsUp(w), `w ${w}`).toBe(true);
+    expect(blowsUp(1.17)).toBe(false);
+  });
 
   it('switch during a ramp in tempo, and stay in-phase when the tempo falls again', () => {
     const up = ramp(P, { w0: 0.8, w1: 1.6, up: 150, hold: 30, down: true, detune: 0 });

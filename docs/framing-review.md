@@ -272,10 +272,16 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   8. One section per criticism, each with the critics' position and the reply: scaling (Clark & Toribio's
   representation-hungry problems, Edelman 2003; Beer 1996's minimally cognitive behaviour, Beer 2003b by title), understanding
   larger systems (Beer 2006 on why the drawings stop at three neurons, active subcircuits, information theory), and contact
-  with experiment (Webb 2009 from its abstract; Beer & Williams 2009 by title; the connectome-based klinotaxis models and the
+  with experiment (Webb 2009; Beer & Williams 2009 by title; the connectome-based klinotaxis models and the
   braking experiments). The one live piece is a scaling problem made concrete: random CTRNNs fill up with saturated neurons as
   they grow while center-crossing ones resist it (after Beer 2006; the sampling and criteria are the site's own). Not on hand:
   Clark & Toribio, Edelman, Beer 2003b and Beer & Williams 2009, so those are cited by title and the page says so.
+  Webb (2009) was at first read only in its abstract; the user supplied the author's preprint, read on 2026-12-17. The
+  page's claims about her held, but it left out that her argument concerns animats meant to tell us about biology, that she
+  does not object to simplification, her answer to Beer's (2003) frictionless planes (an idealization needs a real target),
+  and her alternative of simplified models of real animals; the page now gives them. Clark & Toribio's term is as Beer
+  quotes it (1996, 2021); Edelman's view is his title. The user's links for Clark & Toribio (typeset.io, refused) and
+  Edelman (his archive page, unreachable) did not give the papers.
 - **Review:** _pending_
 
 ### C4. Fitness: imposed versus intrinsic
@@ -606,3 +612,37 @@ three-bit generator and two-bit learners not covered), Computer (Campos et al. a
 cites them). Laws and Partial information now also name the cited works not on hand (Zednik 2011; Harder et al. 2013;
 Bertschinger et al. 2014). Partial information was corrected against the paper (above). The other pages (Viability, Body, Limits,
 Reactive, Self and nonself) already said so.
+
+## Papers supplied by the user (2026-12-17)
+
+The user sent links for the works the drafts had not read. Fetched and read (text in the main checkout's gitignored
+`reference/papers/`): Haken, Kelso & Bunz 1985 (FAU repository, Haskins SR-81 preprint), McMullin 2004 (author's copy),
+Webb 2009 (author's preprint), Harder, Salge & Polani 2013 and Bertschinger et al. 2014 (arXiv), and the ECAL 2017
+abstract of Kadihasanoglu, Beer & Bingham (conference programme page). Each page was checked against them:
+
+- **Laws:** HKB 1985 contains the potential, b/a falling with tempo, hysteresis, the hybrid oscillator, the derivative
+  coupling and the averaging, which the page had credited to Kelso 2010 or to the site; it now credits them. The site's
+  averaged coefficients match HKB's once their amplitude (half the swing) is converted. Departures now stated: van der Pol
+  term and beta 0.6 (HKB: Rayleigh only, beta 0.2, with which anti-phase blows up below a tempo of about 1.17, now a test),
+  phase-level noise, detuning. Critical fluctuations and slowing down are only named as future work in HKB and follow
+  Kelso 2010. The metronome (not in HKB) is gone; the in-phase definition is mirror movement, as HKB define it.
+- **Factory:** the story is corrected against McMullin (two other reimplementations failed too; premature bonding also
+  clogged the cell; Varela's papers held a listing of a version of the FORTRAN IV program; McMullin and Varela found the
+  rule). McMullin's wording of the rule (free links near the membrane or any chain may not bond to each other) is broader
+  than Beer 2024's (doubly bonded link), which the model follows; the page says so. The model's inhibition now applies to
+  both free links, as both accounts imply (it had checked only the moving one); the tests were re-measured (repair after
+  two breaks now a median of about 20 steps, the page says so). McMullin's individuation argument (adjacent cells merge,
+  so the 1974 cell may not be properly autopoietic) is added to "Is it autopoietic?".
+- **Limits:** see the item above (Webb read in full; Clark & Toribio and Edelman links did not give the papers).
+- **Partial information:** Not settled now says how Harder's and Bertschinger's measures work, that both give the two-bit
+  copy no redundancy (computed by the site from the copy property and tested), that they agree with I_min on XOR, AND and
+  RdnXor (from their tables), that AND's redundancy is disputed, and that both are bivariate, with Bertschinger et al.
+  reporting the copy property incompatible with a nonnegative lattice for more sources. Griffith noted the problem first.
+- **Braking:** the 2017 abstract is now summarized (five optical variables at once; best agent used proportional rate
+  alone, worst mainly tau-dot); the Limits page's "alongside experiments with people" became "on a task taken from
+  experiments with people".
+- **Not obtained:** Zednik 2011 (archive's firewall refused automated requests), Kadihasanoglu 2015 (server's certificate
+  failed verification), ECAL 2017 full text and Kelso 1984 (bot checks), Clark & Toribio 1994 (refused), Edelman 2003
+  (server unreachable), Lee 1976 and Williams, Beer & Gasser 2008b (ResearchGate and Academia need a login), and the
+  paywalled Agmon & Beer 2014, Beer 2003b, Beer & Williams 2009, Kadihasanoglu 2021 and Beer 1995. The pages keep saying
+  these were not on hand.

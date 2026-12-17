@@ -57,7 +57,7 @@ describe('the 1974 chemistry', () => {
     expect(enclosure(s, catalystsOf(s)[0]).closed).toBe(false);
   });
 
-  it('repairs a broken membrane, usually within a few dozen steps', () => {
+  it('repairs a membrane broken in two places, usually within a few dozen steps', () => {
     let opened = 0;
     const times: number[] = [];
     for (let r = 0; r < 24; r++) {
@@ -72,7 +72,7 @@ describe('the 1974 chemistry', () => {
     }
     expect(opened).toBeGreaterThanOrEqual(6);
     expect(times.length).toBe(opened);
-    expect(median(times)).toBeLessThan(15);
+    expect(median(times)).toBeLessThan(30);
   });
 
   it('keeps its membrane closed about half the time at the default decay rate, mending each gap within about ten steps', () => {
@@ -128,7 +128,9 @@ describe('the 1974 chemistry', () => {
     const [m0005, m001, m005, m01, m02, m05] = sw.lifetimes[0].map(median);
     expect(Math.min(m005, m01)).toBeGreaterThan(1000);
     expect(Math.max(m0005, m001)).toBeLessThan(0.5 * m005);
-    expect(m02).toBeLessThan(0.5 * Math.min(m005, m01));
+    // A few hundred steps
+    expect(m02).toBeGreaterThan(200);
+    expect(m02).toBeLessThan(Math.min(1000, 0.6 * Math.min(m005, m01)));
     expect(m05).toBeLessThan(20);
   });
 

@@ -65,13 +65,17 @@ export const wrap = (p: number) => { let q = ((p + Math.PI) % (2 * Math.PI) + 2 
 // ------------------------------------------------------------------ two coupled oscillators
 
 /**
- * Two hybrid van der Pol-Rayleigh oscillators, x'' + eps x' + w^2 x + gamma x^2 x' + delta x'^3 = coupling, with the
- * coupling of Haken, Kelso & Bunz (1985), (x_i' - x_j') (alpha + beta (x_i - x_j)^2). Each oscillator alone settles to an
- * amplitude r with r^2 = -4 eps / (gamma + 3 delta w^2), which shrinks as the frequency w rises. Averaging the coupled
- * pair gives a phase law of the HKB form with a = -alpha - beta r^2 / 2 and b = beta r^2 / 8, up to a common positive
- * factor (worked out here for this coupling and checked against simulation in tests/laws.test.ts), so anti-phase holds
- * while alpha + beta r^2 > 0 and gives way as the amplitude falls.
- * The parameters are this site's choice: beta below (gamma + 3 delta w^2) / 8 keeps anti-phase amplitudes bounded.
+ * Two oscillators of the hybrid van der Pol-Rayleigh form of Haken, Kelso & Bunz (1985, eq. 3.9), written out as
+ * x'' + eps x' + w^2 x + gamma x^2 x' + delta x'^3 = coupling (their eps1 = gamma, eps2 = delta,
+ * eps = -(eps1 + eps2 w0^2) r0^2); they derived and simulated with the Rayleigh part alone (gamma = 0). The coupling is
+ * their time-derivative coupling, (x_i' - x_j') (alpha + beta (x_i - x_j)^2). Each oscillator alone settles to an
+ * amplitude r with r^2 = -4 eps / (gamma + 3 delta w^2) (their eq. 3.10, with r twice their |A|), which shrinks as the
+ * frequency w rises. Averaging the coupled pair, as they did, gives a phase law of the HKB form with
+ * a = -alpha - beta r^2 / 2 and b = beta r^2 / 8 (their result, with their r half the swing), so anti-phase holds while
+ * alpha + beta r^2 > 0 and gives way as the amplitude falls. Checked against simulation in tests/laws.test.ts.
+ * alpha = -0.2 is theirs; with their beta = 0.2 and gamma = 0 the anti-phase swing blows up at tempos below about 1.17,
+ * so this site uses gamma = 8 and beta = 0.6, which keep their averaged switch at sqrt(4/3). beta below
+ * (gamma + 3 delta w^2) / 8 keeps anti-phase amplitudes bounded.
  */
 export interface OscParams { eps: number; gamma: number; delta: number; alpha: number; beta: number; w1: number; w2: number }
 
