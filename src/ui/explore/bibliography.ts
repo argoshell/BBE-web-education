@@ -62,6 +62,10 @@ const LIST = {
     authors: 'R. D. Beer', year: '2003', title: 'The dynamics of active categorical perception in an evolved model agent',
     venue: '*Adaptive Behavior* 11(4): 209–243', url: doi('10.1177/1059712303114001'),
   },
+  beer2003b: {
+    authors: 'R. D. Beer', year: '2003', title: 'Arches and stones in cognitive architecture',
+    venue: '*Adaptive Behavior* 11(4): 299–305', url: doi('10.1177/1059712303114013'),
+  },
   beer2004: {
     authors: 'R. D. Beer', year: '2004', title: 'Autopoiesis and cognition in the game of Life',
     venue: '*Artificial Life* 10(3): 309–326', url: doi('10.1162/1064546041255539'),
@@ -103,6 +107,10 @@ const LIST = {
     authors: 'R. D. Beer, C. McShaffrey and T. M. Gaul', year: '2024',
     title: 'Deriving the intrinsic viability constraint of an emergent individual from first principles',
     venue: '*ALIFE 2024: Proceedings of the 2024 Artificial Life Conference*, pp. 192–200, MIT Press', url: doi('10.1162/isal_a_00834'),
+  },
+  beerWilliams2009: {
+    authors: 'R. D. Beer and P. L. Williams', year: '2009', title: 'Animals and animats: why not both iguanas?',
+    venue: '*Adaptive Behavior* 17(4): 296–302', url: doi('10.1177/1059712309340844'),
   },
   beerWilliams2015: {
     authors: 'R. D. Beer and P. L. Williams', year: '2015', title: 'Information processing and dynamics in minimally cognitive agents',
@@ -156,6 +164,10 @@ const LIST = {
     authors: 'E. A. Di Paolo, M. Rohde and H. Iizuka', year: '2008',
     title: 'Sensitivity to social contingency or stability of interaction? Modelling the dynamics of perceptual crossing',
     venue: '*New Ideas in Psychology* 26(2): 278–294', url: doi('10.1016/j.newideapsych.2007.07.006'),
+  },
+  edelman2003: {
+    authors: 'S. Edelman', year: '2003', title: 'But will it scale up? Not without representations',
+    venue: '*Adaptive Behavior* 11(4): 273–275', url: doi('10.1177/1059712303114009'),
   },
   elman1990: {
     authors: 'J. L. Elman', year: '1990', title: 'Finding structure in time',
@@ -303,6 +315,10 @@ const LIST = {
   warren1987: {
     authors: 'W. H. Warren and S. Whang', year: '1987', title: 'Visual guidance of walking through apertures: body-scaled information for affordances',
     venue: '*Journal of Experimental Psychology: Human Perception and Performance* 13(3): 371–383', url: doi('10.1037/0096-1523.13.3.371'),
+  },
+  webb2009: {
+    authors: 'B. Webb', year: '2009', title: 'Animals versus animats: or why not model the real iguana?',
+    venue: '*Adaptive Behavior* 17(4): 269–286', url: doi('10.1177/1059712309339867'),
   },
   weiWebb2018a: {
     authors: 'T. Wei and B. Webb', year: '2018', title: 'A bio-inspired reinforcement learning rule to optimise dynamical neural networks for robot control',

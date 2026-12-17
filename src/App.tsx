@@ -50,6 +50,7 @@ const routes: Record<string, Page> = {
   'explore/laws': page(() => import('./ui/explore/laws/LawsExplorable'), (m) => m.LawsExplorable),
   'explore/braking': page(() => import('./ui/explore/braking/BrakingExplorable'), (m) => m.BrakingExplorable),
   'explore/body': page(() => import('./ui/explore/body/BodyExplorable'), (m) => m.BodyExplorable),
+  'explore/limits': page(() => import('./ui/explore/limits/LimitsExplorable'), (m) => m.LimitsExplorable),
   'explore/extended': page(() => import('./ui/explore/extended/ExtendedExplorable'), (m) => m.ExtendedExplorable),
   oscillator: labPage('oscillator', () => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),
   walker: labPage('walker', () => import('./ui/agents/legged/WalkerPage'), (m) => m.WalkerPage),

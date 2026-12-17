@@ -266,6 +266,14 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
 - **Beer (2023):** section 5 names the three standing criticisms of the method (does it scale to more cognitive behavior,
   can we understand larger dynamical systems, does it make contact with experiment), and G2 lists the papers that make them and
   Beer's replies. The panel should give both sides.
+- **Built as a draft (2026-12-17):** a page, *What the method can't do yet* (`#/explore/limits`, PLAN row 49), last in chapter
+  8. One section per criticism, each with the critics' position and the reply: scaling (Clark & Toribio's
+  representation-hungry problems, Edelman 2003; Beer 1996's minimally cognitive behaviour, Beer 2003b by title), understanding
+  larger systems (Beer 2006 on why the drawings stop at three neurons, active subcircuits, information theory), and contact
+  with experiment (Webb 2009 from its abstract; Beer & Williams 2009 by title; the connectome-based klinotaxis models and the
+  braking experiments). The one live piece is a scaling problem made concrete: random CTRNNs fill up with saturated neurons as
+  they grow while center-crossing ones resist it (after Beer 2006; the sampling and criteria are the site's own). Not on hand:
+  Clark & Toribio, Edelman, Beer 2003b and Beer & Williams 2009, so those are cited by title and the page says so.
 - **Review:** _pending_
 
 ### C4. Fitness: imposed versus intrinsic

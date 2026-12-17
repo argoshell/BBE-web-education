@@ -51,6 +51,7 @@ import { lifetimeSweep } from './analysis/scl';
 import { portrait, PROTO_DEFAULTS, survivalMap } from './analysis/protocell';
 import { newtonMap } from './analysis/computer';
 import { rangeCurves } from './analysis/body';
+import { scaling } from './analysis/limits';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /**
@@ -222,6 +223,8 @@ export const jobs = {
   'glider.coupling': (a: { form: GliderForm }) => couplingSummary(a.form),
   // A factory that makes itself (explorable): how long a cell lasts at each decay rate, with and without bond inhibition
   'scl.lifetimes': (a: { pds: number[]; runs: number; steps: number }) => lifetimeSweep(a),
+  // What the method can't do yet (explorable): random and center-crossing circuits of growing size
+  'limits.scaling': (a: { sizes: number[]; samples: number; seed: number }) => ({ random: scaling(a.sizes, a.samples, 'random', a.seed), center: scaling(a.sizes, a.samples, 'center', a.seed) }),
   // What the body contributes (explorable): each walker's speed in legs with other swing ranges
   'body.ranges': (a: { walkers: WalkerParams[]; ranges: number[] }) => rangeCurves(a.walkers, a.ranges),
   // A computer as a dynamical system (explorable): which root Newton's method finds from each guess

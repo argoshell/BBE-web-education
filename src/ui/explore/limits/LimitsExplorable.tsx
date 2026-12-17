@@ -1,0 +1,149 @@
+// "What the method can't do yet": the three standing criticisms of evolving and analysing brain-body-environment models
+// that Beer (2023, section 5) names, the critics' positions as their papers state them, Beer's replies where the site has
+// them, and one scaling problem made concrete (after Beer 2006). Numbers checked in tests/limits.test.ts.
+
+import { Article, Section, type SectionInfo } from '../Article';
+import { Sources } from '../Sources';
+import { Predict, WhenNear } from '../widgets';
+import { CircuitFigure, ScalingFigure } from './figures';
+
+const sections: SectionInfo[] = [
+  { id: 'hook', title: 'Research in progress' },
+  { id: 'questions', title: 'The questions it asks' },
+  { id: 'scale', title: 'Does it scale?' },
+  { id: 'understand', title: 'Can bigger circuits be understood?' },
+  { id: 'experiment', title: 'Contact with experiment' },
+  { id: 'others', title: 'Other methods too' },
+  { id: 'summary', title: 'What you built' },
+];
+
+export function LimitsExplorable() {
+  return (
+    <Article id="limits" sections={sections}>
+      <Section id="hook" n={0} title="Research in progress">
+        <p className="xp-lede">
+          Every page on this site uses one method: evolve a model agent, a small neural circuit in a body in a world, and then
+          take it apart with the tools of dynamics and, where they help, information. Randall Beer (2023) ends his account of
+          that method by naming the lines along which it has been criticized, and by adding that other methods should be
+          explored too.
+        </p>
+        <p>
+          This page sets out those criticisms, what the critics argued, how Beer answered where his answers are on hand, and
+          one of the problems in a form you can try. It is a page about open questions, so it settles none of them.
+        </p>
+      </Section>
+
+      <Section id="questions" n={1} title="The questions it asks">
+        <p>
+          Beer frames the program as a set of questions. What dynamical structure do environments have, and what
+          opportunities for behaviour do they offer agents with different abilities? What structure do agents have, and how
+          does it vary across scales of space and time? How do particular patterns of behaviour arise from coupling agent and
+          environment? How is an agent organized inside so that it can hold a behaviour steady and also switch flexibly
+          between behaviours? What physiology supports this, and could technology reproduce it?
+        </p>
+        <p>
+          His own answer has been to study toy models, many of them on this site, and to make them a little more complicated
+          at each step: locomotion, chemotaxis, categorization, affordances, memory, learning, relational categorization and
+          more. The criticisms ask whether that ladder leads where it is meant to.
+        </p>
+      </Section>
+
+      <Section id="scale" n={2} title="Does it scale?">
+        <p>
+          The first criticism is about scaling up to behaviour that is cognitive enough to matter. Andy Clark and Josefa
+          Toribio (1994) pointed to problems they called “representation-hungry”, such as reasoning about things that are
+          absent, where internal representations seem hardest to do without, and which such models had not reached. Shimon
+          Edelman’s (2003) commentary on Beer’s categorization agent put the doubt in its title: will it scale up? Not, he
+          argued, without representations. Beer replied to the commentaries in “Arches and stones in cognitive architecture”
+          (2003).
+        </p>
+        <p>
+          Beer’s response was a research strategy. In 1996 he proposed studying <i>minimally cognitive behaviour</i>: the
+          simplest behaviour that raises cognitively interesting issues, rich enough to be worth studying and simple enough to
+          evolve and analyse. The pages in chapters 5 to 7 are such steps. Whether the steps add up to the behaviour critics
+          have in mind is the open question.
+        </p>
+        <p>
+          Scaling has a practical side as well: the search itself. Beer (2006) worked out how the parameter space of these
+          circuits is organized, and found that as circuits grow, almost all of it is taken up by circuits whose neurons are
+          pinned on or off.
+        </p>
+        <Predict question="Draw circuits at random. As they grow from 2 neurons to 10, what happens to the share in which every neuron is active?"
+          options={[{ label: 'it grows: more neurons, more activity' }, { label: 'it stays about the same' }, { label: 'it falls to almost none', correct: true }]}>
+          It falls to almost none. Each neuron with a strong bias or strong inputs is likely to sit at one end of its range,
+          and the chance that none of them does shrinks with every neuron added.
+        </Predict>
+        <WhenNear minHeight={420}><ScalingFigure /></WhenNear>
+        <p>
+          A search that samples blindly spends nearly all its time among saturated circuits. Beer pointed to two ways of
+          countering this: biasing the search toward center-crossing circuits, as the dashed curves show, and activity-dependent
+          regulation of the kind on the <a href="#/explore/homeostatic">Neural homeostasis</a> page.
+        </p>
+      </Section>
+
+      <Section id="understand" n={3} title="Can bigger circuits be understood?">
+        <p>
+          The second criticism is about understanding. Much of the analysis on this site draws pictures: phase portraits of
+          two neurons, maps of a two-neuron parameter space, bifurcation diagrams with one parameter. Beer (2006) notes that
+          drawing the corresponding structure works for two and three neurons, but that the number of pieces grows
+          exponentially and is hard to picture in more than three dimensions, so the method is practical only for small
+          circuits.
+        </p>
+        <WhenNear minHeight={420}><CircuitFigure /></WhenNear>
+        <p>
+          Saturation, a problem for the search, is also a foothold for understanding: a large circuit often behaves as a
+          smaller active circuit with the rest pinned on or off, and Beer suggests treating the pinned part with the logic of
+          switching networks. Other footholds are the overall structure of parameter space rather than its every detail, and
+          other lenses entirely, such as the information theory on the <a href="#/explore/infodyn">Two lenses</a> and{' '}
+          <a href="#/explore/pid">Partial information</a> pages.
+        </p>
+      </Section>
+
+      <Section id="experiment" n={4} title="Contact with experiment">
+        <p>
+          The third criticism is about evidence. Barbara Webb (2009) argued that models of invented animals, or animats, are
+          still hypotheses about real animals, and should be judged against them; calling them existence proofs or
+          idealizations does not excuse them from comparison with data, so modellers would learn more by choosing real
+          targets. Beer and Paul Williams replied in the same issue, under the title “Animals and animats: why not both
+          iguanas?”.
+        </p>
+        <p>
+          The program has also moved toward real targets. Eduardo Izquierdo and Beer built models of the klinotaxis circuit of
+          the worm <i>C. elegans</i> constrained by its connectome (2013), the model behind the{' '}
+          <a href="#/explore/chemotaxis">Klinotaxis</a> page, and Kadihasanoglu, Beer and Bingham evolved braking agents
+          alongside experiments with people (see <a href="#/explore/braking">Braking by time to contact</a>).
+        </p>
+      </Section>
+
+      <Section id="others" n={5} title="Other methods too">
+        <p>
+          Beer does not claim the method is the only one. The framework, he argues, can take in further layers of
+          explanation, information processing, representation, prediction, inference, wherever they help with a particular
+          agent in particular circumstances, without requiring them. And he ends the section by saying plainly that other
+          methodologies should also be explored.
+        </p>
+      </Section>
+
+      <Section id="summary" n={6} title="What you built">
+        <div className="xp-summary">
+          <h3>What you built</h3>
+          <ul>
+            <li>The method of evolving and analysing model agents faces three standing criticisms: scaling, understanding larger systems, and contact with experiment.</li>
+            <li>Critics argued that representation-hungry tasks need representations; Beer answered with an incremental program of minimally cognitive behaviour.</li>
+            <li>As random circuits grow, almost all of them have neurons pinned on or off; center-crossing circuits resist this and oscillate far more often.</li>
+            <li>Drawing a circuit’s structure works only for a few neurons; active subcircuits, overall structure and information theory are ways forward.</li>
+            <li>Webb argued that animat models should be judged against real animals; later work in the program has connectomes and human experiments behind it.</li>
+          </ul>
+        </div>
+        <Sources ids={['beer2023', 'beer2006', 'beer1996']} more={['clarkToribio1994', 'beer2003', 'edelman2003', 'beer2003b', 'webb2009', 'beerWilliams2009', 'izquierdo2013', 'kadihasanoglu2015']}>
+          <p>
+            The circuit sampling and its criteria for “active” and “changing” are this site’s own, after Beer (2006). The
+            critics’ positions are taken from Webb’s abstract and from the titles of the others; Beer’s 2003 and 2009 replies
+            were not on hand and are cited by title only.
+          </p>
+        </Sources>
+        <p><a href="#/explore">← Back to all explorables</a></p>
+      </Section>
+    </Article>
+  );
+}

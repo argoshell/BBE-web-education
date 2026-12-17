@@ -125,6 +125,15 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <rect className="ag xt-rel-agent" x="10" y="40" width="12" height="4" rx="2" />
     </>
   ),
+  limits: () => (
+    // A staircase rising toward a question mark: research in progress
+    <>
+      <path className="st" d="M6 42H14V34H22V26H30V18" />
+      <path className="mu dashed" d="M30 18H36V12" />
+      <path className="agS xt-li-q" d="M36 4.5C39 4.5 41 6.2 41 8.6C41 11.4 37.6 11.6 37.6 14.4" />
+      <circle className="ag xt-li-q" cx="37.6" cy="18.2" r="1.5" />
+    </>
+  ),
   body: () => (
     // A limb at a joint between two muscles, nudged and springing back to where the pulls balance
     <>

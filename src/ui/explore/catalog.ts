@@ -81,8 +81,7 @@ export const chapters: Chapter[] = [
     claim: "Each agent is part of the others' world.",
   },
   {
-    id: 'explain', title: 'Explaining what evolved', essay: '§5', members: ['infodyn', 'pid'],
-    planned: ['What the method can’t do yet'],
+    id: 'explain', title: 'Explaining what evolved', essay: '§5', members: ['infodyn', 'pid', 'limits'], planned: [],
     claim: 'Take the models apart with dynamics and, where it helps, information.',
   },
 ];
@@ -207,6 +206,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'When two sources tell about one thing, how much of it both tell, how much each tells alone, and how much appears only when you know both',
     source: 'Williams and Beer (2010); Beer and Williams (2015)',
     question: 'Two neurons, or a sensor and the body’s position, carry information about a stimulus. Is it the same information twice, different information, or something neither carries alone?',
+  },
+  {
+    id: 'limits', title: 'What the method can’t do yet', short: 'Open questions', requires: ['infodyn', 'ctrnn-maps'], draft: true,
+    subtitle: 'The three standing criticisms of evolving and analysing model agents, what the critics argued, and how Beer answered',
+    source: 'Beer (2023, 2006, 1996); Clark & Toribio (1994); Edelman (2003); Webb (2009)',
+    question: 'Does the method scale, can bigger circuits be understood, and does it make contact with experiment? See why random circuits fill up with saturated neurons as they grow, and what the replies have been.',
   },
   {
     id: 'minimal', title: 'Minimally cognitive behaviour', short: 'Out of sight', lab: 'orientation', requires: ['visual'],
