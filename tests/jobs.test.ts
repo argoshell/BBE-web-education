@@ -54,6 +54,7 @@ const cases: [JobName, unknown][] = [
   ['glider.coupling', { form: 'W' }],
   ['scl.lifetimes', { pds: [0.01], runs: 2, steps: 200 }],
   ['protocell.space', { F1: 28, F2: 6, n: 8 }],
+  ['computer.newton', { n: 16, extent: 2 }],
 ];
 
 describe('background analysis jobs', () => {

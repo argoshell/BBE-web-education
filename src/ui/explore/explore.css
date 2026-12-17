@@ -305,3 +305,12 @@
 .xi-lattice { display: block; width: 100%; max-width: 460px; margin: 0 auto; }
 .xi-node { font-size: 13.5px; fill: var(--text-primary); font-family: var(--font-mono, ui-monospace, monospace); }
 .xi-wait { display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 14px; }
+
+/* A computer as a dynamical system */
+.xc-square { max-width: 540px; margin: 0 auto; }
+.xc-stack { display: grid; gap: 12px; }
+.xc-words { display: grid; gap: 6px; font-size: 14px; }
+.xc-words > div { display: flex; gap: 8px; align-items: baseline; }
+.xc-tag { flex: 0 0 56px; font-size: 13px; font-weight: 600; }
+.xc-word { font-family: var(--font-mono, ui-monospace, monospace); letter-spacing: 0.04em; overflow-wrap: anywhere; word-break: break-all; }
+.xc-shared { background: color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 2px; }

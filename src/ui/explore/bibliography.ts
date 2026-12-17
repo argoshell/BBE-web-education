@@ -66,6 +66,10 @@ const LIST = {
     authors: 'R. D. Beer', year: '2004', title: 'Autopoiesis and cognition in the game of Life',
     venue: '*Artificial Life* 10(3): 309–326', url: doi('10.1162/1064546041255539'),
   },
+  beer2023: {
+    authors: 'R. D. Beer', year: '2023', title: 'On the proper treatment of dynamics in cognitive science',
+    venue: '*Topics in Cognitive Science* 18 (2026): e12686, published online 2023', url: doi('10.1111/tops.12686'),
+  },
   beer2024: {
     authors: 'R. D. Beer', year: '2024', title: 'A factory that makes itself: introduction to Varela, Maturana and Uribe (1974)',
     venue: 'In D. C. Krakauer (ed.), *Foundational Papers in Complexity Science*, vol. 3, pp. 1423–1444, SFI Press (with the paper reprinted)',
@@ -107,6 +111,10 @@ const LIST = {
   bertschinger2014: {
     authors: 'N. Bertschinger, J. Rauh, E. Olbrich, J. Jost and N. Ay', year: '2014', title: 'Quantifying unique information',
     venue: '*Entropy* 16(4): 2161–2183', url: doi('10.3390/e16042161'),
+  },
+  campos2022: {
+    authors: 'B. Campos, J. Canela and P. Vindel', year: '2022', title: 'Dynamics of Newton-like root finding methods',
+    venue: '*Numerical Algorithms* 93: 1453–1480', url: doi('10.1007/s11075-022-01474-w'),
   },
   chiel1997: {
     authors: 'H. J. Chiel and R. D. Beer', year: '1997',
@@ -177,6 +185,10 @@ const LIST = {
   goldman2001: {
     authors: 'M. S. Goldman, J. Golowasch, E. Marder and L. F. Abbott', year: '2001', title: 'Global structure, robustness, and modulation of neuronal models',
     venue: '*Journal of Neuroscience* 21(14): 5229–5238', url: doi('10.1523/JNEUROSCI.21-14-05229.2001'),
+  },
+  haoZheng2018: {
+    authors: 'B. Hao and W. Zheng', year: '2018', title: 'Applied Symbolic Dynamics and Chaos (2nd edition)',
+    venue: 'World Scientific', url: doi('10.1142/10887'),
   },
   harder2013: {
     authors: 'M. Harder, C. Salge and D. Polani', year: '2013', title: 'Bivariate measure of redundant information',

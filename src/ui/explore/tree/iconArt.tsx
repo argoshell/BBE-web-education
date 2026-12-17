@@ -125,6 +125,18 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <rect className="ag xt-rel-agent" x="10" y="40" width="12" height="4" rx="2" />
     </>
   ),
+  computer: () => (
+    // Euclid's algorithm as a flow: a state hops down a staircase of steps to a fixed point on the axis
+    <>
+      <path className="mu" d="M8 40H42M8 40V8" />
+      <path className="st dashed" d="M30 12L19 27L12 33L9.5 39" />
+      <circle className="ink" cx="30" cy="12" r="2.6" />
+      <circle className="ink" cx="19" cy="27" r="2.2" />
+      <circle className="ink" cx="12" cy="33" r="2" />
+      <circle className="wo" cx="9.5" cy="39.5" r="3" />
+      <circle className="ag xt-co-dot" cx="30" cy="12" r="3" />
+    </>
+  ),
   pid: () => (
     // The two-source redundancy lattice: shared at the bottom, each source's own in the middle, synergy at the top; the
     // parts light up in turn

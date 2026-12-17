@@ -76,13 +76,13 @@ describe('chapters', () => {
     expect(chapters.map((c) => c.id)).toEqual(['origins', 'dynamics', 'life', 'bbe', 'adapt', 'state', 'time', 'others', 'explain']);
     expect(chapterRoots(chapters[0])).toEqual([mapStart]);
     expect(chapters[0].members).toEqual(['ashby1', 'ashby2', 'ashby3']);
-    expect(chapters[1].members).toEqual(['ctrnn', 'ctrnn-maps']);
+    expect(chapters[1].members).toEqual(['ctrnn', 'ctrnn-maps', 'computer']);
   });
 
   it('mark what an explorable builds on in earlier chapters, but not the CTRNN page', () => {
     const marked = Object.fromEntries(explorables.map((e) => [e.id, earlierPrereqs(e.id)]).filter(([, k]) => k.length));
     expect(marked).toEqual({
-      ctrnn: ['ashby3'], homeostatic: ['ashby3'], ultrastable: ['ctrnn-maps', 'ashby3'], infodyn: ['visual', 'relcat'], factory: ['ashby2'], glider: ['ashby2'], viability: ['ashby2'],
+      ctrnn: ['ashby3'], homeostatic: ['ashby3'], ultrastable: ['ctrnn-maps', 'ashby3'], infodyn: ['visual', 'relcat'], factory: ['ashby2'], glider: ['ashby2'], viability: ['ashby2'], computer: ['ashby1'],
     });
   });
 

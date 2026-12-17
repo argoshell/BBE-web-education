@@ -49,6 +49,7 @@ import type { WalkerParams } from './agents/legged/walker';
 import { cognitiveDomain, couplingSummary, type Form as GliderForm } from './analysis/glider';
 import { lifetimeSweep } from './analysis/scl';
 import { portrait, PROTO_DEFAULTS, survivalMap } from './analysis/protocell';
+import { newtonMap } from './analysis/computer';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /**
@@ -220,6 +221,8 @@ export const jobs = {
   'glider.coupling': (a: { form: GliderForm }) => couplingSummary(a.form),
   // A factory that makes itself (explorable): how long a cell lasts at each decay rate, with and without bond inhibition
   'scl.lifetimes': (a: { pds: number[]; runs: number; steps: number }) => lifetimeSweep(a),
+  // A computer as a dynamical system (explorable): which root Newton's method finds from each guess
+  'computer.newton': (a: { n: number; extent: number }) => newtonMap(a.n, a.extent),
   // Precarious and viable (explorable): the protocell's survival map and phase portrait at given food levels
   'protocell.space': (a: { F1: number; F2: number; n: number }) => {
     const p = { ...PROTO_DEFAULTS, F1: a.F1, F2: a.F2 };

@@ -471,6 +471,11 @@ is to make that sequence the site's outline.
 - **A computer is a dynamical system too.** A short page or a section: a finite-state machine, or the Game of Life, drawn as a
   state space with an evolution rule, to show that "dynamical or computational" is a choice of description (2023, section 2;
   Beer 1995b). The Game of Life would lead on to the glider in chapter 3.
+- **Built as a draft (2026-12-17):** *A computer as a dynamical system* (`#/explore/computer`, PLAN row 45), with the essay's
+  own examples instead of a finite-state machine: Euclid's algorithm as an iterated map (Beer's "iterated map over the
+  integers" with an input, a stopping condition and an output), Newton's method studied as dynamics (Campos, Canela & Vindel
+  2022) and the logistic map read as symbols (Hao & Zheng 2018). Life appears only as the pointer to chapter 3. Beer 1995b
+  (in *Mind as Motion*) was not on hand and is not cited.
 - **Review:** _pending_
 
 ## G. Works Beer (2023) names that the site lacks

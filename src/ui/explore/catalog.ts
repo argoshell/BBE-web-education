@@ -47,8 +47,8 @@ export const chapters: Chapter[] = [
     claim: 'Ashby treated a brain and its world as one dynamical system, and adaptation as staying within limits.',
   },
   {
-    id: 'dynamics', title: 'Dynamics as a language', essay: '§2', members: ['ctrnn', 'ctrnn-maps'],
-    planned: ['Phenomenal and mechanistic laws', 'A computer as a dynamical system'],
+    id: 'dynamics', title: 'Dynamics as a language', essay: '§2', members: ['ctrnn', 'ctrnn-maps', 'computer'],
+    planned: ['Phenomenal and mechanistic laws'],
     claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
   {
@@ -119,6 +119,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: "Beer's map of every two-neuron circuit, region by region",
     source: 'Beer (1995, 2006) · part 2 of 2',
     question: "CTRNN part 2. Step back from single circuits to all of them: how do equilibria and rhythms appear and vanish as parameters change, and what does Beer's map of every two-neuron circuit look like?",
+  },
+  {
+    id: 'computer', title: 'A computer as a dynamical system', short: 'Computation', requires: ['ashby1'], draft: true,
+    subtitle: 'An algorithm is a dynamical system with an input, a stopping rule and an output read off it, so “computer or dynamical system?” is a choice of language',
+    source: 'Beer (2023)',
+    question: 'Is the brain a computer or a dynamical system? Watch Euclid’s algorithm flow to its fixed points, Newton’s method carve the plane into fractal basins, and a chaotic map write out its own initial condition.',
   },
   {
     id: 'factory', title: 'A factory that makes itself', short: 'Self-production', requires: ['ashby2'], draft: true,
