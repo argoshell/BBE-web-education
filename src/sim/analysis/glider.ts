@@ -6,6 +6,8 @@
 // 3 x 3 square sits in rows 1-3 and columns 1-3, its boundary fills the rest of rows 0-4 and columns 0-4 but (0,0),
 // (0,4) and (1,0), and the environment cells e1..e24 ring that region.
 
+import { RandomState } from '../core/random';
+
 export type Cell = readonly [number, number];
 export type Form = 'W' | 'R';
 export type Chirality = 'R' | 'L';
@@ -35,7 +37,8 @@ interface Sym { turns: Turns; mirror: boolean }
 function symVec(s: Sym, [r, c]: Cell): Cell {
   let v: Cell = s.mirror ? [r, -c] : [r, c];
   for (let k = 0; k < s.turns; k++) v = [-v[1], v[0]];
-  return v;
+  // No negative zeros
+  return [v[0] + 0, v[1] + 0];
 }
 /** A symmetry applied to a cell of a 3 x 3 square. */
 const symCell = (s: Sym, [r, c]: Cell): Cell => {
@@ -328,23 +331,112 @@ export function tallyPerturbations(form: Form, onProgress?: (done: number) => vo
 const C_OFF = 13, C_N = 31, C_MASK = 0x7fffffff;
 export const COUPLING_HORIZON = 12;
 
+/** The class of a step from state `from` to state `to` with its square moved by (dr, dc), or null if it is none. */
+export function classOfStep(from: string, to: string, dr: number, dc: number): PerturbClass | null {
+  for (const k of CLASSES) {
+    const f = F(from, k);
+    if (f && f.to === to && f.dr === dr && f.dc === dc) return k;
+  }
+  return null;
+}
+
+export interface CoupledRun {
+  /** Updates survived, up to the horizon (which means it is still there then). */
+  survived: number;
+  /** Its state after each update it survived. */
+  states: string[];
+  /** The class of each of those updates (null for a step that is none of the six, which does not happen here). */
+  classes: (PerturbClass | null)[];
+}
+
 /** How many updates a canonical glider survives when environment pattern p is imposed once and everything then
- * follows Life, up to COUPLING_HORIZON (which means it is still there then), with its states along the way. */
-export function coupledRun(form: Form, p: number, horizon = COUPLING_HORIZON): { survived: number; states: string[] } {
+ * follows Life, up to COUPLING_HORIZON, with its states and the class of each update along the way. */
+export function coupledRun(form: Form, p: number, horizon = COUPLING_HORIZON): CoupledRun {
   let cur = new Int32Array(C_N), next = new Int32Array(C_N);
   for (const [r, c] of CANONICAL[form]) cur[r + SQUARE[0] + C_OFF] |= 1 << (c + SQUARE[1] + C_OFF);
   for (let i = 0; i < 24; i++) if ((p >>> i) & 1) cur[ENV[i][0] + C_OFF] |= 1 << (ENV[i][1] + C_OFF);
   let i = SQUARE[0] + C_OFF, j = SQUARE[1] + C_OFF;
-  const states: string[] = [];
-  for (let k = 1; k <= Math.min(horizon, COUPLING_HORIZON); k++) {
+  let state = `${form}0R`;
+  const states: string[] = [], classes: (PerturbClass | null)[] = [];
+  const H = Math.min(horizon, COUPLING_HORIZON);
+  for (let k = 1; k <= H; k++) {
     lifeRows(cur, next, C_MASK);
     [cur, next] = [next, cur];
     const c = continuations(cur, i, j)[0];
-    if (!c) return { survived: k - 1, states };
-    i += c.dr; j += c.dc;
-    states.push(GLIDER_STATES[c.state].name);
+    if (!c) return { survived: k - 1, states, classes };
+    const to = GLIDER_STATES[c.state].name;
+    classes.push(classOfStep(state, to, c.dr, c.dc));
+    i += c.dr; j += c.dc; state = to;
+    states.push(to);
   }
-  return { survived: Math.min(horizon, COUPLING_HORIZON), states };
+  return { survived: H, states, classes };
+}
+
+/** Structural coupling from a canonical glider (Beer 2014, Section 7): of its survivable 1-environment patterns, how many
+ * keep it alive through each number of updates when the environment then follows Life too (`alive[k]`: through k
+ * updates, k = 1..COUPLING_HORIZON), split by the class of the first update; and the distinct sequences of classes
+ * that last five updates, with how many patterns follow each. */
+export function couplingSummary(form: Form) {
+  const classes = new Uint8Array(1 << 24);
+  tallyPerturbations(form, undefined, classes);
+  const H = COUPLING_HORIZON;
+  const alive: Partial<Record<PerturbClass, number[]>> = {};
+  const paths = new Map<string, number>();
+  for (let p = 0; p < 1 << 24; p++) {
+    if (!classes[p]) continue;
+    const run = coupledRun(form, p);
+    const k0 = CLASSES[classes[p] - 1];
+    const a = (alive[k0] ??= new Array(H + 1).fill(0));
+    for (let k = 1; k <= run.survived; k++) a[k]++;
+    if (run.survived >= 5) {
+      const key = run.classes.slice(0, 5).join(' ');
+      paths.set(key, (paths.get(key) ?? 0) + 1);
+    }
+  }
+  return {
+    form, horizon: H, alive,
+    paths: [...paths].map(([seq, count]) => ({ seq: seq.split(' ') as PerturbClass[], count })).sort((a, b) => b.count - a.count),
+  };
+}
+
+/** How each environment cell bears on a class (Beer 2014, Figure 4): ON in every member, OFF in every member, free
+ * (switching it never moves a pattern into or out of the class), or partly constrained. */
+export type CellRole = 'on' | 'off' | 'free' | 'some';
+
+/** The cognitive domain of the two canonical gliders, counted over all 2^24 environment patterns each: the size of each
+ * class, how many patterns destroy each form, how many each form survives, how many the two forms share (all of them
+ * BLACK for W and GRAY for R), and the role of each environment cell in each class. */
+export function cognitiveDomain() {
+  const cls = { W: new Uint8Array(1 << 24), R: new Uint8Array(1 << 24) };
+  const W = tallyPerturbations('W', undefined, cls.W), R = tallyPerturbations('R', undefined, cls.R);
+  const n = CLASSES.length;
+  const seenOn = new Uint8Array(n * 24), seenOff = new Uint8Array(n * 24), dependent = new Uint8Array(n * 24);
+  let shared = 0, knowable = 0;
+  const mark = (arr: Uint8Array, p: number, k: number) => {
+    const base = (k - 1) * 24;
+    for (let i = 0; i < 24; i++) {
+      if ((p >>> i) & 1) seenOn[base + i] = 1; else seenOff[base + i] = 1;
+      if (arr[p ^ (1 << i)] !== k) dependent[base + i] = 1;
+    }
+  };
+  for (let p = 0; p < 1 << 24; p++) {
+    const w = cls.W[p], r = cls.R[p];
+    if (!w && !r) continue;
+    knowable++;
+    if (w && r) shared++;
+    if (w) mark(cls.W, p, w);
+    if (r) mark(cls.R, p, r);
+  }
+  const roles = {} as Record<PerturbClass, CellRole[]>;
+  CLASSES.forEach((k, ki) => {
+    roles[k] = Array.from({ length: 24 }, (_, i) => {
+      const j = ki * 24 + i;
+      return !seenOff[j] ? 'on' : !seenOn[j] ? 'off' : !dependent[j] ? 'free' : 'some';
+    });
+  });
+  const counts = {} as Record<PerturbClass, number>;
+  for (const k of CLASSES) counts[k] = (CLASS_FROM_CANONICAL[k].form === 'W' ? W : R).counts.get(k)!;
+  return { counts, destroyed: { W: W.destroyed, R: R.destroyed }, shared, knowable, roles };
 }
 
 // ---- Life on a small torus, for figures ----
@@ -359,15 +451,68 @@ export function emptyLattice(rows: number, cols: number): Lattice {
 export function stepLattice(L: Lattice): Lattice {
   const { rows, cols, cells } = L;
   const out = new Uint8Array(rows * cols);
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    let n = 0;
-    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-      if (dr || dc) n += cells[((r + dr + rows) % rows) * cols + ((c + dc + cols) % cols)];
+  for (let r = 0; r < rows; r++) {
+    const up = ((r + rows - 1) % rows) * cols, mid = r * cols, dn = ((r + 1) % rows) * cols;
+    for (let c = 0; c < cols; c++) {
+      const l = c === 0 ? cols - 1 : c - 1, rt = c === cols - 1 ? 0 : c + 1;
+      const n = cells[up + l] + cells[up + c] + cells[up + rt] + cells[mid + l] + cells[mid + rt]
+        + cells[dn + l] + cells[dn + c] + cells[dn + rt];
+      out[mid + c] = n === 3 || (n === 2 && cells[mid + c]) ? 1 : 0;
     }
-    const s = cells[r * cols + c];
-    out[r * cols + c] = n === 3 || (s && n === 2) ? 1 : 0;
   }
   return { rows, cols, cells: out };
+}
+
+/** A torus of random cells, each ON with probability `density`. */
+export function randomLattice(rows: number, cols: number, density: number, seed: number): Lattice {
+  const rs = new RandomState(seed);
+  const L = emptyLattice(rows, cols);
+  for (let i = 0; i < L.cells.length; i++) L.cells[i] = rs.uniformRandom(0, 1) < density ? 1 : 0;
+  return L;
+}
+
+/** The fraction of a lattice's cells that are ON. */
+export function density(L: Lattice): number {
+  let n = 0;
+  for (let i = 0; i < L.cells.length; i++) n += L.cells[i];
+  return n / L.cells.length;
+}
+
+/** Every glider on a torus (pattern and whole boundary OFF), with where its 3 x 3 square starts. */
+export function findGliders(L: Lattice): { name: string; r: number; c: number }[] {
+  const { rows, cols, cells } = L;
+  const out: { name: string; r: number; c: number }[] = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    // Most squares fail at once: a glider's square has five ON cells
+    let code = 0;
+    for (let a = 0; a < 3; a++) {
+      const row = ((r + a) % rows) * cols;
+      for (let b = 0; b < 3; b++) if (cells[row + ((c + b) % cols)]) code |= 1 << (3 * a + b);
+    }
+    if (STATE_OF_CODE[code] < 0) continue;
+    const g = glidersNear(L, r, c, 0)[0];
+    if (g) out.push({ name: g.name, r, c });
+  }
+  return out;
+}
+
+/** A canonical glider of a form with environment pattern p around it, on a torus, with the frame's origin at (r0, c0). */
+export function frameLattice(form: Form, p: number, rows: number, cols: number, r0: number, c0: number): Lattice {
+  const L = emptyLattice(rows, cols);
+  const put = (r: number, c: number) => { L.cells[((r + r0) % rows + rows) % rows * cols + ((c + c0) % cols + cols) % cols] = 1; };
+  for (const [r, c] of CANONICAL[form]) put(r + SQUARE[0], c + SQUARE[1]);
+  for (let i = 0; i < 24; i++) if ((p >>> i) & 1) put(ENV[i][0], ENV[i][1]);
+  return L;
+}
+
+export interface Tracked { name: string; r: number; c: number }
+
+/** After one update, the glider that continues one tracked on a torus (the nearest whose square starts within one cell of
+ * its square), with the class of the step, or null if it has disintegrated. */
+export function trackGlider(L: Lattice, prev: Tracked): (Tracked & { cls: PerturbClass | null }) | null {
+  const g = glidersNear(L, prev.r, prev.c, 1)[0];
+  if (!g) return null;
+  return { name: g.name, r: (g.r + L.rows) % L.rows, c: (g.c + L.cols) % L.cols, cls: classOfStep(prev.name, g.name, g.r - prev.r, g.c - prev.c) };
 }
 
 /** Gliders (pattern and whole boundary OFF) on a torus whose 3 x 3 squares start within `reach` cells of (r, c), as
@@ -400,6 +545,17 @@ export function placeGlider(L: Lattice, g: string, r: number, c: number) {
 
 // ---- Life's local processes (Beer 2015, Section 2) ----
 
+/** The process at each cell of a pattern's region (its ON cells and their Moore neighborhoods) at one update. */
+export function regionProcesses(on: readonly Cell[]): { cell: Cell; on: boolean; kind: ProcessKind }[] {
+  const set = new Set(on.map(([r, c]) => `${r},${c}`));
+  return gliderRegion(on).map(([r, c]) => {
+    let n = 0;
+    NEIGHBORS.forEach(([dr, dc], b) => { if (set.has(`${r + dr},${c + dc}`)) n |= 1 << b; });
+    const isOn = set.has(`${r},${c}`);
+    return { cell: [r, c] as Cell, on: isOn, kind: processKind(isOn ? 1 : 0, n) };
+  });
+}
+
 export type ProcessKind = 'production' | 'destruction' | '1-maintenance' | '0-maintenance' | 'null';
 
 /** The kind of the process at a cell in state s with neighborhood n (8 bits, one per neighbor). */
@@ -412,7 +568,7 @@ export function processKind(s: number, n: number): ProcessKind {
 }
 
 /** The eight neighbors in order around the cell, so that a quarter turn moves each two places. */
-const NEIGHBORS: Cell[] = [[-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1]];
+const NEIGHBORS: readonly Cell[] = [[-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1]];
 
 /** The 512 local processes counted by kind, and by kind up to rotation and reflection of the neighborhood. */
 export function processCensus() {

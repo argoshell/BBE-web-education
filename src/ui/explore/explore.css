@@ -236,3 +236,32 @@
 .xp-record th, .xp-record td { border: 1px solid var(--border); padding: 3px 9px; text-align: right; }
 .xp-record th { text-align: left; color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
 @media (max-width: 640px) { .xp-record th, .xp-record td { padding: 3px 6px; } }
+
+/* Autopoiesis in the Game of Life (glider explorable) */
+.xg-st { white-space: nowrap; font-style: normal; }
+.xg-ss { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: 0.62em; line-height: 1.05; margin-left: 1px; text-align: left; }
+.xg-class { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 0.9em; letter-spacing: 0.02em; white-space: nowrap; }
+.xg-class i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.xg-swatch, .xp-legend i.xg-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; border: 1px solid var(--axis); vertical-align: -1px; }
+.xg-legend { display: flex; margin-bottom: 4px; }
+.xg-grid { width: 100%; max-width: 380px; display: block; margin: 0 auto; }
+.xg-org { max-width: 360px; }
+.xg-env, .xg-node { cursor: pointer; }
+.xg-env:focus, .xg-node:focus { outline: none; }
+.xg-env:focus-visible rect, .xg-node:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+.xg-proc { display: flex; align-items: center; gap: 12px; justify-content: center; }
+.xg-proc-grid { width: 150px; }
+.xg-proc-next { width: 52px; }
+.xg-proc-arrow { font-size: 26px; color: var(--text-muted); }
+.xg-bar-row.on .xp-bar-label { color: var(--text-primary); font-weight: 700; }
+.xg-bar-row.on .xp-bar { background: var(--accent) !important; }
+.xg-table { min-width: 0; width: 100%; }
+.xg-table tr.xg-on { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.xg-table tr.xg-sum th, .xg-table tr.xg-sum td { font-weight: 600; color: var(--text-primary); }
+.xg-null { color: var(--text-muted); font-weight: 400; font-size: 12px; }
+.xg-map { width: 100%; max-width: 560px; display: block; margin: 0 auto; }
+.xg-step { font-size: 11px; font-weight: 700; margin: 0 2px; }
+.xg-chart { width: 100%; max-width: 560px; display: block; margin: 0 auto; }
+.xg-paths { margin: 2px 0 0; padding-left: 18px; }
+.xg-nw { white-space: nowrap; }
+.xg-classes .btn { display: inline-flex; align-items: center; }

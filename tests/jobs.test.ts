@@ -50,6 +50,8 @@ const cases: [JobName, unknown][] = [
   ['infodyn.cue', presetNet('passive')],
   ['infodyn.probe', presetNet('passive')],
   ['infodyn.race', { net: presetNet('passive'), cue: 35, probes: [25, 45], focus: 25 }],
+  ['glider.domain', { forms: 'W+R' }],
+  ['glider.coupling', { form: 'W' }],
 ];
 
 describe('background analysis jobs', () => {

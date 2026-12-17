@@ -23,6 +23,14 @@ const spiral = (() => {
   return pts.join(' ');
 })();
 
+// The four states a glider passes through in an empty lattice (W0R, RpiL, Wpi/2L, R-pi/2R), each in its 3 x 3 square
+const GLIDER_PHASES: [number, number][][] = [
+  [[0, 1], [1, 2], [2, 0], [2, 1], [2, 2]],
+  [[0, 0], [0, 2], [1, 1], [1, 2], [2, 1]],
+  [[0, 2], [1, 0], [1, 2], [2, 1], [2, 2]],
+  [[0, 0], [1, 1], [1, 2], [2, 0], [2, 1]],
+];
+
 const rays = (x: number, y: number, tips: [number, number][]) => tips.map(([tx, ty]) => `M${x} ${y}L${tx} ${ty}`).join('');
 
 export const ICONS: Record<string, () => JSX.Element> = {
@@ -153,6 +161,17 @@ export const ICONS: Record<string, () => JSX.Element> = {
         <circle className="ink" cx="24" cy="39" r="3" />
         <circle className="ink" fillOpacity={0.3} cx="9" cy="24" r="2.4" />
       </g>
+    </>
+  ),
+  glider: () => (
+    // A glider remaking itself in place, phase after phase, inside the ring of OFF cells that is its boundary
+    <>
+      <rect className="st dashed" x="8.5" y="8.5" width="31" height="31" rx="5" />
+      {GLIDER_PHASES.map((on, k) => (
+        <g key={k} className={`xt-gl-p xt-gl-p${k}`}>
+          {on.map(([r, c]) => <rect key={`${r}${c}`} className="ag" x={15 + 6.2 * c} y={15 + 6.2 * r} width="5.6" height="5.6" rx="1" />)}
+        </g>
+      ))}
     </>
   ),
   ashby1: () => (

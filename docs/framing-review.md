@@ -301,8 +301,10 @@ Named by Beer (1995) alongside Ashby, and the subject of much of his work since 
 - **Links to what exists:** Ashby's essential variables and viability; Beer 1995's adaptive fit grounded in autopoiesis;
   Di Paolo's homeostatic branch.
 - **Review:** the user asked (2026-12-16) for these to be built soon, as chapter 3, *Life and what behaviour is for*, now
-  that the homeostasis pages have moved to the Adaptivity chapter. Which candidates, and in what order, to settle before
-  building.
+  that the homeostasis pages have moved to the Adaptivity chapter, and supplied Varela, Maturana & Uribe (1974) and Beer
+  (2014) to start from. Built: *Autopoiesis in the Game of Life* (`#/explore/glider`, after Beer 2004, 2014 and 2015; PLAN row
+  40). Still planned in the chapter: a factory that makes itself (the 1974 model), and precarious and viable (Beer & Di Paolo
+  2023; viability spaces).
 
 ### D3. A bigger map
 - **Why:** the map now has one start path (the root and each only child up to the first explorable with several) and the

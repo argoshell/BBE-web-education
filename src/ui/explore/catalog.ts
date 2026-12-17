@@ -50,8 +50,8 @@ export const chapters: Chapter[] = [
     claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
   {
-    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: [],
-    planned: ['A factory that makes itself', 'Is a glider alive?', 'Precarious and viable'],
+    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: ['glider'],
+    planned: ['A factory that makes itself', 'Precarious and viable'],
     claim: 'An organism has to keep itself going, and behaviour is how it does.',
   },
   {
@@ -117,6 +117,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: "Beer's map of every two-neuron circuit, region by region",
     source: 'Beer (1995, 2006) · part 2 of 2',
     question: "CTRNN part 2. Step back from single circuits to all of them: how do equilibria and rhythms appear and vanish as parameters change, and what does Beer's map of every two-neuron circuit look like?",
+  },
+  {
+    id: 'glider', title: 'Autopoiesis in the Game of Life', short: 'Autopoiesis', requires: ['ashby2'],
+    subtitle: 'Is a glider alive? A pattern that keeps remaking itself, the boundary it makes, and everything it can survive',
+    source: 'Beer (2004, 2014, 2015)',
+    question: "A glider in Conway's Game of Life is never made of the same cells twice, yet it persists. What keeps it the same thing, what can its surroundings do to it without destroying it, and is it alive? Beer's answers, checked cell by cell over all 16,777,216 possible surroundings.",
   },
   {
     id: 'walker', title: 'Evolved locomotion', short: 'Locomotion', lab: 'walker', requires: ['ctrnn'],

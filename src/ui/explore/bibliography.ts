@@ -62,9 +62,21 @@ const LIST = {
     authors: 'R. D. Beer', year: '2003', title: 'The dynamics of active categorical perception in an evolved model agent',
     venue: '*Adaptive Behavior* 11(4): 209–243', url: doi('10.1177/1059712303114001'),
   },
+  beer2004: {
+    authors: 'R. D. Beer', year: '2004', title: 'Autopoiesis and cognition in the game of Life',
+    venue: '*Artificial Life* 10(3): 309–326', url: doi('10.1162/1064546041255539'),
+  },
   beer2006: {
     authors: 'R. D. Beer', year: '2006', title: 'Parameter space structure of continuous-time recurrent neural networks',
     venue: '*Neural Computation* 18(12): 3009–3051', url: doi('10.1162/neco.2006.18.12.3009'),
+  },
+  beer2014: {
+    authors: 'R. D. Beer', year: '2014', title: 'The cognitive domain of a glider in the game of Life',
+    venue: '*Artificial Life* 20(2): 183–206', url: doi('10.1162/ARTL_a_00125'),
+  },
+  beer2015: {
+    authors: 'R. D. Beer', year: '2015', title: 'Characterizing autopoiesis in the game of Life',
+    venue: '*Artificial Life* 21(1): 1–19', url: doi('10.1162/ARTL_a_00143'),
   },
   beer2021: {
     authors: 'R. D. Beer', year: '2021', title: 'Some historical context for minimal cognition',
@@ -110,6 +122,10 @@ const LIST = {
     venue: 'In K. Murase and T. Asakura (eds), *Dynamical Systems Approach to Embodiment and Sociality*, pp. 19–42, Advanced Knowledge International',
     url: doi('10.3406/intel.2010.1181'), linkNote: 'the link is to his revised version, "Robotics inspired in the organism", *Intellectica* 53: 129–162, 2010',
   },
+  diPaolo2005: {
+    authors: 'E. A. Di Paolo', year: '2005', title: 'Autopoiesis, adaptivity, teleology, agency',
+    venue: '*Phenomenology and the Cognitive Sciences* 4(4): 429–452', url: doi('10.1007/s11097-005-9002-y'),
+  },
   diPaoloRohde2008: {
     authors: 'E. A. Di Paolo, M. Rohde and H. Iizuka', year: '2008',
     title: 'Sensitivity to social contingency or stability of interaction? Modelling the dynamics of perceptual crossing',
@@ -127,6 +143,10 @@ const LIST = {
     authors: 'J. C. Gallagher and R. D. Beer', year: '1999',
     title: 'Evolution and analysis of dynamical neural networks for agents integrating vision, locomotion, and short-term memory',
     venue: '*Proceedings of GECCO 1999*, pp. 1273–1280, Morgan Kaufmann', url: 'https://gpbib.pmacs.upenn.edu/gecco1999/AA-005.pdf',
+  },
+  gardner1970: {
+    authors: 'M. Gardner', year: '1970', title: 'Mathematical games: The fantastic combinations of John Conway’s new solitaire game “life”',
+    venue: '*Scientific American* 223(4): 120–123', url: doi('10.1038/scientificamerican1070-120'),
   },
   gibson1979: {
     authors: 'J. J. Gibson', year: '1979', title: '*The Ecological Approach to Visual Perception*',
@@ -175,6 +195,10 @@ const LIST = {
   marder2012: {
     authors: 'E. Marder', year: '2012', title: 'Neuromodulation of neuronal circuits: back to the future',
     venue: '*Neuron* 76(1): 1–11', url: doi('10.1016/j.neuron.2012.09.010'),
+  },
+  maturanaVarela1980: {
+    authors: 'H. R. Maturana and F. J. Varela', year: '1980', title: '*Autopoiesis and Cognition: The Realization of the Living*',
+    venue: 'D. Reidel (Boston Studies in the Philosophy of Science 42)', url: doi('10.1007/978-94-009-8947-4'),
   },
   mathayomchan2002: {
     authors: 'B. Mathayomchan and R. D. Beer', year: '2002', title: 'Center-crossing recurrent neural networks for the evolution of rhythmic behavior',

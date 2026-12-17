@@ -3,9 +3,10 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  CLASSES, CLASS_FROM_CANONICAL, coupledRun, emptyLattice, ENV, F, GLIDER_STATES, glidersNear, gliderRegion,
-  organization, perturb, placeGlider, processCensus, ring, stateIndex, stepLattice, tallyPerturbations, applySym,
-  stateSym, type Cell, type PerturbClass,
+  CLASSES, CLASS_FROM_CANONICAL, cognitiveDomain, couplingSummary, density, emptyLattice, ENV, F, findGliders,
+  frameLattice, GLIDER_STATES, glidersNear, gliderRegion, organization, perturb, placeGlider, processCensus,
+  randomLattice, regionProcesses, ring, stateIndex, stepLattice, tallyPerturbations, trackGlider, applySym, stateSym,
+  type Cell, type PerturbClass,
 } from '../src/sim/analysis/glider';
 
 const key = (cs: readonly Cell[]) => cs.map(([r, c]) => `${r},${c}`).sort().join(' ');
@@ -113,6 +114,26 @@ describe('the cognitive domain of a glider (Beer 2014, Sections 4-5)', () => {
     expect(union).toBe(93788);
     expect((1 << 24) - union).toBe(16683428);
   });
+
+  it('needs ON cells on opposite sides of the glider for any change: a single cell is null or lethal', () => {
+    // Alone, 13 of the 24 cells leave the wedge as it would have been and 11 destroy it; for the rocket, 14 and 10
+    const single = (form: 'W' | 'R') => ENV.map((_, i) => classes[form][1 << i]);
+    expect(single('W').filter((k) => k === CLASSES.indexOf('BLACK') + 1).length).toBe(13);
+    expect(single('W').filter((k) => k === 0).length).toBe(11);
+    expect(single('R').filter((k) => k === CLASSES.indexOf('GRAY') + 1).length).toBe(14);
+    expect(single('R').filter((k) => k === 0).length).toBe(10);
+    // Every pattern in a class that changes the glider has two ON cells at least five cells apart
+    let closest = 99;
+    for (const form of ['W', 'R'] as const) for (let p = 0; p < 1 << 24; p++) {
+      const k = classes[form][p];
+      if (!k || CLASSES[k - 1] === 'BLACK' || CLASSES[k - 1] === 'GRAY') continue;
+      const on = ENV.filter((_, i) => (p >>> i) & 1);
+      let spread = 0;
+      for (const a of on) for (const b of on) spread = Math.max(spread, Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
+      closest = Math.min(closest, spread);
+    }
+    expect(closest).toBe(5);
+  }, 30_000);
 
   it('agrees with a slower search for a sample of patterns', () => {
     for (let p = 0; p < 1 << 24; p += 997) for (const form of ['W', 'R'] as const) {
@@ -233,17 +254,77 @@ describe('the map F on glider states (Beer 2014, Sections 4 and 6)', () => {
   });
 });
 
+describe('the structure of each class (Beer 2014, Figure 4)', () => {
+  it('says which environment cells must be ON, must be OFF, are free, or are partly constrained', () => {
+    const { roles, counts, shared, knowable, destroyed } = cognitiveDomain();
+    expect(counts).toEqual({ BLACK: 8320, BROWN: 8192, BLUE: 21112, ORANGE: 34816, GRAY: 15456, GREEN: 7040 });
+    expect([shared, knowable, destroyed.W, destroyed.R]).toEqual([1148, 93788, (1 << 24) - 72440, (1 << 24) - 22496]);
+    // One letter per cell, e1..e24: I = ON, o = OFF, . = free, ~ = partly constrained
+    const code = (k: PerturbClass) => roles[k].map((r) => ({ on: 'I', off: 'o', free: '.', some: '~' })[r]).join('');
+    expect(code('BLACK')).toBe('.~~~~o~.....o~~~~~~ooooo');
+    expect(code('BROWN')).toBe('.....I......o~~~~~~ooooo');
+    expect(code('BLUE')).toBe('.~~~~o~.~~~~I~~~~~~~~~~~');
+    expect(code('ORANGE')).toBe('.....I......o~~~~~~~~~~~');
+    expect(code('GRAY')).toBe('.~~~~oo~~~~~o~~~~~~~~~~.');
+    expect(code('GREEN')).toBe('.....II~~~~~I~~~~~~~~~~.');
+  });
+}, 30_000);
+
 describe('structural coupling (Beer 2014, Section 7)', () => {
   it('leaves 4,458 of the 72,440 survivable W perturbations alive at level 2, 2,362 at level 5, 2,241 from level 10', () => {
-    const classes = new Uint8Array(1 << 24);
-    tallyPerturbations('W', undefined, classes);
-    const alive = new Array(13).fill(0);
-    for (let p = 0; p < 1 << 24; p++) if (classes[p]) {
-      const s = coupledRun('W', p).survived;
-      for (let k = 1; k <= s; k++) alive[k]++;
-    }
-    expect([alive[1], alive[2], alive[5], alive[10], alive[11], alive[12]]).toEqual([72440, 4458, 2362, 2241, 2241, 2241]);
+    const { alive, paths } = couplingSummary('W');
+    const total = (k: number) => Object.values(alive).reduce((s, a) => s + a![k], 0);
+    expect([1, 2, 5, 10, 11, 12].map(total)).toEqual([72440, 4458, 2362, 2241, 2241, 2241]);
+    // Only five of the 208 sequences of classes last five updates, and after the second only null classes follow
+    expect(paths.length).toBe(5);
+    for (const p of paths) for (const k of p.seq.slice(2)) expect(['BLACK', 'GRAY']).toContain(k);
   }, 60_000);
+
+  it('can turn a glider around for good with four cells', () => {
+    // A BROWN pattern: e6, e15, e17 and e18
+    const p = [6, 15, 17, 18].reduce((m, e) => m | (1 << (e - 1)), 0);
+    let L = frameLattice('W', p, 40, 40, 10, 10);
+    let g: { name: string; r: number; c: number } | null = { name: 'W0R', r: 11, c: 11 };
+    const classes: (string | null)[] = [], at: Cell[] = [];
+    for (let k = 0; k < 20 && g; k++) {
+      L = stepLattice(L);
+      const next = trackGlider(L, g);
+      if (next) { classes.push(next.cls); at.push([next.r, next.c]); }
+      g = next;
+    }
+    expect(classes.length).toBe(20);
+    expect(classes[0]).toBe('BROWN');
+    for (const k of classes.slice(1)) expect(['BLACK', 'GRAY']).toContain(k);
+    // Left alone, W0R glides down and to the right; now it glides up and to the left
+    expect([at[19][0] - at[15][0], at[19][1] - at[15][1]]).toEqual([-1, -1]);
+  });
+});
+
+describe('gliders on a lattice', () => {
+  it('make 2 production, 2 destruction, 3 1-maintenance and 15 0-maintenance processes at every update', () => {
+    let L = emptyLattice(20, 20);
+    placeGlider(L, 'W0R', 5, 5);
+    for (let k = 0; k < 4; k++) {
+      const on = onCells(L);
+      const kinds = new Map<string, number>();
+      for (const p of regionProcesses(on)) kinds.set(p.kind, (kinds.get(p.kind) ?? 0) + 1);
+      expect(Object.fromEntries(kinds)).toEqual({ production: 2, destruction: 2, '1-maintenance': 3, '0-maintenance': 15 });
+      L = stepLattice(L);
+    }
+  });
+
+  it('decay from a random soup to a few percent of cells ON, leaving some gliders', () => {
+    for (const seed of [1, 2, 3]) {
+      let L = randomLattice(100, 100, 0.5, seed);
+      expect(density(L)).toBeCloseTo(0.5, 1);
+      for (let t = 0; t < 1000; t++) L = stepLattice(L);
+      expect(density(L)).toBeGreaterThan(0.02);
+      expect(density(L)).toBeLessThan(0.06);
+    }
+    let L = randomLattice(100, 100, 0.5, 1);
+    for (let t = 0; t < 1000; t++) L = stepLattice(L);
+    expect(findGliders(L).length).toBeGreaterThan(0);
+  });
 });
 
 describe('Life\'s processes and organizations (Beer 2015)', () => {
@@ -272,5 +353,38 @@ describe('Life\'s processes and organizations (Beer 2015)', () => {
     // Each glider update: 2 production, 2 destruction, 3 1-maintenance and 15 0-maintenance processes
     expect(Object.fromEntries(og.kinds)).toEqual({ production: 8, destruction: 8, '1-maintenance': 12, '0-maintenance': 60 });
     expect(Object.fromEntries(ol.kinds)).toEqual({ production: 4, destruction: 4, '1-maintenance': 2, '0-maintenance': 20 });
+  });
+});
+
+describe("the glider's map F (the explorable's aside)", () => {
+  const NULL = { W: 'BLACK', R: 'GRAY' } as const;
+  // Direction of travel: the displacement over one undisturbed cycle of four updates
+  const dir = (g: string) => {
+    let dr = 0, dc = 0, s = g;
+    for (let k = 0; k < 4; k++) { const f = F(s, NULL[s[0] as 'W' | 'R'])!; dr += f.dr; dc += f.dc; s = f.to; }
+    return [dr, dc];
+  };
+
+  it('keeps, reverses or reflects the direction of travel by class', () => {
+    const effect = (k: (typeof CLASSES)[number]) => new Set(GLIDER_STATES.flatMap((s) => {
+      const f = F(s.name, k);
+      if (!f) return [];
+      const [a, b] = [dir(s.name), dir(f.to)];
+      return [a[0] === b[0] && a[1] === b[1] ? 'kept' : a[0] === -b[0] && a[1] === -b[1] ? 'reversed' : 'reflected'];
+    }));
+    const expected = { BLACK: 'kept', GRAY: 'kept', BLUE: 'kept', BROWN: 'reversed', ORANGE: 'reversed', GREEN: 'reflected' } as const;
+    for (const k of CLASSES) expect([...effect(k)], k).toEqual([expected[k]]);
+  });
+
+  it('allows 208 sequences of five perturbations from W0R, and reaches every state within four', () => {
+    let level = ['W0R'];
+    const seen = new Set(level), reached: number[] = [], paths: number[] = [];
+    for (let n = 1; n <= 5; n++) {
+      level = level.flatMap((s) => CLASSES.map((k) => F(s, k)?.to).filter((x): x is string => !!x));
+      level.forEach((s) => seen.add(s));
+      paths.push(level.length); reached.push(seen.size);
+    }
+    expect(paths).toEqual([4, 10, 28, 76, 208]);
+    expect(reached).toEqual([5, 11, 15, 16, 16]);
   });
 });

@@ -46,6 +46,7 @@ import type { UltrastableCircuit } from './agents/ultrastable/model';
 import type { Circuit, RlParams } from './agents/rlctrnn/model';
 import type { TaskParams } from './agents/rlctrnn/task';
 import type { WalkerParams } from './agents/legged/walker';
+import { cognitiveDomain, couplingSummary, type Form as GliderForm } from './analysis/glider';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /**
@@ -212,6 +213,9 @@ export const jobs = {
     const [A, B] = pcePair('cs2_1n'), c3 = pcePair('cs1_3n')[0];
     return { AB: pceScores([A, B]).mean, AA: pceScores([A, A]).mean, BB: pceScores([B, B]).mean, BA: pceScores([B, A]).mean, A3: pceScores([A, c3]).mean };
   },
+  // Is a glider alive? (explorable): every environment pattern of the canonical gliders, tried in the worker
+  'glider.domain': (_a: { forms: 'W+R' }) => cognitiveDomain(),
+  'glider.coupling': (a: { form: GliderForm }) => couplingSummary(a.form),
   'guided.paths': (a: { agent: 'size' | 'aperture' | 'both'; task: GuidedTask; size: number; opts?: TrialOptions }) =>
     CURVE_POSITIONS.map((pos) => guidedTrial(guidedAgents()[a.agent], a.task, pos, a.size, { ...a.opts, every: 4 }).path),
 

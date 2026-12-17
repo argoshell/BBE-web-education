@@ -118,6 +118,14 @@
 .xt-paused .xt-icon * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .xt-icon * { animation: none !important; } }
 
+/* glider: one phase at a time; the still frame shows the first */
+.xt-gl-p { animation: xt-gl 2.4s steps(1, end) infinite; }
+.xt-gl-p1, .xt-gl-p2, .xt-gl-p3 { opacity: 0; }
+.xt-gl-p1 { animation-delay: -1.8s; }
+.xt-gl-p2 { animation-delay: -1.2s; }
+.xt-gl-p3 { animation-delay: -0.6s; }
+@keyframes xt-gl { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+
 .xt-beat { animation: xt-beat 1.6s ease-in-out infinite; }
 .xt-beat-late { animation-delay: -0.8s; }
 @keyframes xt-beat { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
