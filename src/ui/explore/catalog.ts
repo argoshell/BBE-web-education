@@ -56,8 +56,7 @@ export const chapters: Chapter[] = [
     claim: 'An organism has to keep itself going, and behaviour is how it does.',
   },
   {
-    id: 'bbe', title: 'Brain, body and world', essay: '§4.3–4', members: ['walker', 'neuromod', 'chemotaxis', 'braking'],
-    planned: ['What the body contributes'],
+    id: 'bbe', title: 'Brain, body and world', essay: '§4.3–4', members: ['walker', 'body', 'neuromod', 'chemotaxis', 'braking'], planned: [],
     claim: 'Behaviour belongs to the coupled system, not to the brain.',
   },
   {
@@ -154,6 +153,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Circuits that drive a leg, with and without sensory feedback',
     source: 'Beer and Gallagher (1992); Chiel, Beer and Gallagher (1999)',
     question: 'A leg, a foot that can grip, and a few neurons. How does an evolved circuit turn rhythm into forward motion, with and without sensory feedback?',
+  },
+  {
+    id: 'body', title: 'What the body contributes', short: 'The body’s part', requires: ['walker'], draft: true,
+    subtitle: 'The body filters, matches, constrains and feeds back to the nervous system, so behaviour belongs to all of them together',
+    source: 'Chiel & Beer (1997)',
+    question: 'Is the nervous system the body’s conductor, or one player in a jazz group? Four lines of evidence, each with a small model: a muscle as a filter, walkers matched to their legs, a springy joint, and a rhythm that lives in the loop.',
   },
   {
     id: 'neuromod', title: 'Walking under neuromodulation', short: 'Modulated walking', requires: ['walker'],

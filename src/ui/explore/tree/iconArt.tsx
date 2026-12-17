@@ -125,6 +125,16 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <rect className="ag xt-rel-agent" x="10" y="40" width="12" height="4" rx="2" />
     </>
   ),
+  body: () => (
+    // A limb at a joint between two muscles, nudged and springing back to where the pulls balance
+    <>
+      <path className="mu dashed" d="M14 30L6 40M14 30L34 10" />
+      <g className="xt-bo-limb">
+        <path className="st thick" d="M14 30L36 22" />
+      </g>
+      <circle className="ag" cx="14" cy="30" r="3.4" />
+    </>
+  ),
   braking: () => (
     // A car closing on an obstacle and slowing: the image of the obstacle grows less and less fast
     <>

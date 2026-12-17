@@ -329,3 +329,9 @@
 .xb-legend { list-style: none; padding: 0; margin: 8px auto 0; max-width: 520px; display: grid; gap: 3px; font-size: 13px; color: var(--text-secondary); }
 .xb-legend li { display: flex; align-items: center; gap: 8px; }
 .xb-swatch { width: 14px; height: 4px; border-radius: 2px; flex: none; }
+.xl-bridge.xb-two > div:last-child { grid-column: auto; }
+@media (max-width: 640px) { .xl-bridge.xb-two > div:last-child { grid-column: 1 / -1; } }
+
+/* What the body contributes */
+.xo-limb { display: block; width: 100%; max-width: 320px; margin: 0 auto; }
+.xp-pending { display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 14px; background: var(--surface-2); border-radius: 6px; }

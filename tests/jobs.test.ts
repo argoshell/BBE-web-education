@@ -7,6 +7,7 @@ import { defaultGrid } from '../src/sim/agents/visual/guided';
 import { trialSizes } from '../src/sim/agents/relcat/body';
 import { presetCircuits } from '../src/sim/agents/ultrastable/presets';
 import { presetNet } from '../src/sim/agents/infodyn';
+import { WALKERS } from '../src/ui/explore/walker/walkers';
 
 const p = (id: string) => agentModules[id].defaultParams();
 const osc = p('oscillator');
@@ -55,6 +56,7 @@ const cases: [JobName, unknown][] = [
   ['scl.lifetimes', { pds: [0.01], runs: 2, steps: 200 }],
   ['protocell.space', { F1: 28, F2: 6, n: 8 }],
   ['computer.newton', { n: 16, extent: 2 }],
+  ['body.ranges', { walkers: [WALKERS.cpg2.params()], ranges: [0.5] }],
 ];
 
 describe('background analysis jobs', () => {

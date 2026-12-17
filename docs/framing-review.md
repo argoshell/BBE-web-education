@@ -252,6 +252,12 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
 - **Proposal:** an aside on Locomotion with the four lines of evidence (body filters sensing and motor output; co-evolution and
   co-development match body and nervous system; body plan as constraint and opportunity; continuous feedback) and one example
   each.
+- **Built as a draft (2026-12-17):** a page rather than an aside, *What the body contributes* (`#/explore/body`, PLAN row 48),
+  second in chapter 4 after Locomotion. One small model per line of evidence, all the site's own illustrations: a muscle as
+  a low-pass filter of a burst of pulses; the site's evolved walkers in legs with other swing ranges (every one walks slower
+  at +-24 and +-36 degrees; longer legs or stronger muscles speed them all up, which the page says); a joint held by two
+  spring-like muscles with an equilibrium point; and Locomotion's cut-sensor figure reused. The biology (crickets, canals,
+  Hamburger, leech, lamprey, the jazz metaphor) is paraphrased from the paper.
 - **Review:** _pending_
 
 ### C3. Open questions
