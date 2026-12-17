@@ -104,6 +104,10 @@ const LIST = {
     authors: 'R. D. Beer and P. L. Williams', year: '2015', title: 'Information processing and dynamics in minimally cognitive agents',
     venue: '*Cognitive Science* 39(1): 1–38', url: doi('10.1111/cogs.12142'),
   },
+  bertschinger2014: {
+    authors: 'N. Bertschinger, J. Rauh, E. Olbrich, J. Jost and N. Ay', year: '2014', title: 'Quantifying unique information',
+    venue: '*Entropy* 16(4): 2161–2183', url: doi('10.3390/e16042161'),
+  },
   chiel1997: {
     authors: 'H. J. Chiel and R. D. Beer', year: '1997',
     title: 'The brain has a body: adaptive behavior emerges from interactions of nervous system, body and environment',
@@ -173,6 +177,10 @@ const LIST = {
   goldman2001: {
     authors: 'M. S. Goldman, J. Golowasch, E. Marder and L. F. Abbott', year: '2001', title: 'Global structure, robustness, and modulation of neuronal models',
     venue: '*Journal of Neuroscience* 21(14): 5229–5238', url: doi('10.1523/JNEUROSCI.21-14-05229.2001'),
+  },
+  harder2013: {
+    authors: 'M. Harder, C. Salge and D. Polani', year: '2013', title: 'Bivariate measure of redundant information',
+    venue: '*Physical Review E* 87: 012130', url: doi('10.1103/PhysRevE.87.012130'),
   },
   iizuka2008: {
     authors: 'H. Iizuka and E. A. Di Paolo', year: '2008',

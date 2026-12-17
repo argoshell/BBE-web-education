@@ -125,6 +125,20 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <rect className="ag xt-rel-agent" x="10" y="40" width="12" height="4" rx="2" />
     </>
   ),
+  pid: () => (
+    // The two-source redundancy lattice: shared at the bottom, each source's own in the middle, synergy at the top; the
+    // parts light up in turn
+    <>
+      <path className="mu" d="M24 37L13 24.5L24 12M24 37L35 24.5L24 12" />
+      <circle className="bg" cx="24" cy="38" r="4.6" />
+      <circle className="wo xt-pi-n xt-pi-n1" cx="24" cy="38" r="4.2" />
+      <circle className="ag xt-pi-n xt-pi-n2" cx="12" cy="24.5" r="4.2" />
+      <circle className="ink xt-pi-n xt-pi-n2" cx="36" cy="24.5" r="4.2" />
+      <circle className="bg" cx="24" cy="11" r="4.6" />
+      <circle className="st xt-pi-n xt-pi-n3" cx="24" cy="11" r="4.2" />
+      <circle className="ink xt-pi-n xt-pi-n3" cx="24" cy="11" r="2" />
+    </>
+  ),
   infodyn: () => (
     // Two lenses on one agent: through one, bars of information rising and falling; through the other, the state
     // moving along a trajectory

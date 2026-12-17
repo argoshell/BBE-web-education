@@ -242,6 +242,10 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   two neurons of the relational agent; placed before Two lenses, which it would feed. The math is already in
   `src/sim/analysis/information.ts`. Say that I_min was later criticized and other redundancy measures proposed: the field
   is still open.
+- **Built as a draft (2026-12-17):** *Partial information* (`#/explore/pid`, PLAN row 44). It follows Two lenses on the map
+  (requires `infodyn`) rather than preceding it, since its last section uses Two lenses' active agent; the gates, I_min,
+  the lattices and the agent's synergy are computed and tested. Williams & Beer (2010) itself was not on hand: the page
+  claims only what its abstract and Beer & Williams (2015, appendix) state, and the math.
 - **Review:** _pending_
 
 ### C2. What the body contributes (Chiel & Beer 1997)

@@ -83,8 +83,8 @@ export const chapters: Chapter[] = [
     claim: "Each agent is part of the others' world.",
   },
   {
-    id: 'explain', title: 'Explaining what evolved', essay: '§5', members: ['infodyn'],
-    planned: ['Partial information', 'What the method can’t do yet'],
+    id: 'explain', title: 'Explaining what evolved', essay: '§5', members: ['infodyn', 'pid'],
+    planned: ['What the method can’t do yet'],
     claim: 'Take the models apart with dynamics and, where it helps, information.',
   },
 ];
@@ -179,6 +179,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Information theory and dynamical systems theory explain the same relational decision, each in its own terms',
     source: 'Beer and Williams (2015)',
     question: 'Where is the first circle kept, and how does the decision get made? Answer twice: by following information about the sizes through the agent, and by following its state through a changing dynamical landscape.',
+  },
+  {
+    id: 'pid', title: 'Partial information', short: 'Partial information', requires: ['infodyn'], draft: true,
+    subtitle: 'When two sources tell about one thing, how much of it both tell, how much each tells alone, and how much appears only when you know both',
+    source: 'Williams and Beer (2010); Beer and Williams (2015)',
+    question: 'Two neurons, or a sensor and the body’s position, carry information about a stimulus. Is it the same information twice, different information, or something neither carries alone?',
   },
   {
     id: 'minimal', title: 'Minimally cognitive behaviour', short: 'Out of sight', lab: 'orientation', requires: ['visual'],

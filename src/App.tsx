@@ -45,6 +45,7 @@ const routes: Record<string, Page> = {
   'explore/factory': page(() => import('./ui/explore/factory/FactoryExplorable'), (m) => m.FactoryExplorable),
   'explore/glider': page(() => import('./ui/explore/glider/GliderExplorable'), (m) => m.GliderExplorable),
   'explore/viability': page(() => import('./ui/explore/viability/ViabilityExplorable'), (m) => m.ViabilityExplorable),
+  'explore/pid': page(() => import('./ui/explore/pid/PidExplorable'), (m) => m.PidExplorable),
   'explore/extended': page(() => import('./ui/explore/extended/ExtendedExplorable'), (m) => m.ExtendedExplorable),
   oscillator: labPage('oscillator', () => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),
   walker: labPage('walker', () => import('./ui/agents/legged/WalkerPage'), (m) => m.WalkerPage),
