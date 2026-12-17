@@ -603,5 +603,6 @@ equations from secondary accounts), Braking (Lee 1976 not on hand; only the 2015
 2021 by title), Factory (McMullin 2004 not on hand; his rule as Beer 2024 describes it), Pointing (its assumptions, which
 were only in the model file, now in a "This site's choices" aside), Sequence (the paper's five-neuron toggles; its
 three-bit generator and two-bit learners not covered), Computer (Campos et al. and Hao & Zheng listed only because Beer
-cites them). Partial information was corrected against the paper (above). The other pages (Viability, Body, Limits,
+cites them). Laws and Partial information now also name the cited works not on hand (Zednik 2011; Harder et al. 2013;
+Bertschinger et al. 2014). Partial information was corrected against the paper (above). The other pages (Viability, Body, Limits,
 Reactive, Self and nonself) already said so.
