@@ -565,14 +565,14 @@ where one carries a chapter's idea):
 - **Action switching:** Agmon & Beer (2014), *Adaptive Behavior* 22:3–20, the essay's example of switching that can't be
   separated from behavior when timescales overlap (chapter 6).
 - **Referential communication:** Williams, Beer & Gasser (2008b), *Artificial Life XI*, pp. 702–709 (chapter 7).
-- **Several behaviors from one circuit:** Williams & Beer (2013), ECAL, pp. 268–275, already a source of the relational
-  categorization lab; an explorable candidate for how one circuit holds and switches behaviors through feedback from its world
+- **Several behaviors from one circuit:** Williams & Beer (2013), ECAL, pp. 268–275; an explorable candidate for how one circuit holds and switches behaviors through feedback from its world
   (chapter 6).
   Built as a draft on 2026-12-17 (`#/explore/onecircuit`, PLAN row 54) from the paper the user supplied. The site's agent
   reproduces the paper's main findings (distinct behaviours, playback fails, removal hurts until late, most switches tolerated)
   but not two details: here walking only is the odd behaviour out, and there is no late cost to leaving wheels only. The page
-  states both. The paper has no relational categorization task, though the relational categorization lab cites it (that
-  lab's body matches this paper's); whether that citation should stay is a question for the user.
+  states both. The relational categorization lab used to cite this paper too, because the
+  Python it ports does; the paper has no relational task (only the same body), so on the user's decision (2026-12-17) the
+  lab, the About page and the port's comments now cite Williams, Beer & Gasser (2008) alone.
 - New bodies follow CLAUDE.md "Adding an agent": a port with C++ fixtures where Beer's code has the agent, otherwise a
   reimplementation from the paper with its gaps documented.
 - **Review:** _pending_

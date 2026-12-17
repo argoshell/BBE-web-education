@@ -1,6 +1,7 @@
 // Port of Nathaniel Rodriguez's relcat (github.com/Nathaniel-Rodriguez/relcat, pinned in
 // scripts/fetch-relcat.mjs), a Python implementation of the relational categorization task of
-// Williams, Beer & Gasser (2008) and Williams & Beer (2013), adapted from Beer's C++.
+// Williams, Beer & Gasser (2008), adapted from Beer's C++. (Its README also cites Williams & Beer 2013, whose agent has
+// the same body but which has no relational task; it is not a source here.)
 //
 // Task: a circle falls toward the agent while the agent is held still (phase 1); a second circle
 // then falls and the agent may move (phase 2). It must catch the second circle if it is smaller

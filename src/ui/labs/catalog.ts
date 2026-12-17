@@ -83,8 +83,8 @@ export const labs: LabEntry[] = [
     differs: "Follows the C++ rather than the paper's text.",
   },
   {
-    id: 'relcat', name: 'Relational categorization', papers: ['williams2008', 'williamsBeer2013'], year: 2008,
-    basis: "A port of N. Rodriguez's *relcat* (Python), which implements these papers from Beer's C++; checked against the "
+    id: 'relcat', name: 'Relational categorization', papers: ['williams2008'], year: 2008,
+    basis: "A port of N. Rodriguez's *relcat* (Python), which implements the paper's task from Beer's C++; checked against the "
       + 'Python to about 1e−15.',
     reproduces: 'Catch the second circle if it is smaller than the first, avoid it otherwise. Fitness combines 40 pairs by the '
       + "paper's row and column averages (Figure 2); the page shows the response over all pairs (Figure 3) and where "

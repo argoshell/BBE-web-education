@@ -57,7 +57,6 @@ export function AboutPage() {
         <h3>Relational categorization</h3>
         <ul>
           <li><Cite id="williams2008" /></li>
-          <li><Cite id="williamsBeer2013" /></li>
           <li><Cite id="beerWilliams2015" /></li>
           <li>Python code by Nathaniel Rodriguez: <a href="https://github.com/Nathaniel-Rodriguez/relcat" target="_blank" rel="noreferrer">relcat</a>. Ported from commit e12fc84, which carries no license, so it is fetched for testing and not redistributed. Body, rays, network, genome decoding and fitness are checked step by step against it, including its quirks (neuron outputs σ(g·y + θ), ray hits on the far side of the circle, the 20–65 size grid).</li>
         </ul>

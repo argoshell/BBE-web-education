@@ -1,5 +1,5 @@
-// Downloads Nathaniel Rodriguez's relcat (relational categorization task of Williams, Beer & Gasser 2008 and
-// Williams & Beer 2013) into reference/relcat (gitignored) at a pinned commit. It has no license, so it is
+// Downloads Nathaniel Rodriguez's relcat (relational categorization task of Williams, Beer & Gasser 2008) into
+// reference/relcat (gitignored) at a pinned commit. It has no license, so it is
 // fetched for generating reference fixtures, not redistributed.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
