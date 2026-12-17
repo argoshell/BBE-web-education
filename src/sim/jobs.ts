@@ -55,6 +55,8 @@ import { scaling } from './analysis/limits';
 import { catchTable } from './analysis/reactive';
 import { distanceErrors, sweep as pointSweep } from './analysis/pointing';
 import { accuracy as selfAccuracy, conditionTable, type SelfCondition } from './analysis/selfnonself';
+import { agentTable as multiTable, playback as multiPlayback, removal as multiRemoval, switching as multiSwitching, timeGrid as multiTimes } from './analysis/onecircuit';
+import { MULTI_CONDITIONS, type MultiCondition } from './agents/minimal/multieffector';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /**
@@ -230,6 +232,11 @@ export const jobs = {
   'pointing.sweep': (a: { n: number }) => pointSweep(['binary', 'fixed'], a.n),
   'pointing.distance': (a: { distances: number[] }) => distanceErrors(['binary', 'fixed'], a.distances),
   'self.table': (a: { n: number }) => conditionTable(a.n),
+  'multi.playback': (a: { n: number }) => multiPlayback(a.n),
+  'multi.removal': (a: { n: number; step: number }) =>
+    MULTI_CONDITIONS.map((cond) => ({ cond, ...multiRemoval(cond, multiTimes(a.step), a.n) })),
+  'multi.switch': (a: { from: MultiCondition; n: number; step: number }) => multiSwitching(a.from, multiTimes(a.step), a.n),
+  'multi.table': (a: { n: number }) => multiTable(a.n),
   'self.accuracy': (a: { n: number; cond: SelfCondition }) => selfAccuracy(a.n, a.cond),
   // Reactive and dynamical agents (explorable): fast objects caught in two worlds
   'reactive.catches': (a: { wc: number; n?: number }) => catchTable(a.wc, a.n),

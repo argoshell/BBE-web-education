@@ -55,6 +55,7 @@ const routes: Record<string, Page> = {
   'explore/pointing': page(() => import('./ui/explore/pointing/PointingExplorable'), (m) => m.PointingExplorable),
   'explore/selfnonself': page(() => import('./ui/explore/selfnonself/SelfNonselfExplorable'), (m) => m.SelfNonselfExplorable),
   'explore/sequence': page(() => import('./ui/explore/sequence/SequenceExplorable'), (m) => m.SequenceExplorable),
+  'explore/onecircuit': page(() => import('./ui/explore/onecircuit/OneCircuitExplorable'), (m) => m.OneCircuitExplorable),
   'explore/extended': page(() => import('./ui/explore/extended/ExtendedExplorable'), (m) => m.ExtendedExplorable),
   oscillator: labPage('oscillator', () => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),
   walker: labPage('walker', () => import('./ui/agents/legged/WalkerPage'), (m) => m.WalkerPage),

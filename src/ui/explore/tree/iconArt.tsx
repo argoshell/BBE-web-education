@@ -249,6 +249,20 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <path className="ink dashed xt-sq-head" d="M8 7V41" />
     </>
   ),
+  onecircuit: () => (
+    // An agent with wheels and a leg steps along under a falling circle
+    <>
+      <path className="mu" d="M4 43H44" />
+      <circle className="wo xt-oc-obj" cx="30" cy="9" r="5" />
+      <g className="xt-oc-agent">
+        <path className="st thick" d="M16 35L11 43" />
+        <circle className="ink" cx="11" cy="43" r="1.6" />
+        <circle className="ag" cx="16" cy="35" r="5.5" />
+        <circle className="mu" cx="13" cy="41.6" r="1.4" />
+        <circle className="mu" cx="19" cy="41.6" r="1.4" />
+      </g>
+    </>
+  ),
   learning: () => (
     <>
       <path className="mu thick" d="M8 30H40" />

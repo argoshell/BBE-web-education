@@ -72,8 +72,8 @@ export const chapters: Chapter[] = [
     claim: 'What lies between sensing and acting lets an agent use the regularities of its world.',
   },
   {
-    id: 'time', title: 'Many timescales', essay: '§4.6', members: ['sequence', 'learning', 'rlctrnn'],
-    planned: ['Action switching', 'Several behaviours, one circuit'],
+    id: 'time', title: 'Many timescales', essay: '§4.6', members: ['sequence', 'learning', 'rlctrnn', 'onecircuit'],
+    planned: ['Action switching'],
     claim: "An agent needs dynamics as slow and as fast as its world's; switching and learning live there.",
   },
   {
@@ -242,6 +242,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'A circuit answers 1, 0, 1, 0 to identical triggers, and learns from reward which answer is wanted, with nothing that counts and no weight that changes',
     source: 'Yamauchi and Beer (1994)',
     question: 'Triggers come at irregular times and all look alike. How can a small circuit answer them in a fixed sequence, or learn from reward which answer is wanted, when nothing in it counts and no weight ever changes?',
+  },
+  {
+    id: 'onecircuit', title: 'Several behaviours, one circuit', short: 'Several behaviours', requires: ['visual', 'walker'], draft: true,
+    subtitle: 'One fixed circuit catches falling circles with wheels, with a leg, or with both, and nothing tells it which body it has',
+    source: 'Williams and Beer (2013)',
+    question: 'A circuit with fixed weights drives wheels and a leg. Lesion either and it still catches, moving in a different way each time. With no signal saying which body it has, where do the different behaviours come from?',
   },
   {
     id: 'learning', title: 'Learning without synaptic plasticity', short: 'Associative learning', lab: 'learning', requires: ['ctrnn'], draft: true,

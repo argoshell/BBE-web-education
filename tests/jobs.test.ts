@@ -62,6 +62,10 @@ const cases: [JobName, unknown][] = [
   ['pointing.sweep', { n: 3 }],
   ['pointing.distance', { distances: [45] }],
   ['self.table', { n: 2 }],
+  ['multi.playback', { n: 2 }],
+  ['multi.removal', { n: 2, step: 110 }],
+  ['multi.switch', { from: 'wheels', n: 2, step: 110 }],
+  ['multi.table', { n: 2 }],
   ['self.accuracy', { n: 2, cond: 'intact' }],
 ];
 

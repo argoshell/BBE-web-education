@@ -368,3 +368,7 @@
 .xn-scene { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
 .xn-grid { width: 100%; height: auto; display: block; }
 .xn-table tr.xn-best th, .xn-table tr.xn-best td { font-weight: 600; color: var(--text-primary); }
+/* Several behaviours, one circuit */
+.xm-scene { width: 100%; max-width: 460px; height: auto; display: block; margin: 0 auto; }
+.xm-table { margin-top: 12px; }
+.xm-table tr.xm-on th, .xm-table tr.xm-on td { font-weight: 600; color: var(--text-primary); }

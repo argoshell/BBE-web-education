@@ -568,6 +568,11 @@ where one carries a chapter's idea):
 - **Several behaviors from one circuit:** Williams & Beer (2013), ECAL, pp. 268–275, already a source of the relational
   categorization lab; an explorable candidate for how one circuit holds and switches behaviors through feedback from its world
   (chapter 6).
+  Built as a draft on 2026-12-17 (`#/explore/onecircuit`, PLAN row 54) from the paper the user supplied. The site's agent
+  reproduces the paper's main findings (distinct behaviours, playback fails, removal hurts until late, most switches tolerated)
+  but not two details: here walking only is the odd behaviour out, and there is no late cost to leaving wheels only. The page
+  states both. The paper has no relational categorization task, though the relational categorization lab cites it (that
+  lab's body matches this paper's); whether that citation should stay is a question for the user.
 - New bodies follow CLAUDE.md "Adding an agent": a port with C++ fixtures where Beer's code has the agent, otherwise a
   reimplementation from the paper with its gaps documented.
 - **Review:** _pending_

@@ -221,6 +221,11 @@ const LIST = {
     authors: 'E. Izquierdo, I. Harvey and R. D. Beer', year: '2008', title: 'Associative learning on a continuum in evolved dynamical neural networks',
     venue: '*Adaptive Behavior* 16(6): 361–384', url: doi('10.1177/1059712308097316'),
   },
+  izquierdoBuhrmann2008: {
+    authors: 'E. Izquierdo and T. Buhrmann', year: '2008',
+    title: 'Analysis of a dynamical recurrent neural network evolved for two qualitatively different tasks: walking and chemotaxis',
+    venue: '*Artificial Life XI*, pp. 257–264, MIT Press', url: 'https://researchr.org/publication/IzquierdoB08', linkNote: 'its bibliographic record at researchr.org',
+  },
   izquierdo2013: {
     authors: 'E. J. Izquierdo and R. D. Beer', year: '2013',
     title: 'Connecting a connectome to behavior: an ensemble of neuroanatomical models of *C. elegans* klinotaxis',
