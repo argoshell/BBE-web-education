@@ -133,6 +133,9 @@
 @keyframes xt-fa-gap { 0%, 30% { opacity: 1; } 34%, 84% { opacity: 0; } 86%, 100% { opacity: 1; } }
 @keyframes xt-fa-free { 0%, 45% { transform: translate(0, 0); opacity: 1; } 80% { transform: translate(0, -12px); opacity: 1; }
   84%, 96% { transform: translate(0, -12px); opacity: 0; } 100% { transform: translate(0, 0); opacity: 0; } }
+/* braking: the car slows to a stop just short of the obstacle (constant deceleration) */
+.xt-br-car { animation: xt-br 3.6s cubic-bezier(0.3, 0.6, 0.45, 1) infinite; }
+@keyframes xt-br { 0% { transform: translateX(0); } 70%, 90% { transform: translateX(20px); } 100% { transform: translateX(0); } }
 /* laws: the ball sits in the anti-phase valley, then rolls over to in-phase */
 .xt-la-ball { animation: xt-la 4s ease-in-out infinite; }
 @keyframes xt-la { 0%, 30% { transform: translate(0, 0); } 45% { transform: translate(-8px, -10px); } 60%, 90% { transform: translate(-18px, 8px); }

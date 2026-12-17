@@ -280,6 +280,12 @@ Named by Chiel & Beer (1997) as a main antecedent; Beer collaborated with Geoffr
   tau versus proportional rate). Evolved CTRNN agents braking from optical variables: it fits the site's tools directly.
 - **Explorable candidate: time to contact.** Lee's tau and its rate of change as information for braking (Lee 1976), building to
   the braking lab. Gibson's optic flow and the idea that information specifies action.
+- **Built as a draft (2026-12-17):** *Braking by time to contact* (`#/explore/braking`, PLAN row 47), in chapter 4 after
+  Klinotaxis, building on Ashby part 1. Tau as image size over growth (an Aside notes the visual-angle version), tau-dot and
+  its critical value -1/2 under constant braking, holding tau-dot with limited brakes, and a driver of the site's own that
+  brakes from the image alone across five starts. The evolved-driver section paraphrases Kadihasanoglu, Beer & Bingham's
+  2015 abstract only (read through crossref; the papers themselves were not on hand, and the 2017 and 2021 papers are cited
+  by title). No braking lab yet, so no lab tag.
 - **Existing page to regroup:** Perceiving affordances (Gibson 1979; Slocum, Downey & Beer 2000) belongs in this branch.
 - **Further candidates** (to weigh): Thelen, Schöner, Scheier & Smith (2001), the dynamic field model of the A-not-B error
   (one of Beer's three examples in 2000); Haken, Kelso & Bunz (1985), coordination dynamics; Fajen & Warren (2003), the

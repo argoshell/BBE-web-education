@@ -230,6 +230,21 @@ const LIST = {
     title: 'Evolution and analysis of minimal neural circuits for klinotaxis in *Caenorhabditis elegans*',
     venue: '*Journal of Neuroscience* 30(39): 12908–12917', url: doi('10.1523/JNEUROSCI.2606-10.2010'),
   },
+  kadihasanoglu2015: {
+    authors: 'D. Kadihasanoglu, R. D. Beer and G. P. Bingham', year: '2015',
+    title: 'Evolutionary robotics techniques used to model information and control of visually guided braking',
+    venue: '*Adaptive Behavior* 23: 125–142', url: doi('10.1177/1059712315576392'),
+  },
+  kadihasanoglu2017: {
+    authors: 'D. Kadihasanoglu, R. D. Beer and G. P. Bingham', year: '2017',
+    title: 'An evolutionary robotics model of visually-guided braking: testing optical variables',
+    venue: '*ECAL 2017*, pp. 230–236, MIT Press', url: doi('10.7551/ecal_a_040'),
+  },
+  kadihasanoglu2021: {
+    authors: 'D. Kadihasanoglu, R. D. Beer, N. Bingham and G. P. Bingham', year: '2021',
+    title: 'Control of visually guided braking using constant-τ and proportional rate',
+    venue: '*Experimental Brain Research* 239: 217–235', url: doi('10.1007/s00221-020-05956-y'),
+  },
   kelso1984: {
     authors: 'J. A. S. Kelso', year: '1984', title: 'Phase transitions and critical behavior in human bimanual coordination',
     venue: '*American Journal of Physiology: Regulatory, Integrative and Comparative Physiology* 246: R1000–R1004', url: doi('10.1152/ajpregu.1984.246.6.R1000'),
@@ -237,6 +252,10 @@ const LIST = {
   kelso2010: {
     authors: 'J. A. S. Kelso', year: '2010', title: 'Instabilities and phase transitions in human brain and behavior',
     venue: '*Frontiers in Human Neuroscience* 4: 23', url: doi('10.3389/fnhum.2010.00023'),
+  },
+  lee1976: {
+    authors: 'D. N. Lee', year: '1976', title: 'A theory of visual control of braking based on information about time-to-collision',
+    venue: '*Perception* 5: 437–459', url: doi('10.1068/p050437'),
   },
   marder2012: {
     authors: 'E. Marder', year: '2012', title: 'Neuromodulation of neuronal circuits: back to the future',

@@ -125,6 +125,14 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <rect className="ag xt-rel-agent" x="10" y="40" width="12" height="4" rx="2" />
     </>
   ),
+  braking: () => (
+    // A car closing on an obstacle and slowing: the image of the obstacle grows less and less fast
+    <>
+      <path className="mu" d="M4 36H44" />
+      <rect className="wo" x="38" y="20" width="5" height="16" />
+      <rect className="ag xt-br-car" x="6" y="29" width="11" height="6" rx="2" />
+    </>
+  ),
   laws: () => (
     // The phase landscape: a valley at in-phase and a shallower one at anti-phase, with a ball that rolls between them
     <>

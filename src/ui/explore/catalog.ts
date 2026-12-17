@@ -56,8 +56,8 @@ export const chapters: Chapter[] = [
     claim: 'An organism has to keep itself going, and behaviour is how it does.',
   },
   {
-    id: 'bbe', title: 'Brain, body and world', essay: '§4.3–4', members: ['walker', 'neuromod', 'chemotaxis'],
-    planned: ['What the body contributes', 'Braking by time to contact'],
+    id: 'bbe', title: 'Brain, body and world', essay: '§4.3–4', members: ['walker', 'neuromod', 'chemotaxis', 'braking'],
+    planned: ['What the body contributes'],
     claim: 'Behaviour belongs to the coupled system, not to the brain.',
   },
   {
@@ -166,6 +166,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'How a model *C. elegans* steers up a chemical gradient with a single sensor',
     source: 'Izquierdo and Lockery (2010); Izquierdo and Beer (2013)',
     question: 'A worm with one chemical sensor steers up a gradient by weaving. How do two neurons turn a single number into a heading?',
+  },
+  {
+    id: 'braking', title: 'Braking by time to contact', short: 'Time to contact', requires: ['ashby1'], draft: true,
+    subtitle: 'The growing image of an obstacle tells a driver the time left and whether the braking is enough, with no distance or speed needed',
+    source: 'Lee (1976); Kadihasanoglu, Beer & Bingham (2015)',
+    question: 'How can a driver know when and how hard to brake without knowing distance or speed? Read τ off the growing image, find the critical value of τ̇, and close the loop with a driver that sees only the image.',
   },
   {
     id: 'visual', title: 'Active categorical perception', short: 'Categorization', lab: 'visual', requires: ['ctrnn'],
