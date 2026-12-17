@@ -47,8 +47,7 @@ export const chapters: Chapter[] = [
     claim: 'Ashby treated a brain and its world as one dynamical system, and adaptation as staying within limits.',
   },
   {
-    id: 'dynamics', title: 'Dynamics as a language', essay: '§2', members: ['ctrnn', 'ctrnn-maps', 'computer'],
-    planned: ['Phenomenal and mechanistic laws'],
+    id: 'dynamics', title: 'Dynamics as a language', essay: '§2', members: ['ctrnn', 'ctrnn-maps', 'computer', 'laws'], planned: [],
     claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
   {
@@ -125,6 +124,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'An algorithm is a dynamical system with an input, a stopping rule and an output read off it, so “computer or dynamical system?” is a choice of language',
     source: 'Beer (2023)',
     question: 'Is the brain a computer or a dynamical system? Watch Euclid’s algorithm flow to its fixed points, Newton’s method carve the plane into fractal basins, and a chaotic map write out its own initial condition.',
+  },
+  {
+    id: 'laws', title: 'Phenomenal and mechanistic laws', short: 'Two kinds of law', requires: ['ctrnn'], draft: true,
+    subtitle: 'A law for an observed pattern covers that pattern; a law for the parts that produce it reaches further',
+    source: 'Beer (2023); Haken, Kelso & Bunz (1985)',
+    question: 'Why do two wagging fingers switch from anti-phase to in-phase as they speed up? Compare a law for the phase alone with the coupled oscillators beneath it, and find where the simple law runs out.',
   },
   {
     id: 'factory', title: 'A factory that makes itself', short: 'Self-production', requires: ['ashby2'], draft: true,

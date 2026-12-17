@@ -186,6 +186,10 @@ const LIST = {
     authors: 'M. S. Goldman, J. Golowasch, E. Marder and L. F. Abbott', year: '2001', title: 'Global structure, robustness, and modulation of neuronal models',
     venue: '*Journal of Neuroscience* 21(14): 5229–5238', url: doi('10.1523/JNEUROSCI.21-14-05229.2001'),
   },
+  haken1985: {
+    authors: 'H. Haken, J. A. S. Kelso and H. Bunz', year: '1985', title: 'A theoretical model of phase transitions in human hand movements',
+    venue: '*Biological Cybernetics* 51: 347–356', url: doi('10.1007/BF00336922'),
+  },
   haoZheng2018: {
     authors: 'B. Hao and W. Zheng', year: '2018', title: 'Applied Symbolic Dynamics and Chaos (2nd edition)',
     venue: 'World Scientific', url: doi('10.1142/10887'),
@@ -225,6 +229,14 @@ const LIST = {
     authors: 'E. J. Izquierdo and S. R. Lockery', year: '2010',
     title: 'Evolution and analysis of minimal neural circuits for klinotaxis in *Caenorhabditis elegans*',
     venue: '*Journal of Neuroscience* 30(39): 12908–12917', url: doi('10.1523/JNEUROSCI.2606-10.2010'),
+  },
+  kelso1984: {
+    authors: 'J. A. S. Kelso', year: '1984', title: 'Phase transitions and critical behavior in human bimanual coordination',
+    venue: '*American Journal of Physiology: Regulatory, Integrative and Comparative Physiology* 246: R1000–R1004', url: doi('10.1152/ajpregu.1984.246.6.R1000'),
+  },
+  kelso2010: {
+    authors: 'J. A. S. Kelso', year: '2010', title: 'Instabilities and phase transitions in human brain and behavior',
+    venue: '*Frontiers in Human Neuroscience* 4: 23', url: doi('10.3389/fnhum.2010.00023'),
   },
   marder2012: {
     authors: 'E. Marder', year: '2012', title: 'Neuromodulation of neuronal circuits: back to the future',
@@ -311,6 +323,10 @@ const LIST = {
     title: 'Reinforcement learning for central pattern generation in dynamical recurrent neural networks',
     venue: '*Frontiers in Computational Neuroscience* 16: 818985', url: doi('10.3389/fncom.2022.818985'),
     also: [{ label: 'code (RL_CTRNN, MIT license)', url: 'https://github.com/jasonayoder/RL_CTRNN' }],
+  },
+  zednik2011: {
+    authors: 'C. Zednik', year: '2011', title: 'The nature of dynamical explanation',
+    venue: '*Philosophy of Science* 78: 238–263', url: doi('10.1086/659221'),
   },
 } satisfies Record<string, Work>;
 

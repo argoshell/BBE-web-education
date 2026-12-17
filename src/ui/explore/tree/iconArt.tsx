@@ -125,6 +125,14 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <rect className="ag xt-rel-agent" x="10" y="40" width="12" height="4" rx="2" />
     </>
   ),
+  laws: () => (
+    // The phase landscape: a valley at in-phase and a shallower one at anti-phase, with a ball that rolls between them
+    <>
+      <path className="mu" d="M5 41H43" />
+      <path className="st" d="M5 22C9 22 10 36 16 36S22 18 26 18S30 28 34 28S39 18 43 18" />
+      <circle className="ag xt-la-ball" cx="34" cy="25" r="3.2" />
+    </>
+  ),
   computer: () => (
     // Euclid's algorithm as a flow: a state hops down a staircase of steps to a fixed point on the axis
     <>

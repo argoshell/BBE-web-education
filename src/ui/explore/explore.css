@@ -314,3 +314,12 @@
 .xc-tag { flex: 0 0 56px; font-size: 13px; font-weight: 600; }
 .xc-word { font-family: var(--font-mono, ui-monospace, monospace); letter-spacing: 0.04em; overflow-wrap: anywhere; word-break: break-all; }
 .xc-shared { background: color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 2px; }
+
+/* Phenomenal and mechanistic laws */
+.xl-orbit { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+.xl-land { display: block; width: 100%; max-width: 520px; margin: 0 auto; }
+.xl-label { font-size: 15px; fill: var(--text-secondary); }
+.xl-tick { font-size: 13px; fill: var(--text-muted); }
+.xl-bridge { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.xl-bridge > div:last-child { grid-column: 1 / -1; }
+@media (max-width: 640px) { .xl-bridge { grid-template-columns: 1fr; } }

@@ -468,6 +468,14 @@ is to make that sequence the site's outline.
   only that. Beside it, a small CTRNN with two outputs whose own dynamics produce the same switch and also behaviors the phase law
   doesn't cover: Beer's local and global scope (2023, section 2; Zednik 2011). The CTRNN would be the site's own illustration,
   evolved and checked here, not a model from Beer's papers, and the page must say so.
+- **Built as a draft (2026-12-17):** *Phenomenal and mechanistic laws* (`#/explore/laws`, PLAN row 46). Instead of an evolved
+  CTRNN, the mechanistic level is HKB's own: two coupled nonlinear oscillators of the van der Pol / Rayleigh kind, which keeps
+  the page on a published model; the parameter values, the small random kicks and the averaging that turns the pair into the
+  phase law are the site's own and the page says so. It opens with the essay's Kepler and Newton example. The scope point is
+  made with detuning, which shifts and then unlocks the phase while the oscillators stay the same. HKB 1985 itself was not on
+  hand: its oscillator equations are as remembered and checked only for consistency (the averaged law has the HKB form and
+  predicts the simulated switch within 2%); Kelso (2010, open access) was read for the potential, b/a as the control parameter,
+  hysteresis and critical fluctuations.
 - **A computer is a dynamical system too.** A short page or a section: a finite-state machine, or the Game of Life, drawn as a
   state space with an evolution rule, to show that "dynamical or computational" is a choice of description (2023, section 2;
   Beer 1995b). The Game of Life would lead on to the glider in chapter 3.

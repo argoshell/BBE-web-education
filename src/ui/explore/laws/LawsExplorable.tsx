@@ -1,0 +1,149 @@
+// "Phenomenal and mechanistic laws": Beer's (2023, section 2) distinction, after Zednik (2011), between laws stated at the
+// level of what is observed and laws stated for the parts whose dynamics produce it, with Kepler and Newton, and the
+// Haken-Kelso-Bunz law for two fingers against two coupled oscillators. Numbers checked in tests/laws.test.ts.
+
+import { Article, Section, type SectionInfo } from '../Article';
+import { Sources } from '../Sources';
+import { Aside, Predict, WhenNear } from '../widgets';
+import { BridgeFigure, OrbitFigure, OscillatorFigure, PhaseLawFigure } from './figures';
+
+const sections: SectionInfo[] = [
+  { id: 'hook', title: 'Two kinds of law' },
+  { id: 'fingers', title: 'Two fingers' },
+  { id: 'law', title: 'A law for the phase' },
+  { id: 'beneath', title: 'Two oscillators beneath it' },
+  { id: 'bridge', title: 'Where the law’s numbers come from' },
+  { id: 'scope', title: 'Local and global' },
+  { id: 'summary', title: 'What you built' },
+];
+
+export function LawsExplorable() {
+  return (
+    <Article id="laws" sections={sections}>
+      <Section id="hook" n={0} title="Two kinds of law">
+        <p className="xp-lede">
+          Kepler found, by tabulating where the planets appeared in the sky, that they move on ellipses. Newton found why: two
+          bodies that pull on each other with a force that weakens as the square of their distance move on ellipses when they
+          stay bound to each other.
+        </p>
+        <p>
+          Both are dynamical laws, but of different kinds. Randall Beer (2023), following Carlos Zednik (2011), calls a law
+          stated at the level of what is observed <i>phenomenal</i>, and a law stated for the parts and interactions whose
+          dynamics produce it <i>mechanistic</i>. Kepler describes the patterns; Newton’s law generates them.
+        </p>
+        <WhenNear minHeight={600}><OrbitFigure /></WhenNear>
+        <p>
+          A mechanistic law covers more than the pattern it was built to explain. Newton’s law gives the ellipses, and also the
+          open paths of bodies moving too fast to stay. Kepler’s laws, drawn from planets that stay, are silent about those.
+        </p>
+      </Section>
+
+      <Section id="fingers" n={1} title="Two fingers">
+        <p>
+          The same contrast appears in one of the best-known results of dynamical approaches to movement. Scott Kelso (1984)
+          asked people to wag their two index fingers in time with a metronome, in anti-phase: one finger in while the other is
+          out. As the metronome sped up, the fingers switched, abruptly and without being asked, to moving in phase. People who
+          started in phase never switched to anti-phase.
+        </p>
+        <p>
+          The variable that captures the pattern is the <i>relative phase</i>: where one finger is in its cycle compared with the
+          other. It is 0° when the fingers move together and 180° in anti-phase. Everything else about the two hands, muscles and
+          nerves is left out.
+        </p>
+      </Section>
+
+      <Section id="law" n={2} title="A law for the phase">
+        <p>
+          Hermann Haken, Kelso and Herbert Bunz (1985) wrote a law for the relative phase φ alone. It rolls downhill on a
+          landscape, V(φ) = −a cos φ − b cos 2φ, with a valley at in-phase and, while b/a is large enough, a second valley at
+          anti-phase. The ratio b/a stands for the tempo: the faster the movement, the smaller it is (Kelso 2010).
+        </p>
+        <Predict question="Suppose the fingers have switched to in-phase, and the metronome then slows down again. What will the law predict?"
+          options={[{ label: 'they return to anti-phase' }, { label: 'they stay in phase', correct: true }, { label: 'they stop moving' }]}>
+          They stay in phase. Slowing down brings the anti-phase valley back, but the phase is no longer in it, and nothing pushes
+          it over the ridge. Depending on its history, the same tempo can show either pattern: this is hysteresis.
+        </Predict>
+        <WhenNear minHeight={420}><PhaseLawFigure /></WhenNear>
+        <p>
+          The law also predicts something subtler. As b/a nears ¼, the anti-phase valley grows shallow, so the same small
+          kicks push the phase further and it returns more slowly. Larger fluctuations before the switch were seen in Kelso’s
+          experiments, and the slower return was later measured too (Kelso 2010 reviews both).
+        </p>
+      </Section>
+
+      <Section id="beneath" n={3} title="Two oscillators beneath it">
+        <p>
+          Haken, Kelso and Bunz also showed that the law can be derived from the parts: one nonlinear oscillator for each finger,
+          and a coupling between them. Each oscillator settles on a rhythm of its own, and swings less the faster it goes. The
+          version here is of that kind; its parameter values are this site’s own choice, picked so that the switch falls at a
+          convenient tempo.
+        </p>
+        <WhenNear minHeight={620}><OscillatorFigure /></WhenNear>
+        <p>
+          The oscillators switch as the fingers did and stay switched when slowed down. With the tempo rising steadily, the
+          switch comes later than the tempo at which anti-phase stops being stable: near that point the pattern is lost only
+          slowly, the same slowing down the law predicts.
+        </p>
+      </Section>
+
+      <Section id="bridge" n={4} title="Where the law’s numbers come from">
+        <p>
+          How do four variables, a position and a velocity for each finger, become one? When the two oscillators have settled on
+          their rhythms, each is described by where it is in its cycle, and only the difference between those phases changes
+          slowly. Averaging the coupling over a cycle leaves a law for that difference with exactly the HKB form.
+        </p>
+        <WhenNear minHeight={720}><BridgeFigure /></WhenNear>
+        <p>
+          In the phase law, b/a is a free number to be fitted. Beneath it, it is set by how far the fingers swing, and that is
+          set by the tempo. Beer points to this kind of simplification: an oscillatory attractor of a high-dimensional system
+          can be described by a single phase, and near a bifurcation the dynamics can become slaved to a few collective
+          variables, which Haken called order parameters. The simplification comes from a large cut in the number of
+          dimensions.
+        </p>
+      </Section>
+
+      <Section id="scope" n={5} title="Local and global">
+        <p>
+          The cost of that simplicity, Beer argues, is scope. The phase law holds only while the attractor it summarizes is the
+          one in play. Give the two oscillators different tempos of their own with the detuning in the Two oscillators figure:
+          a little detuning shifts the phase away from 0°, and more makes it slide round without settling. The phase law as
+          written has no term for either; it would have to be rebuilt, while the oscillators beneath it stay exactly the same.
+        </p>
+        <p>
+          So Beer calls phenomenal explanations <i>local</i>: they apply to the behaviour they target, such as the coordination
+          of two fingers. Mechanistic ones are more <i>global</i>: they can reach the many patterns the same parts can take part
+          in. By a mechanism he means the necessary underlying dynamics, not necessarily physical objects. The oscillators here
+          are not muscles; they are a hypothesis about the dynamics behind the phase.
+        </p>
+        <Aside title="What this means for the agents on this site">
+          <p>
+            The evolved agents on this site are explained mechanistically: a circuit, a body and a world, each with its own
+            equations, coupled together. Phenomenal descriptions still appear, such as a phase for the walker’s rhythm or a
+            single attractor for a choice, but they are read off the full system, and they hold only where that attractor is in
+            play.
+          </p>
+        </Aside>
+      </Section>
+
+      <Section id="summary" n={6} title="What you built">
+        <div className="xp-summary">
+          <h3>What you built</h3>
+          <ul>
+            <li>A phenomenal law describes an observed pattern in its own terms; a mechanistic law describes the parts whose dynamics produce it.</li>
+            <li>Newton’s law of gravity gives Kepler’s ellipses, and also the open paths Kepler’s laws do not describe.</li>
+            <li>The Haken–Kelso–Bunz law for the relative phase of two fingers has a valley for each stable pattern; anti-phase loses its valley when b/a falls below ¼, and the switch shows hysteresis.</li>
+            <li>Two coupled oscillators switch the same way, and averaging them gives the phase law, with b/a set by how far the fingers swing.</li>
+            <li>The phase law is local: detuning the oscillators takes the system out of its scope, while the same mechanism keeps working.</li>
+          </ul>
+        </div>
+        <Sources ids={['beer2023', 'zednik2011']} more={['haken1985', 'kelso1984', 'kelso2010']}>
+          <p>
+            The oscillators’ parameter values, the random kicks and the averaging that turns them into the phase law are worked
+            out by this site and checked against simulation in its tests.
+          </p>
+        </Sources>
+        <p><a href="#/explore">← Back to all explorables</a></p>
+      </Section>
+    </Article>
+  );
+}
