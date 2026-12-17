@@ -52,6 +52,7 @@ import { portrait, PROTO_DEFAULTS, survivalMap } from './analysis/protocell';
 import { newtonMap } from './analysis/computer';
 import { rangeCurves } from './analysis/body';
 import { scaling } from './analysis/limits';
+import { catchTable } from './analysis/reactive';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /**
@@ -223,6 +224,8 @@ export const jobs = {
   'glider.coupling': (a: { form: GliderForm }) => couplingSummary(a.form),
   // A factory that makes itself (explorable): how long a cell lasts at each decay rate, with and without bond inhibition
   'scl.lifetimes': (a: { pds: number[]; runs: number; steps: number }) => lifetimeSweep(a),
+  // Reactive and dynamical agents (explorable): fast objects caught in two worlds
+  'reactive.catches': (a: { wc: number; n?: number }) => catchTable(a.wc, a.n),
   // What the method can't do yet (explorable): random and center-crossing circuits of growing size
   'limits.scaling': (a: { sizes: number[]; samples: number; seed: number }) => ({ random: scaling(a.sizes, a.samples, 'random', a.seed), center: scaling(a.sizes, a.samples, 'center', a.seed) }),
   // What the body contributes (explorable): each walker's speed in legs with other swing ranges

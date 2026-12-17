@@ -513,6 +513,14 @@ Section 5 lists the behaviors he has evolved models of. On the site: locomotion,
 model), visually guided catching and object discrimination, perceiving passability, short-term memory, selective attention,
 associative learning (Izquierdo, Harvey & Beer 2008) and relational categorization. Missing (lab candidates, and explorables
 where one carries a chapter's idea):
+- **Reactive and dynamical agents (built as a draft, 2026-12-17):** *Reactive and dynamical agents* (`#/explore/reactive`, PLAN
+  row 50), after Out of sight in chapter 5. Out of sight already shows the behaviour, so this page opens the circuits: the
+  chase as in Beer's Figure 3b, the agents' eyes closed mid-chase (the reactive speed halves in about a time unit, the
+  dynamical in about 8), the dynamical agent's motor pair in the dark as a two-neuron circuit whose slow direction is the
+  speed (mutual inhibition), a scrub of the cross weight through the pitchfork at about -5.96 that latches the memory, and a
+  second world where objects bounce off the walls, in which the reactive agent does best: memory as a bet on the world,
+  with Beer 2023's depth and width of internal state. The agents are the site's orientation presets; the analysis and the
+  bouncing world are the site's own.
 - **Pointing:** Beer (1996), *From Animals to Animats 4*, pp. 421–429, section 6 (already listed as remaining in `docs/PLAN.md`).
 - **Self and nonself:** Slocum, Downey & Beer (2000), section 4: an agent swings an arm with an opaque hand while objects fall,
   and has to tell what it controls from what it doesn't (also listed as remaining).

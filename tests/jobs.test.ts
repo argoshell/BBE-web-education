@@ -58,6 +58,7 @@ const cases: [JobName, unknown][] = [
   ['computer.newton', { n: 16, extent: 2 }],
   ['body.ranges', { walkers: [WALKERS.cpg2.params()], ranges: [0.5] }],
   ['limits.scaling', { sizes: [2], samples: 3, seed: 1 }],
+  ['reactive.catches', { wc: -7, n: 2 }],
 ];
 
 describe('background analysis jobs', () => {

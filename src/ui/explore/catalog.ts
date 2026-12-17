@@ -67,8 +67,8 @@ export const chapters: Chapter[] = [
     claim: 'An agent adapts when it senses itself drifting toward its limits and changes until it is back inside them.',
   },
   {
-    id: 'state', title: 'Internal state', essay: '§4.5, 4.8', members: ['visual', 'guided', 'relcat', 'minimal'],
-    planned: ['Reactive and dynamical agents', 'Pointing', 'Self and nonself'],
+    id: 'state', title: 'Internal state', essay: '§4.5, 4.8', members: ['visual', 'guided', 'relcat', 'minimal', 'reactive'],
+    planned: ['Pointing', 'Self and nonself'],
     claim: 'What lies between sensing and acting lets an agent use the regularities of its world.',
   },
   {
@@ -218,6 +218,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Orienting, catching blind, and catching two objects at once with a small evolved circuit',
     source: 'Beer (1996); Slocum, Downey and Beer (2000)',
     question: 'Orientation when the object leaves view, catching while blind, and catching two objects at once: how little does it take to act on what you can no longer see?',
+  },
+  {
+    id: 'reactive', title: 'Reactive and dynamical agents', short: 'React or remember', lab: 'orientation', requires: ['minimal', 'ctrnn-maps'], draft: true,
+    subtitle: 'A reactive agent is a function of what it senses now; a dynamical agent keeps its recent past, and how long it keeps it is a bet on its world',
+    source: 'Beer (1996, 2023)',
+    question: 'Close an agent’s eyes mid-chase: why does the reactive one stop, where does the dynamical one keep the memory that carries it on, and when does remembering hurt?',
   },
   {
     id: 'learning', title: 'Learning without synaptic plasticity', short: 'Associative learning', lab: 'learning', requires: ['ctrnn'],

@@ -82,7 +82,7 @@ describe('chapters', () => {
   it('mark what an explorable builds on in earlier chapters, but not the CTRNN page', () => {
     const marked = Object.fromEntries(explorables.map((e) => [e.id, earlierPrereqs(e.id)]).filter(([, k]) => k.length));
     expect(marked).toEqual({
-      ctrnn: ['ashby3'], homeostatic: ['ashby3'], ultrastable: ['ctrnn-maps', 'ashby3'], infodyn: ['visual', 'relcat'], factory: ['ashby2'], glider: ['ashby2'], viability: ['ashby2'], computer: ['ashby1'], braking: ['ashby1'], limits: ['ctrnn-maps'],
+      ctrnn: ['ashby3'], homeostatic: ['ashby3'], ultrastable: ['ctrnn-maps', 'ashby3'], infodyn: ['visual', 'relcat'], factory: ['ashby2'], glider: ['ashby2'], viability: ['ashby2'], computer: ['ashby1'], braking: ['ashby1'], limits: ['ctrnn-maps'], reactive: ['ctrnn-maps'],
     });
   });
 

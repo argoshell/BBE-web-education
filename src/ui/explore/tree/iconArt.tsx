@@ -209,6 +209,17 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <circle className="wo xt-min-obj" cx="24" cy="13" r="3.5" />
     </>
   ),
+  reactive: () => (
+    // An agent keeps sliding after the object it was chasing has passed out of view, then catches it at the wall
+    <>
+      <path className="mu" d="M4 42H44M44 6V42" />
+      <circle className="wo dashed" cx="38" cy="14" r="3.5" />
+      <g className="xt-re-agent">
+        <path className="mu dashed" d="M14 38L8 22M14 38L20 22" />
+        <rect className="ag" x="8" y="37" width="12" height="4" rx="2" />
+      </g>
+    </>
+  ),
   learning: () => (
     <>
       <path className="mu thick" d="M8 30H40" />

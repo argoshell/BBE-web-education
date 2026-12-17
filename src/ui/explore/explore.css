@@ -335,3 +335,13 @@
 /* What the body contributes */
 .xo-limb { display: block; width: 100%; max-width: 320px; margin: 0 auto; }
 .xp-pending { display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 14px; background: var(--surface-2); border-radius: 6px; }
+
+/* reactive: phase plane and the two-world table */
+.xr-plane { width: 100%; max-width: 380px; display: block; margin: 0 auto; }
+.xr-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.xr-table th, .xr-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+.xr-table thead th { color: var(--text-secondary); font-weight: 600; }
+.xr-table td { white-space: nowrap; }
+.xr-bar { display: inline-block; width: 90px; height: 10px; background: var(--surface-2); border-radius: 3px; margin-right: 8px; vertical-align: middle; overflow: hidden; }
+.xr-bar i { display: block; height: 100%; }
+@media (max-width: 640px) { .xr-bar { width: 44px; } .xr-table { font-size: 13px; } .xr-table th, .xr-table td { padding: 5px 4px; } }
