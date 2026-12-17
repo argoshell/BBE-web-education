@@ -47,6 +47,7 @@ import type { Circuit, RlParams } from './agents/rlctrnn/model';
 import type { TaskParams } from './agents/rlctrnn/task';
 import type { WalkerParams } from './agents/legged/walker';
 import { cognitiveDomain, couplingSummary, type Form as GliderForm } from './analysis/glider';
+import { lifetimeSweep } from './analysis/scl';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /**
@@ -216,6 +217,8 @@ export const jobs = {
   // Is a glider alive? (explorable): every environment pattern of the canonical gliders, tried in the worker
   'glider.domain': (_a: { forms: 'W+R' }) => cognitiveDomain(),
   'glider.coupling': (a: { form: GliderForm }) => couplingSummary(a.form),
+  // A factory that makes itself (explorable): how long a cell lasts at each decay rate, with and without bond inhibition
+  'scl.lifetimes': (a: { pds: number[]; runs: number; steps: number }) => lifetimeSweep(a),
   'guided.paths': (a: { agent: 'size' | 'aperture' | 'both'; task: GuidedTask; size: number; opts?: TrialOptions }) =>
     CURVE_POSITIONS.map((pos) => guidedTrial(guidedAgents()[a.agent], a.task, pos, a.size, { ...a.opts, every: 4 }).path),
 

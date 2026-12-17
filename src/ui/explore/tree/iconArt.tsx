@@ -31,6 +31,13 @@ const GLIDER_PHASES: [number, number][][] = [
   [[0, 0], [1, 1], [1, 2], [2, 0], [2, 1]],
 ];
 
+// The border cells of a 5 x 5 grid in order round it: a ring of 16 bonded links (factory)
+const FACTORY_RING: [number, number][] = [
+  ...[0, 1, 2, 3].map((c): [number, number] => [0, c]), ...[0, 1, 2, 3].map((r): [number, number] => [r, 4]),
+  ...[4, 3, 2, 1].map((c): [number, number] => [4, c]), ...[4, 3, 2, 1].map((r): [number, number] => [r, 0]),
+];
+const fx = (c: number) => 12 + 6 * c;
+
 const rays = (x: number, y: number, tips: [number, number][]) => tips.map(([tx, ty]) => `M${x} ${y}L${tx} ${ty}`).join('');
 
 export const ICONS: Record<string, () => JSX.Element> = {
@@ -161,6 +168,21 @@ export const ICONS: Record<string, () => JSX.Element> = {
         <circle className="ink" cx="24" cy="39" r="3" />
         <circle className="ink" fillOpacity={0.3} cx="9" cy="24" r="2.4" />
       </g>
+    </>
+  ),
+  factory: () => (
+    // A catalyst inside a membrane of bonded links: one link decays and a free link made inside takes its place
+    <>
+      {FACTORY_RING.map(([r, c], k) => {
+        const [r2, c2] = FACTORY_RING[(k + 1) % 16];
+        const gap = k === 2 || k === 3;
+        return <path key={k} className={`st${gap ? ' xt-fa-gap' : ''}`} d={`M${fx(c)} ${fx(r)}L${fx(c2)} ${fx(r2)}`} />;
+      })}
+      {FACTORY_RING.map(([r, c], k) => (
+        <rect key={k} className={`ag${k === 3 ? ' xt-fa-gap' : ''}`} x={fx(c) - 2.4} y={fx(r) - 2.4} width="4.8" height="4.8" rx="1" />
+      ))}
+      <rect className="ag xt-fa-free" x={fx(3) - 2.4} y={fx(2) - 2.4} width="4.8" height="4.8" rx="1" />
+      <polygon className="wo" points={star(24, 24, 5)} />
     </>
   ),
   glider: () => (

@@ -66,6 +66,11 @@ const LIST = {
     authors: 'R. D. Beer', year: '2004', title: 'Autopoiesis and cognition in the game of Life',
     venue: '*Artificial Life* 10(3): 309–326', url: doi('10.1162/1064546041255539'),
   },
+  beer2024: {
+    authors: 'R. D. Beer', year: '2024', title: 'A factory that makes itself: introduction to Varela, Maturana and Uribe (1974)',
+    venue: 'In D. C. Krakauer (ed.), *Foundational Papers in Complexity Science*, vol. 3, pp. 1423–1444, SFI Press (with the paper reprinted)',
+    url: 'https://www.sfipress.org/books/foundational-papers-in-complexity-science',
+  },
   beer2006: {
     authors: 'R. D. Beer', year: '2006', title: 'Parameter space structure of continuous-time recurrent neural networks',
     venue: '*Neural Computation* 18(12): 3009–3051', url: doi('10.1162/neco.2006.18.12.3009'),
@@ -204,6 +209,10 @@ const LIST = {
     authors: 'B. Mathayomchan and R. D. Beer', year: '2002', title: 'Center-crossing recurrent neural networks for the evolution of rhythmic behavior',
     venue: '*Neural Computation* 14(9): 2043–2051', url: doi('10.1162/089976602320263999'),
   },
+  mcmullin2004: {
+    authors: 'B. McMullin', year: '2004', title: 'Thirty years of computational autopoiesis: a review',
+    venue: '*Artificial Life* 10(3): 277–295', url: doi('10.1162/1064546041255548'),
+  },
   phattanasri2007: {
     authors: 'P. Phattanasri, H. J. Chiel and R. D. Beer', year: '2007', title: 'The dynamics of associative learning in evolved model circuits',
     venue: '*Adaptive Behavior* 15(4): 377–396', url: doi('10.1177/1059712307084688'),
@@ -221,6 +230,11 @@ const LIST = {
   taylor1962: {
     authors: 'J. G. Taylor', year: '1962', title: '*The Behavioral Basis of Perception*',
     venue: 'Yale University Press', url: 'https://archive.org/details/behavioralbasiso0000jame', linkNote: 'the link is to a library copy at the Internet Archive',
+  },
+  varela1974: {
+    authors: 'F. G. Varela, H. R. Maturana and R. Uribe', year: '1974',
+    title: 'Autopoiesis: the organization of living systems, its characterization and a model',
+    venue: '*BioSystems* 5(4): 187–196', url: doi('10.1016/0303-2647(74)90031-8'),
   },
   warren1987: {
     authors: 'W. H. Warren and S. Whang', year: '1987', title: 'Visual guidance of walking through apertures: body-scaled information for affordances',

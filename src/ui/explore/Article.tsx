@@ -41,9 +41,10 @@ export function Article({ id, sections, children }: { id: string; sections: Sect
       </nav>
       <article className="xp-article">
         <header className="xp-head">
-          <div className="xp-kicker">Explorable explanation · <Rich text={entry.source} /></div>
+          <div className="xp-kicker">{entry.draft && <span className="xp-draft">Draft</span>}Explorable explanation · <Rich text={entry.source} /></div>
           <h1>{entry.title}</h1>
           <p className="xp-subtitle"><Rich text={entry.subtitle} /></p>
+          {entry.draft && <p className="xp-draft-note">A first draft, not yet reviewed: its text, figures and checks may still change.</p>}
         </header>
         {children}
       </article>

@@ -82,7 +82,7 @@ describe('chapters', () => {
   it('mark what an explorable builds on in earlier chapters, but not the CTRNN page', () => {
     const marked = Object.fromEntries(explorables.map((e) => [e.id, earlierPrereqs(e.id)]).filter(([, k]) => k.length));
     expect(marked).toEqual({
-      ctrnn: ['ashby3'], homeostatic: ['ashby3'], ultrastable: ['ctrnn-maps', 'ashby3'], infodyn: ['visual', 'relcat'], glider: ['ashby2'],
+      ctrnn: ['ashby3'], homeostatic: ['ashby3'], ultrastable: ['ctrnn-maps', 'ashby3'], infodyn: ['visual', 'relcat'], factory: ['ashby2'], glider: ['ashby2'],
     });
   });
 
@@ -99,7 +99,7 @@ describe('chapters', () => {
     const at = (id: string) => chapters.findIndex((c) => c.id === id);
     expect(chapters[at('adapt')].members).toEqual(['homeostatic', 'extended', 'ultrastable']);
     expect(at('adapt')).toBe(at('bbe') + 1);
-    expect(chapters[at('life')].members).toEqual(['glider']);
+    expect(chapters[at('life')].members).toEqual(['factory', 'glider']);
   });
 });
 

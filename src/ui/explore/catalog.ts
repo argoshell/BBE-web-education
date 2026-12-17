@@ -18,6 +18,8 @@ export interface ExplorableEntry {
   lab?: string;
   /** Explorables this one builds on: the first is its parent in the map. Empty for the start of the map. */
   requires: string[];
+  /** Built but not yet reviewed by the site's author: labelled as a draft on its page, its map node and its card. */
+  draft?: true;
 }
 
 /** A chapter of the home page: one step of Beer's (2023) argument, with the explorables that illustrate it. */
@@ -50,8 +52,8 @@ export const chapters: Chapter[] = [
     claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
   {
-    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: ['glider'],
-    planned: ['A factory that makes itself', 'Precarious and viable'],
+    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: ['factory', 'glider'],
+    planned: ['Precarious and viable'],
     claim: 'An organism has to keep itself going, and behaviour is how it does.',
   },
   {
@@ -117,6 +119,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: "Beer's map of every two-neuron circuit, region by region",
     source: 'Beer (1995, 2006) · part 2 of 2',
     question: "CTRNN part 2. Step back from single circuits to all of them: how do equilibria and rhythms appear and vanish as parameters change, and what does Beer's map of every two-neuron circuit look like?",
+  },
+  {
+    id: 'factory', title: 'A factory that makes itself', short: 'Self-production', requires: ['ashby2'], draft: true,
+    subtitle: 'The first model of autopoiesis: a catalyst turns substrate into links that bond into a membrane round it, and keep repairing it',
+    source: 'Varela, Maturana and Uribe (1974); Beer (2024)',
+    question: 'In 1974 Varela, Maturana and Uribe simulated the simplest system they could think of that makes itself: a catalyst that turns substrate into links, which bond into a membrane around it. Does such a cell form, repair itself and last? And what had to be added to the published rules to make it work?',
   },
   {
     id: 'glider', title: 'Autopoiesis in the Game of Life', short: 'Autopoiesis', requires: ['ashby2'],

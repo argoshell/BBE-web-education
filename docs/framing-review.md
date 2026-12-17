@@ -303,8 +303,9 @@ Named by Beer (1995) alongside Ashby, and the subject of much of his work since 
 - **Review:** the user asked (2026-12-16) for these to be built soon, as chapter 3, *Life and what behaviour is for*, now
   that the homeostasis pages have moved to the Adaptivity chapter, and supplied Varela, Maturana & Uribe (1974) and Beer
   (2014) to start from. Built: *Autopoiesis in the Game of Life* (`#/explore/glider`, after Beer 2004, 2014 and 2015; PLAN row
-  40). Still planned in the chapter: a factory that makes itself (the 1974 model), and precarious and viable (Beer & Di Paolo
-  2023; viability spaces).
+  40). Built as a draft (2026-12-17), awaiting review: *A factory that makes itself* (`#/explore/factory`, the 1974 model
+  with McMullin's missing rule and two choices of ours, all listed on the page; PLAN row 42). Still planned in the chapter:
+  precarious and viable (Beer & Di Paolo 2023; viability spaces).
 
 ### D3. A bigger map
 - **Why:** the map now has one start path (the root and each only child up to the first explorable with several) and the

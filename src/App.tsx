@@ -42,6 +42,7 @@ const routes: Record<string, Page> = {
   'explore/ashby3': page(() => import('./ui/explore/ashby/part3/AshbyPart3'), (m) => m.AshbyPart3),
   'explore/homeostatic': page(() => import('./ui/explore/homeostatic/HomeostaticExplorable'), (m) => m.HomeostaticExplorable),
   'explore/ultrastable': page(() => import('./ui/explore/ultrastable/UltrastableExplorable'), (m) => m.UltrastableExplorable),
+  'explore/factory': page(() => import('./ui/explore/factory/FactoryExplorable'), (m) => m.FactoryExplorable),
   'explore/glider': page(() => import('./ui/explore/glider/GliderExplorable'), (m) => m.GliderExplorable),
   'explore/extended': page(() => import('./ui/explore/extended/ExtendedExplorable'), (m) => m.ExtendedExplorable),
   oscillator: labPage('oscillator', () => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),

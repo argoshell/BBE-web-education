@@ -63,6 +63,7 @@ function ChapterNode({ n, mode, progress, onOpen }: { n: NodeBox; mode: TreeMode
   const marks = earlierPrereqs(n.id);
   const label = [
     entry.title,
+    ...(entry.draft ? ['draft'] : []),
     ...marks.map((r) => `builds on ${explorableById.get(r)!.short}`),
     ...(st.text ? [st.text.replace('✓ ', '')] : []),
   ].join(', ');
@@ -79,6 +80,7 @@ function ChapterNode({ n, mode, progress, onOpen }: { n: NodeBox; mode: TreeMode
         // Inside the node, so that a tap on it opens the card and a hover names what it builds on
         <span className="xt-also" aria-hidden>{marks.map((r) => <Mark key={r} id={r} />)}</span>
       )}
+      {entry.draft && <span className="xt-draft" aria-hidden>Draft</span>}
     </button>
   );
 }
@@ -161,7 +163,7 @@ function Card({ id, progress, onOpen, onClose }: { id: string | null; progress: 
           <div className="xt-card-top">
             <span className="xt-icon-box" style={{ width: 96, height: 96 }}><ExplorableIcon id={e.id} size={84} /></span>
             <div>
-              <div className="xt-card-kicker"><Rich text={e.source} /></div>
+              <div className="xt-card-kicker">{e.draft && <span className="xp-draft">Draft</span>}<Rich text={e.source} /></div>
               <h2 id="xt-card-title">{e.title}</h2>
               <p className="xt-card-sub"><Rich text={e.subtitle} /></p>
               {s?.visited && <div className="xt-card-status">{s.goalsSeen ? `Visited: ${s.goalsMet} of ${s.goalsSeen} goals met` : 'Visited'}</div>}
