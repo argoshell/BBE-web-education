@@ -28,14 +28,17 @@ export interface Chapter {
   claim: string;
   /** Where the essay makes it. */
   essay: string;
+  /** Another work the chapter follows, beside the essay. */
+  with?: string;
   /** Its explorables, each in exactly one chapter; what they build on is in the same chapter or an earlier one. */
   members: string[];
   /** Explorables proposed for it, not yet built (docs/framing-review.md). */
   planned: string[];
 }
 
-/** The home page as chapters in the order of Beer's (2023) essay; what an explorable builds on is in its own chapter or
- * an earlier one. */
+/** The home page as chapters in the order of Beer's (2023) essay, with one added on adaptivity after Di Paolo (2005)
+ * (docs/framing-review.md, F1); what an explorable builds on is in its own chapter or an earlier one. A chapter with
+ * nothing built yet shows only what is planned for it. */
 export const chapters: Chapter[] = [
   {
     id: 'origins', title: 'Where the ideas come from', essay: '§1', members: ['ashby1', 'ashby2', 'ashby3'], planned: [],
@@ -47,7 +50,7 @@ export const chapters: Chapter[] = [
     claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
   {
-    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: ['homeostatic', 'extended', 'ultrastable'],
+    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: [],
     planned: ['A factory that makes itself', 'Is a glider alive?', 'Precarious and viable'],
     claim: 'An organism has to keep itself going, and behaviour is how it does.',
   },
@@ -55,6 +58,13 @@ export const chapters: Chapter[] = [
     id: 'bbe', title: 'Brain, body and world', essay: '§4.3–4', members: ['walker', 'neuromod', 'chemotaxis'],
     planned: ['What the body contributes', 'Braking by time to contact'],
     claim: 'Behaviour belongs to the coupled system, not to the brain.',
+  },
+  {
+    // Not a section of its own in the essay: Di Paolo's (2005) adaptivity, split from what life is (chapter 3) and placed
+    // once agents have bodies, since two of its pages are robots
+    id: 'adapt', title: 'Adaptivity', essay: '§4.1–2', with: 'Di Paolo (2005)', members: ['homeostatic', 'extended', 'ultrastable'],
+    planned: [],
+    claim: 'An agent adapts when it senses itself drifting toward its limits and changes until it is back inside them.',
   },
   {
     id: 'state', title: 'Internal state', essay: '§4.5, 4.8', members: ['visual', 'guided', 'relcat', 'minimal'],
@@ -215,7 +225,7 @@ export const chapterRoots = (c: Chapter) => c.members.filter((id) => !c.members.
 /** Inside a chapter, the explorables after one that are in the same chapter. */
 export const childrenInChapter = (c: Chapter) => (id: string) => childrenOf(id).map((e) => e.id).filter((k) => c.members.includes(k));
 
-/** What an explorable builds on in earlier chapters, marked on its node: all but the CTRNN page, which chapters 3-8
+/** What an explorable builds on in earlier chapters, marked on its node: all but the CTRNN page, which most later chapters
  * build on throughout. */
 export const earlierPrereqs = (id: string) =>
   explorableById.get(id)!.requires.filter((r) => r !== 'ctrnn' && chapterOf(r) < chapterOf(id));

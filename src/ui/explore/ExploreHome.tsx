@@ -30,7 +30,8 @@ export function ExploreHome() {
           order of his essay{' '}
           <a href="https://doi.org/10.1111/tops.12686" target="_blank" rel="noreferrer">
             &ldquo;On the proper treatment of dynamics in cognitive science&rdquo;
-          </a>. Tap an explorable to see what it is about.
+          </a>. One chapter is added: adaptivity, following Di Paolo (2005), after the chapter on brain, body and world.
+          Tap an explorable to see what it is about.
         </p>
       </header>
       <ChapterMap />

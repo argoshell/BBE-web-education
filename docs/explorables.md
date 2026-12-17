@@ -3,13 +3,14 @@
 Each model system gets its own explorable explanation: a page that builds the system up one idea at
 a time, interactively, before the reader meets the all-in-one lab page. The overview lives at `#/explore`
 (the site's home). Its intro follows the opening of Beer's (2023) essay "On the proper treatment of dynamics in cognitive
-science", and the explorables form a map in eight chapters, in the order of the essay's argument (`chapters` in the
-catalog): where the ideas come from (Ashby); dynamics as a language; life and what behaviour is for; brain, body and world;
-internal state; many timescales; other agents; explaining what evolved. Each chapter is a panel with its claim in one
+science", and the explorables form a map in nine chapters (`chapters` in the catalog): eight in the order of the essay's
+argument (where the ideas come from, with Ashby; dynamics as a language; life and what behaviour is for; brain, body and
+world; internal state; many timescales; other agents; explaining what evolved) and one added after brain, body and world,
+adaptivity, following Di Paolo (2005), which holds the homeostasis pages. Each chapter is a panel with its claim in one
 sentence, the essay section it follows, its explorables as outlines (an explorable, the ones after it in the chapter
 indented below it; `src/ui/explore/tree/layout.ts`) and, as dashed labels, the explorables proposed for it. Panels flow in
 columns on wide screens and stack on phones. What an explorable builds on is in its own chapter or an earlier one; a node
-that builds on an explorable in an earlier chapter (other than CTRNNs, which chapters 3-8 build on throughout) carries a
+that builds on an explorable in an earlier chapter (other than CTRNNs, which most later chapters build on) carries a
 small still copy of that explorable's icon on its corner. A tap opens a card (a modal dialog). The home page also shows
 which explorables this browser has opened and how many of their goals it has met (`src/ui/explore/progress.ts`,
 localStorage only). Explorables live at `#/explore/<id>`. The catalog is `src/ui/explore/catalog.ts`; the map is

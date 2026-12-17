@@ -1,7 +1,7 @@
 // The home page's map of explorables, as chapters in the order of Beer's (2023) essay (docs/framing-review.md, F1). Each
 // chapter is a panel with its claim, its explorables as outlines (./layout.ts) and the explorables proposed for it.
 // Panels flow in columns on wide screens and one under another on phones. A node's corner shows what it builds on in
-// earlier chapters (but CTRNNs, which chapters 3-8 build on throughout). A tap opens a card with the question, what it
+// earlier chapters (but CTRNNs, which most later chapters build on). A tap opens a card with the question, what it
 // builds on and leads to, and a link in. Visited explorables and met goals come from this browser's progress
 // (../progress.ts).
 
@@ -107,14 +107,16 @@ function ChapterPanel({ c, num, mode, progress, paused, onOpen }: {
       <div className="xc-head">
         <span className="xc-num" aria-hidden>{num}</span>
         <div>
-          <div className="xc-kicker">Chapter {num} · Beer (2023) {c.essay}</div>
+          <div className="xc-kicker">Chapter {num} · Beer (2023) {c.essay}{c.with && ` · ${c.with}`}</div>
           <h2 id={`xc-h-${c.id}`}>{c.title}</h2>
           <p>{c.claim}</p>
         </div>
       </div>
-      <div ref={ref}>
-        <Canvas id={c.id} layout={layout}>{(n) => <ChapterNode n={n} mode={mode} progress={progress} onOpen={onOpen} />}</Canvas>
-      </div>
+      {c.members.length > 0 && (
+        <div ref={ref}>
+          <Canvas id={c.id} layout={layout}>{(n) => <ChapterNode n={n} mode={mode} progress={progress} onOpen={onOpen} />}</Canvas>
+        </div>
+      )}
       {c.planned.length > 0 && (
         <div className="xc-planned">
           <span className="xc-planned-label">Planned</span>

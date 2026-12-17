@@ -73,7 +73,7 @@ describe('chapters', () => {
   });
 
   it('start the map with Ashby, then the CTRNN pages', () => {
-    expect(chapters.map((c) => c.id)).toEqual(['origins', 'dynamics', 'life', 'bbe', 'state', 'time', 'others', 'explain']);
+    expect(chapters.map((c) => c.id)).toEqual(['origins', 'dynamics', 'life', 'bbe', 'adapt', 'state', 'time', 'others', 'explain']);
     expect(chapterRoots(chapters[0])).toEqual([mapStart]);
     expect(chapters[0].members).toEqual(['ashby1', 'ashby2', 'ashby3']);
     expect(chapters[1].members).toEqual(['ctrnn', 'ctrnn-maps']);
@@ -91,7 +91,15 @@ describe('chapters', () => {
       expect(c.claim.length).toBeGreaterThan(20);
       expect(c.essay).toMatch(/^§\d/);
       for (const p of c.planned) expect(p.length).toBeLessThanOrEqual(36);
+      expect(c.members.length + c.planned.length, c.id).toBeGreaterThan(0);
     }
+  });
+
+  it('keep the homeostasis pages in a chapter on adaptivity, after the one on bodies', () => {
+    const at = (id: string) => chapters.findIndex((c) => c.id === id);
+    expect(chapters[at('adapt')].members).toEqual(['homeostatic', 'extended', 'ultrastable']);
+    expect(at('adapt')).toBe(at('bbe') + 1);
+    expect(chapters[at('life')].members).toEqual([]);
   });
 });
 

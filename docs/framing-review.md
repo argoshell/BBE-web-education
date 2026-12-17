@@ -300,7 +300,9 @@ Named by Beer (1995) alongside Ashby, and the subject of much of his work since 
   homeostatic one.
 - **Links to what exists:** Ashby's essential variables and viability; Beer 1995's adaptive fit grounded in autopoiesis;
   Di Paolo's homeostatic branch.
-- **Review:** _pending_
+- **Review:** the user asked (2026-12-16) for these to be built soon, as chapter 3, *Life and what behaviour is for*, now
+  that the homeostasis pages have moved to the Adaptivity chapter. Which candidates, and in what order, to settle before
+  building.
 
 ### D3. A bigger map
 - **Why:** the map now has one start path (the root and each only child up to the first explorable with several) and the
@@ -417,9 +419,11 @@ is to make that sequence the site's outline.
     throughout; to be tried on a phone.
 - **Touches:** `src/ui/explore/catalog.ts` (`homeMap` chapters), `src/ui/explore/tree/layout.ts`, `ExploreTree.tsx`, `tree.css`,
   `src/ui/explore/ExploreHome.tsx`, `tests/exploreTree.test.ts`, `docs/explorables.md`.
-- **Review:** accepted and live (2026-12-16), with the chapters and placements in the table above. Still open: the
-  choices listed above (homeostasis pages before or after chapter 4, Affordances in chapter 4 or 5, column or row order on
-  wide screens).
+- **Review:** accepted and live (2026-12-16), with the chapters and placements in the table above. Homeostasis pages
+  decided the same day: a ninth chapter, *Adaptivity*, after Brain, body and world, following Di Paolo (2005, "Autopoiesis,
+  adaptivity, teleology, agency", *Phenomenology and the Cognitive Sciences* 4:429–452), which separates being alive from
+  adaptivity; chapter 3 keeps what life is and shows its planned pages until they are built, which the user wants soon.
+  Still open: Affordances in chapter 4 or 5, and column or row order on wide screens.
 
 ### F2. An intro that follows the essay's opening (alternative to the B1 draft)
 - *Heading:* Brain, body and world, one idea at a time
