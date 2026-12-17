@@ -133,6 +133,9 @@
 @keyframes xt-fa-gap { 0%, 30% { opacity: 1; } 34%, 84% { opacity: 0; } 86%, 100% { opacity: 1; } }
 @keyframes xt-fa-free { 0%, 45% { transform: translate(0, 0); opacity: 1; } 80% { transform: translate(0, -12px); opacity: 1; }
   84%, 96% { transform: translate(0, -12px); opacity: 0; } 100% { transform: translate(0, 0); opacity: 0; } }
+/* pointing: the arm swings from straight ahead to the circle's centre and settles */
+.xt-po-arm { transform-origin: 24px 38px; animation: xt-po 3.4s ease-out infinite; }
+@keyframes xt-po { 0%, 15% { transform: rotate(0deg); } 45% { transform: rotate(21deg); } 55% { transform: rotate(16deg); } 62%, 92% { transform: rotate(18deg); } 100% { transform: rotate(0deg); } }
 /* reactive: the agent keeps sliding toward the wall after it has lost sight of the object, slowing as it goes */
 .xt-re-agent { animation: xt-re 3.6s cubic-bezier(0.2, 0.7, 0.4, 1) infinite; }
 @keyframes xt-re { 0% { transform: translateX(0); } 75%, 90% { transform: translateX(22px); } 100% { transform: translateX(0); } }

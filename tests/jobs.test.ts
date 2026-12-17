@@ -59,6 +59,8 @@ const cases: [JobName, unknown][] = [
   ['body.ranges', { walkers: [WALKERS.cpg2.params()], ranges: [0.5] }],
   ['limits.scaling', { sizes: [2], samples: 3, seed: 1 }],
   ['reactive.catches', { wc: -7, n: 2 }],
+  ['pointing.sweep', { n: 3 }],
+  ['pointing.distance', { distances: [45] }],
 ];
 
 describe('background analysis jobs', () => {

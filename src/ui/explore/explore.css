@@ -345,3 +345,7 @@
 .xr-bar { display: inline-block; width: 90px; height: 10px; background: var(--surface-2); border-radius: 3px; margin-right: 8px; vertical-align: middle; overflow: hidden; }
 .xr-bar i { display: block; height: 100%; }
 @media (max-width: 640px) { .xr-bar { width: 44px; } .xr-table { font-size: 13px; } .xr-table th, .xr-table td { padding: 5px 4px; } }
+
+/* pointing: the scene and the ray response */
+.xo-scene { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+.xo-response { width: 100%; max-width: 460px; display: block; margin: 0 auto; }

@@ -220,6 +220,17 @@ export const ICONS: Record<string, () => JSX.Element> = {
       </g>
     </>
   ),
+  pointing: () => (
+    // A fixed agent sweeps its arm to the centre of a circle between its rays
+    <>
+      <path className="mu" d="M24 38L14 8M24 38L19 7M24 38L24 6M24 38L29 7M24 38L34 8" />
+      <circle className="wo" cx="31" cy="15" r="6" />
+      <g className="xt-po-arm">
+        <path className="st thick" d="M24 38L24 15" />
+      </g>
+      <circle className="ag" cx="24" cy="38" r="4" />
+    </>
+  ),
   learning: () => (
     <>
       <path className="mu thick" d="M8 30H40" />

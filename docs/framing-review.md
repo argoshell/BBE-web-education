@@ -522,6 +522,15 @@ where one carries a chapter's idea):
   with Beer 2023's depth and width of internal state. The agents are the site's orientation presets; the analysis and the
   bouncing world are the site's own.
 - **Pointing:** Beer (1996), *From Animals to Animats 4*, pp. 421–429, section 6 (already listed as remaining in `docs/PLAN.md`).
+  **Built as a draft (2026-12-17):** *Seeing between the rays* (`#/explore/pointing`, PLAN row 51), in chapter 5 after
+  Reactive and dynamical agents. A new model in `src/sim/agents/minimal/pointing.ts` follows section 6 (18 parameters, five
+  rays, arm of length 45, objects at arm's length, Beer's near-optimal ray bias -9.1 and gain 15), with this site's
+  assumptions listed there. One departure: agents scored on the arm's angle at time 20, as in the paper, learned to time a
+  moving arm (one ran away from an unstable balance and passed the target as the trial ended), so these are scored over the
+  last 10 of 30 time units. The page: what a ray reports for a given bias and gain; binary rays point at 8 angles (mean
+  error about 2 degrees), graded rays to about 0.2 degrees (Beer's best: 0.05); tuning curves across rays; the arm resting
+  where the steady drive on it is zero; and the graded code failing for objects 5 units nearer or farther (a bet on
+  arm's length, which ties it to the chapter's claim). No lab yet.
 - **Self and nonself:** Slocum, Downey & Beer (2000), section 4: an agent swings an arm with an opaque hand while objects fall,
   and has to tell what it controls from what it doesn't (also listed as remaining).
 - **Sequential behavior and learning:** Yamauchi & Beer (1994), *Adaptive Behavior* 2:219–246; Beer (2021) places it right after

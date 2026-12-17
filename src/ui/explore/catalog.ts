@@ -67,8 +67,8 @@ export const chapters: Chapter[] = [
     claim: 'An agent adapts when it senses itself drifting toward its limits and changes until it is back inside them.',
   },
   {
-    id: 'state', title: 'Internal state', essay: '§4.5, 4.8', members: ['visual', 'guided', 'relcat', 'minimal', 'reactive'],
-    planned: ['Pointing', 'Self and nonself'],
+    id: 'state', title: 'Internal state', essay: '§4.5, 4.8', members: ['visual', 'guided', 'relcat', 'minimal', 'reactive', 'pointing'],
+    planned: ['Self and nonself'],
     claim: 'What lies between sensing and acting lets an agent use the regularities of its world.',
   },
   {
@@ -224,6 +224,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'A reactive agent is a function of what it senses now; a dynamical agent keeps its recent past, and how long it keeps it is a bet on its world',
     source: 'Beer (1996, 2023)',
     question: 'Close an agent’s eyes mid-chase: why does the reactive one stop, where does the dynamical one keep the memory that carries it on, and when does remembering hurt?',
+  },
+  {
+    id: 'pointing', title: 'Seeing between the rays', short: 'Pointing', requires: ['minimal'], draft: true,
+    subtitle: 'Five rays 7.5° apart and an arm that points to a fraction of a degree: graded sensors let a small circuit read positions between its rays',
+    source: 'Beer (1996)',
+    question: 'How can an agent with five rays point more finely than the gaps between them, and what does that precision assume about the world?',
   },
   {
     id: 'learning', title: 'Learning without synaptic plasticity', short: 'Associative learning', lab: 'learning', requires: ['ctrnn'],

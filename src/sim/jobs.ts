@@ -53,6 +53,7 @@ import { newtonMap } from './analysis/computer';
 import { rangeCurves } from './analysis/body';
 import { scaling } from './analysis/limits';
 import { catchTable } from './analysis/reactive';
+import { distanceErrors, sweep as pointSweep } from './analysis/pointing';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /**
@@ -224,6 +225,9 @@ export const jobs = {
   'glider.coupling': (a: { form: GliderForm }) => couplingSummary(a.form),
   // A factory that makes itself (explorable): how long a cell lasts at each decay rate, with and without bond inhibition
   'scl.lifetimes': (a: { pds: number[]; runs: number; steps: number }) => lifetimeSweep(a),
+  // Seeing between the rays (explorable): where binary and graded pointers rest, and their error at other distances
+  'pointing.sweep': (a: { n: number }) => pointSweep(['binary', 'fixed'], a.n),
+  'pointing.distance': (a: { distances: number[] }) => distanceErrors(['binary', 'fixed'], a.distances),
   // Reactive and dynamical agents (explorable): fast objects caught in two worlds
   'reactive.catches': (a: { wc: number; n?: number }) => catchTable(a.wc, a.n),
   // What the method can't do yet (explorable): random and center-crossing circuits of growing size
