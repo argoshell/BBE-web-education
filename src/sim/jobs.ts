@@ -54,6 +54,7 @@ import { rangeCurves } from './analysis/body';
 import { scaling } from './analysis/limits';
 import { catchTable } from './analysis/reactive';
 import { distanceErrors, sweep as pointSweep } from './analysis/pointing';
+import { accuracy as selfAccuracy, conditionTable, type SelfCondition } from './analysis/selfnonself';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /**
@@ -228,6 +229,8 @@ export const jobs = {
   // Seeing between the rays (explorable): where binary and graded pointers rest, and their error at other distances
   'pointing.sweep': (a: { n: number }) => pointSweep(['binary', 'fixed'], a.n),
   'pointing.distance': (a: { distances: number[] }) => distanceErrors(['binary', 'fixed'], a.distances),
+  'self.table': (a: { n: number }) => conditionTable(a.n),
+  'self.accuracy': (a: { n: number; cond: SelfCondition }) => selfAccuracy(a.n, a.cond),
   // Reactive and dynamical agents (explorable): fast objects caught in two worlds
   'reactive.catches': (a: { wc: number; n?: number }) => catchTable(a.wc, a.n),
   // What the method can't do yet (explorable): random and center-crossing circuits of growing size

@@ -67,8 +67,8 @@ export const chapters: Chapter[] = [
     claim: 'An agent adapts when it senses itself drifting toward its limits and changes until it is back inside them.',
   },
   {
-    id: 'state', title: 'Internal state', essay: '§4.5, 4.8', members: ['visual', 'guided', 'relcat', 'minimal', 'reactive', 'pointing'],
-    planned: ['Self and nonself'],
+    id: 'state', title: 'Internal state', essay: '§4.5, 4.8', members: ['visual', 'guided', 'relcat', 'minimal', 'reactive', 'pointing', 'selfnonself'],
+    planned: [],
     claim: 'What lies between sensing and acting lets an agent use the regularities of its world.',
   },
   {
@@ -230,6 +230,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Five rays 7.5° apart and an arm that points to a fraction of a degree: graded sensors let a small circuit read positions between its rays',
     source: 'Beer (1996)',
     question: 'How can an agent with five rays point more finely than the gaps between them, and what does that precision assume about the world?',
+  },
+  {
+    id: 'selfnonself', title: 'Telling your hand from the world', short: 'Self and nonself', requires: ['pointing'], draft: true,
+    subtitle: 'An agent catches falling circles with a hand its own eyes can see, and has to discount the hand it feels from what it sees',
+    source: 'Slocum, Downey and Beer (2000)',
+    question: 'An agent\'s own hand shows up in its eyes just like the object it is trying to catch. How does it tell what it controls from what it doesn\'t?',
   },
   {
     id: 'sequence', title: 'Sequences without a clock', short: 'Sequences', requires: ['ctrnn'], draft: true,

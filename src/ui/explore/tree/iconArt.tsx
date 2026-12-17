@@ -231,6 +231,17 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <circle className="ag" cx="24" cy="38" r="4" />
     </>
   ),
+  selfnonself: () => (
+    <>
+      <path className="mu" d="M24 40L14 9M24 40L19 8M24 40L24 7M24 40L29 8M24 40L34 9" />
+      <circle className="wo xt-sn-obj" cx="31" cy="9" r="4.5" />
+      <g className="xt-sn-arm">
+        <path className="st dashed" d="M24 40L24 27" />
+        <circle className="ink" cx="24" cy="25.5" r="2.8" />
+      </g>
+      <circle className="ag" cx="24" cy="40" r="4" />
+    </>
+  ),
   sequence: () => (
     <>
       <path className="mu" d="M6 38H12V32H15V38H24V32H27V38H36V32H39V38H43" />

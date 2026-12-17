@@ -136,6 +136,11 @@
 /* pointing: the arm swings from straight ahead to the circle's centre and settles */
 .xt-po-arm { transform-origin: 24px 38px; animation: xt-po 3.4s ease-out infinite; }
 @keyframes xt-po { 0%, 15% { transform: rotate(0deg); } 45% { transform: rotate(21deg); } 55% { transform: rotate(16deg); } 62%, 92% { transform: rotate(18deg); } 100% { transform: rotate(0deg); } }
+/* selfnonself: the hand swings back and forth across the rays while the object falls towards it */
+.xt-sn-arm { transform-origin: 24px 40px; animation: xt-sn-a 3.6s ease-in-out infinite; }
+@keyframes xt-sn-a { 0% { transform: rotate(-20deg); } 25% { transform: rotate(14deg); } 45% { transform: rotate(-8deg); } 70%, 92% { transform: rotate(10deg); } 100% { transform: rotate(-20deg); } }
+.xt-sn-obj { animation: xt-sn-o 3.6s ease-in infinite; }
+@keyframes xt-sn-o { 0% { transform: translate(0, 0); opacity: 1; } 70%, 92% { transform: translate(-2px, 9px); opacity: 1; } 100% { transform: translate(0, 0); opacity: 0; } }
 /* sequence: a playhead sweeps along the triggers and the alternating answer */
 .xt-sq-head { animation: xt-sq 3.6s linear infinite; }
 @keyframes xt-sq { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(34px); opacity: 0; } }

@@ -363,3 +363,8 @@
 .xq-table th[scope='row'] { text-align: left; font-weight: normal; color: var(--text-secondary); white-space: nowrap; }
 .xq-table td.xq-wrong { color: var(--series-8); }
 @media (max-width: 560px) { .xq-table { font-size: 12px; } .xq-table th, .xq-table td { padding: 2px 2px; } .xq-table th[scope='row'] { white-space: normal; } }
+
+/* selfnonself: the scene, the ray grids, the agents table */
+.xn-scene { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+.xn-grid { width: 100%; height: auto; display: block; }
+.xn-table tr.xn-best th, .xn-table tr.xn-best td { font-weight: 600; color: var(--text-primary); }

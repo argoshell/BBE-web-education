@@ -533,6 +533,14 @@ where one carries a chapter's idea):
   arm's length, which ties it to the chapter's claim). No lab yet.
 - **Self and nonself:** Slocum, Downey & Beer (2000), section 4: an agent swings an arm with an opaque hand while objects fall,
   and has to tell what it controls from what it doesn't (also listed as remaining).
+  **Built as a draft (2026-12-17):** *Telling your hand from the world* (`#/explore/selfnonself`, PLAN row 53), in chapter 5
+  after Seeing between the rays. A new model in `src/sim/agents/minimal/selfnonself.ts` follows section 4 (7 rays over 45°,
+  arm 25 with an opaque hand of 5, arm sensors reading 0.1 to 0.9, arm gain 0.15), with assumptions listed there (71
+  parameters where the paper has 74; the arm starts at an edge of vision, as in its Figure 7). Twelve agents evolved with
+  the paper's search settings. The page reproduces the paper's two lesions for all twelve (arm sensors cut: the arm swings
+  out of view; hand transparent: little change) and adds a test of its own, the hand's image mirrored to where the arm
+  isn't, which throws 8 of 12 agents: they discount the image where they feel the hand rather than ignoring hand-like
+  images. No lab yet.
 - **Sequential behavior and learning:** Yamauchi & Beer (1994), *Adaptive Behavior* 2:219–246; Beer (2021) places it right after
   the first evolved walkers and chemotaxis.
   **Built as a draft (2026-12-17):** *Sequences without a clock* (`#/explore/sequence`, PLAN row 52), first in chapter 6

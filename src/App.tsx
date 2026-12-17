@@ -53,6 +53,7 @@ const routes: Record<string, Page> = {
   'explore/limits': page(() => import('./ui/explore/limits/LimitsExplorable'), (m) => m.LimitsExplorable),
   'explore/reactive': page(() => import('./ui/explore/reactive/ReactiveExplorable'), (m) => m.ReactiveExplorable),
   'explore/pointing': page(() => import('./ui/explore/pointing/PointingExplorable'), (m) => m.PointingExplorable),
+  'explore/selfnonself': page(() => import('./ui/explore/selfnonself/SelfNonselfExplorable'), (m) => m.SelfNonselfExplorable),
   'explore/sequence': page(() => import('./ui/explore/sequence/SequenceExplorable'), (m) => m.SequenceExplorable),
   'explore/extended': page(() => import('./ui/explore/extended/ExtendedExplorable'), (m) => m.ExtendedExplorable),
   oscillator: labPage('oscillator', () => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),

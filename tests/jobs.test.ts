@@ -61,6 +61,8 @@ const cases: [JobName, unknown][] = [
   ['reactive.catches', { wc: -7, n: 2 }],
   ['pointing.sweep', { n: 3 }],
   ['pointing.distance', { distances: [45] }],
+  ['self.table', { n: 2 }],
+  ['self.accuracy', { n: 2, cond: 'intact' }],
 ];
 
 describe('background analysis jobs', () => {
