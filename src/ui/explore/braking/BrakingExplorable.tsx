@@ -110,7 +110,7 @@ export function BrakingExplorable() {
           only when the task’s constraints were chosen correctly. Drivers given τ, or a related variable called proportional
           rate, braked best; they used τ to decide when to start and stop braking, and regulated the braking in between with
           proportional rate. They also produced an impulsive style of braking not reported before. Later papers by the same
-          group compared constant-τ and proportional-rate control in people.
+          group went on to test optical variables and to compare constant-τ and proportional-rate control.
         </p>
       </Section>
 
@@ -128,7 +128,10 @@ export function BrakingExplorable() {
         <Sources ids={['lee1976', 'kadihasanoglu2015']} more={['chiel1997', 'gibson1979', 'kadihasanoglu2017', 'kadihasanoglu2021']}>
           <p>
             The driver that brakes from the image, its gain and target, and the five starting conditions are this site’s own;
-            the critical value −½ and the strategies of holding τ̇ follow Lee (1976) and are checked in the site’s tests.
+            the critical value −½ and the strategies of holding τ̇ follow the usual account of Lee’s theory and are checked in
+            the site’s tests. Lee (1976) itself was not on hand. Of Kadihasanoglu, Beer and Bingham’s papers, only the 2015
+            abstract was read, and the evolved-driver section says no more than it does; the 2017 and 2021 papers are cited by
+            title only.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

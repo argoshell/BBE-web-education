@@ -70,7 +70,8 @@ export interface Decomposition {
   iA: number; iB: number; iAB: number;
   /** I_min redundancy, unique to each source, and synergy: they sum to I(S; A, B). */
   redundancy: number; uniqueA: number; uniqueB: number; synergy: number;
-  /** Interaction information (co-information) I(S; A) + I(S; B) - I(S; A, B) = redundancy - synergy. */
+  /** Interaction information in Williams & Beer's (2010) sign, I(S; A, B) - I(S; A) - I(S; B) = synergy - redundancy
+   * (their Eq. 14); co-information is its negative. */
   interaction: number;
   /** Per target outcome: p(s) and the specific information from each source. */
   ps: Float64Array; specA: Float64Array; specB: Float64Array;
@@ -83,7 +84,7 @@ export function decompose(J: Joint): Decomposition {
   const iA = mutual(J, 'a'), iB = mutual(J, 'b'), iAB = mutual(J, 'ab');
   return {
     iA, iB, iAB, redundancy, uniqueA: iA - redundancy, uniqueB: iB - redundancy, synergy: iAB - iA - iB + redundancy,
-    interaction: iA + iB - iAB, ps, specA, specB,
+    interaction: iAB - iA - iB, ps, specA, specB,
   };
 }
 

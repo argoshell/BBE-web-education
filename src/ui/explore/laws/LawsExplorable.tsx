@@ -139,7 +139,11 @@ export function LawsExplorable() {
         <Sources ids={['beer2023', 'zednik2011']} more={['haken1985', 'kelso1984', 'kelso2010']}>
           <p>
             The oscillators’ parameter values, the random kicks and the averaging that turns them into the phase law are worked
-            out by this site and checked against simulation in its tests.
+            out by this site and checked against simulation in its tests. Haken, Kelso and Bunz (1985) was not on hand. The
+            phase law, b/a as the control parameter, the hysteresis and the critical fluctuations follow Kelso (2010). The
+            oscillator equations and their coupling are written from secondary accounts, not checked against the 1985 paper;
+            the site checks only that averaging them gives a law of the HKB form, which predicts the simulated switch to within
+            2%.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

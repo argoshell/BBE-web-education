@@ -142,8 +142,8 @@ function PartsBar({ g }: { g: GateState }) {
         ))}
       </ul>
       <p className="xi-note">
-        Total I(S; A, B) = <b className="num">{bits(d.iAB)}</b>. Interaction information, I(S; A) + I(S; B) − I(S; A, B):{' '}
-        <b className="num">{f2(d.interaction)}</b>{Math.abs(d.interaction) < 5e-5 ? '' : d.interaction > 0 ? ' (looks redundant)' : ' (looks synergistic)'}.
+        Total I(S; A, B) = <b className="num">{bits(d.iAB)}</b>. Interaction information, I(S; A, B) − I(S; A) − I(S; B):{' '}
+        <b className="num">{f2(d.interaction)}</b>{Math.abs(d.interaction) < 5e-5 ? '' : d.interaction > 0 ? ' (looks synergistic)' : ' (looks redundant)'}.
       </p>
     </div>
   );

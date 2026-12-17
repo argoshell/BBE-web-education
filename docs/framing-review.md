@@ -244,8 +244,10 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   is still open.
 - **Built as a draft (2026-12-17):** *Partial information* (`#/explore/pid`, PLAN row 44). It follows Two lenses on the map
   (requires `infodyn`) rather than preceding it, since its last section uses Two lenses' active agent; the gates, I_min,
-  the lattices and the agent's synergy are computed and tested. Williams & Beer (2010) itself was not on hand: the page
-  claims only what its abstract and Beer & Williams (2015, appendix) state, and the math.
+  the lattices and the agent's synergy are computed and tested. Williams & Beer (2010) was not on hand at first; the user
+  supplied it (arXiv:1004.2515) and it was read on 2026-12-17. The page had interaction information with the opposite sign
+  (co-information); it now uses the paper's, I(S; A, B) − I(S; A) − I(S; B) = synergy − redundancy (Eq. 14), and its other
+  claims about the paper (specific information, I_min, the four parts, the lattice and its Dedekind-number sizes) match.
 - **Review:** _pending_
 
 ### C2. What the body contributes (Chiel & Beer 1997)
@@ -592,3 +594,14 @@ For intros, asides and `Sources`; the bracketed number is the chapter that would
 - **Dynamics in language-like tasks** [2, optional]: Elman (1990), "Finding structure in time", *Cognitive Science* 14:179–211;
   Pollack (1991), *Machine Learning* 7:227–252.
 - **Review:** _pending_
+
+## Drafts audit (2026-12-17)
+
+At the user's request, every overnight draft was checked for whether the page itself (not only these notes) says where it
+departs from its sources and which sources were not read. Added on the pages: Laws (HKB 1985 not on hand; the oscillator
+equations from secondary accounts), Braking (Lee 1976 not on hand; only the 2015 Kadihasanoglu abstract read; 2017 and
+2021 by title), Factory (McMullin 2004 not on hand; his rule as Beer 2024 describes it), Pointing (its assumptions, which
+were only in the model file, now in a "This site's choices" aside), Sequence (the paper's five-neuron toggles; its
+three-bit generator and two-bit learners not covered), Computer (Campos et al. and Hao & Zheng listed only because Beer
+cites them). Partial information was corrected against the paper (above). The other pages (Viability, Body, Limits,
+Reactive, Self and nonself) already said so.

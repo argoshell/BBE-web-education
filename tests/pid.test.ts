@@ -15,7 +15,7 @@ describe('the decomposition of the page\'s gates', () => {
     const near = (x: number, y: number) => expect(x).toBeCloseTo(y, 9);
     let d = gate('copy'); near(d.uniqueA, 1); near(d.redundancy, 0); near(d.uniqueB, 0); near(d.synergy, 0);
     d = gate('same'); near(d.redundancy, 1); near(d.uniqueA, 0); near(d.synergy, 0);
-    d = gate('xor'); near(d.iA, 0); near(d.iB, 0); near(d.synergy, 1); near(d.interaction, -1);
+    d = gate('xor'); near(d.iA, 0); near(d.iB, 0); near(d.synergy, 1); near(d.interaction, 1);
     d = gate('and');
     expect(d.redundancy).toBeCloseTo(0.3113, 4);
     expect(d.synergy).toBeCloseTo(0.5, 9);
@@ -47,7 +47,7 @@ describe('the decomposition of the page\'s gates', () => {
       for (let a = 0; a < na; a++) for (let b = 0; b < nb; b++) for (let s = 0; s < ns; s++) rows.push([a, b, s, r.uniformRandom(0, 1) ** 3]);
       const d = decompose(joint(na, nb, ns, rows));
       expect(d.redundancy + d.uniqueA + d.uniqueB + d.synergy).toBeCloseTo(d.iAB, 9);
-      expect(d.interaction).toBeCloseTo(d.redundancy - d.synergy, 9);
+      expect(d.interaction).toBeCloseTo(d.synergy - d.redundancy, 9);
       for (const v of [d.redundancy, d.uniqueA, d.uniqueB, d.synergy]) expect(v).toBeGreaterThan(-1e-9);
     }
   });

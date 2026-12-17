@@ -50,18 +50,19 @@ export function PidExplorable() {
 
       <Section id="adding" n={2} title="Information doesn’t add">
         <p>
-          The bars for the sum and for both together rarely agree. The gap between them, I(S; A) + I(S; B) − I(S; A, B), has a
+          The bars for the sum and for both together rarely agree. The gap between them, I(S; A, B) − I(S; A) − I(S; B), has a
           name, interaction information, and it was for a long time the usual way to measure how sources interact. When it is
-          positive, the sources overlap; when negative, they give more together than apart. Its sign has puzzled people, since an
-          amount of information that can be negative is hard to interpret.
+          positive, the sources give more together than apart; when negative, they overlap. (Some authors use the opposite sign
+          and call it co-information; this page follows Williams and Beer.) Its sign has puzzled people, since an amount of
+          information that can be negative is hard to interpret.
         </p>
         <p>
           Williams and Beer argued that the sign mixes two different things. Overlap and the extra that comes only from
           combining can both be present at once, and interaction information is their difference, so they can cancel.
         </p>
         <Predict question="Suppose A and B share one bit, and each also has a private bit; S is the shared bit together with the XOR of the private bits. What is the interaction information?"
-          options={[{ label: 'positive: the shared bit is redundant' }, { label: 'zero', correct: true }, { label: 'negative: the XOR is synergistic' }]}>
-          It is zero. Each input gives one bit about S (the shared bit), together they give two, and 1 + 1 − 2 = 0. A measure that
+          options={[{ label: 'negative: the shared bit is redundant' }, { label: 'zero', correct: true }, { label: 'positive: the XOR is synergistic' }]}>
+          It is zero. Each input gives one bit about S (the shared bit), together they give two, and 2 − 1 − 1 = 0. A measure that
           reads zero as “no interaction” would miss both a whole bit of redundancy and a whole bit of synergy. The next figure
           has this gate.
         </Predict>
@@ -76,7 +77,7 @@ export function PidExplorable() {
         <WhenNear minHeight={440}><DecompositionFigure /></WhenNear>
         <p>
           Those are three equations for four unknowns, so one more ingredient is needed: a way to measure the redundant part.
-          Once it is fixed, the other three follow. Interaction information turns out to be redundancy minus synergy, which is
+          Once it is fixed, the other three follow. Interaction information turns out to be synergy minus redundancy, which is
           why its sign could mislead.
         </p>
       </Section>
@@ -151,7 +152,7 @@ export function PidExplorable() {
           <h3>What you built</h3>
           <ul>
             <li>Information from two sources doesn’t add: together they can give less than the sum (overlap) or more (synergy).</li>
-            <li>Interaction information is redundancy minus synergy, so its sign can hide both.</li>
+            <li>Interaction information is synergy minus redundancy, so its sign can hide both.</li>
             <li>The partial information decomposition splits what two sources give into redundant, unique and synergistic parts, none negative.</li>
             <li>It needs a measure of redundancy; Williams and Beer’s I<sub>min</sub> takes the smaller specific information, outcome by outcome.</li>
             <li>The parts form a lattice that grows very fast with the number of sources.</li>

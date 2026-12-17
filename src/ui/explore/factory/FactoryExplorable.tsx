@@ -151,7 +151,7 @@ export function FactoryExplorable() {
             <li>A link that moves or is made bonds if it can: to two chain ends at once, else to one chain end (and perhaps a free link), else to free links. When a link decays, the chain ends around it rebond where they can.</li>
             <li>The angle at a link between its two bonds is at least 90 degrees, and two diagonal bonds may not cross.</li>
             <li>A decaying link leaves substrate where it was, and puts its second unit of substrate into a neighbouring hole if there is one. The paper does not say where it goes; here it is lost if there is no hole.</li>
-            <li>Bond inhibition (McMullin’s rule, as we read his description): a free link with a doubly bonded link among its eight neighbours bonds only to chain ends.</li>
+            <li>Bond inhibition (McMullin’s rule, as Beer (2024) describes it): a free link with a doubly bonded link among its eight neighbours bonds only to chain ends.</li>
             <li>Ours: links next to a catalyst do not bond, and the catalyst tries to move on only 5% of steps.</li>
             <li>A cell counts as closed when the cells the catalyst could reach, moving sideways and never through a bonded link, do not touch the edge of the grid, and as a cell when there are at least six of them.</li>
           </ul>
@@ -216,7 +216,8 @@ export function FactoryExplorable() {
           <p>
             The model on this page is a reconstruction from the published algorithm, with the choices listed in section 5. The
             claims about it (formation, repair, turnover, the decay limit and the effect of bond inhibition) are measured by
-            the site’s tests.
+            the site’s tests. McMullin (2004) was not on hand: his missing rule and the story of its discovery are taken from
+            Beer’s (2024) account, and the rule’s exact form here is this site’s reading of that account.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

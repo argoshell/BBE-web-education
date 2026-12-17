@@ -145,7 +145,8 @@ export function ComputerExplorable() {
         <Sources ids={['beer2023']} more={['ashby1960', 'campos2022', 'haoZheng2018']}>
           <p>
             Euclid’s transients, the basins of Newton’s method and the symbol intervals of the logistic map are computed by
-            the site and checked in its tests.
+            the site and checked in its tests. Campos, Canela and Vindel (2022) and Hao and Zheng (2018) are listed because
+            Beer (2023) cites them for these two directions; the page does not draw on them.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

@@ -130,10 +130,20 @@ export function PointingExplorable() {
             <li>The graded code is a bet that objects sit at arm’s length, and it fails a few units nearer or farther.</li>
           </ul>
         </div>
+        <Aside title="This site’s choices">
+          The paper doesn’t give everything needed to rebuild the task, so this site chose the rest. The arm’s range of 45° is
+          taken as 22.5° either side of centre, the same spread as the objects’ positions. Objects sit at arm’s length (45),
+          and the rays start at the body’s edge; with these, the paper’s near-optimal ray bias and gain give rays like those in
+          its Figure 9a. The arm angle sensors read 0 with the arm centred and 1 at its limit. Each agent is scored on 15
+          trials, the object at evenly spaced angles and the arm starting centred, by the mean distance between arm and object
+          over time 20 to 30, not at time 20 as in the paper, because agents scored at one moment learned to time a moving arm.
+          Time constants are 0.75, biases and weights lie in −5 to 5, and the search is this site’s rather than the paper’s
+          evolution strategy.
+        </Aside>
         <Sources ids={['beer1996']}>
           <p>
-            The pointers are this site’s own, evolved following Beer (1996, section 6); the assumptions, including scoring over a
-            holding stretch, are listed in <code>src/sim/agents/minimal/pointing.ts</code>. The analysis is the site’s own.
+            The pointers are this site’s own, evolved following Beer (1996, section 6), with the choices listed under This
+            site’s choices. The analysis is the site’s own.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

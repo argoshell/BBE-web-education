@@ -161,7 +161,8 @@ export function SequenceExplorable() {
           1. The paper’s formula for the reward’s strength could not be fully recovered from the copy on hand; here it is
           1 minus the mean error of the answer during the trigger, held for the reward’s 10 steps. Evaluation used fixed sets
           of random timings, and the learners’ trials ran for 12 triggers (20, 10 before and 10 after the change, for the
-          switching ones).
+          switching ones). The paper’s toggles had five neurons, where this site’s has three. Not covered here: the paper’s
+          ten-neuron circuit for the three-bit sequence 110110…, and its learners of two-bit sequences.
         </Aside>
         <Sources ids={['yamauchi1994']} more={['izquierdo2008']} />
       </Section>
