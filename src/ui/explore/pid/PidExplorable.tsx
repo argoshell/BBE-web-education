@@ -163,7 +163,8 @@ export function PidExplorable() {
         <Sources ids={['williamsBeer2010', 'beerWilliams2015']} more={['harder2013', 'bertschinger2014']}>
           <p>
             The decomposition, the lattice and their sizes are computed by the site and checked in its tests, as is the agent
-            figure’s synergy, from the active agent of Two lenses.
+            figure’s synergy, from the active agent of Two lenses. Harder, Salge and Polani (2013) and Bertschinger and
+            colleagues (2014) were not on hand; Not settled says only what their measures were for, not how they work.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

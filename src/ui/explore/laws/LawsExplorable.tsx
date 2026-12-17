@@ -143,7 +143,8 @@ export function LawsExplorable() {
             phase law, b/a as the control parameter, the hysteresis and the critical fluctuations follow Kelso (2010). The
             oscillator equations and their coupling are written from secondary accounts, not checked against the 1985 paper;
             the site checks only that averaging them gives a law of the HKB form, which predicts the simulated switch to within
-            2%.
+            2%. Zednik (2011) was not on hand either: the phenomenal–mechanistic distinction follows Beer’s (2023) account, which
+            credits him.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>
