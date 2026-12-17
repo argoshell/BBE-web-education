@@ -48,6 +48,7 @@ import type { TaskParams } from './agents/rlctrnn/task';
 import type { WalkerParams } from './agents/legged/walker';
 import { cognitiveDomain, couplingSummary, type Form as GliderForm } from './analysis/glider';
 import { lifetimeSweep } from './analysis/scl';
+import { portrait, PROTO_DEFAULTS, survivalMap } from './analysis/protocell';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
 /**
@@ -219,6 +220,11 @@ export const jobs = {
   'glider.coupling': (a: { form: GliderForm }) => couplingSummary(a.form),
   // A factory that makes itself (explorable): how long a cell lasts at each decay rate, with and without bond inhibition
   'scl.lifetimes': (a: { pds: number[]; runs: number; steps: number }) => lifetimeSweep(a),
+  // Precarious and viable (explorable): the protocell's survival map and phase portrait at given food levels
+  'protocell.space': (a: { F1: number; F2: number; n: number }) => {
+    const p = { ...PROTO_DEFAULTS, F1: a.F1, F2: a.F2 };
+    return { map: survivalMap(p, a.n), portrait: portrait(p) };
+  },
   'guided.paths': (a: { agent: 'size' | 'aperture' | 'both'; task: GuidedTask; size: number; opts?: TrialOptions }) =>
     CURVE_POSITIONS.map((pos) => guidedTrial(guidedAgents()[a.agent], a.task, pos, a.size, { ...a.opts, every: 4 }).path),
 

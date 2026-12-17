@@ -91,6 +91,15 @@ const LIST = {
     authors: 'R. D. Beer', year: '2022', title: 'Codimension-2 parameter space structure of continuous-time recurrent neural networks',
     venue: '*Biological Cybernetics* 116: 501–515', url: doi('10.1007/s00422-022-00938-5'),
   },
+  beerDiPaolo2023: {
+    authors: 'R. D. Beer and E. A. Di Paolo', year: '2023', title: 'The theoretical foundations of enaction: precariousness',
+    venue: '*BioSystems* 223: 104823', url: doi('10.1016/j.biosystems.2022.104823'),
+  },
+  beerMcShaffreyGaul2024: {
+    authors: 'R. D. Beer, C. McShaffrey and T. M. Gaul', year: '2024',
+    title: 'Deriving the intrinsic viability constraint of an emergent individual from first principles',
+    venue: '*ALIFE 2024: Proceedings of the 2024 Artificial Life Conference*, pp. 192–200, MIT Press', url: doi('10.1162/isal_a_00834'),
+  },
   beerWilliams2015: {
     authors: 'R. D. Beer and P. L. Williams', year: '2015', title: 'Information processing and dynamics in minimally cognitive agents',
     venue: '*Cognitive Science* 39(1): 1–38', url: doi('10.1111/cogs.12142'),
@@ -212,6 +221,10 @@ const LIST = {
   mcmullin2004: {
     authors: 'B. McMullin', year: '2004', title: 'Thirty years of computational autopoiesis: a review',
     venue: '*Artificial Life* 10(3): 277–295', url: doi('10.1162/1064546041255548'),
+  },
+  mcshaffreyBeer2023: {
+    authors: 'C. McShaffrey and R. D. Beer', year: '2023', title: 'Decomposing viability space',
+    venue: '*ALIFE 2023: Proceedings of the 2023 Artificial Life Conference*, pp. 357–364, MIT Press', url: doi('10.1162/isal_a_00704'),
   },
   phattanasri2007: {
     authors: 'P. Phattanasri, H. J. Chiel and R. D. Beer', year: '2007', title: 'The dynamics of associative learning in evolved model circuits',

@@ -52,8 +52,8 @@ export const chapters: Chapter[] = [
     claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
   {
-    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: ['factory', 'glider'],
-    planned: ['Precarious and viable'],
+    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: ['factory', 'glider', 'viability'],
+    planned: [],
     claim: 'An organism has to keep itself going, and behaviour is how it does.',
   },
   {
@@ -131,6 +131,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Is a glider alive? A pattern that keeps remaking itself, the boundary it makes, and everything it can survive',
     source: 'Beer (2004, 2014, 2015)',
     question: "A glider in Conway's Game of Life is never made of the same cells twice, yet it persists. What keeps it the same thing, what can its surroundings do to it without destroying it, and is it alive? Beer's answers, checked cell by cell over all 16,777,216 possible surroundings.",
+  },
+  {
+    id: 'viability', title: 'Precarious and viable', short: 'Viability', requires: ['glider', 'ashby2'], draft: true,
+    subtitle: 'What it means for a living thing to be at risk: three kinds of fragility, and the line between living on and dying, set from outside or derived from within',
+    source: 'Beer and Di Paolo (2023); McShaffrey and Beer (2023); Beer, McShaffrey and Gaul (2024)',
+    question: 'A stone can sit for a million years; a cell has to keep making itself or it is gone. What exactly makes a living thing fragile, and where is the line between living on and dying? Imposed from outside, as in a model protocell, or derived from within, as for a glider?',
   },
   {
     id: 'walker', title: 'Evolved locomotion', short: 'Locomotion', lab: 'walker', requires: ['ctrnn'],

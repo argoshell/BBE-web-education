@@ -185,6 +185,18 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <polygon className="wo" points={star(24, 24, 5)} />
     </>
   ),
+  viability: () => (
+    // A viable region drawn as a dashed boundary: a state inside it is carried to the stable state, while one that
+    // brushes the boundary on the way dies
+    <>
+      <path className="mu dashed" d="M9 16C9 9 17 7 25 8C35 9 40 14 39 24C38 34 32 40 22 39C13 38 9 31 9 23Z" />
+      <path className="st" d="M14 33C19 33 24 29 28 22" />
+      <path className="wo-s" d="M30 13C35 13 38 11 41 7" />
+      <circle className="ag" cx="28" cy="22" r="2.6" />
+      <circle className="ag xt-vi-dot" cx="14" cy="33" r="2.2" />
+      <path className="wo-s" d="M39.5 5L42.5 9M42.5 5L39.5 9" />
+    </>
+  ),
   glider: () => (
     // A glider remaking itself in place, phase after phase, inside the ring of OFF cells that is its boundary
     <>
