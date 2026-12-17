@@ -72,8 +72,8 @@ export const chapters: Chapter[] = [
     claim: 'What lies between sensing and acting lets an agent use the regularities of its world.',
   },
   {
-    id: 'time', title: 'Many timescales', essay: '§4.6', members: ['learning', 'rlctrnn'],
-    planned: ['Action switching', 'Sequential behaviour and learning', 'Several behaviours, one circuit'],
+    id: 'time', title: 'Many timescales', essay: '§4.6', members: ['sequence', 'learning', 'rlctrnn'],
+    planned: ['Action switching', 'Several behaviours, one circuit'],
     claim: "An agent needs dynamics as slow and as fast as its world's; switching and learning live there.",
   },
   {
@@ -230,6 +230,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Five rays 7.5° apart and an arm that points to a fraction of a degree: graded sensors let a small circuit read positions between its rays',
     source: 'Beer (1996)',
     question: 'How can an agent with five rays point more finely than the gaps between them, and what does that precision assume about the world?',
+  },
+  {
+    id: 'sequence', title: 'Sequences without a clock', short: 'Sequences', requires: ['ctrnn'], draft: true,
+    subtitle: 'A circuit answers 1, 0, 1, 0 to identical triggers, and learns from reward which answer is wanted, with nothing that counts and no weight that changes',
+    source: 'Yamauchi and Beer (1994)',
+    question: 'Triggers come at irregular times and all look alike. How can a small circuit answer them in a fixed sequence, or learn from reward which answer is wanted, when nothing in it counts and no weight ever changes?',
   },
   {
     id: 'learning', title: 'Learning without synaptic plasticity', short: 'Associative learning', lab: 'learning', requires: ['ctrnn'],

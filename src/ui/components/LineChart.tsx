@@ -50,7 +50,7 @@ export function LineChart({ x, series, band, yRange, xLabel, yLabel, marker, hei
     if (n < 2) return;
     const xs = linear(x[0], x[n - 1], PAD.l, w - PAD.r), ys = linear(lo, hi, h - PAD.b, PAD.t);
     drawYTicks(ctx, ys, PAD.l - 6, niceTicks(lo, hi, 4), theme.grid, theme.muted, PAD.l, w - PAD.r);
-    drawXAxis(ctx, xs, h - PAD.b, PAD.l, w - PAD.r, niceTicks(x[0], x[n - 1], 8), theme.axis, theme.muted, xLabel);
+    drawXAxis(ctx, xs, h - PAD.b, PAD.l, w - PAD.r, niceTicks(x[0], x[n - 1], w < 440 ? 5 : 8), theme.axis, theme.muted, xLabel);
     if (yLabel) {
       ctx.save();
       ctx.fillStyle = theme.muted;

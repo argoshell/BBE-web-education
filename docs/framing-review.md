@@ -535,6 +535,15 @@ where one carries a chapter's idea):
   and has to tell what it controls from what it doesn't (also listed as remaining).
 - **Sequential behavior and learning:** Yamauchi & Beer (1994), *Adaptive Behavior* 2:219–246; Beer (2021) places it right after
   the first evolved walkers and chemotaxis.
+  **Built as a draft (2026-12-17):** *Sequences without a clock* (`#/explore/sequence`, PLAN row 52), first in chapter 6
+  (Many timescales). Circuits are this site's own, evolved on the paper's tasks (Euler step 1, its parameter ranges) with
+  TSearch. A three-neuron toggle answers 1, 0, 1, 0 to identical triggers: two resting states with the trigger off, one with
+  it on, and it switches both ways only for triggers 9 to 25 steps long (the paper's SG1 mechanism). Two learners with a
+  reward input: one learns once and never changes its mind (the paper's critical period, stricter here); one keeps learning
+  because, left alone, it oscillates (period about 144 steps) and rewards hold it at one end (the paper's SL2 limit cycle).
+  A late reward teaches the one-time learner the wrong answer for good, which ties it to the chapter's claim. Not covered:
+  two-bit and three-bit learning, and the composite ten-neuron circuits. The reward's formula was not fully legible in the
+  copy on hand; here it is 1 minus the mean error during the trigger.
 - **Associative learning in evolved circuits:** Phattanasri, Chiel & Beer (2007), *Adaptive Behavior* 15:377–396, the step
   before Izquierdo et al. (2008).
 - **Action switching:** Agmon & Beer (2014), *Adaptive Behavior* 22:3–20, the essay's example of switching that can't be

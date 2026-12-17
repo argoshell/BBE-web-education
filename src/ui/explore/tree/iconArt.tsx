@@ -231,6 +231,13 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <circle className="ag" cx="24" cy="38" r="4" />
     </>
   ),
+  sequence: () => (
+    <>
+      <path className="mu" d="M6 38H12V32H15V38H24V32H27V38H36V32H39V38H43" />
+      <path className="st thick" d="M6 12H15V24H27V12H39V24H43" />
+      <path className="ink dashed xt-sq-head" d="M8 7V41" />
+    </>
+  ),
   learning: () => (
     <>
       <path className="mu thick" d="M8 30H40" />

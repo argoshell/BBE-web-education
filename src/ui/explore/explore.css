@@ -349,3 +349,17 @@
 /* pointing: the scene and the ray response */
 .xo-scene { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
 .xo-response { width: 100%; max-width: 460px; display: block; margin: 0 auto; }
+
+/* sequence: answers under a timeline, the trigger-length strip, the late-reward table */
+.xq-answers { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; font-size: 14px; }
+.xq-answers .xq-lab { color: var(--text-secondary); margin-right: 2px; }
+.xq-a { display: inline-flex; align-items: baseline; gap: 2px; padding: 1px 6px; border: 1px solid var(--grid); border-radius: 4px; font-variant-numeric: tabular-nums; }
+.xq-a small { font-size: 11px; color: var(--text-muted); }
+.xq-wrong { border-color: var(--series-8); color: var(--series-8); }
+.xq-a.xq-wrong small { color: var(--series-8); }
+.xq-strip { width: 100%; max-width: 420px; height: auto; display: block; }
+.xq-table { border-collapse: collapse; font-size: 14px; width: 100%; }
+.xq-table th, .xq-table td { padding: 3px 5px; text-align: center; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+.xq-table th[scope='row'] { text-align: left; font-weight: normal; color: var(--text-secondary); white-space: nowrap; }
+.xq-table td.xq-wrong { color: var(--series-8); }
+@media (max-width: 560px) { .xq-table { font-size: 12px; } .xq-table th, .xq-table td { padding: 2px 2px; } .xq-table th[scope='row'] { white-space: normal; } }
