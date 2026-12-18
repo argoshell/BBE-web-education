@@ -77,7 +77,7 @@ export const chapters: Chapter[] = [
     claim: "An agent needs dynamics as slow and as fast as its world's; switching and learning live there.",
   },
   {
-    id: 'others', title: 'Other agents', essay: '§4.7', members: ['pce'], planned: ['Referential communication'],
+    id: 'others', title: 'Other agents', essay: '§4.7', members: ['pce', 'referential'], planned: [],
     claim: "Each agent is part of the others' world.",
   },
   {
@@ -266,6 +266,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Two agents with one touch sensor each tell a partner from a shadow that moves just like it',
     source: 'Auvray, Lenay and Stewart (2009); Sangati and Fukushima (2023)',
     question: 'Two agents on a line, each with a single touch sensor, must find each other among decoys that move exactly like them. Is recognizing another mind something either of them does?',
+  },
+  {
+    id: 'referential', title: 'Referential communication', short: 'Telling where', requires: ['pce'], draft: true,
+    subtitle: 'Two agents that can only sense each other up close evolve a way for one to send the other somewhere it has never been',
+    source: 'Williams, Beer and Gasser (2008)',
+    question: 'A sender knows where a target is; a receiver does not, and the two sense each other only when they are close. Can the sender tell the receiver where to go without taking it there, and what would count as telling?',
   },
   {
     id: 'homeostatic', title: 'Homeostatic plasticity', short: 'Neural homeostasis', requires: ['ctrnn', 'ashby3'], draft: true,

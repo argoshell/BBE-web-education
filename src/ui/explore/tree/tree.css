@@ -250,6 +250,10 @@
 
 .xt-pce-a { transform-origin: 24px 24px; animation: xt-spin 7s linear infinite; }
 .xt-pce-b { transform-origin: 24px 24px; animation: xt-spin 9s linear infinite reverse; }
+.xt-ref-s { transform-origin: 24px 24px; animation: xt-ref-s 5s ease-in-out infinite; }
+@keyframes xt-ref-s { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(28deg); } 40% { transform: rotate(-20deg); } 60% { transform: rotate(10deg); } 75% { transform: rotate(0deg); } }
+.xt-ref-r { transform-origin: 24px 24px; animation: xt-ref-r 5s ease-in-out infinite; }
+@keyframes xt-ref-r { 0% { transform: rotate(-170deg); } 15% { transform: rotate(-150deg); } 55% { transform: rotate(20deg); } 70%, 100% { transform: rotate(0deg); } }
 @keyframes xt-spin { to { transform: rotate(360deg); } }
 
 .xt-a1-dot { animation: xt-a1 4s linear infinite; }

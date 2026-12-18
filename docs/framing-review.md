@@ -565,6 +565,12 @@ where one carries a chapter's idea):
 - **Action switching:** Agmon & Beer (2014), *Adaptive Behavior* 22:3–20, the essay's example of switching that can't be
   separated from behavior when timescales overlap (chapter 6).
 - **Referential communication:** Williams, Beer & Gasser (2008b), *Artificial Life XI*, pp. 702–709 (chapter 7).
+  Built as a draft on 2026-12-18 (`#/explore/referential`, PLAN row 55) from the paper the user supplied, in chapter 8
+  (Other agents) after perceptual crossing. The page presents the paper's coordinated-behaviour view of communication
+  (traced in the paper to Maturana) against the information-transmission view, and its three behavioural marks of
+  referential communication, as the paper's. The site's pairs, evolved with less search, reproduce shepherding, sit and
+  wait, and the two-crossing exchange, but only one four-target pair shows the paper's staircase; the page says so and
+  lets the reader compare pairs. The test of cutting the agents' contact part way is the site's own and labelled so.
 - **Several behaviors from one circuit:** Williams & Beer (2013), ECAL, pp. 268–275; an explorable candidate for how one circuit holds and switches behaviors through feedback from its world
   (chapter 6).
   Built as a draft on 2026-12-17 (`#/explore/onecircuit`, PLAN row 54) from the paper the user supplied. The site's agent

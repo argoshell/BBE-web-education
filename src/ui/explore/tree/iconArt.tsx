@@ -285,6 +285,15 @@ export const ICONS: Record<string, () => JSX.Element> = {
       </g>
     </>
   ),
+  referential: () => (
+    // A sender rocks near its home at the bottom of a ring; the receiver goes round to the target (diamond) at the top
+    <>
+      <circle className="mu" cx="24" cy="24" r="15" />
+      <polygon className="wo" points="24,3 27,6 24,9 21,6" />
+      <g className="xt-ref-s"><circle className="ink" cx="24" cy="39" r="3" /></g>
+      <g className="xt-ref-r"><circle className="ag" cx="24" cy="9" r="3" /></g>
+    </>
+  ),
   factory: () => (
     // A catalyst inside a membrane of bonded links: one link decays and a free link made inside takes its place
     <>

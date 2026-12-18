@@ -65,7 +65,7 @@ const cases: [JobName, unknown][] = [
   ['multi.playback', { n: 2 }],
   ['multi.removal', { n: 2, step: 110 }],
   ['multi.switch', { from: 'wheels', n: 2, step: 110 }],
-  ['multi.table', { n: 2 }],
+  ['multi.table', { n: 2 }], ['ref.general', { cond: 'discrete', n: 3 }], ['ref.table', { cond: 'discrete', n: 2, m: 3 }], ['ref.blind', { cond: 'discrete', step: 45 }],
   ['self.accuracy', { n: 2, cond: 'intact' }],
 ];
 
