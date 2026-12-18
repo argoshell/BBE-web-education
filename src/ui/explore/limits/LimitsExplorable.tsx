@@ -51,16 +51,24 @@ export function LimitsExplorable() {
       <Section id="scale" n={2} title="Does it scale?">
         <p>
           The first criticism is about scaling up to behaviour that is cognitive enough to matter. Andy Clark and Josefa
-          Toribio (1994) pointed to problems they called “representation-hungry”, such as reasoning about things that are
-          absent, where internal representations seem hardest to do without, and which such models had not reached. Shimon
-          Edelman’s (2003) commentary on Beer’s categorization agent put the doubt in its title: will it scale up? Not, he
+          Toribio (1994) looked at the examples then offered against internal representation: Rodney Brooks’s robots, Beer’s
+          evolved leg controllers for a six-legged walker, and Tim van Gelder’s steam-engine governor. Each, they argued,
+          works where what matters can be picked up directly from the surroundings, so it cannot carry a general case. They
+          called a problem “representation-hungry” when it involves reasoning about things absent, nonexistent or
+          counterfactual, or responding to a property whose physical signs are many and varied, such as an object’s value;
+          they stressed that this takes in everyday perception, not only abstract thought. Their sense of representation was
+          broad, any inner state that stands in for what is absent or groups very different inputs together, and they held
+          that dynamical tools can describe such states too. Shimon Edelman’s (2003) commentary on Beer’s categorization agent put the doubt in its title: will it scale up? Not, he
           argued, without representations. Beer replied to the commentaries in “Arches and stones in cognitive architecture”
           (2003).
         </p>
         <p>
           Beer’s response was a research strategy. In 1996 he proposed studying <i>minimally cognitive behaviour</i>: the
           simplest behaviour that raises cognitively interesting issues, rich enough to be worth studying and simple enough to
-          evolve and analyse. The pages in chapters 5 to 7 are such steps. Whether the steps add up to the behaviour critics
+          evolve and analyse. He took up their term: to test whether representation is needed, a task has to be
+          representation-hungry enough. In his categorization paper (2003) he granted some truth in the objection that an
+          object always in view is not hungry enough, while noting that the agent’s behaviour already depends on its own
+          changing state, not on the object alone. The pages in chapters 5 to 7 are such steps. Whether the steps add up to the behaviour critics
           have in mind is the open question.
         </p>
         <p>
@@ -137,7 +145,7 @@ export function LimitsExplorable() {
           <h3>What you built</h3>
           <ul>
             <li>The method of evolving and analysing model agents faces three standing criticisms: scaling, understanding larger systems, and contact with experiment.</li>
-            <li>Critics argued that representation-hungry tasks need representations; Beer answered with an incremental program of minimally cognitive behaviour.</li>
+            <li>Critics argued that the tasks such models solved were not representation-hungry, so they could not show that cognition does without representations; Beer answered with an incremental program of minimally cognitive behaviour.</li>
             <li>As random circuits grow, almost all of them have neurons pinned on or off; center-crossing circuits resist this and oscillate far more often.</li>
             <li>Drawing a circuit’s structure works only for a few neurons; active subcircuits, overall structure and information theory are ways forward.</li>
             <li>Webb argued that animats meant to tell us about biology must be judged against real animals, and that simplified models of real animals would serve better; later work in the program has connectomes and experiments with people behind it.</li>
@@ -146,9 +154,8 @@ export function LimitsExplorable() {
         <Sources ids={['beer2023', 'beer2006', 'beer1996']} more={['beer2021', 'clarkToribio1994', 'beer2003', 'edelman2003', 'beer2003b', 'webb2009', 'beerWilliams2009', 'izquierdo2013', 'kadihasanoglu2015']}>
           <p>
             The circuit sampling and its criteria for “active” and “changing” are this site’s own, after Beer (2006). Webb’s
-            position is taken from her paper (the author’s preprint). Clark and Toribio’s paper and Edelman’s commentary were
-            not on hand: Clark and Toribio’s term is as Beer quotes it (1996, 2021), with its usual gloss, and Edelman’s view
-            is the one his title states. Beer’s replies (“Arches and stones”, 2003, and Beer and Williams, 2009) were not on
+            position is taken from her paper (the author’s preprint), and Clark and Toribio’s from theirs (an authors’
+            manuscript of it). Edelman’s commentary was not on hand: his view is the one his title states. Beer’s replies (“Arches and stones”, 2003, and Beer and Williams, 2009) were not on
             hand either and are cited by title only.
           </p>
         </Sources>

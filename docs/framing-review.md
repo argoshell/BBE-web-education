@@ -650,4 +650,27 @@ abstract of Kadihasanoglu, Beer & Bingham (conference programme page). Each page
   failed verification), ECAL 2017 full text and Kelso 1984 (bot checks), Clark & Toribio 1994 (refused), Edelman 2003
   (server unreachable), Lee 1976 and Williams, Beer & Gasser 2008b (ResearchGate and Academia need a login), and the
   paywalled Agmon & Beer 2014, Beer 2003b, Beer & Williams 2009, Kadihasanoglu 2021 and Beer 1995. The pages keep saying
-  these were not on hand.
+  these were not on hand. (Several came in a second batch; see below.)
+
+**Second batch (2026-12-18).** The user downloaded and supplied Lee 1976 (journal scan, read as page images), Zednik 2011,
+Clark & Toribio 1994 (authors' manuscript), the full ECAL 2017 paper of Kadihasanoglu, Beer & Bingham, and Williams, Beer
+& Gasser 2008b (now the source of the Referential communication page). Checked:
+
+- **Braking (Lee 1976, Kadihasanoglu 2017):** tau gives time to contact only if the closing speed holds; holding tau-dot
+  from −½ up toward 0 ends with speed and distance reaching zero together (at exactly 0 the car never arrives), higher
+  values brake harder at first and take longer; Lee's start-braking rule (a tau margin) and his warning about following a
+  braking vehicle, which the figures leave out and the page now says; Lee tested his theory on one driver's stops (Spurr
+  1969). The 2017 drivers: small CTRNNs evolved over many distances, speeds and sizes with a jerk penalty; the
+  proportional-rate driver stopped well most often (not the highest fitness); the tau-dot driver did worst, since tau-dot
+  does not say when to start. New test for the hold claims. The 2015 paper is still read only as its abstract.
+- **Laws (Zednik 2011):** Zednik contrasts covering-law with mechanistic explanation (not "phenomenal"/"mechanistic",
+  which are Beer's words), takes Newton's gravitation as his model covering law, reads the HKB law as a covering law, notes
+  a phase law cannot fix its own scope, and gives Beer's (2003) categorizing agent as a mechanistic dynamical
+  explanation. The page no longer credits him with Beer's terms, and adds these points.
+- **Limits (Clark & Toribio 1994):** their targets (Brooks's robots, Beer's leg controllers, van Gelder's governor);
+  "representation-hungry" defined by both of their conditions (absent or counterfactual states, and properties with
+  unruly physical signs) and including everyday perception; their claim is that such models solve problems that are not
+  representation-hungry, so they cannot carry a general anti-representationalism (they do not say representation-free
+  solutions are impossible). The summary bullet had overstated it.
+- **Still not obtained:** Kadihasanoglu 2015 and 2021, Edelman 2003, Kelso 1984, Agmon & Beer 2014 (so Action switching
+  stays unbuilt), Beer 2003b, Beer & Williams 2009, Beer 1995.

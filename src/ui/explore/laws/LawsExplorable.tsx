@@ -1,6 +1,7 @@
-// "Phenomenal and mechanistic laws": Beer's (2023, section 2) distinction, after Zednik (2011), between laws stated at the
-// level of what is observed and laws stated for the parts whose dynamics produce it, with Kepler and Newton, and the
-// Haken-Kelso-Bunz law for two fingers against two coupled oscillators. Numbers checked in tests/laws.test.ts.
+// "Phenomenal and mechanistic laws": Beer's (2023, section 2) distinction between laws stated at the level of what is
+// observed and laws stated for the parts whose dynamics produce it, with Kepler and Newton, and the Haken-Kelso-Bunz law
+// for two fingers against two coupled oscillators. Zednik (2011), on whom Beer draws, frames it as covering-law versus
+// mechanistic explanation; his HKB and Beer-agent examples are used in the asides. Numbers checked in tests/laws.test.ts.
 
 import { Article, Section, type SectionInfo } from '../Article';
 import { Sources } from '../Sources';
@@ -27,10 +28,20 @@ export function LawsExplorable() {
           stay bound to each other.
         </p>
         <p>
-          Both are dynamical laws, but of different kinds. Randall Beer (2023), following Carlos Zednik (2011), calls a law
-          stated at the level of what is observed <i>phenomenal</i>, and a law stated for the parts and interactions whose
-          dynamics produce it <i>mechanistic</i>. Kepler describes the patterns; Newton’s law generates them.
+          Both are dynamical laws, but of different kinds. Randall Beer (2023) calls a law stated at the level of what is
+          observed <i>phenomenal</i>, and a law stated for the parts and interactions whose dynamics produce
+          it <i>mechanistic</i>. Kepler describes the patterns; Newton’s law generates them.
         </p>
+        <Aside title="Zednik’s version: covering laws and mechanisms">
+          <p>
+            Beer draws on Carlos Zednik (2011), who put the contrast as two kinds of explanation. A covering-law explanation
+            deduces the phenomenon from a general law and the starting conditions, so explaining it amounts to predicting it.
+            A mechanistic explanation describes the parts, what each does, and how they are organized. Zednik’s own model of a
+            covering law is Newton’s gravitation, general enough to say what would happen in situations that never arise. In
+            Beer’s terms that law is mechanistic, because its variables are the interacting bodies. What Beer’s distinction
+            turns on is what a law’s variables describe: the pattern itself, or the parts that produce it.
+          </p>
+        </Aside>
         <WhenNear minHeight={600}><OrbitFigure /></WhenNear>
         <p>
           A mechanistic law covers more than the pattern it was built to explain. Newton’s law gives the ellipses, and also the
@@ -70,6 +81,11 @@ export function LawsExplorable() {
           The law also implies something subtler, which Haken, Kelso and Bunz named as the next thing to test. As b/a nears
           ¼, the anti-phase valley grows shallow, so the same small kicks push the phase further and it returns more slowly.
           Both were later measured: larger fluctuations before the switch, and a slower return (Kelso 2010 reviews both).
+        </p>
+        <p>
+          Philosophers have often taken this law as the model of what a dynamical explanation is. Zednik (2011) reads it as a
+          covering law: given a tempo and a starting phase, it predicts the pattern, hysteresis included. Its two quantities, the relative phase and b/a, describe the
+          coordination itself, not the nerves and muscles beneath it. In Beer’s word, it is phenomenal.
         </p>
       </Section>
 
@@ -121,10 +137,20 @@ export function LawsExplorable() {
           in. By a mechanism he means the necessary underlying dynamics, not necessarily physical objects. The oscillators here
           are not muscles; they are a hypothesis about the dynamics behind the phase.
         </p>
+        <p>
+          Zednik adds a reason scope matters. The phase law cannot say which systems it applies to: it fits the fingers because
+          they behave like coupled oscillators, and only a description of what lies beneath can tell whether another system
+          does. Local is not the same as narrow, though. Variants of the HKB law describe animal gaits, speech and two people
+          moving together; what they share is the pattern, two rhythms locking, not the parts.
+        </p>
         <Aside title="What this means for the agents on this site">
           <p>
             The evolved agents on this site are explained mechanistically: a circuit, a body and a world, each with its own
-            equations, coupled together. Phenomenal descriptions still appear, such as a phase for the walker’s rhythm or a
+            equations, coupled together. One of Zednik’s two examples of a mechanistic dynamical explanation is such an
+            agent: Beer’s (2003) agent that catches circles and avoids diamonds. Beer splits it into two coupled parts, the
+            embodied circuit and its environment, shows what each does to the other, and then explains the circuit’s part
+            through its individual neurons. For Zednik that is a mechanism whose parts span brain, body and world, and act on
+            each other continuously. Phenomenal descriptions still appear, such as a phase for the walker’s rhythm or a
             single attractor for a choice, but they are read off the full system, and they hold only where that attractor is in
             play.
           </p>
@@ -139,10 +165,11 @@ export function LawsExplorable() {
             <li>Newton’s law of gravity gives Kepler’s ellipses, and also the open paths Kepler’s laws do not describe.</li>
             <li>The Haken–Kelso–Bunz law for the relative phase of two fingers has a valley for each stable pattern; anti-phase loses its valley when b/a falls below ¼, and the switch shows hysteresis.</li>
             <li>Two coupled oscillators switch the same way, and averaging them gives the phase law, with b/a set by how far the fingers swing.</li>
+            <li>The same mathematics can state either kind: Zednik reads the phase law as a covering law, and Beer’s evolved agent as a mechanism.</li>
             <li>The phase law is local: detuning the oscillators takes the system out of its scope, while the same mechanism keeps working.</li>
           </ul>
         </div>
-        <Sources ids={['beer2023', 'haken1985', 'zednik2011']} more={['kelso1984', 'kelso2010']}>
+        <Sources ids={['beer2023', 'haken1985', 'zednik2011']} more={['kelso1984', 'kelso2010', 'beer2003']}>
           <p>
             The phase law, its critical ratio ¼, b/a falling with tempo, the hysteresis, the oscillators, their coupling and
             the averaging that turns them into the phase law are from Haken, Kelso and Bunz (1985), read in its Haskins
@@ -155,8 +182,10 @@ export function LawsExplorable() {
             forces, as the oscillator figure does, but left critical fluctuations and slowing down for later study; those
             follow Kelso (2010). The random kicks in the phase-law figure and the detuning are this site’s; all of it is
             checked in the site’s tests. Kelso (1984) was not on hand: the experiment is described as Haken, Kelso and Bunz
-            summarize it. Zednik (2011) was not on hand either: the phenomenal–mechanistic distinction follows Beer’s (2023)
-            account, which credits him.
+            summarize it. Zednik (2011) was read in its journal version. The words phenomenal and mechanistic, the Kepler
+            and Newton example, local and global scope, and mechanisms as dynamics rather than physical objects are
+            Beer’s (2023); Zednik contrasts covering-law with mechanistic explanation, and the reading of the HKB law, the
+            point that a phase law cannot fix its own scope, its variants, and the account of Beer’s (2003) agent are his.
           </p>
         </Sources>
         <p><a href="#/explore">← Back to all explorables</a></p>

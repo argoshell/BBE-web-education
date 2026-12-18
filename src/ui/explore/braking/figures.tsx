@@ -210,8 +210,8 @@ export function DriverFigure() {
       <Figure caption={<div className="xf-cap">
         <span>
           Five approaches at different speeds, distances and object sizes, braked by the same rule. The driver sees only the
-          image: from its size and growth it gets τ, from how τ changes it gets τ̇, and it presses the brake harder in proportion
-          to how far τ̇ is below a target of{' '}
+          image: from its size and growth it gets τ, from how τ changes it gets τ̇, and it presses the brake harder, or eases off,
+          in proportion to how far τ̇ is below, or above, a target of{' '}
           <Scrub value={target} min={-0.8} max={-0.2} step={0.05} digits={2} label="target" onChange={setTarget} />, with a
           gain of <Scrub value={gain} min={1} max={40} step={1} digits={0} label="gain" onChange={setGain} />.
           The brakes give at most {DMAX} m/s².

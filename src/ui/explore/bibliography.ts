@@ -369,7 +369,7 @@ const LIST = {
   },
   zednik2011: {
     authors: 'C. Zednik', year: '2011', title: 'The nature of dynamical explanation',
-    venue: '*Philosophy of Science* 78: 238–263', url: doi('10.1086/659221'),
+    venue: '*Philosophy of Science* 78(2): 238–263', url: doi('10.1086/659221'),
   },
 } satisfies Record<string, Work>;
 

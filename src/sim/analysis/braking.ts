@@ -18,7 +18,7 @@ export const imageTau = (w: number, z: number, v: number) => imageSize(w, z) / i
 /** The same from the visual angle instead, which matches z / v only while the object looks small. */
 export const angleTau = (w: number, z: number, v: number) => opticalAngle(w, z) / ((w * v) / (z * z + (w * w) / 4));
 
-/** Tau-dot for a car at distance z, speed v, decelerating at d: tau = z / v, so its rate is -1 + z d / v^2. */
+/** Tau-dot for a car at distance z, speed v, decelerating at d: tau = z / v, so its rate is -1 + z d / v^2 (Lee 1976, eq. 14). */
 export const tauDot = (z: number, v: number, d: number) => -1 + (z * d) / (v * v);
 
 /** The constant deceleration that stops exactly at the object, v^2 / (2 z); holding it keeps tau-dot at -1/2 throughout. */
@@ -73,6 +73,8 @@ export const constantBraking = (z0: number, v0: number, d: number) => drive(z0, 
  * Hold tau-dot at k from the start: each moment, brake at the deceleration that gives tau-dot = k, (k + 1) v^2 / z, within the
  * brakes' limit. Without a limit every k between -1 and 0 reaches the object just as the speed reaches zero; for k above -1/2
  * the deceleration needed falls to zero on the way, and below -1/2 it grows without bound, so a real limit means a crash.
+ * Lee (1976, appendix eqs. 20-23) solves this motion in closed form (his figure 4 plots k from -1/2 upward); he assumes the
+ * braking reaches its starting value at once, as here.
  */
 export const holdTauDot = (z0: number, v0: number, k: number, dMax: number) =>
   drive(z0, v0, (_t, z, v) => ((k + 1) * v * v) / Math.max(z, 1e-9), dMax);

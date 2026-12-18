@@ -47,6 +47,13 @@ describe('holding tau-dot', () => {
       expect(r.saturated).toBe(false);
       expect(r.d[r.d.length - 2]).toBeLessThan(r.d[1]);
     }
+    // From -1/2 up toward 0: rest at the object, and the higher the value the harder the braking at first and the longer the stop (Lee 1976, fig. 4)
+    const held = [-0.5, -0.45, -0.3, -0.1].map((k) => holdTauDot(60, 20, k, lim));
+    for (const r of held) expect(r.end.crashed ? 1 : r.end.gap).toBeLessThan(0.1);
+    for (let i = 1; i < held.length; i++) {
+      expect(held[i].d[0]).toBeGreaterThan(held[i - 1].d[0]);
+      expect(held[i].t[held[i].t.length - 1]).toBeGreaterThan(held[i - 1].t[held[i - 1].t.length - 1]);
+    }
     const half = holdTauDot(60, 20, -0.5, lim);
     expect(half.end.crashed).toBe(false);
     expect(Math.max(...half.d) - Math.min(...half.d.slice(1, -1))).toBeLessThan(1e-6);
