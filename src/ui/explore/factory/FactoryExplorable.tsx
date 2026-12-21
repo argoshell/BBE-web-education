@@ -25,7 +25,8 @@ export function FactoryExplorable() {
           A factory takes in raw materials and turns out products, phones or aircraft, that are quite unlike the factory
           itself. Its own machines wear out, and their replacements come from other factories. Now suppose it made its own
           spare parts, and then gave all its work over to that: raw materials still come in and waste still goes out, but
-          the only thing it produces is itself.
+          the only thing it produces is itself. Could a few kinds of molecule, bumping into one another, build something
+          like that and keep it going?
         </p>
         <p>
           Randall Beer (2024) offers this picture of what Humberto Maturana and Francisco Varela meant by
