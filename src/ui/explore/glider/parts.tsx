@@ -45,9 +45,11 @@ export function ClassName({ k }: { k: PerturbClass }) {
 
 export interface Outline { cells: Cell[]; color: string; width?: number; dash?: number[] }
 
-/** A torus of cells, square, with outlines drawn over it; a click reports the cell. */
-export function LatticeView({ L, outlines = [], onCell, maxSize = 520, label, children }: {
-  L: Lattice; outlines?: Outline[]; onCell?: (r: number, c: number) => void; maxSize?: number; label: string; children?: ReactNode;
+/** A torus of cells, square, with outlines drawn over it; ON cells listed in `fills` take that fill's color. A click
+ * reports the cell. */
+export function LatticeView({ L, outlines = [], fills = [], onCell, maxSize = 520, label, children }: {
+  L: Lattice; outlines?: Outline[]; fills?: { cells: Cell[]; color: string }[]; onCell?: (r: number, c: number) => void;
+  maxSize?: number; label: string; children?: ReactNode;
 }) {
   const theme = useTheme();
   const height = (w: number) => Math.min(w, maxSize);
@@ -66,6 +68,13 @@ export function LatticeView({ L, outlines = [], onCell, maxSize = 520, label, ch
     for (let r = 0; r < L.rows; r++) for (let c = 0; c < L.cols; c++) {
       if (L.cells[r * L.cols + c]) ctx.fillRect(x0 + c * size + inset, y0 + r * size + inset, size - 2 * inset, size - 2 * inset);
     }
+    for (const f of fills) {
+      ctx.fillStyle = f.color;
+      for (const [rr, cc] of f.cells) {
+        const r = (rr % L.rows + L.rows) % L.rows, c = (cc % L.cols + L.cols) % L.cols;
+        if (L.cells[r * L.cols + c]) ctx.fillRect(x0 + c * size + inset, y0 + r * size + inset, size - 2 * inset, size - 2 * inset);
+      }
+    }
     // Outlines, drawn once per copy that the torus shows (a region can wrap round an edge)
     for (const o of outlines) {
       ctx.strokeStyle = o.color; ctx.lineWidth = o.width ?? 2; ctx.setLineDash(o.dash ?? []);
@@ -82,7 +91,7 @@ export function LatticeView({ L, outlines = [], onCell, maxSize = 520, label, ch
       }
       ctx.stroke(); ctx.setLineDash([]);
     }
-  }, [L, outlines, theme]);
+  }, [L, outlines, fills, theme]);
   const click = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!onCell) return;
     const rect = e.currentTarget.getBoundingClientRect();

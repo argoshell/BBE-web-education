@@ -104,6 +104,10 @@ describe('precariousness', () => {
       return [a.name === b.name, b.r - a.r, b.c - a.c];
     };
     expect(move(0)).toEqual([true, 2, 2]);
+    // The figure runs the glider alone for 8 updates from two cells back, arriving where the cells are added
+    let pre = frameLattice('W', 0, 16, 16, 3, 3);
+    for (let k = 0; k < 8; k++) pre = stepLattice(pre);
+    expect(Array.from(pre.cells)).toEqual(Array.from(frameLattice('W', 0, 16, 16, 5, 5).cells));
     expect(move(FRAGILE.survives)).toEqual([true, -2, -2]);
     expect(where(FRAGILE.dies, 1).gliders).toEqual([]);
     expect(where(FRAGILE.dies, 4).on).toBeGreaterThan(0);

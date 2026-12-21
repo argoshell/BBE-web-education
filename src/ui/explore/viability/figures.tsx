@@ -18,7 +18,7 @@ const fmt = (x: number) => x.toLocaleString('en-US');
 
 // ------------------------------------------------------------------ systemic fragility
 
-const LAT = 16, ORIGIN = 5, RUN = 28;
+const LAT = 16, ORIGIN = 5, PRE = 8, RUN = 20;
 
 function envCells(p: number): Cell[] {
   const out: Cell[] = [];
@@ -26,28 +26,37 @@ function envCells(p: number): Cell[] {
   return out;
 }
 
-function GliderRun({ p, t, title, children }: { p: number; t: number; title: string; children: ReactNode }) {
+/** The figure's steps: the glider alone for PRE updates (a glider moves one cell diagonally every four, so starting
+ * two cells back it arrives in the frame's canonical state), the cells added, then RUN updates more. */
+interface Stage { u: number; added: boolean }
+const STAGES: Stage[] = [
+  ...Array.from({ length: PRE + 1 }, (_, u) => ({ u, added: false })),
+  ...Array.from({ length: RUN + 1 }, (_, k) => ({ u: PRE + k, added: true })),
+];
+const ADDED = PRE + 1;
+// Frames at four a second: half a second's pause before the cells appear, two seconds with them shown, one at the end
+const FRAMES: number[] = STAGES.flatMap((_, i) => Array<number>(i === PRE ? 3 : i === ADDED ? 8 : i === STAGES.length - 1 ? 4 : 1).fill(i));
+const firstFrame = (i: number) => FRAMES.indexOf(i);
+
+function GliderRun({ p, stage, title, children }: { p: number; stage: Stage; title: string; children: ReactNode }) {
   const theme = useTheme();
   const L = useMemo(() => {
-    let x: Lattice = frameLattice('W', p, LAT, LAT, ORIGIN, ORIGIN);
-    for (let k = 0; k < t; k++) x = stepLattice(x);
+    let x: Lattice = stage.added
+      ? frameLattice('W', p, LAT, LAT, ORIGIN, ORIGIN)
+      : frameLattice('W', 0, LAT, LAT, ORIGIN - 2, ORIGIN - 2);
+    for (let k = stage.added ? PRE : 0; k < stage.u; k++) x = stepLattice(x);
     return x;
-  }, [p, t]);
-  // Where the glider would be at the same update with nothing around it
-  const ghost = useMemo(() => {
-    let x: Lattice = frameLattice('W', 0, LAT, LAT, ORIGIN, ORIGIN);
-    for (let k = 0; k < t; k++) x = stepLattice(x);
-    return findGliders(x);
-  }, [t]);
+  }, [p, stage]);
+  const justAdded = stage.added && stage.u === PRE;
   const outlines = useMemo<Outline[]>(() => [
-    ...ghost.map((g) => ({ cells: regionAt(g.name, g.r, g.c), color: theme.muted, width: 1.5, dash: [3, 3] })),
     ...findGliders(L).map((g) => ({ cells: regionAt(g.name, g.r, g.c), color: theme.accent, width: 2 })),
-    ...(t === 0 ? [{ cells: envCells(p), color: theme.series[6], width: 2.5 }] : []),
-  ], [L, ghost, p, t, theme]);
+    ...(justAdded ? [{ cells: envCells(p), color: theme.series[6], width: 2.5 }] : []),
+  ], [L, p, justAdded, theme]);
+  const fills = useMemo(() => (justAdded ? [{ cells: envCells(p), color: theme.series[6] }] : []), [p, justAdded, theme]);
   return (
     <div>
       <h3 className="xp-panel-title">{title}</h3>
-      <LatticeView L={L} outlines={outlines} maxSize={300} label={title} />
+      <LatticeView L={L} outlines={outlines} fills={fills} maxSize={300} label={title} />
       <p className="xp-panel-caption"><span>{children}</span></p>
     </div>
   );
@@ -55,26 +64,29 @@ function GliderRun({ p, t, title, children }: { p: number; t: number; title: str
 
 export function FragilityFigure() {
   const box = useRef<HTMLDivElement>(null);
-  const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(autoplay);
-  useTicker(box, playing, 4, (n) => setT((x) => (x + n > RUN + 4 ? 0 : x + n)));
-  const shown = Math.min(t, RUN);
+  // Readers who ask for reduced motion start at the moment the cells are added
+  const [f, setF] = useState(() => (playing ? 0 : firstFrame(ADDED)));
+  useTicker(box, playing, 4, (n) => setF((x) => (x + n >= FRAMES.length ? 0 : x + n)));
+  const i = FRAMES[Math.min(f, FRAMES.length - 1)], stage = STAGES[i];
+  const phase = !stage.added ? 'the glider alone' : stage.u === PRE ? 'cells added'
+    : `${stage.u - PRE} update${stage.u - PRE > 1 ? 's' : ''} after`;
   return (
     <Figure caption={<div className="xf-cap">
-      <span>A glider (outlined in blue) with a few ON cells around it at the start (outlined in purple), on a 16 × 16 lattice that wraps round. The dashed outline is where the glider would be at the same update with nothing around it.</span>
+      <span>A glider (outlined in blue) on a 16 × 16 lattice that wraps round. For 8 updates it travels alone, down and to the right; then the figure pauses while a few ON cells (purple) are added around it, and runs on.</span>
       <div className="xp-controls">
         <button className="btn small" onClick={() => setPlaying(!playing)}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
-        <button className="btn small" onClick={() => setT(Math.max(0, shown - 1))}>Back</button>
-        <button className="btn small" onClick={() => setT(Math.min(RUN, shown + 1))}>Step</button>
-        <span className="xp-readout">update <b>{shown}</b></span>
+        <button className="btn small" onClick={() => setF(firstFrame(Math.max(0, i - 1)))}>Back</button>
+        <button className="btn small" onClick={() => setF(firstFrame(Math.min(STAGES.length - 1, i + 1)))}>Step</button>
+        <span className="xp-readout">update <b>{stage.u}</b>: {phase}</span>
       </div>
     </div>}>
       <div ref={box} className="xp-fig-grid">
-        <GliderRun p={FRAGILE.survives} t={shown} title="A pattern it can compensate for">
-          Four cells turn the glider round: from the first update it travels the opposite way to the dashed outline, and it carries on.
+        <GliderRun p={FRAGILE.survives} stage={stage} title="A pattern it can compensate for">
+          Four cells turn the glider round: after they are added it travels up and to the left, and carries on.
         </GliderRun>
-        <GliderRun p={FRAGILE.dies} t={shown} title="One cell more">
-          The same four cells and one more: the glider’s network of processes falls apart at the first update, and by update 5 the lattice is empty.
+        <GliderRun p={FRAGILE.dies} stage={stage} title="One cell more">
+          The same four cells and one more: the glider’s network of processes falls apart at the next update, and five updates after the cells were added the lattice is empty.
         </GliderRun>
       </div>
     </Figure>
