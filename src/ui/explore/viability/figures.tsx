@@ -34,8 +34,10 @@ const STAGES: Stage[] = [
   ...Array.from({ length: RUN + 1 }, (_, k) => ({ u: PRE + k, added: true })),
 ];
 const ADDED = PRE + 1;
-// Frames at four a second: two seconds' pause before the cells appear, two with them shown, one at the end
-const FRAMES: number[] = STAGES.flatMap((_, i) => Array<number>(i === PRE || i === ADDED ? 8 : i === STAGES.length - 1 ? 4 : 1).fill(i));
+// Frames at four a second: two seconds' pause before the cells appear, three with them shown, the next five updates at
+// half speed, and a second at the end
+const holdFor = (i: number) => (i === PRE ? 8 : i === ADDED ? 12 : i > ADDED && i <= ADDED + 5 ? 2 : i === STAGES.length - 1 ? 4 : 1);
+const FRAMES: number[] = STAGES.flatMap((_, i) => Array<number>(holdFor(i)).fill(i));
 const firstFrame = (i: number) => FRAMES.indexOf(i);
 
 /** `extra`: cells of p drawn in a second color, to set them apart from those the two panels share. */
