@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  CLASSES, CLASS_FROM_CANONICAL, cognitiveDomain, couplingSummary, density, emptyLattice, ENV, F, findGliders,
+  CLASSES, CLASS_FROM_CANONICAL, cognitiveDomain, coupledRun, couplingSummary, density, emptyLattice, ENV, F, findGliders,
   frameLattice, GLIDER_STATES, glidersNear, gliderRegion, organization, perturb, placeGlider, processCensus,
   randomLattice, regionProcesses, ring, stateIndex, stepLattice, tallyPerturbations, trackGlider, applySym, stateSym,
   type Cell, type PerturbClass,
@@ -279,6 +279,25 @@ describe('structural coupling (Beer 2014, Section 7)', () => {
     expect(paths.length).toBe(5);
     for (const p of paths) for (const k of p.seq.slice(2)) expect(['BLACK', 'GRAY']).toContain(k);
   }, 60_000);
+
+  it('the page\'s examples: the glider lasts 1 and 3 updates, while the debris lasts 4 and hundreds', () => {
+    const bits = (...cells: number[]) => cells.reduce((m, e) => m | (1 << (e - 1)), 0);
+    const one = bits(1, 2, 6, 15, 17, 18), three = bits(3, 5, 6, 8, 9, 10, 15, 17, 18), orange = bits(6, 15, 20, 21);
+    expect(coupledRun('W', one)).toMatchObject({ survived: 1, classes: ['BROWN'] });
+    expect(coupledRun('W', three)).toMatchObject({ survived: 3, classes: ['BROWN', 'GRAY', 'BLACK'] });
+    expect(coupledRun('W', orange).survived).toBe(12);
+    expect(coupledRun('W', orange).classes[0]).toBe('ORANGE');
+    // On the page's 30 x 30 torus: cells still ON after the glider is gone
+    const onAt = (p: number, ts: number[]) => {
+      let L = frameLattice('W', p, 30, 30, 9, 9);
+      const out: number[] = [];
+      for (let t = 0; t <= Math.max(...ts); t++) { if (ts.includes(t)) out.push(L.cells.reduce((a, b) => a + b, 0)); L = stepLattice(L); }
+      return out;
+    };
+    const a = onAt(one, [2, 4, 5]);
+    expect(a[0]).toBeGreaterThan(0); expect(a[1]).toBeGreaterThan(0); expect(a[2]).toBe(0);
+    for (const n of onAt(three, [50, 150, 300])) expect(n).toBeGreaterThan(0);
+  });
 
   it('can turn a glider around for good with four cells', () => {
     // A BROWN pattern: e6, e15, e17 and e18

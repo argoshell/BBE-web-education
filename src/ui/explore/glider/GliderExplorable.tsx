@@ -184,6 +184,8 @@ export function GliderExplorable() {
         <WhenNear minHeight={620}><CouplingFigure /></WhenNear>
         <p>
           Most patterns a glider survives once, it does not survive for long. The debris they leave keeps hitting it.
+          Once the glider is gone, what remains may die out in a few updates or churn on for hundreds; either way it is no
+          longer a glider, and the counts here stop when the glider does.
         </p>
         <WhenNear minHeight={360}><CouplingCountFigure /></WhenNear>
         <p>

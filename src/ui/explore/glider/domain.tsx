@@ -248,9 +248,9 @@ export function MapFigure() {
 
 const T = 30, ORIGIN = 9;
 const EXAMPLES: { label: string; p: number }[] = [
-  { label: 'BROWN, lasts 1 update', p: bitsOf(1, 2, 6, 15, 17, 18) },
-  { label: 'BROWN, lasts 3', p: bitsOf(3, 5, 6, 8, 9, 10, 15, 17, 18) },
-  { label: 'ORANGE', p: bitsOf(6, 15, 20, 21) },
+  { label: 'BROWN: glider lasts 1 update', p: bitsOf(1, 2, 6, 15, 17, 18) },
+  { label: 'BROWN: glider lasts 3 updates', p: bitsOf(3, 5, 6, 8, 9, 10, 15, 17, 18) },
+  { label: 'ORANGE: glider goes on', p: bitsOf(6, 15, 20, 21) },
 ];
 
 interface Run { L: Lattice; t: number; tracked: Tracked | null; steps: { cls: PerturbClass | null; r: number; c: number }[]; lostAt: number | null }
@@ -292,9 +292,10 @@ export function CouplingFigure() {
     return [{ cells: regionAt(run.tracked.name, run.tracked.r, run.tracked.c), color: last ? classColor(theme, last) : theme.accent, width: 3 }];
   }, [run, theme]);
   const shown = run.steps.slice(0, 8);
+  const debris = run.tracked ? 0 : run.L.cells.reduce((a, b) => a + b, 0);
   return (
     <>
-      <Figure wide caption={<span>The pattern in <i>Imposed once</i> is set around the wedge at the start; after that, every cell follows Life, the glider’s surroundings included. The glider’s outline takes the colour of each update’s class.</span>}>
+      <Figure wide caption={<span>The pattern in <i>Imposed once</i> is set around the wedge at the start; after that, every cell follows Life, the glider’s surroundings included. The glider’s outline takes the colour of each update’s class, and goes when the glider is destroyed. The counts are of updates the glider survives: the debris it leaves is no longer a glider, and can go on changing for much longer. The lattice wraps round at its edges.</span>}>
         <div className="xp-fig-grid" ref={box}>
           <div>
             <h3 className="xp-panel-title">Imposed once</h3>
@@ -319,7 +320,7 @@ export function CouplingFigure() {
               <span>
                 Update {run.t}.{' '}
                 {run.steps.length > 0 && <>Classes: <ClassList list={shown.map((s) => s.cls)} />{run.steps.length > shown.length ? ` and ${run.steps.length - shown.length} more` : ''}. </>}
-                {run.tracked ? <>Still a glider: <St name={run.tracked.name} />.</> : <b>Destroyed after {run.lostAt! - 1} {run.lostAt === 2 ? 'update' : 'updates'}.</b>}
+                {run.tracked ? <>Still a glider: <St name={run.tracked.name} />.</> : <><b>The glider was destroyed after {run.lostAt! - 1} {run.lostAt === 2 ? 'update' : 'updates'}.</b> {debris > 0 ? <>What is left is debris, not a glider: {debris} cells ON.</> : <>Its debris has died out too.</>}</>}
               </span>
             </div>
           </div>
