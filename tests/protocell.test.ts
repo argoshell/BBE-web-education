@@ -91,6 +91,25 @@ describe('precariousness', () => {
     expect(b.cells.reduce((x, y) => x + y, 0)).toBe(0);
   });
 
+  it('the figure: the four cells reverse the glider\'s heading, and with one more the lattice is empty by update 5', () => {
+    // The page's 16 x 16 torus; a glider moves one cell diagonally every four updates
+    const where = (p: number, t: number) => {
+      let L = frameLattice('W', p, 16, 16, 5, 5);
+      for (let k = 0; k < t; k++) L = stepLattice(L);
+      return { gliders: findGliders(L), on: L.cells.reduce((x, y) => x + y, 0) };
+    };
+    // Compare each glider with itself eight updates later, in the same phase
+    const move = (p: number) => {
+      const [a] = where(p, 4).gliders, [b] = where(p, 12).gliders;
+      return [a.name === b.name, b.r - a.r, b.c - a.c];
+    };
+    expect(move(0)).toEqual([true, 2, 2]);
+    expect(move(FRAGILE.survives)).toEqual([true, -2, -2]);
+    expect(where(FRAGILE.dies, 1).gliders).toEqual([]);
+    expect(where(FRAGILE.dies, 4).on).toBeGreaterThan(0);
+    expect(where(FRAGILE.dies, 5).on).toBe(0);
+  });
+
   it('quotes counts for a glider\'s intrinsic viability constraint that partition all 2^78 configurations', () => {
     const { interior, boundary, outside } = INTRINSIC;
     expect(interior + boundary + outside).toBe(2n ** 78n);

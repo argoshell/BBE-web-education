@@ -4,7 +4,8 @@
 const bits = (es: number[]) => es.reduce((m, e) => m | (1 << (e - 1)), 0);
 
 /** Environment patterns of the canonical wedge (bit i is cell e(i+1), as in glider.ts): one it survives (a BROWN
- * perturbation, which turns it), and the same with cell e13 added, which destroys it, leaving nothing after 40 updates. */
+ * perturbation, which reverses its heading), and the same with cell e13 added, which destroys it at once and leaves the
+ * lattice empty by update 5. */
 export const FRAGILE = { survives: bits([6, 15, 17, 18]), dies: bits([6, 13, 15, 17, 18]) };
 
 /** Beer, McShaffrey & Gaul (2024): of the 2^78 configurations of the 78 cells of a glider, its immediate environment and the ring beyond,

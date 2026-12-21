@@ -33,10 +33,17 @@ function GliderRun({ p, t, title, children }: { p: number; t: number; title: str
     for (let k = 0; k < t; k++) x = stepLattice(x);
     return x;
   }, [p, t]);
+  // Where the glider would be at the same update with nothing around it
+  const ghost = useMemo(() => {
+    let x: Lattice = frameLattice('W', 0, LAT, LAT, ORIGIN, ORIGIN);
+    for (let k = 0; k < t; k++) x = stepLattice(x);
+    return findGliders(x);
+  }, [t]);
   const outlines = useMemo<Outline[]>(() => [
+    ...ghost.map((g) => ({ cells: regionAt(g.name, g.r, g.c), color: theme.muted, width: 1.5, dash: [3, 3] })),
     ...findGliders(L).map((g) => ({ cells: regionAt(g.name, g.r, g.c), color: theme.accent, width: 2 })),
     ...(t === 0 ? [{ cells: envCells(p), color: theme.series[6], width: 2.5 }] : []),
-  ], [L, p, t, theme]);
+  ], [L, ghost, p, t, theme]);
   return (
     <div>
       <h3 className="xp-panel-title">{title}</h3>
@@ -54,7 +61,7 @@ export function FragilityFigure() {
   const shown = Math.min(t, RUN);
   return (
     <Figure caption={<div className="xf-cap">
-      <span>A glider (outlined in blue) with a few ON cells around it at the start (outlined in purple), on a 16 × 16 lattice that wraps round.</span>
+      <span>A glider (outlined in blue) with a few ON cells around it at the start (outlined in purple), on a 16 × 16 lattice that wraps round. The dashed outline is where the glider would be at the same update with nothing around it.</span>
       <div className="xp-controls">
         <button className="btn small" onClick={() => setPlaying(!playing)}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
         <button className="btn small" onClick={() => setT(Math.max(0, shown - 1))}>Back</button>
@@ -64,10 +71,10 @@ export function FragilityFigure() {
     </div>}>
       <div ref={box} className="xp-fig-grid">
         <GliderRun p={FRAGILE.survives} t={shown} title="A pattern it can compensate for">
-          Four cells knock the glider into a new state and a new heading, and it carries on.
+          Four cells turn the glider round: from the first update it travels the opposite way to the dashed outline, and it carries on.
         </GliderRun>
         <GliderRun p={FRAGILE.dies} t={shown} title="One cell more">
-          The same four cells and one more: the glider’s network of processes falls apart, and within a few dozen updates the lattice is empty.
+          The same four cells and one more: the glider’s network of processes falls apart at the first update, and by update 5 the lattice is empty.
         </GliderRun>
       </div>
     </Figure>
