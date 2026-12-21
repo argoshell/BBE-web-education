@@ -23,7 +23,7 @@ export function LawsExplorable() {
     <Article id="laws" sections={sections}>
       <Section id="hook" n={0} title="Two kinds of law">
         <p className="xp-lede">
-          Kepler found, by tabulating where the planets appeared in the sky, that they move on ellipses. Newton found why: two
+          When you have found the rule a pattern always follows, have you explained the pattern? Kepler found, by tabulating where the planets appeared in the sky, that they move on ellipses. Newton found why: two
           bodies that pull on each other with a force that weakens as the square of their distance move on ellipses when they
           stay bound to each other.
         </p>
