@@ -22,8 +22,9 @@ export function SequenceExplorable() {
     <Article id="sequence" sections={sections}>
       <Section id="hook" n={0} title="Left, right, left">
         <p className="xp-lede">
-          A rat running a maze reaches a junction, turns, runs on, and reaches another. The junctions come at irregular times
-          and may all look alike, so what it should do at the next one depends on what it has already done. Brian Yamauchi and
+          If every junction in a maze looks the same, how do you know which way to turn? A rat running a maze reaches a
+          junction, turns, runs on, and reaches another. The junctions come at irregular times, so neither what it sees nor how
+          long it has been running can tell it what to do next. That depends on what it has already done. Brian Yamauchi and
           Randall Beer (1994) stripped this down to its bones: a circuit gets a trigger now and then, and while the trigger is
           on it must give a binary answer, following a fixed pattern such as 1, 0, 1, 0.
         </p>
