@@ -23,8 +23,9 @@ export function PidExplorable() {
     <Article id="pid" sections={sections}>
       <Section id="hook" n={0} title="Two witnesses">
         <p className="xp-lede">
-          Two witnesses describe the same event. Sometimes they say the same thing, and hearing the second adds nothing. Sometimes
-          each saw something the other missed. And sometimes neither story makes sense alone, but together they settle it.
+          Two witnesses describe the same event. How much of what you now know came from each of them? Sometimes they say the
+          same thing, and hearing the second adds nothing. Sometimes each saw something the other missed. And sometimes
+          neither story makes sense alone, but together they settle it.
         </p>
         <p>
           The same three cases arise whenever two variables carry information about a third: two neurons about a stimulus, a
