@@ -404,3 +404,21 @@
 .xr-legend i.xr-dot { height: 0; background: none; border-top: 2px dotted; }
 .xr-table td, .xr-table th { text-align: center; }
 .xr-table tr.xr-on { background: var(--surface-2); }
+
+/* Learning: the strategies of the food edibility task */
+.xle-strip { display: flex; flex-direction: column; gap: 8px; }
+.xle-row { display: flex; flex-direction: column; gap: 3px; }
+.xle-head { font-size: 13px; color: var(--text-secondary); }
+.xle-head b { color: var(--text-primary); }
+.xle-avg { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-primary); margin-left: 4px; }
+.xle-rule { margin-left: 8px; }
+.xle-cells { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; }
+.xle-cell { display: flex; align-items: center; justify-content: center; height: 20px; border-radius: 3px; font-size: 12px; line-height: 1; }
+.xle-smell { color: var(--text-primary); }
+.xle-env { background: var(--surface-2); color: var(--text-secondary); font-weight: 600; }
+.xle-env.B { background: var(--stance); color: var(--accent); }
+.xle-act { color: #fff; font-weight: 700; }
+.xle-act.ok { background: var(--series-3); }
+.xle-act.bad { background: var(--series-8); }
+.xle-act.free { opacity: 0.3; }
+@media (max-width: 600px) { .xle-rule { display: block; margin-left: 0; } .xle-cell { height: 16px; font-size: 10px; } }

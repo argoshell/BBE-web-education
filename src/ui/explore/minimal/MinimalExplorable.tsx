@@ -14,6 +14,7 @@ const sections: SectionInfo[] = [
   { id: 'blind', title: 'Blind' },
   { id: 'drift', title: 'A moving target' },
   { id: 'attend', title: 'Two at once' },
+  { id: 'rare', title: 'Rare trials' },
   { id: 'changed', title: 'What changed?' },
   { id: 'sandbox', title: 'Your turn' },
 ];
@@ -140,7 +141,38 @@ export function MinimalExplorable() {
         </Aside>
       </Section>
 
-      <Section id="changed" n={6} title="What changed?">
+      <Section id="rare" n={6} title="Rare trials">
+        <p>
+          How hard is this task? Eldan Goldenberg, Jacob Garcowski and Beer (2004) evolved agents with anything from no
+          interneurons to twelve. The best agent with only two did as well as the best with ten, and only the purely reactive
+          agents, with none, fell clearly behind. Yet the averages told another story: with more interneurons, good agents
+          were much easier to evolve. Their explanation was that the task is not uniformly hard. Random trials mix many
+          different subproblems, and some are far rarer than others.
+        </p>
+        <Predict question="In an unseen passing trial, the faster object overtakes the slower one so far to the side that the agent can't see both, so distance alone can't tell it which to follow. How often does one come up among random trials?"
+          options={[{ label: 'about 1 in 10' }, { label: 'about 1 in 100' }, { label: 'about 1 in 1,000', correct: true }]}>
+          About 1 in 1,000 in their count. Their shaping added random trials one at a time, so an agent met only a few
+          hundred in all its evolution, and expected to meet fewer than one of these. Their best agent caught both objects
+          on 99% of trials but on only 20% of unseen passing ones. It had settled on following the nearer object when it
+          couldn't keep both in view, a rule that is right on almost every trial it ever saw. Putting one unseen passing
+          trial into the shaping schedule early on raised later agents' average on them.
+        </Predict>
+        <p>
+          The other subproblems are common, and overlap: in nearly a third of trials the agent only has to react, in about
+          half the farther object lands first (the passing objects of the table in <i>Two at once</i>), in two fifths the
+          second object is out of view at the first catch, and in more than half the two objects cross or overlap from side to side, so that one can hide the other.
+          Each also has a cheap trick. After the first catch, carrying on in the same direction finds the second object in
+          about four of five object permanence trials. One agent with four interneurons did just that, and four others leaned
+          the same way: it caught both objects on nearly all the trials where the trick works and on fewer than half of those
+          where it would have had to turn back.
+        </p>
+        <p>
+          So an agent's strengths and blind spots reflect what its evolution showed it, and how often. Before taking an
+          evolved circuit apart, Goldenberg and colleagues argue, you need to take its task apart.
+        </p>
+      </Section>
+
+      <Section id="changed" n={7} title="What changed?">
         <p>
           Going up the ladder, the circuits got bigger, but the decisive change happened at the first rung: the step from a
           circuit whose output depends only on its present input to one whose state carries its past. Everything after that
@@ -158,7 +190,7 @@ export function MinimalExplorable() {
         </p>
       </Section>
 
-      <Section id="sandbox" n={7} title="Your turn">
+      <Section id="sandbox" n={8} title="Your turn">
         <p>Run any of the four agents on a trial of your choosing.</p>
         <WhenNear minHeight={420}><SandboxFigure /></WhenNear>
         <ul>
@@ -181,7 +213,7 @@ export function MinimalExplorable() {
             <li>The internal states that do this work are timings, momentum and scanning, meaningful only in the loop with body and world.</li>
           </ul>
         </div>
-        <Sources ids={['beer1996', 'slocum2000']} more={['goldenberg2004', 'clark1997']} />
+        <Sources ids={['beer1996', 'slocum2000', 'goldenberg2004']} more={['clark1997']} />
       </Section>
     </Article>
   );

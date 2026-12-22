@@ -680,3 +680,16 @@ Clark & Toribio 1994 (authors' manuscript), the full ECAL 2017 paper of Kadihasa
   solutions are impossible). The summary bullet had overstated it.
 - **Still not obtained:** Kadihasanoglu 2015 and 2021, Edelman 2003, Kelso 1984, Agmon & Beer 2014 (so Action switching
   stays unbuilt), Beer 2003b, Beer & Williams 2009, Beer 1995.
+
+### G3. Gaps from the essay, second pass (2026-12-21)
+- **Short-term memory and selective attention:** already shown by *Out of sight* (Slocum et al. 2000, §§5–6). Added a
+  section, *Rare trials*, with Goldenberg, Garcowski & Beer's (2004) task analysis: subproblems of very different
+  frequency, the rare "unseen passing" trials their best agent failed, and the fixed "carry on" trick. Numbers are the
+  paper's, stated as such.
+- **Associative learning in evolved circuits:** Phattanasri, Chiel & Beer (2007) added to the *Learning* page as two
+  sections: the four strategy classes of their task analysis, played as rules (`src/sim/analysis/edibility.ts`, tested), with
+  a goal to find the world where only association pays; and their plastic circuits (results reported, not reproduced).
+- **Dynamic field theory and development (A-not-B):** papers on hand: Smith, Thelen, Titzer & McLin (1999, *Psychological
+  Review* 106:235–260; the user supplied it) for the phenomenon and experiments, and Dineva & Schöner (2018, *Connection
+  Science* 30(1):53–80, open access) for the field model's equations. Thelen et al. (2001, BBS) is paywalled. Not yet built.
+- **Review:** _pending_

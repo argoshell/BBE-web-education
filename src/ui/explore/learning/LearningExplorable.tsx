@@ -5,6 +5,7 @@ import { hashFor } from '../../urlState';
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Predict, WhenNear } from '../widgets';
 import { CorrelationFigure, EditFigure, ForgetFigure, HookFigure, MapFigure, SandboxFigure, StrobeFigure } from './figures';
+import { StrategiesFigure } from './strategies';
 import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
@@ -16,6 +17,8 @@ const sections: SectionInfo[] = [
   { id: 'memory', title: 'Where is the memory?' },
   { id: 'forget', title: 'Forgetting' },
   { id: 'really', title: 'Is it really learning?' },
+  { id: 'strategies', title: 'Four ways to look right' },
+  { id: 'plastic', title: 'Plastic synapses, used like neurons' },
   { id: 'sandbox', title: 'Your turn' },
 ];
 
@@ -169,7 +172,70 @@ export function LearningExplorable() {
         </Aside>
       </Section>
 
-      <Section id="sandbox" n={8} title="Your turn">
+      <Section id="strategies" n={8} title="Four ways to look right">
+        <p>
+          If learning is just dynamics on a slow timescale, evolution should find it easily. It doesn't. Phattanard
+          Phattanasri, Hillel Chiel and Randall Beer (2007), whose work Izquierdo and colleagues built on, found it
+          surprisingly hard to evolve, and worked out why. Their task, abstracted from experiments on food learning in the sea
+          slug <i>Aplysia</i>, has two foods, ▲ and ▼, told apart by smell. In environment A the ▲ food is edible and the ▼ food
+          is not; in environment B it is the other way round. After each meal a delayed signal, like one from the gut, says
+          whether opening the mouth was right.
+        </p>
+        <p>
+          Only one way of acting gets every trial right: learn which environment you are in from the signal, and answer each
+          smell accordingly. But three simpler strategies can do well in the right world, without learning anything about the
+          foods.
+        </p>
+        <WhenNear minHeight={420}><StrategiesFigure /></WhenNear>
+        <p>
+          Each simpler strategy pays off in its own kind of world: a fixed action where one food dominates and the environment
+          stays put, a fixed response where the environment stays put, the law of effect where one food dominates, however
+          often the environment changes. In a population of random circuits, these strategies are what evolution finds first,
+          and if the trials favour them, they take over before association has a chance. So the authors showed every circuit
+          every possible sequence of smells and changed its environment at random, the world of the goal, where nothing but
+          association pays.
+        </p>
+        <p>
+          That was not enough on its own. A circuit that learned correctly but opened its mouth a little late could score
+          worse than a fixed strategy with neat timing, so the mouth was judged mostly at the middle of its window. The
+          unavoidable mistake after each change of environment was given no weight. And trials were added a few at a time,
+          from sequences of two up to eight. Over a hundred trial runs, they report, all three measures were needed.
+        </p>
+        <Aside title="What the paper's circuits did">
+          <p>
+            With these measures, most searches for three-neuron circuits with fixed weights succeeded. The best got almost
+            every trial right, including in sequences much longer than it had evolved on. Like the two-temperature circuit in <i>A little machine</i>, it held
+            the environment in which of two resting states its activity sat near, and its states at the end of each smell
+            and each signal fell into clusters that act as a finite state machine. The authors stress that such a machine
+            summarizes the circuit's usual behaviour: it is not the circuit, whose states are not all resting places and
+            which may respond to other disturbances in ways the machine doesn't describe.
+          </p>
+        </Aside>
+      </Section>
+
+      <Section id="plastic" n={9} title="Plastic synapses, used like neurons">
+        <p>
+          What if the circuit is given what textbook learning uses, synapses that change with activity? Phattanasri and
+          colleagues gave their circuits a Hebbian rule (Floreano and Mondada's covariance rule, which strengthens a
+          connection when the two neurons' outputs are close and weakens it when they are far apart) and let evolution set
+          each synapse's learning rate.
+        </p>
+        <p>
+          Plasticity didn't make the task easier. Searches with four or five plastic neurons all failed, and only two of
+          fifteen with six succeeded. The circuits that did succeed didn't use their synapses to store what they learned
+          over trials: their learning rates were so fast that the weights changed as quickly as the neurons, too fast to
+          integrate even a single trial. The weights acted, in the authors' words, "more like additional neuronal degrees of
+          freedom". When the learning rates were forced to be slow, no search fully succeeded. The best circuit could
+          change from one environment to the other once, but never back: a critical period, not learning.
+        </p>
+        <p>
+          These results are the paper's, not reproduced here. They point the same way as the circuits on this page: what
+          counts as learning is a matter of behaviour on a slow timescale, and whether its mechanism is a synapse, a slow
+          neuron or a basin of attraction has to be found out case by case.
+        </p>
+      </Section>
+
+      <Section id="sandbox" n={10} title="Your turn">
         <p>Design a lifetime: what food comes with, three tests, then a new pairing, and watch either circuit.</p>
         <WhenNear minHeight={400}><SandboxFigure /></WhenNear>
         <ul>
@@ -189,9 +255,11 @@ export function LearningExplorable() {
             <li>The memory lives in a couple of slow nodes: overwrite them and the circuit "remembers" something else.</li>
             <li>The memory fades unless it is refreshed, in a forgetting curve like those of psychology.</li>
             <li>Learning and activity differ in timescale, not in kind.</li>
+            <li>Simpler strategies than association can score well in the right world, which is why learning is hard to evolve.</li>
+            <li>Given plastic synapses, evolved circuits used them as fast extra neurons rather than as slow stores.</li>
           </ul>
         </div>
-        <Sources ids={['izquierdo2008']} more={['phattanasri2007', 'yamauchi1994']} />
+        <Sources ids={['izquierdo2008', 'phattanasri2007']} more={['yamauchi1994']} />
       </Section>
     </Article>
   );
