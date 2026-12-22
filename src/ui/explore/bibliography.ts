@@ -58,6 +58,10 @@ const LIST = {
     title: 'Evolution and analysis of model CPGs for walking II: general principles and individual variability',
     venue: '*Journal of Computational Neuroscience* 7: 119–147', url: doi('10.1023/A:1008920021246'),
   },
+  beer2000: {
+    authors: 'R. D. Beer', year: '2000', title: 'Dynamical approaches to cognitive science',
+    venue: '*Trends in Cognitive Sciences* 4(3): 91–99', url: doi('10.1016/S1364-6613(99)01440-0'),
+  },
   beer2003: {
     authors: 'R. D. Beer', year: '2003', title: 'The dynamics of active categorical perception in an evolved model agent',
     venue: '*Adaptive Behavior* 11(4): 209–243', url: doi('10.1177/1059712303114001'),
@@ -165,6 +169,10 @@ const LIST = {
     authors: 'E. A. Di Paolo, M. Rohde and H. Iizuka', year: '2008',
     title: 'Sensitivity to social contingency or stability of interaction? Modelling the dynamics of perceptual crossing',
     venue: '*New Ideas in Psychology* 26(2): 278–294', url: doi('10.1016/j.newideapsych.2007.07.006'),
+  },
+  dineva2018: {
+    authors: 'E. Dineva and G. Schöner', year: '2018', title: "How infants' reaches reveal principles of sensorimotor decision making",
+    venue: '*Connection Science* 30(1): 53–80', url: doi('10.1080/09540091.2017.1405382'),
   },
   edelman2003: {
     authors: 'S. Edelman', year: '2003', title: 'But will it scale up? Not without representations',
@@ -310,9 +318,19 @@ const LIST = {
     title: 'Further experiments in the evolution of minimally cognitive behavior: from perceiving affordances to selective attention',
     venue: '*From Animals to Animats 6*, pp. 430–439, MIT Press', url: doi('10.7551/mitpress/3120.003.0046'),
   },
+  smith1999: {
+    authors: 'L. B. Smith, E. Thelen, R. Titzer and D. McLin', year: '1999',
+    title: 'Knowing in the context of acting: the task dynamics of the A-not-B error',
+    venue: '*Psychological Review* 106(2): 235–260', url: doi('10.1037/0033-295X.106.2.235'),
+  },
   taylor1962: {
     authors: 'J. G. Taylor', year: '1962', title: '*The Behavioral Basis of Perception*',
     venue: 'Yale University Press', url: 'https://archive.org/details/behavioralbasiso0000jame', linkNote: 'the link is to a library copy at the Internet Archive',
+  },
+  thelen2001: {
+    authors: 'E. Thelen, G. Schöner, C. Scheier and L. B. Smith', year: '2001',
+    title: 'The dynamics of embodiment: a field theory of infant perseverative reaching',
+    venue: '*Behavioral and Brain Sciences* 24(1): 1–34', url: doi('10.1017/S0140525X01003910'),
   },
   varela1974: {
     authors: 'F. G. Varela, H. R. Maturana and R. Uribe', year: '1974',

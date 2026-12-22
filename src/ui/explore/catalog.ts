@@ -47,7 +47,7 @@ export const chapters: Chapter[] = [
     claim: 'Ashby treated a brain and its world as one dynamical system, and adaptation as staying within limits.',
   },
   {
-    id: 'dynamics', title: 'Dynamics as a language', essay: '§2', members: ['ctrnn', 'ctrnn-maps', 'computer', 'laws'], planned: [],
+    id: 'dynamics', title: 'Dynamics as a language', essay: '§2', members: ['ctrnn', 'ctrnn-maps', 'computer', 'laws', 'anotb'], planned: [],
     claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
   {
@@ -128,6 +128,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'A law for an observed pattern covers that pattern; a law for the parts that produce it reaches further',
     source: 'Beer (2023); Haken, Kelso & Bunz (1985)',
     question: 'Why do two wagging fingers switch from anti-phase to in-phase as they speed up? Compare a law for the phase alone with the coupled oscillators beneath it, and find where the simple law runs out.',
+  },
+  {
+    id: 'anotb', title: 'Reaching where you reached before', short: 'A not B', requires: ['ctrnn'], draft: true,
+    subtitle: 'Infants look for a toy where they found it last; a field over reaching directions shows how that comes from the history of reaching, not from a missing idea of objects',
+    source: 'Smith, Thelen, Titzer & McLin (1999); Dineva & Schöner (2018)',
+    question: "A toy hidden at A six times is hidden at B, in full view, and the infant reaches back to A. Does the infant not yet know that objects stay where they are put, or is the error made by the processes that take a hand to a place?",
   },
   {
     id: 'factory', title: 'A factory that makes itself', short: 'Self-production', requires: ['ashby2'], draft: true,

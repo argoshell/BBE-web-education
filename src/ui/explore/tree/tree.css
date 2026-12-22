@@ -169,6 +169,9 @@
 .xt-la-ball { animation: xt-la 4s ease-in-out infinite; }
 @keyframes xt-la { 0%, 30% { transform: translate(0, 0); } 45% { transform: translate(-8px, -10px); } 60%, 90% { transform: translate(-18px, 8px); }
   100% { transform: translate(0, 0); } }
+/* anotb: the peak at A grows from the field, holds, and fades for the next trial */
+.xt-ab-peak { transform-origin: 15px 40px; animation: xt-ab 3.4s ease-in-out infinite; }
+@keyframes xt-ab { 0%, 10% { transform: scaleY(0.15); } 45%, 85% { transform: scaleY(1); } 100% { transform: scaleY(0.15); } }
 /* computer: a state hopping to its fixed point */
 .xt-co-dot { animation: xt-co 3.2s steps(1, end) infinite; }
 @keyframes xt-co { 0% { transform: translate(0, 0); } 25% { transform: translate(-11px, 15px); } 50% { transform: translate(-18px, 21px); }

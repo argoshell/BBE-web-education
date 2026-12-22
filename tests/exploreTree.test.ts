@@ -76,7 +76,7 @@ describe('chapters', () => {
     expect(chapters.map((c) => c.id)).toEqual(['origins', 'dynamics', 'life', 'bbe', 'adapt', 'state', 'time', 'others', 'explain']);
     expect(chapterRoots(chapters[0])).toEqual([mapStart]);
     expect(chapters[0].members).toEqual(['ashby1', 'ashby2', 'ashby3']);
-    expect(chapters[1].members).toEqual(['ctrnn', 'ctrnn-maps', 'computer', 'laws']);
+    expect(chapters[1].members).toEqual(['ctrnn', 'ctrnn-maps', 'computer', 'laws', 'anotb']);
   });
 
   it('mark what an explorable builds on in earlier chapters, but not the CTRNN page', () => {

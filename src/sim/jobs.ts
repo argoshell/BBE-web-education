@@ -49,6 +49,7 @@ import type { WalkerParams } from './agents/legged/walker';
 import { cognitiveDomain, couplingSummary, type Form as GliderForm } from './analysis/glider';
 import { lifetimeSweep } from './analysis/scl';
 import { portrait, PROTO_DEFAULTS, survivalMap } from './analysis/protocell';
+import { crowd as anotbCrowd, recordInfant, type Setting as AnotbSetting } from './analysis/anotb';
 import { newtonMap } from './analysis/computer';
 import { rangeCurves } from './analysis/body';
 import { scaling } from './analysis/limits';
@@ -249,6 +250,9 @@ export const jobs = {
   'limits.scaling': (a: { sizes: number[]; samples: number; seed: number }) => ({ random: scaling(a.sizes, a.samples, 'random', a.seed), center: scaling(a.sizes, a.samples, 'center', a.seed) }),
   // What the body contributes (explorable): each walker's speed in legs with other swing ranges
   'body.ranges': (a: { walkers: WalkerParams[]; ranges: number[] }) => rangeCurves(a.walkers, a.ranges),
+  // Reaching where you reached before (explorable): one infant's field and memory trace, and many infants' reaches
+  'anotb.infant': (a: { st: AnotbSetting; seed: number }) => recordInfant(a.st, a.seed),
+  'anotb.crowd': (a: { st: AnotbSetting; from: number; count: number }) => anotbCrowd(a.st, a.from, a.count),
   // A computer as a dynamical system (explorable): which root Newton's method finds from each guess
   'computer.newton': (a: { n: number; extent: number }) => newtonMap(a.n, a.extent),
   // Precarious and viable (explorable): the protocell's survival map and phase portrait at given food levels

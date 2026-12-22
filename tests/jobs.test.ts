@@ -55,6 +55,8 @@ const cases: [JobName, unknown][] = [
   ['glider.coupling', { form: 'W' }],
   ['scl.lifetimes', { pds: [0.01], runs: 2, steps: 200 }],
   ['protocell.space', { F1: 28, F2: 6, n: 8 }],
+  ['anotb.infant', { st: { hRest: -12, delay: 3, specStr: 10, training: true, standUp: false }, seed: 2 }],
+  ['anotb.crowd', { st: { hRest: -12, delay: 3, specStr: 'mixed', training: true, standUp: false }, from: 0, count: 2 }],
   ['computer.newton', { n: 16, extent: 2 }],
   ['body.ranges', { walkers: [WALKERS.cpg2.params()], ranges: [0.5] }],
   ['limits.scaling', { sizes: [2], samples: 3, seed: 1 }],

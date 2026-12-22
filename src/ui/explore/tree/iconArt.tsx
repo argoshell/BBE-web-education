@@ -160,6 +160,17 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <circle className="ag xt-la-ball" cx="34" cy="25" r="3.2" />
     </>
   ),
+  anotb: () => (
+    // A field over reaching direction: the toy is at B, but the peak that decides the reach rises at A, where the
+    // infant reached before
+    <>
+      <path className="mu" d="M4 40H44" />
+      <path className="st" d="M4 39C20 39 24 39 27 37S30 33 33 33S36 37 39 38.5S42 39 44 39" />
+      <path className="agS xt-ab-peak" d="M6 39.5C10 39.5 11 39 12.5 34S14 16 15.5 16S17.5 29 18.5 34S21 39.5 24 39.5" />
+      <circle className="wo" cx="33" cy="11" r="3.4" />
+      <path className="mu" d="M33 17V27" />
+    </>
+  ),
   computer: () => (
     // Euclid's algorithm as a flow: a state hops down a staircase of steps to a fixed point on the axis
     <>

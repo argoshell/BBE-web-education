@@ -422,3 +422,46 @@
 .xle-act.bad { background: var(--series-8); }
 .xle-act.free { opacity: 0.3; }
 @media (max-width: 600px) { .xle-rule { display: block; margin-left: 0; } .xle-cell { height: 16px; font-size: 10px; } }
+
+/* Reaching where you reached before (A-not-B) */
+.xab-task, .xab-plot { width: 100%; max-width: 520px; display: block; margin: 0 auto; }
+.xab-box { fill: var(--surface-2); stroke: var(--axis); }
+.xab-well { fill: var(--surface-1); stroke: var(--axis); }
+.xab-lid { fill: var(--text-muted); opacity: 0.85; }
+.xab-lid.up { opacity: 0.45; }
+.xab-toy { fill: var(--series-2); }
+.xab-lab { font-size: 15px; font-weight: 600; fill: var(--text-primary); text-anchor: middle; }
+.xab-lab.small { font-size: 13px; }
+.xab-trial { stroke: var(--axis); }
+.xab-trial.a { fill: color-mix(in srgb, var(--series-1) 25%, transparent); }
+.xab-trial.b { fill: color-mix(in srgb, var(--series-2) 30%, transparent); }
+.xab-tlab { font-size: 13px; fill: var(--text-primary); text-anchor: middle; }
+.xab-note { font-size: 12px; fill: var(--text-secondary); text-anchor: middle; }
+.xab-grid { stroke: var(--grid); }
+.xab-thresh { stroke: var(--axis); stroke-dasharray: 4 3; }
+.xab-tick { font-size: 11px; fill: var(--text-muted); text-anchor: end; }
+.xab-tick.mid { text-anchor: middle; }
+.xab-input { fill: none; stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.xab-field { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.xab-ctrls { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.xab-heat canvas { display: block; }
+.xab-heat.pending, .xab-crowd.pending { opacity: 0.6; }
+.xab-crowd { display: flex; flex-wrap: wrap; gap: 5px 8px; min-height: 60px; }
+.xab-kid { display: inline-flex; gap: 1px; }
+.xab-kid i, .xab-key i { display: inline-block; width: 7px; height: 12px; border-radius: 1px; }
+.xab-kid i:nth-child(7) { margin-left: 3px; }
+.xab-kid i.a, .xab-key i.a { background: var(--series-1); }
+.xab-kid i.b, .xab-key i.b { background: var(--series-2); }
+.xab-kid i.n { background: var(--muted-mark); }
+.xab-key { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+.xab-key i { vertical-align: -2px; margin: 0 2px 0 6px; }
+.xab-bars { display: flex; flex-direction: column; gap: 6px; }
+.xab-bar-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 74px; gap: 8px; align-items: center; font-size: 13px; }
+.xab-bar-row.few { opacity: 0.45; }
+.xab-bar { height: 14px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.xab-bar span { display: block; height: 100%; background: var(--series-1); }
+.xab-bar-v { font-variant-numeric: tabular-nums; }
+.xab-bar-v small { color: var(--text-muted); }
+.xab-crowd.dense { gap: 4px 6px; }
+.xab-crowd.dense .xab-kid i { width: 4px; height: 9px; }
+.xab-crowd.dense .xab-kid i:nth-child(7) { margin-left: 2px; }

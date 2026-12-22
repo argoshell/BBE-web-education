@@ -691,5 +691,7 @@ Clark & Toribio 1994 (authors' manuscript), the full ECAL 2017 paper of Kadihasa
   a goal to find the world where only association pays; and their plastic circuits (results reported, not reproduced).
 - **Dynamic field theory and development (A-not-B):** papers on hand: Smith, Thelen, Titzer & McLin (1999, *Psychological
   Review* 106:235–260; the user supplied it) for the phenomenon and experiments, and Dineva & Schöner (2018, *Connection
-  Science* 30(1):53–80, open access) for the field model's equations. Thelen et al. (2001, BBS) is paywalled. Not yet built.
+  Science* 30(1):53–80, open access) for the field model's equations. Thelen et al. (2001, BBS) is paywalled. Built as a
+  draft (2026-12-22): *Reaching where you reached before* (`#/explore/anotb`), in chapter 2 after the phenomenal-laws page,
+  since Beer (2000) used it as one of three examples of a dynamical explanation (PLAN row 56).
 - **Review:** _pending_
