@@ -207,7 +207,6 @@ export function RelcatExplorable() {
         <Sources ids={['williams2008']} more={['beerWilliams2015']}>
           <p>The task code is a port of Nathaniel Rodriguez&apos;s <a href="https://github.com/Nathaniel-Rodriguez/relcat" target="_blank" rel="noreferrer">relcat</a>.</p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

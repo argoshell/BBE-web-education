@@ -169,7 +169,6 @@ export function BrakingExplorable() {
             how τ̇ alone fared, taken from the 2017 paper; the 2021 paper is cited by title only.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

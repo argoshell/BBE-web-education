@@ -434,7 +434,6 @@ export function CtrnnExplorable() {
           back to see how behavior changes across all of them, through bifurcation diagrams and Beer's maps of parameter
           space.
         </p>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

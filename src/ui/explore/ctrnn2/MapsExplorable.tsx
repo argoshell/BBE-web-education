@@ -361,7 +361,6 @@ export function MapsExplorable() {
           </ul>
         </div>
         <Sources ids={['beer1995', 'beer2006']} more={['beer2022']} />
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

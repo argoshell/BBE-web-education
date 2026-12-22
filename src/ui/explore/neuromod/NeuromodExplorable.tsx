@@ -243,7 +243,6 @@ export function NeuromodExplorable() {
           </ul>
         </div>
         <Sources ids={['yoder2018']} more={['marder2012', 'bargmann2012', 'beer1999', 'goldman2001']} />
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

@@ -233,7 +233,6 @@ export function FactoryExplorable() {
             (any chain nearby). McMullin and Varela’s detailed account and the recovered program were not on hand.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

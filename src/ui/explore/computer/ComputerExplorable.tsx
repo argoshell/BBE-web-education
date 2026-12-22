@@ -149,7 +149,6 @@ export function ComputerExplorable() {
             Beer (2023) cites them for these two directions; the page does not draw on them.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

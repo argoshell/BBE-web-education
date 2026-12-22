@@ -192,7 +192,6 @@ export function LearningExplorable() {
           </ul>
         </div>
         <Sources ids={['izquierdo2008']} more={['phattanasri2007', 'yamauchi1994']} />
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

@@ -174,7 +174,7 @@ function Card({ id, progress, onOpen, onClose }: { id: string | null; progress: 
           <Chips label="Leads to" entries={leadsTo(e.id)} onOpen={onOpen} />
           <div className="xt-actions">
             <a className="xt-start" href={`#/explore/${e.id}`}>{s?.visited ? 'Continue exploring →' : 'Start exploring →'}</a>
-            {e.lab && <a className="xt-lab" href={`#/${e.lab}`}>Lab: <Rich text={labById(e.lab)?.name ?? e.lab} /></a>}
+            {e.lab && <a className="xt-lab" href={`#/${e.lab}`}>Open the lab: <Rich text={labById(e.lab)?.name ?? e.lab} /> →</a>}
           </div>
         </div>
       )}

@@ -425,7 +425,6 @@ export function WalkerExplorable() {
           </ul>
         </div>
         <Sources ids={['beer1992', 'chiel1999']} more={['beer1995ai', 'chiel1997', 'beer2021']} />
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

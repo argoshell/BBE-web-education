@@ -269,7 +269,6 @@ export function RlctrnnExplorable() {
         <Sources ids={['yoder2022']} more={['weiWebb2018a', 'weiWebb2018b', 'beer1995']}>
           <p>The learner on this page is ported from the paper&apos;s code.</p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

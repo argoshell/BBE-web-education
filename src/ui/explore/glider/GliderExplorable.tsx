@@ -263,7 +263,6 @@ export function GliderExplorable() {
             recomputed by the site and checked against these papers in its tests.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

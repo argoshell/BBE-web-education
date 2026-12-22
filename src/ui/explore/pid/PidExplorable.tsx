@@ -187,7 +187,6 @@ export function PidExplorable() {
             shared bit with XOR, and the dispute over AND, are taken from the two papers.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

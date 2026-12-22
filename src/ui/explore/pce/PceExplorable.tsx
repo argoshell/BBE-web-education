@@ -193,7 +193,6 @@ export function PceExplorable() {
           </ul>
         </div>
         <Sources ids={['auvray2009', 'sangati2023']} more={['auvray2012', 'diPaoloRohde2008', 'izquierdo2022', 'deJaegher2007']} />
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

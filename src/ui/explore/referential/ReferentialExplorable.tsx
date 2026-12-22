@@ -203,7 +203,6 @@ export function ReferentialExplorable() {
             repeated on them and checked in the site’s tests.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

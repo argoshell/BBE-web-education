@@ -234,7 +234,6 @@ export function CatchExplorable() {
           </ul>
         </div>
         <Sources ids={['beer1996', 'beer2003']} more={['beer2021', 'clarkToribio1994', 'beerWilliams2015']} />
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

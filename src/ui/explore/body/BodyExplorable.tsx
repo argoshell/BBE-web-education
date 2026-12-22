@@ -129,7 +129,6 @@ export function BodyExplorable() {
             walkers from the Locomotion page, and the swing-range curves are computed and checked in the site’s tests.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

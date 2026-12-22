@@ -215,7 +215,6 @@ export function GuidedExplorable() {
         <Sources ids={['gibson1979', 'slocum2000']} more={['warren1987', 'beer1996']}>
           <p>The agent is ported from <a href="https://github.com/edizquierdo/VisuallyGuidedAgent" target="_blank" rel="noreferrer">VisuallyGuidedAgent</a>, C++ code by Matthew Setzler and Eduardo Izquierdo.</p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

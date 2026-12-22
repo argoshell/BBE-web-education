@@ -146,7 +146,6 @@ export function PointingExplorable() {
             site’s choices. The analysis is the site’s own.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

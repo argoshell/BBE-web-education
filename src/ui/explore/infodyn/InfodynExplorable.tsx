@@ -261,7 +261,6 @@ export function InfodynExplorable() {
             </ul>
           </div>
           <Sources ids={['beerWilliams2015']} more={['williams2008', 'williamsBeer2010', 'williamsBeer2010sab']} />
-          <p><a href="#/explore">← Back to all explorables</a></p>
         </Section>
       </Article>
     </DataContext.Provider>

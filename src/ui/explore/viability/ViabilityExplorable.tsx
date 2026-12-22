@@ -210,7 +210,6 @@ export function ViabilityExplorable() {
             are quoted from Beer, McShaffrey and Gaul (2024).
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

@@ -135,7 +135,6 @@ export function ReactiveExplorable() {
             The analysis of the motor pair, the closed-eye trials and the bouncing world are the site’s own.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

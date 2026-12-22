@@ -339,7 +339,6 @@ export function AshbyPart1() {
             &quot;Ashby&apos;s original&quot; are his.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

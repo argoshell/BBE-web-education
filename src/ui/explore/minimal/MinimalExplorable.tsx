@@ -182,7 +182,6 @@ export function MinimalExplorable() {
           </ul>
         </div>
         <Sources ids={['beer1996', 'slocum2000']} more={['goldenberg2004', 'clark1997']} />
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

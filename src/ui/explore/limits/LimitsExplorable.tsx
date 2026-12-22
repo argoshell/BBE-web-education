@@ -159,7 +159,6 @@ export function LimitsExplorable() {
             hand either and are cited by title only.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

@@ -212,7 +212,6 @@ export function ScentExplorable() {
           </ul>
         </div>
         <Sources ids={['izquierdoLockery2010', 'izquierdo2013']} more={['izquierdo2016', 'beer2003']} />
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

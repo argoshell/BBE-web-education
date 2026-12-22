@@ -188,7 +188,6 @@ export function LawsExplorable() {
             point that a phase law cannot fix its own scope, its variants, and the account of Beer’s (2003) agent are his.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );

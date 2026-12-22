@@ -2,7 +2,8 @@
 // that shows where the reader is.
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { explorableById } from './catalog';
+import { labById } from '../labs/catalog';
+import { chapters, explorableById, explorables } from './catalog';
 import './explore.css';
 import { markVisited } from './progress';
 import { Rich } from './Rich';
@@ -45,10 +46,55 @@ export function Article({ id, sections, children }: { id: string; sections: Sect
           <h1>{entry.title}</h1>
           <p className="xp-subtitle"><Rich text={entry.subtitle} /></p>
           {entry.draft && <p className="xp-draft-note">A first draft, not yet reviewed: its text, figures and checks may still change.</p>}
+          <LabLink id={entry.lab} />
         </header>
         {children}
+        <EndMatter id={id} />
       </article>
     </div>
+  );
+}
+
+/** A clearly marked link to the lab that reproduces the explorable's work, if there is one. */
+function LabLink({ id, end }: { id?: string; end?: boolean }) {
+  const lab = id ? labById(id) : undefined;
+  if (!lab) return null;
+  return (
+    <a className={`xp-lab-link${end ? ' end' : ''}`} href={`#/${lab.id}`}>
+      <span className="xp-lab-k">{end ? 'Open the lab' : 'Lab'}</span>
+      <span className="xp-lab-name"><Rich text={lab.name} /></span>
+      <span aria-hidden="true">→</span>
+    </a>
+  );
+}
+
+// The home page's reading order: chapter by chapter, each chapter's explorables in order
+const readingOrder = chapters.flatMap((c) => c.members);
+
+/** The foot of every explorable: its lab, the next explorable in the reading order and any others that build on this
+ * one, and the way back to the home page. */
+function EndMatter({ id }: { id: string }) {
+  const k = readingOrder.indexOf(id);
+  const next = k >= 0 ? explorableById.get(readingOrder[k + 1]) : undefined;
+  const builds = explorables.filter((e) => e.requires[0] === id && e.id !== next?.id);
+  return (
+    <footer className="xp-end">
+      <LabLink id={explorableById.get(id)?.lab} end />
+      {next && (
+        <a className="xp-next" href={`#/explore/${next.id}`}>
+          <span className="xp-next-k">Next explorable →</span>
+          <span className="xp-next-title">{next.title}</span>
+          <span className="xp-next-sub"><Rich text={next.subtitle} /></span>
+        </a>
+      )}
+      {builds.length > 0 && (
+        <p className="xp-end-also">
+          Also building on this page:{' '}
+          {builds.map((e, i) => <span key={e.id}>{i > 0 && ', '}<a href={`#/explore/${e.id}`}>{e.title}</a></span>)}.
+        </p>
+      )}
+      <a className="xp-end-back" href="#/explore">← Back to all explorables</a>
+    </footer>
   );
 }
 

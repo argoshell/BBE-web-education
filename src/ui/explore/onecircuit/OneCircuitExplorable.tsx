@@ -198,7 +198,6 @@ export function OneCircuitExplorable() {
             and Beer’s account.
           </p>
         </Sources>
-        <p><a href="#/explore">← Back to all explorables</a></p>
       </Section>
     </Article>
   );
