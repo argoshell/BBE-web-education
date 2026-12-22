@@ -27,7 +27,9 @@ export function LearningExplorable() {
     <Article id="learning" sections={sections}>
       <Section id="hook" n={0} title="Which temperature means food?">
         <p className="xp-lede">
-          The worm <i>C. elegans</i> learns which temperature it found food at, and afterwards heads for that temperature.
+          Can something learn when none of its synaptic connections change? For decades the dominant answer, held so firmly
+          that it is close to dogma, has been no: learning and memory are changes in the strength of synapses. The
+          worm <i>C. elegans</i> learns which temperature it found food at, and afterwards heads for that temperature.
           Here is a much-simplified version: food arrives together with some temperature; later, the agent should open its
           mouth only when it feels that same temperature again. The temperature changes from one "lifetime" to the next, so
           the right answer can't be built in. It has to be learned.
@@ -41,7 +43,7 @@ export function LearningExplorable() {
 
       <Section id="synapses" n={1} title="Learning without synapses">
         <p>
-          In neuroscience and in neural network models alike, learning usually means changing connection strengths.
+          The view runs through neuroscience and neural network models alike: learning means changing connection strengths.
           Eduardo Izquierdo, Inman Harvey and Randall Beer (2008) put it plainly: "synaptic plasticity is conventionally
           thought to be both necessary and sufficient to account for learning and memory". That splits a nervous system in
           two: fast neural activity that produces behavior, and slow synaptic change that learns.
