@@ -22,8 +22,9 @@ export function SelfNonselfExplorable() {
     <Article id="selfnonself" sections={sections}>
       <Section id="hook" n={0} title="Catch it with your hand">
         <p className="xp-lede">
-          Anything with a body that its own senses can reach will sometimes see itself. Then it has to sort what it sees into
-          what it controls and what it doesn’t. Andrew Slocum, Douglas Downey and Randall Beer (2000) built that problem into one
+          When your own hand passes in front of your eyes, how do you know it is yours, and not one more thing out there to
+          reach for? Anything with a body that its own senses can reach will sometimes see itself, and then it has to sort
+          what it sees into what it controls and what it doesn’t. Andrew Slocum, Douglas Downey and Randall Beer (2000) built that problem into one
           of their minimally cognitive tasks, extending Beer’s pointing agent.
         </p>
         <p>
