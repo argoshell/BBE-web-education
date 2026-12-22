@@ -22,10 +22,10 @@ export function LimitsExplorable() {
     <Article id="limits" sections={sections}>
       <Section id="hook" n={0} title="Research in progress">
         <p className="xp-lede">
-          Every page on this site uses one method: evolve a model agent, a small neural circuit in a body in a world, and then
-          take it apart with the tools of dynamics and, where they help, information. Randall Beer (2023) ends his account of
-          that method by naming the lines along which it has been criticized, and by adding that other methods should be
-          explored too.
+          How much can a few evolved neurons tell us about real brains and real behaviour? Every page on this site uses one
+          method: evolve a model agent, a small neural circuit in a body in a world, and then take it apart with the tools of
+          dynamics and, where they help, information. Randall Beer (2023) ends his account of that method by naming the lines
+          along which it has been criticized, and by adding that other methods should be explored too.
         </p>
         <p>
           This page sets out those criticisms, what the critics argued, how Beer answered where his answers are on hand, and
