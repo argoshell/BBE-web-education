@@ -23,9 +23,11 @@ export function PointingExplorable() {
     <Article id="pointing" sections={sections}>
       <Section id="hook" n={0} title="Point at the centre">
         <p className="xp-lede">
-          The last of Randall Beer’s (1996) experiments has an agent that cannot move. It has five rays of vision spread over
-          30°, and a transparent arm that swings about its centre. A circle appears at arm’s length, somewhere within 22.5° of
-          straight ahead, and the agent has to point the arm at the circle’s centre and hold it there.
+          If your only eyes were five rays, 7.5° apart, how precisely could you point at something? It seems you could do
+          no better than the gap between neighbouring rays. The last of Randall Beer’s (1996) experiments puts this to an
+          agent that cannot move. It has five rays of vision spread over 30°, and a transparent arm that swings about its
+          centre. A circle appears at arm’s length, somewhere within 22.5° of straight ahead, and the agent has to point the arm
+          at the circle’s centre and hold it there.
         </p>
         <WhenNear minHeight={320}><SceneFigure /></WhenNear>
         <p>
