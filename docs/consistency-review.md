@@ -117,7 +117,7 @@ Read as abstracts only so far. *Open* means a free copy is available.
    central pattern generators" (doi 10.1162/isal_a_00599, open): some oscillations exist only while the plasticity keeps running. Stolting & Beer
    (2026, *Journal of Computational Neuroscience*, doi 10.1007/s10827-026-00936-7, open): when it can restore a circuit. It joins the
    two-neuron map, walking and homeostasis. *A new page.*
-3. **How evolution finds these circuits.** Nearly every page relies on it and none shows it. Seys & Beer (2004), "Evolving walking: the anatomy of an
+3. **How evolution finds these circuits (built 2026-12-23, `#/explore/evolution`).** Nearly every page relies on it and none shows it. Seys & Beer (2004), "Evolving walking: the anatomy of an
    evolutionary search" (doi 10.7551/mitpress/3122.003.0045), and Beer (2010), "Fitness space structure of a neuromechanical system"
    (doi 10.1177/1059712310363163), both closed; the site's own search and walkers could carry it. *A new page after Evolved locomotion.*
 

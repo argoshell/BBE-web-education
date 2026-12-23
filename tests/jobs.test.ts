@@ -98,14 +98,19 @@ const cases: [JobName, unknown][] = [
   ['nm.curves', { walkers: [WALKERS.cpg2.params()], ms: [1] }],
   ['rl.path', { start: START2, seed: 1, duration: 20 }],
   ['rl.landscape', { base: START2, a: 0, b: 3, size: 3, transients: false }],
+  ['evo.random', { from: 0, count: 3 }],
+  ['evo.map', { n: 4 }],
+  ['evo.climb', { st: { w: 2, b: 8, variance: 0.05, seed: 1 }, gens: 2 }],
+  ['evo.blend', { i: 0, j: 1, steps: 2 }],
+  ['evo.halfway', { all: true }],
   ['chemo.lesions', presetWorms[0].worm],
   ['chemo.phase', { worm: presetWorms[0].worm, step: Math.PI / 2 }],
 ];
 
 describe('background analysis jobs', () => {
   for (const [name, args] of cases)
-    it(`${name} returns cloneable data`, () => {
-      const out = (jobs[name] as (a: unknown) => unknown)(args);
+    it(`${name} returns cloneable data`, async () => {
+      const out = await (jobs[name] as (a: unknown) => unknown)(args);
       expect(out).not.toBeUndefined();
       expect(() => structuredClone(out)).not.toThrow();
     }, 60000);

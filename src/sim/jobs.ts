@@ -59,6 +59,7 @@ import { accuracy as selfAccuracy, conditionTable, type SelfCondition } from './
 import { blinding as refBlinding, generalization as refGeneralization, pairTable as refPairTable, timeGrid as refTimes } from './analysis/referential';
 import type { RefCondition } from './agents/minimal/referential';
 import { objectCentred, offsetGrid, agentTable as multiTable, playback as multiPlayback, removal as multiRemoval, switching as multiSwitching, timeGrid as multiTimes } from './analysis/onecircuit';
+import { blendLine, blended, climb, randomTries, sliceMap, speed as walkSpeed, TOP, walker3, type ClimbSettings } from './analysis/evolution';
 import { MULTI_CONDITIONS, type MultiCondition } from './agents/minimal/multieffector';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
@@ -251,6 +252,12 @@ export const jobs = {
   'limits.scaling': (a: { sizes: number[]; samples: number; seed: number }) => ({ random: scaling(a.sizes, a.samples, 'random', a.seed), center: scaling(a.sizes, a.samples, 'center', a.seed) }),
   // What the body contributes (explorable): each walker's speed in legs with other swing ranges
   'body.ranges': (a: { walkers: WalkerParams[]; ranges: number[] }) => rangeCurves(a.walkers, a.ranges),
+  // Evolved, not designed (explorable): random circuits, the landscape of one-neuron walkers, a population on it, and blends
+  'evo.random': (a: { from: number; count: number }) => randomTries(a.from, a.count),
+  'evo.map': (a: { n: number }) => sliceMap(a.n),
+  'evo.climb': (a: { st: ClimbSettings; gens: number }) => climb(a.st, a.gens),
+  'evo.blend': (a: { i: number; j: number; steps: number }) => blendLine(a.i, a.j, a.steps),
+  'evo.halfway': (_a: { all: true }) => TOP.map((_, i) => TOP.map((_t, j) => walkSpeed(walker3(blended(Math.min(i, j), Math.max(i, j), 0.5))))),
   // Reaching where you reached before (explorable): one infant's field and memory trace, and many infants' reaches
   'anotb.infant': (a: { st: AnotbSetting; seed: number }) => recordInfant(a.st, a.seed),
   'anotb.crowd': (a: { st: AnotbSetting; from: number; count: number }) => anotbCrowd(a.st, a.from, a.count),

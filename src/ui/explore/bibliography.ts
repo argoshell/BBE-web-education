@@ -87,6 +87,14 @@ const LIST = {
     authors: 'R. D. Beer', year: '2006', title: 'Parameter space structure of continuous-time recurrent neural networks',
     venue: '*Neural Computation* 18(12): 3009–3051', url: doi('10.1162/neco.2006.18.12.3009'),
   },
+  beer2008: {
+    authors: 'R. D. Beer', year: '2008', title: 'The dynamics of brain–body–environment systems: a status report',
+    venue: 'In P. Calvo and A. Gomila (eds), *Handbook of Cognitive Science: An Embodied Approach*, pp. 99–120, Elsevier', url: doi('10.1016/B978-0-08-046616-3.00006-2'),
+  },
+  beer2010: {
+    authors: 'R. D. Beer', year: '2010', title: 'Fitness space structure of a neuromechanical system',
+    venue: '*Adaptive Behavior* 18(2): 93–115', url: doi('10.1177/1059712310363163'),
+  },
   beer2014: {
     authors: 'R. D. Beer', year: '2014', title: 'The cognitive domain of a glider in the game of Life',
     venue: '*Artificial Life* 20(2): 183–206', url: doi('10.1162/ARTL_a_00125'),
@@ -312,6 +320,10 @@ const LIST = {
     authors: 'F. Sangati and R. Fukushima', year: '2023', title: 'PCE simulation toolkit: a platform for perceptual crossing experiment research',
     venue: '*Frontiers in Neurorobotics* 17: 1048817', url: doi('10.3389/fnbot.2023.1048817'),
     also: [{ label: 'code', url: 'https://github.com/oist/ecsu-cnru-pce-simulation' }],
+  },
+  seys2004: {
+    authors: 'C. W. Seys and R. D. Beer', year: '2004', title: 'Evolving walking: the anatomy of an evolutionary search',
+    venue: '*From Animals to Animats 8*, pp. 357–363, MIT Press', url: doi('10.7551/mitpress/3122.003.0045'),
   },
   slocum2000: {
     authors: 'A. C. Slocum, D. C. Downey and R. D. Beer', year: '2000',

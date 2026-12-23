@@ -160,6 +160,15 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <circle className="ag xt-la-ball" cx="34" cy="25" r="3.2" />
     </>
   ),
+  evolution: () => (
+    // A landscape with a ridge: a scattered population, and one that has climbed to the top
+    <>
+      <path className="st" d="M4 38H14C20 38 21 33 24 24S29 9 32 9S37 22 38 38H44" />
+      <circle className="wo" cx="7" cy="33.5" r="2.4" />
+      <circle className="wo" cx="13" cy="33" r="2.4" />
+      <circle className="ag xt-ev-dot" cx="32" cy="4.8" r="2.8" />
+    </>
+  ),
   anotb: () => (
     // A field over reaching direction: the toy is at B, but the peak that decides the reach rises at A, where the
     // infant reached before

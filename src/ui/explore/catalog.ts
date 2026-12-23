@@ -56,7 +56,7 @@ export const chapters: Chapter[] = [
     claim: 'An organism has to keep itself going, and behavior is how it does.',
   },
   {
-    id: 'bbe', title: 'Brain, body and world', essay: '§4.3–4', members: ['walker', 'body', 'neuromod', 'chemotaxis', 'braking'], planned: [],
+    id: 'bbe', title: 'Brain, body and world', essay: '§4.3–4', members: ['walker', 'evolution', 'body', 'neuromod', 'chemotaxis', 'braking'], planned: [],
     claim: 'Behavior belongs to the coupled system, not to the brain.',
   },
   {
@@ -158,6 +158,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Circuits that drive a leg, with and without sensory feedback',
     source: 'Beer and Gallagher (1992); Chiel, Beer and Gallagher (1999)',
     question: 'A leg, a foot that can grip, and a few neurons. How does an evolved circuit turn rhythm into forward motion, with and without sensory feedback?',
+  },
+  {
+    id: 'evolution', title: 'Evolved, not designed', short: 'Evolution', lab: 'walker', requires: ['walker', 'ctrnn-maps'], draft: true,
+    subtitle: 'Trial, error and selection find walkers that nobody planned, and the walkers they find are not all alike',
+    source: 'Beer (2008); Seys and Beer (2004); Chiel, Beer and Gallagher (1999)',
+    question: 'Nobody designed the circuits on these pages. How can blind trial and error find one that walks? See every small walker as a landscape, send a population up it, and find out why the average of ten good walkers can’t walk.',
   },
   {
     id: 'body', title: 'What the body contributes', short: 'The body’s part', requires: ['walker'], draft: true,

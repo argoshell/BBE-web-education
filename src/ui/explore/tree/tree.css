@@ -169,6 +169,10 @@
 .xt-la-ball { animation: xt-la 4s ease-in-out infinite; }
 @keyframes xt-la { 0%, 30% { transform: translate(0, 0); } 45% { transform: translate(-8px, -10px); } 60%, 90% { transform: translate(-18px, 8px); }
   100% { transform: translate(0, 0); } }
+/* evolution: a walker's descendants climb the ridge, hold the top, and the search starts again */
+.xt-ev-dot { animation: xt-ev 4.5s ease-in-out infinite; }
+@keyframes xt-ev { 0%, 12% { transform: translate(-13px, 28.5px); } 30% { transform: translate(-9.5px, 17px); } 45% { transform: translate(-5.5px, 7px); }
+  60%, 92% { transform: translate(0, 0); } 100% { transform: translate(-13px, 28.5px); } }
 /* anotb: the peak at A grows from the field, holds, and fades for the next trial */
 .xt-ab-peak { transform-origin: 15px 40px; animation: xt-ab 3.4s ease-in-out infinite; }
 @keyframes xt-ab { 0%, 10% { transform: scaleY(0.15); } 45%, 85% { transform: scaleY(1); } 100% { transform: scaleY(0.15); } }
