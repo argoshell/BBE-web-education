@@ -12,8 +12,9 @@ time against the source, a paper on hand or the stored data; the rest was found 
    *Recommended: American throughout, as in Beer's papers, the labs and the code; quotations and titles keep their own spelling.*
 2. **Quotation marks and apostrophes.** ✔ Straight in the early pages and the adaptivity pages, curly in most later ones.
    *Recommended: curly everywhere, by script.*
-3. **Endings.** Eleven pages end on "Your turn" (a sandbox), thirteen on "What you built" (a summary), two on "What changed?", and
-   Extended and Ultrastability on neither. In several "What you built" pages the section and the box in it carry the same heading.
+3. **Endings.** ✔ Fifteen pages end on a sandbox ("Your turn"), thirteen on a summary ("What you built"), one on "What changed?", and six in
+   their own way (Ashby 1 to 3, Extended, Ultrastability, Two lenses). In several "What you built" pages the section and the box in it carry
+   the same heading.
    *Recommended: every page ends with a summary headed "What you built"; a sandbox, where there is one, comes just before it.*
 4. **Voice.** Early pages say "ours" and "we", later ones "this site's". Departures from a paper are told in an aside in the text, in a
    "This site's choices" aside, or in Sources. *Recommended: "this site's", and always a "This site's choices" aside.*
