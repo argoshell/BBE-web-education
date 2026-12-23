@@ -29,7 +29,7 @@ export function PidExplorable() {
         </p>
         <p>
           The same three cases arise whenever two variables carry information about a third: two neurons about a stimulus, a
-          sensor and a body’s position about an object. <a href="#/explore/infodyn">Two lenses</a> used a tool that tells them
+          sensor and a body’s position about an object. <a href="#/explore/infodyn">Two lenses on one agent</a> used a tool that tells them
           apart, the partial information decomposition that Paul Williams and Randall Beer introduced in 2010. This page builds
           it from logic gates, shows where it is still argued over, and comes back to the agent at the end.
         </p>
@@ -153,7 +153,7 @@ export function PidExplorable() {
       <Section id="agent" n={7} title="Inside an agent">
         <p>
           Beer and Williams (2015) used the decomposition in their study of an agent that compares the sizes of two circles,
-          the agent of <a href="#/explore/infodyn">Two lenses</a>. One version, the active agent, moves during the first circle
+          the agent of <a href="#/explore/infodyn">Two lenses on one agent</a>. One version, the active agent, moves during the first circle
           by a distance that depends on its size, keeping the size in its position. When the second circle falls, what a
           sensor sees depends both on the circle’s size and on where the agent is.
         </p>
@@ -168,7 +168,6 @@ export function PidExplorable() {
 
       <Section id="summary" n={8} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>Information from two sources doesn’t add: together they can give less than the sum (overlap) or more (synergy).</li>
             <li>Interaction information is synergy minus redundancy, so its sign can hide both.</li>

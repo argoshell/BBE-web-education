@@ -28,13 +28,14 @@ export function InfodynExplorable() {
       <Article id="infodyn" sections={sections}>
         <Section id="hook" n={0} title="One decision, two explanations">
           <p className="xp-lede">
-            The agent from <a href="#/explore/relcat">Relational categorization</a> again: a cue circle falls and vanishes, then a probe circle
+            The task from <a href="#/explore/relcat">Relational categorization</a> again, with another agent evolved for
+            it: a cue circle falls and vanishes, then a probe circle
             falls, and the agent should catch the probe only if it is smaller than the cue. It keeps still until the probe appears.
           </p>
           <HookFigure />
           <p>
             Ask how it does this and you can get two very different kinds of answer. One follows <b>information</b>: when does each neuron
-            &ldquo;know&rdquo; the size of the cue, where does that knowledge come from, and where does it go? The other follows{' '}
+            “know” the size of the cue, where does that knowledge come from, and where does it go? The other follows{' '}
             <b>dynamics</b>: how does the state of the circuit move, and how do the circles change the landscape it moves in? Randall Beer and
             Paul Williams (2015) gave both answers for the same agent, then asked how they fit together.
           </p>
@@ -45,22 +46,22 @@ export function InfodynExplorable() {
             Cognitive science has long argued about whether minds are best understood as <i>information processors</i>, transforming
             representations of the world, or as <i>dynamical systems</i>, coupled to a body and an environment and unfolding in time. Beer and
             Williams stepped back to the mathematics underneath each side: information theory and dynamical systems theory. Neither makes a
-            claim about what is &ldquo;really going on&rdquo;; they are, in the paper&apos;s words, &ldquo;distinct mathematical lenses through
-            which we can examine the operation of a system of interest&rdquo;.
+            claim about what is “really going on”; they are, in the paper’s words, “distinct mathematical lenses through
+            which we can examine the operation of a system of interest”.
           </p>
           <p>
-            Applying both lenses needs an agent that wasn&apos;t built with either in mind. An evolved agent is exactly that: nobody designed it
+            Applying both lenses needs an agent that wasn’t built with either in mind. An evolved agent is exactly that: nobody designed it
             to process information or to have attractors, so whatever each lens finds is a finding. The agent on this page was evolved here on
-            the task of the paper. Like the paper&apos;s main agent, it is <b>passive</b>: it stays put while the cue falls, so everything it
+            the task of the paper. Like the paper’s main agent, it is <b>passive</b>: it stays put while the cue falls, so everything it
             remembers about the cue has to be inside its five neurons.
           </p>
         </Section>
 
         <Section id="measure" n={2} title="How much does a neuron know?">
           <p>
-            A single trial can&apos;t say how much a neuron knows about the cue size: the neuron has one value, and the cue had one size.
+            A single trial can’t say how much a neuron knows about the cue size: the neuron has one value, and the cue had one size.
             Information is a property of an <b>ensemble</b>. Run the cue stage for many sizes (here 61 radii, evenly spaced from 20 to 50), and
-            at one moment record an interneuron&apos;s output for each. If different sizes give different outputs, the output tells you the size;
+            at one moment record an interneuron’s output for each. If different sizes give different outputs, the output tells you the size;
             if they all give the same output, it tells you nothing.
           </p>
           <WhenNear minHeight={360}><MeasureFigure /></WhenNear>
@@ -76,7 +77,7 @@ export function InfodynExplorable() {
               outputs differ at all, even in the tenth decimal place, would be told apart, and almost every neuron would carry all the
               information almost all the time. The bins set a precision, which Beer and Williams read as noise: the smallest difference that
               counts. Finer bins give larger values, approaching H(O), but the curves keep their shape: they rise and fall at the same
-              moments, in the same neurons. The paper checked its results this way from 20 to 200 bins. Slide the bins in the figure&apos;s
+              moments, in the same neurons. The paper checked its results this way from 20 to 200 bins. Slide the bins in the figure’s
               caption to see both effects.
             </p>
           </Aside>
@@ -88,33 +89,33 @@ export function InfodynExplorable() {
             seven rays reads how far along it the falling circle is. Because the circle falls straight down the middle, mirror-image rays
             read the same thing, so the rays come in pairs plus the central ray, S4.
           </p>
-          <Predict question="Which rays carry information about the cue's size first?"
+          <Predict question="Which rays carry information about the cue’s size first?"
             options={[{ label: 'the central ray, S4' }, { label: 'the inner pair, S3 and S5', correct: true }, { label: 'the outer pair, S1 and S7' }]}>
-            The central ray sees every circle from the start, since every circle falls straight along it, and it meets every circle&apos;s
+            The central ray sees every circle from the start, since every circle falls straight along it, and it meets every circle’s
             edge at the same distance: it never carries any information about the size. The other rays fan out, so a circle reaches them only
             when it has fallen close enough, and a bigger circle reaches them sooner. The inner pair is crossed first, then the middle pair,
-            then the outer pair, and each pair&apos;s information arrives as a wave when its crossings happen.
+            then the outer pair, and each pair’s information arrives as a wave when its crossings happen.
           </Predict>
           <WhenNear minHeight={320}><FlowFigure /></WhenNear>
           <p>
             Those waves are taken up by the interneurons. N3 gains information in two rises, after the inner rays and again as the outer
-            rays meet the circle; N1 carries a little for a while, and N2 none at all. At the end of the cue stage N3&apos;s output holds the
-            size: it is the agent&apos;s memory of the cue, as in the agent of the paper, where it was also N3.
+            rays meet the circle; N1 carries a little for a while, and N2 none at all. At the end of the cue stage N3’s output holds the
+            size: it is the agent’s memory of the cue, as in the agent of the paper, where it was also N3.
           </p>
         </Section>
 
         <Section id="sources" n={4} title="Which sizes, and from where">
           <p>
             One number per moment hides a lot. Beer and Williams unrolled it in two ways. <b>Specific information</b> splits it by size: how
-            much the output says when the cue was, say, 25. <b>Information gain</b> asks how much of a neuron&apos;s information about each size
+            much the output says when the cue was, say, 25. <b>Information gain</b> asks how much of a neuron’s information about each size
             is new at this moment, and <b>information transfer</b> asks how much of that new information could have come from a given source,
             such as one pair of rays.
           </p>
           <WhenNear minHeight={620}><SourcesFigure /></WhenNear>
           <p>
             The curves on the maps mark the moment each pair of rays first meets a circle of each size. No pair transfers anything before it
-            has met a circle, and the transfer comes from the pairs in turn, inside out: on average the inner pair&apos;s first and the outer
-            pair&apos;s last.
+            has met a circle, and the transfer comes from the pairs in turn, inside out: on average the inner pair’s first and the outer
+            pair’s last.
           </p>
           <Aside title="How the decomposition works">
             <p>
@@ -148,11 +149,11 @@ export function InfodynExplorable() {
 
         <Section id="spread" n={6} title="Information is spread">
           <p>
-            If the states are spread out along a curve, why does only one neuron&apos;s output carry the size at the end? Because outputs are
+            If the states are spread out along a curve, why does only one neuron’s output carry the size at the end? Because outputs are
             what the information was measured on, and outputs saturate. A neuron driven hard is stuck near 0 or near 1 whatever its exact
-            state, so different states give the same output. At the end of the cue stage, N3&apos;s outputs are spread across much of the
-            range, one value per size. N2&apos;s state still differs from cue to cue, but its output is pinned at 1 for all of them; N1&apos;s is
-            pinned near 0. Choose the interneuron in the figure&apos;s caption to compare.
+            state, so different states give the same output. At the end of the cue stage, N3’s outputs are spread across much of the
+            range, one value per size. N2’s state still differs from cue to cue, but its output is pinned at 1 for all of them; N1’s is
+            pinned near 0. Choose the interneuron in the figure’s caption to compare.
           </p>
           <WhenNear minHeight={480}><LossFigure /></WhenNear>
           <p>
@@ -165,8 +166,8 @@ export function InfodynExplorable() {
             <p>
               Measure the states instead of the outputs and the saturated neurons would seem to remember the size too. Which is right depends
               on what you ask: the next neuron only receives the output, so for what the rest of the circuit can use, the output is the
-              quantity to measure. But a saturated state still shapes what the neuron does later, once its input changes. &ldquo;Where the
-              information is&rdquo; depends on what you choose to measure.
+              quantity to measure. But a saturated state still shapes what the neuron does later, once its input changes. “Where the
+              information is” depends on what you choose to measure.
             </p>
           </Aside>
         </Section>
@@ -175,12 +176,12 @@ export function InfodynExplorable() {
           <p>
             In the probe stage the agent may move, and it must decide whether to. With the information lens, the relation between the sizes
             (smaller or larger) appears first in N1, then in the motor neuron MR, which pushes the agent to the left, then in the
-            agent&apos;s position: a chain from deciding to doing. N3&apos;s line starts high and fades: knowing the cue alone already says
+            agent’s position: a chain from deciding to doing. N3’s line starts high and fades: knowing the cue alone already says
             something about the relation, since a large cue is usually followed by a smaller probe.
           </p>
           <WhenNear minHeight={320}><DecisionInfoFigure /></WhenNear>
           <p>
-            With the dynamical lens, freeze the probe&apos;s inputs at any moment and ask where the interneurons would settle, and which way
+            With the dynamical lens, freeze the probe’s inputs at any moment and ask where the interneurons would settle, and which way
             the agent would then move. At the start of the probe stage the answer, for every pair, is: away, to the left. But the state is
             far from there, the agent hardly moves, and as the probe falls the answer turns toward staying (for the largest probes, only
             part of the way). Then, at the moment the probe enters the right-hand ray, S7, it swings back to moving away. For a larger probe
@@ -193,20 +194,21 @@ export function InfodynExplorable() {
             what the rays see. It comes in through where the state is, and through the body. Before the decision the agent creeps slowly to the
             left, a fraction of a unit at first, and how fast depends on the state it carries from the cue: after a larger cue it creeps more
             slowly, so a probe of a given size enters S7 later. Give a run the memory of one cue but force it along the creep of another, and
-            in most such pairs the agent does what the creep says, not what the memory says. Even this &ldquo;passive&rdquo; agent uses its
+            in most such pairs the agent does what the creep says, not what the memory says. Even this “passive” agent uses its
             movement to compare the two circles.
           </p>
           <p>
             The two stories meet again: the swings for larger probes come over the same stretch of time in which MR gains its information
             about the relation.
           </p>
-          <Aside title="Not the paper's mechanism">
+          <Aside title="Not the paper’s mechanism">
             <p>
-              Beer and Williams&apos; agent decided differently. Its frozen landscape split into two stable states, one leading to a catch
-              and one to an avoid, and the decision was a race between the state and the boundary between them. Ours has a single stable
+              Beer and Williams’ agent decided differently. Its frozen landscape split into two stable states, one leading to a catch
+              and one to an avoid, and the decision was a race between the state and the boundary between them. This
+              site’s agent has a single stable
               state until the decision is made, and two only now and then after it. Both are explained in the same terms (where the state
               would settle, how that changes as the probe falls, when the state gets there), but the details differ, as the paper expected of
-              other agents: &ldquo;the details of this flow would undoubtedly differ for each evolved agent that we analyze&rdquo;.
+              other agents: “the details of this flow would undoubtedly differ for each evolved agent that we analyze”.
             </p>
           </Aside>
         </Section>
@@ -216,14 +218,14 @@ export function InfodynExplorable() {
             Nothing in the task says the agent has to keep still during the cue. An agent evolved here without that pressure (from a
             different random start) moves to the right during the cue, and, with small exceptions, the bigger the cue the further it goes.
             At the end of the cue stage its interneurons keep little of the size; its <b>position</b> keeps the most. The memory has been
-            offloaded onto the agent&apos;s relation to the world.
+            offloaded onto the agent’s relation to the world.
           </p>
           <WhenNear minHeight={560}><BodyFigure /></WhenNear>
           <p>
             The information lens applies unchanged: the position and the rays are variables like any neuron. Beer and Williams found that, in
             their active agent, a ray carried information about the relation almost as soon as the probe came into view; so does the outer
             ray S1 here. By moving during the cue, the agent sets up its body so that whether the probe is smaller or larger can be read off
-            a single ray, which on its own says little about the probe&apos;s size. The paper calls this, after Lungarella and Sporns,
+            a single ray, which on its own says little about the probe’s size. The paper calls this, after Lungarella and Sporns,
             information self-structuring.
           </p>
         </Section>
@@ -232,17 +234,17 @@ export function InfodynExplorable() {
           <p>
             What do we get from having both? The information story is graded, probabilistic, and time-varying, and it says where and when:
             which neuron carries what, about which sizes, received from which rays. The dynamical story says how: why the paths split, why the
-            states end on a curve, why a larger probe moves the agent and a smaller one doesn't, and how the cue gets a say. Beer and Williams argue the two are neither rivals
-            nor redundant: &ldquo;each lens provides a unique explanatory perspective, distinctive language, and a complementary set of
-            tools&rdquo;.
+            states end on a curve, why a larger probe moves the agent and a smaller one doesn’t, and how the cue gets a say. Beer and Williams argue the two are neither rivals
+            nor redundant: “each lens provides a unique explanatory perspective, distinctive language, and a complementary set of
+            tools”.
           </p>
           <p>
-            They also differ in what they can establish. Information is a correlation: a neuron can carry information that nothing ever
+            They also differ in what they can establish. Information is a statistical dependence, not a cause: a neuron can carry information that nothing ever
             uses, and what causes what has to be shown another way, for instance by the dynamical analysis. In this model the dynamics
-            fixes all the information, but not the other way round: in the paper&apos;s words, &ldquo;the informational explanation in
-            general underdetermines the dynamical one&rdquo;, since different arrangements of states can give the same information. And
-            the dynamics doesn&apos;t choose what to ask about: at any moment the same neuron can carry information about the cue, the
-            probe, the relation between them, and the distance to the circle. Which of these matters is our question, not the agent&apos;s.
+            fixes all the information, but not the other way round: in the paper’s words, “the informational explanation in
+            general underdetermines the dynamical one”, since different arrangements of states can give the same information. And
+            the dynamics doesn’t choose what to ask about: at any moment the same neuron can carry information about the cue, the
+            probe, the relation between them, and the distance to the circle. Which of these matters is our question, not the agent’s.
           </p>
           <p>
             The <a href={hashFor('infodyn')}>information processing and dynamics lab</a> has the full analyses of both agents, with every figure
@@ -252,8 +254,8 @@ export function InfodynExplorable() {
             <h3>What you built</h3>
             <ul>
               <li>Information theory and dynamical systems theory are two mathematical lenses on the same agent, not two theories of it.</li>
-              <li>Information is a property of an ensemble of trials: how much one variable&apos;s value says about another&apos;s.</li>
-              <li>Cue size flows from the rays to the interneurons in waves, inner pair first, and settles in one neuron&apos;s output.</li>
+              <li>Information is a property of an ensemble of trials: how much one variable’s value says about another’s.</li>
+              <li>Cue size flows from the rays to the interneurons in waves, inner pair first, and settles in one neuron’s output.</li>
               <li>In state space, the same events split the paths, leaving the states on a curve ordered by size.</li>
               <li>The information in an output measures how evenly its values spread; saturation hides differences in state.</li>
               <li>The decision is a swing in where the state would settle, timed by the probe and, through a slight creep of the body, by the cue.</li>

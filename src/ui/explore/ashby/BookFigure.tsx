@@ -24,7 +24,7 @@ export function BookFigure({ id, children }: { id: string; children?: ReactNode 
   const caption = f.caption.replace(/^Figure \d+\/\d+\/\d+[.:]\s*/, '');
   return (
     <details className="xp-book" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Ashby's original: Figure {f.id}</summary>
+      <summary>Ashby’s original: Figure {f.id}</summary>
       {open && (
         <figure>
           <div className="xp-book-paper">
@@ -35,7 +35,7 @@ export function BookFigure({ id, children }: { id: string; children?: ReactNode 
             {children && <span>{children}</span>}
             <span className="muted small">
               W. Ross Ashby, <i>{BOOK.title}</i>, {BOOK.edition}, p. {f.bookPage}.{' '}
-              <a href={scanPageUrl(f.scanPage)} target="_blank" rel="noreferrer">Read this page in the Internet Archive's scan</a>{' '}
+              <a href={scanPageUrl(f.scanPage)} target="_blank" rel="noreferrer">Read this page in the Internet Archive’s scan</a>{' '}
               (MBLWHOI Library; no known copyright restrictions).
             </span>
           </figcaption>

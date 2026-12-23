@@ -43,15 +43,15 @@ export function PendulumLengthFigure({ onSeen }: { onSeen?: (v: 'sixty') => void
   }, [at40, at60]);
   return (
     <Figure caption={<>
-      The string is <Scrub value={length} onChange={setLength} min={20} max={100} step={5} digits={0} unit=" cm" label="length of the pendulum's string" /> long.
-      The dots are the readings printed in Ashby's Table 6/3/1: <b style={{ color: at40 }}>blue</b> taken with the string at
+      The string is <Scrub value={length} onChange={setLength} min={20} max={100} step={5} digits={0} unit=" cm" label="length of the pendulum’s string" /> long.
+      The dots are the readings printed in Ashby’s Table 6/3/1: <b style={{ color: at40 }}>blue</b> taken with the string at
       40 cm, <b style={{ color: at60 }}>orange</b> at 60 cm. The line is one whole swing from the ringed state; click
       the plot to start from another.{' '}
-      {start !== SWING_START && <button className="btn small" onClick={() => setStart(SWING_START)}>Back to Ashby's starting state</button>}
+      {start !== SWING_START && <button className="btn small" onClick={() => setStart(SWING_START)}>Back to Ashby’s starting state</button>}
     </>}>
       <FieldPlane lines={lines} starts={starts} xr={[-60, 60]} yr={[-220, 220]} xLabel="x: angle from the vertical (degrees)" yLabel="y: angular velocity (degrees per second)"
         onPick={(x, y) => setStart([x, y])} overlay={overlay}
-        label={`The pendulum's line of behaviour with a string of ${length} centimetres, with the readings of Ashby's Table 6/3/1 as dots`} />
+        label={`The pendulum’s line of behavior with a string of ${length} centimeters, with the readings of Ashby’s Table 6/3/1 as dots`} />
     </Figure>
   );
 }
@@ -107,7 +107,7 @@ export function ParameterFieldFigure({ onSeen }: { onSeen?: (v: 'returned' | 'no
       <div ref={box}>
         <FieldPlane lines={trail} faint={faint} marker={live.halted ? null : [live.s[0], live.s[1]]} xr={[-FIELD_RANGE, FIELD_RANGE]} yr={[-FIELD_RANGE, FIELD_RANGE]} xLabel="x₁" yLabel="x₂"
           onPick={(x, y) => { displaced.current = true; live.set([x, y]); live.setPlaying(true); }} overlay={overlay}
-          label={`The field of Ashby's two-variable example with its parameter at ${a.toFixed(2)}: ${eq === null ? 'no state of equilibrium' : `${stable ? 'a stable' : 'an unstable'} state of equilibrium at ${where}`}`} />
+          label={`The field of Ashby’s two-variable example with its parameter at ${a.toFixed(2)}: ${eq === null ? 'no state of equilibrium' : `${stable ? 'a stable' : 'an unstable'} state of equilibrium at ${where}`}`} />
       </div>
     </Figure>
   );
@@ -208,7 +208,7 @@ export function SecondFeedbackDiagram({ onSeen }: { onSeen?: (v: 'complete') => 
       <span role="group" aria-label="Stage of the diagram" style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
         {STAGES.map((s, k) => <button key={s.label} className="btn small" aria-pressed={stage === k} onClick={() => go(k)}>{k + 1}. {s.label}</button>)}
       </span>
-      <span style={{ display: 'block', marginTop: 6 }} aria-live="polite">{STAGES[stage].text} This stage is Ashby's Figure {STAGES[stage].figure}.</span>
+      <span style={{ display: 'block', marginTop: 6 }} aria-live="polite">{STAGES[stage].text} This stage is Ashby’s Figure {STAGES[stage].figure}.</span>
     </>}>
       <svg viewBox="0 0 440 250" role="img" style={{ width: '100%', maxWidth: 480, display: 'block', margin: '0 auto' }}
         aria-label={`Diagram of immediate effects, stage ${stage + 1} of 4: ${STAGES.slice(0, stage + 1).map((s) => s.label).join('; ')}`}>
@@ -249,8 +249,8 @@ export function SecondFeedbackDiagram({ onSeen }: { onSeen?: (v: 'complete') => 
 
 // ------------------------------------------------------------------ 5. the kitten with the second feedback (S. 7/5 to 7/11)
 
-const WAY_NAME: Record<FireAnimal, string> = { 'kitten-reversed': 'moving the wrong way', 'kitten-still': 'taking no notice', cat: "the cat's way" };
-const WAY_MARK: Record<FireAnimal, string> = { 'kitten-reversed': 'wrong way', 'kitten-still': 'no notice', cat: "cat's" };
+const WAY_NAME: Record<FireAnimal, string> = { 'kitten-reversed': 'moving the wrong way', 'kitten-still': 'taking no notice', cat: 'the cat’s way' };
+const WAY_MARK: Record<FireAnimal, string> = { 'kitten-reversed': 'wrong way', 'kitten-still': 'no notice', cat: 'cat’s' };
 const REST = catRestingDistance(FIRE);
 
 interface KittenView { x: number; burning: number; coalHeat: number; coalAt: number; skin: number; way: FireAnimal; inside: boolean; changes: { t: number; way: FireAnimal }[]; n: number }
@@ -325,7 +325,7 @@ export function KittenFigure({ onSeen }: { onSeen?: (v: 'settled' | 'tested') =>
         <div>
           <h3 className="xp-panel-title">Its skin temperature, and each change of S</h3>
           <div ref={skinBox} className="canvas-box">
-            <canvas ref={skinCanvas} role="img" aria-label={`Skin temperature against time, now ${v.skin.toFixed(0)} degrees, with a line at each of the ${v.n} changes of the kitten's way of behaving`} />
+            <canvas ref={skinCanvas} role="img" aria-label={`Skin temperature against time, now ${v.skin.toFixed(0)} degrees, with a line at each of the ${v.n} changes of the kitten’s way of behaving`} />
           </div>
           <p className="xp-panel-caption"><span>A dashed line marks each change of S, with the way of behaving it changed to. The shaded band is the range in which the skin comes to no harm.</span></p>
         </div>

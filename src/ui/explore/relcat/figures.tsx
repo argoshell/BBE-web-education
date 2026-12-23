@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { relcatAgents } from '../../../sim/agents/relcat/explore';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
-import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
+import { drawXAxis, drawYTicks, fillCell, linear, niceTicks } from '../../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
 import { PAD, polyline } from '../ctrnn/draw';
 import { Figure } from '../widgets';
@@ -85,7 +85,7 @@ function Heatmap({ m, sizes, height = 260 }: { m: number[][] | undefined; sizes:
     if (m) sizes.forEach((f, i) => sizes.forEach((sec, j) => {
       const d = Math.min(1, m[i][j] / 75);
       ctx.fillStyle = withAlpha(theme.text, 0.9 * (1 - d) + 0.04);
-      ctx.fillRect(x(f - step / 2), y(sec + step / 2), x(f + step / 2) - x(f - step / 2) + 0.5, y(sec - step / 2) - y(sec + step / 2) + 0.5);
+      fillCell(ctx, x(f - step / 2), y(sec + step / 2), x(f + step / 2), y(sec - step / 2));
     }));
     ctx.strokeStyle = theme.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x(lo - step / 2), y(lo - step / 2)); ctx.lineTo(x(hi + step / 2), y(hi + step / 2)); ctx.stroke();
     drawXAxis(ctx, x, y0 + side, x0, x0 + side, niceTicks(lo, hi, 4), theme.axis, theme.muted, 'first circle');
@@ -153,7 +153,7 @@ function TracePlot({ traces, neuron, height = 210 }: { traces: { first: number; 
     ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.translate(12, (PAD.t + h - PAD.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(`${NAMES[neuron]} output`, 0, 0); ctx.restore();
     for (const tr of traces ?? []) {
-      const c = tr.caught ? neuronColor(theme, 1) : neuronColor(theme, 2);
+      const c = tr.caught ? theme.series[2] : theme.series[4];
       ctx.strokeStyle = withAlpha(c, 0.4 + 0.6 * ((tr.first - 20) / 30)); ctx.lineWidth = 2;
       polyline(ctx, tr.gap.map((gp, k): [number, number] => [x(Math.max(0, Math.min(250, gp))), y(tr.outputs[k][neuron])])); ctx.stroke();
     }
@@ -168,7 +168,7 @@ export function TimerFigure() {
   return (
     <Figure wide caption={<>
       <label className="xp-slider-row"><span>second circle</span><input type="range" min={20} max={50} step={1} value={second} onChange={(e) => setSecond(Number(e.target.value))} /><b className="num">{second}</b></label>
-      <span>One line per first circle (20 to 50; darker for bigger). <span className="xp-legend"><span><i style={{ background: neuronColor(theme, 1) }} />caught</span><span><i style={{ background: neuronColor(theme, 2) }} />avoided</span></span></span>
+      <span>One line per first circle (20 to 50; darker for bigger). <span className="xp-legend"><span><i style={{ background: theme.series[2] }} />caught</span><span><i style={{ background: theme.series[4] }} />avoided</span></span></span>
     </>}>
       <div className="xp-fig-grid">
         <div><h3 className="xp-panel-title">The memory: N2</h3><TracePlot traces={tr.value} neuron={1} /></div>
@@ -197,7 +197,7 @@ export function EditFigure() {
       {slider('second circle', pair.second, (v) => setPair({ ...pair, second: v }))}
       <label className="chip"><input type="checkbox" checked={asIf !== null} onChange={(e) => setAsIf(e.target.checked ? 20 : null)} /> edit the memory</label>
       {asIf !== null && slider('N2 set as if the first circle were', asIf, setAsIf)}
-      <span>{asIf === null ? `The second circle is ${pair.second < pair.first ? 'smaller: the agent should catch it' : 'bigger: it should avoid it'}.` : `If N2's state is the memory, the agent will treat the second circle as ${expected ? 'smaller (catch)' : 'bigger (avoid)'}, whatever the first circle really was.`}</span>
+      <span>{asIf === null ? `The second circle is ${pair.second < pair.first ? 'smaller: the agent should catch it' : 'bigger: it should avoid it'}.` : `If N2’s state is the memory, the agent will treat the second circle as ${expected ? 'smaller (catch)' : 'bigger (avoid)'}, whatever the first circle really was.`}</span>
     </>}>
       <div ref={box}><World g={g} /><Controls g={g} /></div>
     </Figure>

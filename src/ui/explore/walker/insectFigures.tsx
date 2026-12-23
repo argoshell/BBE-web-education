@@ -149,7 +149,7 @@ export function InsectNetwork({ insect, controller, uncoupled = false, highlight
   const links: [number, number, 'cross' | 'inter'][] = [[0, 3, 'cross'], [1, 4, 'cross'], [2, 5, 'cross'], [0, 1, 'inter'], [1, 2, 'inter'], [3, 4, 'inter'], [4, 5, 'inter']];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 460, display: 'block', margin: '0 auto' }} role="img"
-      aria-label="The insect's nervous system: six copies of a five-neuron leg circuit, connected across the body and along each side">
+      aria-label="The insect’s nervous system: six copies of a five-neuron leg circuit, connected across the body and along each side">
       <ellipse cx={W / 2} cy={H / 2} rx={150} ry={16} fill={withAlpha(theme.text2, 0.12)} />
       {links.map(([a, b, kind]) => {
         const [x1, y1] = pos(a), [x2, y2] = pos(b);
@@ -212,7 +212,7 @@ export function InsectHookFigure() {
       <span>
         <button className="btn small" aria-pressed={growing} onClick={() => { if (!growing && size >= 1.4) setSize(0.7); setGrowing(!growing); }}>{growing ? 'Stop growing' : 'Let it grow'}</button>{' '}
         The strip shows the hills from the side; the dot is the insect. Feet that are down are filled squares; the dashed
-        outline joins them, and the cross is the body's center of mass.
+        outline joins them, and the cross is the body’s center of mass.
       </span>
     </>}>
       <div ref={box}>
@@ -228,7 +228,7 @@ export function InsectInsideFigure() {
   const box = useRef<HTMLDivElement>(null);
   const insect = useLiveInsect(INSECT, { box, speed: 12 });
   return (
-    <Figure wide caption="The same insect, slowed down. Inside, each leg's circle holds its five neurons (foot, push, swing and two interneurons, filled by their output); the lines between legs are the connections between their circuits, thicker for stronger.">
+    <Figure wide caption="The same insect, slowed down. Inside, each leg’s circle holds its five neurons (foot, push, swing and two interneurons, filled by their output); the lines between legs are the connections between their circuits, thicker for stronger.">
       <div ref={box} className="xp-fig-grid">
         <div><h3 className="xp-panel-title">The insect</h3><InsectScene insect={insect} height={220} /><InsectControls insect={insect} /></div>
         <div><h3 className="xp-panel-title">Its nervous system</h3><InsectNetwork insect={insect} controller={INSECT} /></div>
@@ -261,7 +261,7 @@ export function InsectZoomFigure({ children }: { children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const insect = useLiveInsect(INSECT, { box, speed: 14 });
   return (
-    <Figure wide caption="One leg of the insect (highlighted), seen from above, and a single leg on its own, seen from the side: Beer's evolved five-neuron walker. Both legs do the same thing, swinging forward and back about one joint. With one leg there are no other legs to keep in step with, so its body is allowed to move whenever its foot is down.">
+    <Figure wide caption="One leg of the insect (highlighted), seen from above, and a single leg on its own, seen from the side: Beer’s evolved five-neuron walker. Both legs do the same thing, swinging forward and back about one joint. With one leg there are no other legs to keep in step with, so its body is allowed to move whenever its foot is down.">
       <div ref={box} className="xp-fig-grid">
         <div><h3 className="xp-panel-title">One leg of six</h3><InsectScene insect={insect} height={210} highlight={1} /><InsectControls insect={insect} /></div>
         <div><h3 className="xp-panel-title">One leg on its own</h3>{children}</div>

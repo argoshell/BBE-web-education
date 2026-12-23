@@ -10,7 +10,7 @@ import { MEMORY_START_Y } from '../../../sim/agents/minimal/memory';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
 import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
-import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
+import { useTheme, withAlpha, type Theme } from '../../theme';
 import { PAD, polyline } from '../ctrnn/draw';
 import { Figure } from '../widgets';
 import { useLiveMinimal, type LiveMinimal } from './useLiveMinimal';
@@ -36,7 +36,7 @@ function drawWorld(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: nu
   ctx.fillStyle = theme.text2; ctx.beginPath(); ctx.arc(X(g.agentX), Y(0), 15 * s, Math.PI, 0); ctx.fill();
   g.objects.forEach((o, k) => {
     if (!o.active) return;
-    const c = g.objects.length > 1 ? neuronColor(theme, k + 1) : theme.text;
+    const c = g.objects.length > 1 ? theme.series[k] : theme.text;
     ctx.beginPath(); ctx.arc(X(o.x), Y(o.y), o.r * s, 0, Math.PI * 2);
     if (o.seen) { ctx.fillStyle = c; ctx.fill(); } else { ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]); }
   });
@@ -132,18 +132,18 @@ export function MemoryFigure() {
     ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.translate(12, (PAD.t + h - PAD.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('agent speed', 0, 0); ctx.restore();
     (vel.value ?? []).forEach((v, i) => {
-      const c = neuronColor(theme, i + 1);
+      const c = theme.series[i];
       ctx.strokeStyle = c; ctx.lineWidth = 2; polyline(ctx, v.t.map((t, k): [number, number] => [xs(t), ys(v.v[k])])); ctx.stroke();
       ctx.fillStyle = c; ctx.beginPath(); ctx.arc(xs(v.blindT), ys(0), 4, 0, Math.PI * 2); ctx.fill();
     });
   }, [vel.value, theme]);
   return (
-    <Figure wide caption="The object falls straight down. The agent's sensors switch off for good as soon as it moves.">
+    <Figure wide caption="The object falls straight down. The agent’s sensors switch off for good as soon as it moves.">
       <div className="xp-fig-grid">
         <div ref={box}><h3 className="xp-panel-title">The agent</h3><World g={g} height={220} /><Controls g={g} />
           <div className="xp-panel-caption"><label className="xp-slider-row"><span>object offset</span><input type="range" min={5} max={55} step={1} value={x} onChange={(e) => setX(Number(e.target.value))} /><b className="num">{x}</b></label></div></div>
-        <div><h3 className="xp-panel-title">Its speed in the dark</h3><div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="The agent's speed over time for objects at four offsets, with the moment it went blind" /></div>
-          <p className="xp-panel-caption"><span className="xp-legend">{MEM_XS.map((v, i) => <span key={v}><i style={{ background: neuronColor(theme, i + 1) }} />offset {v}</span>)}</span>Dots: the moment it went blind.</p></div>
+        <div><h3 className="xp-panel-title">Its speed in the dark</h3><div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="The agent’s speed over time for objects at four offsets, with the moment it went blind" /></div>
+          <p className="xp-panel-caption"><span className="xp-legend">{MEM_XS.map((v, i) => <span key={v}><i style={{ background: theme.series[i] }} />offset {v}</span>)}</span>Dots: the moment it went blind.</p></div>
       </div>
     </Figure>
   );
@@ -159,7 +159,7 @@ function Scatter({ pts, height = 220 }: { pts: { agentX: number; objX: number }[
     ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.translate(12, (PAD.t + h - PAD.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('where the agent ended', 0, 0); ctx.restore();
     ctx.strokeStyle = theme.text2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x(lo), y(lo)); ctx.lineTo(x(hi), y(hi)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = withAlpha(neuronColor(theme, 1), 0.7);
+    ctx.fillStyle = withAlpha(theme.series[0], 0.7);
     for (const p of pts ?? []) { ctx.beginPath(); ctx.arc(x(Math.max(lo, Math.min(hi, p.objX))), y(Math.max(lo, Math.min(hi, p.agentX))), 3, 0, Math.PI * 2); ctx.fill(); }
   }, [pts, theme]);
   return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Final agent position against final object position for random trials" /></div>;
@@ -202,7 +202,7 @@ export function AttentionFigure() {
               <tbody>{CATS.map((c, i) => <tr key={c}><th>{c}</th><td className="num">{st.value ? `${Math.round((100 * st.value.counts[i]) / 300)}%` : '…'}</td><td className="num">{st.value ? `${(100 * st.value.scores[i]).toFixed(1)}%` : '…'}</td><td className="num">{PAPER[i]}%</td></tr>)}</tbody>
             </table>
           </div>
-          <p className="xp-panel-caption">300 random trials; performance is the papers' measure, 200 minus the two misses, out of 200.</p>
+          <p className="xp-panel-caption">300 random trials; performance is the papers’ measure, 200 minus the two misses, out of 200.</p>
         </div>
       </div>
     </Figure>

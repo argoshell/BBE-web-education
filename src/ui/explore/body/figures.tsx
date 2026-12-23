@@ -8,7 +8,7 @@ import { useJob } from '../../hooks/useJob';
 import { useTheme } from '../../theme';
 import { KindsFigure } from '../walker/figures';
 import { WALKER_IDS, WALKERS, type WalkerId } from '../walker/walkers';
-import { Figure, Goal, Scrub } from '../widgets';
+import { Figure, Pending, Goal, Scrub } from '../widgets';
 
 // ------------------------------------------------------------------ the muscle as a filter
 
@@ -72,13 +72,13 @@ export function MatchFigure() {
   return (
     <Figure caption={<span>
       Each of the site’s evolved walkers in legs whose swing range differs from the ±{NORMAL_DEG}° they evolved with (marked),
-      as a share of its speed in its own leg. Walkers without a sensor are dashed. A degree or two wider helps two of them a
-      little; much wider or narrower slows every one.
+      as a share of its speed in its own leg. Walkers without a sensor are dashed. A degree or two wider helps three of
+      them a little; much wider or narrower slows every one.
     </span>}>
       <h3 className="xp-panel-title">Speed against the leg’s swing range</h3>
       {job.value
         ? <LineChart x={deg} series={series} yRange={[0, 1.1]} xLabel="swing range (± degrees)" marker={NORMAL_DEG} height={220} />
-        : <div className="xp-pending" style={{ height: 220 }}>Running every walker in every leg…</div>}
+        : <Pending job={job} height={220}>Running every walker in every leg…</Pending>}
     </Figure>
   );
 }

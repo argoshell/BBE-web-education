@@ -80,8 +80,8 @@ export function RegionFigure({ onVerdict }: { onVerdict?: (v: { stable: boolean;
       <Scrub value={b} onChange={setB} min={-1.4} max={3.4} step={0.1} label="the other end of the region" />.
       <span style={{ display: 'block', marginTop: 4 }} aria-live="polite">
         {stable
-          ? <><b style={{ color: good }}>A stable region:</b> every line of behaviour that starts inside it stays inside it{ridge ? ', though they do not all end in the same place' : ''}.</>
-          : <><b style={{ color: bad }}>Not a stable region:</b> lines of behaviour leave it at {leaves.low && leaves.high ? 'both ends' : leaves.low ? 'its lower end' : 'its upper end'}.</>}
+          ? <><b style={{ color: good }}>A stable region:</b> every line of behavior that starts inside it stays inside it{ridge ? ', though they do not all end in the same place' : ''}.</>
+          : <><b style={{ color: bad }}>Not a stable region:</b> lines of behavior leave it at {leaves.low && leaves.high ? 'both ends' : leaves.low ? 'its lower end' : 'its upper end'}.</>}
       </span>
     </>}>
       <div ref={box}>
@@ -163,7 +163,7 @@ export function CubeFigure({ onCount }: { onCount?: (rest: number, over: number)
           <h3 className="xp-panel-title">Its field</h3>
           <FieldPlane lines={lines} faint={faint} starts={starts} marker={state} xr={[-70, 70]} yr={[-5, 5]} unit={[DEG, 1]}
             xLabel="angle of the face to the ground (degrees)" yLabel="rate of change (rad/s)" overlay={cubeOverlay} onPick={start}
-            label={`The cube's field: ${rest} lines end at rest, ${over} go over. Dotted lines mark the tilt of 45 degrees at which it balances on an edge.`} />
+            label={`The cube’s field: ${rest} lines end at rest, ${over} go over. Dotted lines mark the tilt of 45 degrees at which it balances on an edge.`} />
           <p className="xp-panel-caption">
             <span className="xp-panel-controls">
               <label><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} /> fill in the field</label>
@@ -243,7 +243,7 @@ export function GovernorFigure({ onSeen }: { onSeen?: (v: 'runaway' | 'hunting')
   const bad = theme.series[7], good = theme.series[2];
   return (
     <Figure wide caption={<>
-      Watt's governor as three variables in a ring. The engine has just been made to run faster than usual; each
+      Watt’s governor as three variables in a ring. The engine has just been made to run faster than usual; each
       variable is drawn as its departure from its usual value.
     </>}>
       <div ref={box} className="xp-fig-grid">
@@ -371,7 +371,7 @@ export function ThermostatFigure({ onSeen }: { onSeen?: (v: 'followed' | 'extrem
   return (
     <Figure caption={<>
       A water-bath with an on-off heater. The control is set to{' '}
-      <Scrub value={setting} onChange={(v) => { if (movedFrom.current === null) movedFrom.current = T; setSetting(v); }} min={25} max={55} step={1} unit="°C" label="the thermostat's setting" />.{' '}
+      <Scrub value={setting} onChange={(v) => { if (movedFrom.current === null) movedFrom.current = T; setSetting(v); }} min={25} max={55} step={1} unit="°C" label="the thermostat’s setting" />.{' '}
       <button className="btn small" onClick={() => live.kick(0, -6)}>Pour in cold water</button>{' '}
       <label><input type="checkbox" checked={reversed} onChange={(e) => setReversed(e.target.checked)} /> one component put in backwards</label>
       <span className="legend" style={{ marginTop: 4 }}>
@@ -415,8 +415,8 @@ export function JoinFigure({ onSeen }: { onSeen?: (v: { unstable: boolean; stron
   return (
     <Figure caption={<>
       Two systems of one variable each. Left alone, x returns to zero and so does y. Now join them: y acts on x with
-      strength <Scrub value={yOnX} onChange={setYOnX} min={-3} max={3} step={0.1} label="strength of y's action on x" /> and x acts on y with
-      strength <Scrub value={xOnY} onChange={setXOnY} min={-3} max={3} step={0.1} label="strength of x's action on y" />. Click to start the pair in a state.{' '}
+      strength <Scrub value={yOnX} onChange={setYOnX} min={-3} max={3} step={0.1} label="strength of y’s action on x" /> and x acts on y with
+      strength <Scrub value={xOnY} onChange={setXOnY} min={-3} max={3} step={0.1} label="strength of x’s action on y" />. Click to start the pair in a state.{' '}
       <button className="btn small" onClick={() => setStarts([])} disabled={!starts.length}>Clear</button>
       <span style={{ display: 'block', marginTop: 4 }} aria-live="polite">
         {yOnX === 0 && xOnY === 0 ? 'Not joined: each returns on its own.'
@@ -426,7 +426,7 @@ export function JoinFigure({ onSeen }: { onSeen?: (v: { unstable: boolean; stron
     </>}>
       <FieldPlane lines={lines} faint={faint} starts={starts} xr={[-2.5, 2.5]} yr={[-2.5, 2.5]} xLabel="x" yLabel="y" height={(w) => Math.min(340, Math.max(250, w * 0.6))}
         onPick={(px, py) => setStarts((s) => [...s.slice(-11), [px, py]])}
-        label={`The field of the two systems joined: ${stable ? 'every line runs in to the centre' : 'lines run away from the centre'}`} />
+        label={`The field of the two systems joined: ${stable ? 'every line runs in to the center' : 'lines run away from the center'}`} />
     </Figure>
   );
 }

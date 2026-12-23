@@ -28,7 +28,7 @@ export function SelfNonselfExplorable() {
           of their minimally cognitive tasks, extending Beer’s pointing agent.
         </p>
         <p>
-          The agent cannot move. It has seven rays spread over 45° and an arm that swings about its centre, transparent except
+          The agent cannot move. It has seven rays spread over 45° and an arm that swings about its center, transparent except
           for an opaque hand at its end. Circles fall from above, drifting sideways, and the agent has to get its hand under each
           one by the time it reaches the hand’s arc. Its circuit reads the rays and two arm angle sensors, one for each
           direction, and drives the arm with two motor neurons.
@@ -37,8 +37,8 @@ export function SelfNonselfExplorable() {
         <p>
           The arm starts at one edge of vision. The agent swings its hand back and forth across its field of view, three or
           four times in a typical trial, often passing over the object, and settles under the object as it arrives. On the
-          trials it evolved on, it ends about half a degree from the object’s centre on average. On new ones, with the arm
-          starting anywhere, it does a little worse, and like the paper’s agent it stops slightly short for objects that end
+          trials it evolved on, it ends about half a degree from the object’s center on average. On new ones, with the
+          arm starting anywhere, it is out by nearly three degrees, and like the paper’s agent it stops slightly short for objects that end
           near the edges of vision.
         </p>
         <WhenNear minHeight={320}><AccuracyFigure /></WhenNear>
@@ -56,7 +56,7 @@ export function SelfNonselfExplorable() {
         </Predict>
         <WhenNear minHeight={320}><RaysFigure /></WhenNear>
         <p>
-          The colours in “What the rays hit” are for you. The circuit gets only “What the rays report”, where its hand and the
+          The colors in “What the rays hit” are for you. The circuit gets only “What the rays report”, where its hand and the
           object are the same kind of mark. Whatever tells them apart has to come from somewhere else.
         </p>
       </Section>
@@ -120,17 +120,20 @@ export function SelfNonselfExplorable() {
       </Section>
 
       <Section id="summary" n={5} title="What you built">
-        <ul>
-          <li>An agent whose own hand is the nearest thing on its rays almost all the time, catching falling circles to within
-            a few degrees.</li>
-          <li>The paper’s two lesions: without its arm sensors the arm swings out of view; without the hand’s image nothing
-            much changes.</li>
-          <li>A third test: the hand’s image moved to where the arm isn’t throws most agents off, so they discount the image
-            where they feel the hand, not hand-like images in general.</li>
-        </ul>
+        <div className="xp-summary">
+          <ul>
+            <li>An agent whose own hand is the nearest thing on its rays almost all the time, catching falling circles to within
+              a few degrees.</li>
+            <li>The paper’s two lesions: without its arm sensors the arm swings out of view; without the hand’s image nothing
+              much changes.</li>
+            <li>A third test: the hand’s image moved to where the arm isn’t throws most agents off, so they discount the image
+              where they feel the hand, not hand-like images in general.</li>
+          </ul>
+        </div>
         <Aside title="This site’s choices">
-          There is no C++ for this experiment; the model follows the paper’s description, and its assumptions are listed in
-          src/sim/agents/minimal/selfnonself.ts. The circuit is this site’s symmetric layout with 71 parameters where the paper
+          There is no C++ for this experiment; the model follows the paper’s description, with its assumptions listed in
+          <a href="https://github.com/argoshell/BBE-web-education/blob/main/src/sim/agents/minimal/selfnonself.ts" target="_blank" rel="noreferrer">the
+          model’s source file</a>. The circuit is this site’s symmetric layout with 71 parameters where the paper
           has 74; the arm sensors feed the interneurons. The arm starts at either edge of vision in evaluation (the paper’s
           Figure 7 shows such starts), and all 30 evaluation trials are used from the start. Twelve searches with this site’s
           search ran for the paper’s 1000 generations of 100; the agent in the figures is the one with the lowest error on new

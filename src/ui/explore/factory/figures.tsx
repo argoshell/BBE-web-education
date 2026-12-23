@@ -79,7 +79,7 @@ export function ReactionsFigure() {
     <Figure caption={<span>The three reactions of the 1974 model, drawn as on this page’s grids: <N>substrate <Glyph kind="S" />,</N> <N>catalyst <Glyph kind="K" />,</N> a free <N>link <Glyph kind="L" />,</N> bonded <N>links <Glyph kind="BL" /></N> joined by bonds, and an empty cell, a <N>hole <Glyph kind="hole" />.</N></span>}>
       <div className="xp-fig-grid three">
         <Reaction title="Composition" before={<Row items={['K', 'S', 'S']} y={24} x0={41} />} after={<Row items={['K', 'L', 'hole']} y={86} x0={41} />}>
-          Next to a catalyst, two neighbouring substrate units make one link, leaving a hole. The catalyst is not used up.
+          Next to a catalyst, two neighboring substrate units make one link, leaving a hole. The catalyst is not used up.
         </Reaction>
         <Reaction title="Concatenation" before={<Row items={['BL', 'BL', 'BL', '', 'L']} y={24} x0={15} bonds={[0, 1]} />} after={<Row items={['BL', 'BL', 'BL', 'BL']} y={86} x0={28} bonds={[0, 1, 2]} />}>
           A free link that meets the end of a chain bonds to it, and the chain grows by one.
@@ -122,7 +122,7 @@ export function FormationFigure() {
       </div>}>
         <div ref={box}><SclView s={s} version={sim.version} label="A catalyst making links in a grid of substrate" /></div>
       </Figure>
-      <Goal done={formed !== null}>
+      <Goal id="membrane" done={formed !== null}>
         Watch until the links close a membrane round the catalyst{formed !== null ? `: first closed at step ${fmt(formed)}` : ''}.
       </Goal>
     </>
@@ -200,7 +200,7 @@ export function RepairFigure() {
         </span>
       </div>}>
         <div ref={box}>
-          <SclView s={s} version={sim.version} opts={{ oldBefore: 1 }} label="A cell's membrane of bonded links round a catalyst"
+          <SclView s={s} version={sim.version} opts={{ oldBefore: 1 }} label="A cell’s membrane of bonded links round a catalyst"
             onPoint={(x, y) => hit(nearestLink(s, x, y))} />
         </div>
       </Figure>
@@ -318,8 +318,8 @@ export function SandboxFigure() {
       </span>
       <div className="xf-checks">
         <label><input type="checkbox" checked={p.inhibition} onChange={(e) => set({ inhibition: e.target.checked })} /> bond inhibition (McMullin’s missing rule)</label>
-        <label><input type="checkbox" checked={p.catalystInhibition} onChange={(e) => set({ catalystInhibition: e.target.checked })} /> no bonding next to a catalyst (ours)</label>
-        <label><input type="checkbox" checked={p.kMobility < 1} onChange={(e) => set({ kMobility: e.target.checked ? SCL_DEFAULTS.kMobility : 1 })} /> slow catalyst (ours)</label>
+        <label><input type="checkbox" checked={p.catalystInhibition} onChange={(e) => set({ catalystInhibition: e.target.checked })} /> no bonding next to a catalyst (this site’s)</label>
+        <label><input type="checkbox" checked={p.kMobility < 1} onChange={(e) => set({ kMobility: e.target.checked ? SCL_DEFAULTS.kMobility : 1 })} /> slow catalyst (this site’s)</label>
       </div>
       <span className="xp-readout" aria-live="polite">step <b>{fmt(s.t)}</b> · <b>{cells}</b> of <b>{catalystsOf(s).length}</b> {catalystsOf(s).length === 1 ? 'catalyst' : 'catalysts'} in a closed cell</span>
     </div>}>

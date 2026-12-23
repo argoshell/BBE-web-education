@@ -76,7 +76,7 @@ const CENSUS = processCensus();
 const KINDS: ProcessKind[] = ['production', 'destruction', '1-maintenance', '0-maintenance', 'null'];
 const KIND_TEXT: Record<ProcessKind, string> = {
   production: 'an OFF cell turns ON', destruction: 'an ON cell turns OFF', '1-maintenance': 'an ON cell stays ON',
-  '0-maintenance': 'an OFF cell stays OFF', null: 'an OFF cell with no ON neighbours stays OFF',
+  '0-maintenance': 'an OFF cell stays OFF', null: 'an OFF cell with no ON neighbors stays OFF',
 };
 
 function KindSwatch({ kind }: { kind: ProcessKind }) {
@@ -94,16 +94,16 @@ export function ProcessFigure() {
   const count = (nbrs.toString(2).match(/1/g) ?? []).length;
   const S = 44;
   return (
-    <Figure caption={<span>Click cells to change the neighbourhood. Life’s rule is the same everywhere: a cell is ON at the next update if exactly three of its eight neighbours are ON now, or if it is ON and exactly two are.</span>}>
+    <Figure caption={<span>Click cells to change the neighborhood. Life’s rule is the same everywhere: a cell is ON at the next update if exactly three of its eight neighbors are ON now, or if it is ON and exactly two are.</span>}>
       <div className="xp-fig-grid side-wide">
         <div>
-          <h3 className="xp-panel-title">One cell and its neighbours</h3>
+          <h3 className="xp-panel-title">One cell and its neighbors</h3>
           <div className="xg-proc">
-            <svg viewBox={`-2 -2 ${3 * S + 4} ${3 * S + 4}`} className="xg-proc-grid" role="group" aria-label="A cell and its eight neighbours">
+            <svg viewBox={`-2 -2 ${3 * S + 4} ${3 * S + 4}`} className="xg-proc-grid" role="group" aria-label="A cell and its eight neighbors">
               {Array.from({ length: 9 }, (_, b) => {
                 const on = (m >>> b) & 1, x = (b % 3) * S, y = Math.floor(b / 3) * S;
                 return (
-                  <g key={b} role="button" tabIndex={0} aria-pressed={!!on} aria-label={b === 4 ? 'The centre cell' : `Neighbour ${b < 4 ? b + 1 : b}`} className="xg-env"
+                  <g key={b} role="button" tabIndex={0} aria-pressed={!!on} aria-label={b === 4 ? 'The center cell' : `Neighbour ${b < 4 ? b + 1 : b}`} className="xg-env"
                     onClick={() => setM(m ^ (1 << b))} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setM(m ^ (1 << b)); } }}>
                     <rect x={x + 2} y={y + 2} width={S - 4} height={S - 4} rx={5} fill={on ? 'var(--text-primary)' : 'var(--surface-1)'} stroke={b === 4 ? 'var(--accent)' : 'var(--axis)'} strokeWidth={b === 4 ? 3 : 1.2} />
                   </g>
@@ -111,11 +111,11 @@ export function ProcessFigure() {
               })}
             </svg>
             <span className="xg-proc-arrow" aria-hidden>→</span>
-            <svg viewBox={`-2 -2 ${S + 4} ${S + 4}`} className="xg-proc-next" role="img" aria-label={`Next, the centre cell is ${next ? 'ON' : 'OFF'}`}>
+            <svg viewBox={`-2 -2 ${S + 4} ${S + 4}`} className="xg-proc-next" role="img" aria-label={`Next, the center cell is ${next ? 'ON' : 'OFF'}`}>
               <rect x={2} y={2} width={S - 4} height={S - 4} rx={5} fill={next ? 'var(--text-primary)' : 'var(--surface-1)'} stroke="var(--accent)" strokeWidth={3} />
             </svg>
           </div>
-          <p className="xp-panel-caption"><span>The centre is {centre ? 'ON' : 'OFF'} with {count} ON {count === 1 ? 'neighbour' : 'neighbours'}: a <b><KindSwatch kind={kind} /> {PROCESS_LABEL[kind]}</b> process ({KIND_TEXT[kind]}).</span></p>
+          <p className="xp-panel-caption"><span>The center is {centre ? 'ON' : 'OFF'} with {count} ON {count === 1 ? 'neighbour' : 'neighbours'}: a <b><KindSwatch kind={kind} /> {PROCESS_LABEL[kind]}</b> process ({KIND_TEXT[kind]}).</span></p>
         </div>
         <div>
           <h3 className="xp-panel-title">All 512 processes</h3>
@@ -128,7 +128,7 @@ export function ProcessFigure() {
               </div>
             ))}
           </div>
-          <p className="xp-panel-caption"><span>Two states of a cell times 2<sup>8</sup> neighbourhoods: 512 ways a cell can be placed, each a process with its kind. {CENSUS.all.get('destruction')! + CENSUS.all.get('0-maintenance')! + 1} of them leave the cell OFF.</span></p>
+          <p className="xp-panel-caption"><span>Two states of a cell times 2<sup>8</sup> neighborhoods: 512 ways a cell can be placed, each a process with its kind. {CENSUS.all.get('destruction')! + CENSUS.all.get('0-maintenance')! + 1} of them leave the cell OFF.</span></p>
         </div>
       </div>
     </Figure>
@@ -200,7 +200,7 @@ export function OrganizationFigure() {
   return (
     <Figure caption={<>
       <div className="xp-legend xg-legend">{PROCESS_KINDS.map((k) => <span key={k}><i className="xg-swatch" style={{ background: PROCESS_COLOR[k] }} />{PROCESS_LABEL[k]}</span>)}</div>
-      <span>Each cell that is ON or next to an ON cell is coloured by the process happening there at this update. Click any cell to switch it, then step on.</span>
+      <span>Each cell that is ON or next to an ON cell is colored by the process happening there at this update. Click any cell to switch it, then step on.</span>
     </>}>
       <div ref={box}>
         <h3 className="xp-panel-title">{P.name}, update {t}</h3>
@@ -292,7 +292,7 @@ export function SandboxFigure() {
         <span className="xp-readout">update <b>{s.t}</b></span>
       </div>
       <span>
-        Click cells to switch them. <i>New glider</i> puts a fresh <St name="W0R" /> near the top left, clearing the cells around it, and follows it: its outline takes the colour of the class of each update.{' '}
+        Click cells to switch them. <i>New glider</i> puts a fresh <St name="W0R" /> near the top left, clearing the cells around it, and follows it: its outline takes the color of the class of each update.{' '}
         {s.tracked
           ? s.steps.length === 0 ? <>It starts in state <St name={s.tracked.name} />.</> : <>It is now in state <St name={s.tracked.name} /> after {s.steps.length} {s.steps.length === 1 ? 'update' : 'updates'}{nonNull.length ? <>, of which {nonNull.length} changed it: <ClassList list={nonNull.slice(0, 6).map((x) => x.cls)} />{nonNull.length > 6 ? ' …' : ''}</> : ', all of them null so far'}.</>
           : s.lostAt !== null ? <>The glider disintegrated at update {s.lostAt}.</> : <>No glider is being followed.</>}

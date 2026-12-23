@@ -139,27 +139,27 @@ export function MeasuredSections({ n, children }: { n: number; children?: ReactN
   return (
     <Section id="often" n={n} title="How often?">
       <p>
-        We evolved {inWords(s.runs.extended)} runs of each network for {fmtInt(MEASURED.gens)} generations, as in the
-        paper, and ran the paper&apos;s tests on the best robot of each run.
+        This site evolved {inWords(s.runs.extended)} runs of each network for {fmtInt(MEASURED.gens)} generations, as in
+        the paper, and ran the paper’s tests on the best robot of each run.
       </p>
       <Figure wide caption={<>Colors: {key}.</>}>
         <h3 className="xp-panel-title">Best fitness</h3>
         <FitnessPlot />
-        <p className="xp-panel-caption"><span>The best fitness in each generation, averaged over the runs of each condition, as in the paper&apos;s Figure 1.</span></p>
+        <p className="xp-panel-caption"><span>The best fitness in each generation, averaged over the runs of each condition, as in the paper’s Figure 1.</span></p>
         <h3 className="xp-panel-title" style={{ marginTop: 10 }}>Evaluated afresh</h3>
-        <DotRows rows={FRESH_ROWS} ticks={[0, 0.25, 0.5, 0.75, 1]} fmt={String} xLabel="fitness" label="Each run's best robot of the last generation, evaluated afresh: one dot per run, one row per condition" />
+        <DotRows rows={FRESH_ROWS} ticks={[0, 0.25, 0.5, 0.75, 1]} fmt={String} xLabel="fitness" label="Each run’s best robot of the last generation, evaluated afresh: one dot per run, one row per condition" />
         <p className="xp-panel-caption"><span>One dot per run: the best robot of its last generation, scored on {MEASURED.evals} new evaluations.</span></p>
       </Figure>
       <p>
-        Our extended line levels off at {f2(s.fitnessEnd.extended)}, as the paper&apos;s does (0.6 to 0.7). Our basic
-        lines end higher than the paper&apos;s ceilings of about 0.2 and 0.3, at {f2(s.fitnessEnd.basic)} and{' '}
-        {f2(s.fitnessEnd.basicDark)}. A generation&apos;s best is the best of 60 robots, each scored on three trials from
+        This site’s extended line levels off at {f2(s.fitnessEnd.extended)}, as the paper’s does (0.6 to 0.7). This site’s basic
+        lines end higher than the paper’s ceilings of about 0.2 and 0.3, at {f2(s.fitnessEnd.basic)} and{' '}
+        {f2(s.fitnessEnd.basicDark)}. A generation’s best is the best of 60 robots, each scored on three trials from
         random weights, so it is partly the luckiest, and the basic robots, which find the light from fewer starts, gain
-        most from luck. Evaluated afresh, every run&apos;s best robot scores less: the extended ones{' '}
+        most from luck. Evaluated afresh, every run’s best robot scores less: the extended ones{' '}
         {s.fresh.extended}, the basic ones {s.fresh.basic} and the basic ones with dark trials {s.fresh.basicDark},
-        about where the paper&apos;s basic curves level off. Every extended robot scores above every basic one.
+        about where the paper’s basic curves level off. Every extended robot scores above every basic one.
       </p>
-      <Figure wide caption={<>Solid: the fraction of time within 30 of the light; dashed: the fraction of neurons in their homeostatic region. Each trial is 50 lights from new random weights, as in the paper&apos;s Figure 2. Colors: {key}.</>}>
+      <Figure wide caption={<>Solid: the fraction of time within 30 of the light; dashed: the fraction of neurons in their homeostatic region. Each trial is 50 lights from new random weights, as in the paper’s Figure 2. Colors: {key}.</>}>
         <div className="xp-fig-grid three">
           {CONDITION_ORDER.map((c) => (
             <div key={c}>
@@ -170,18 +170,18 @@ export function MeasuredSections({ n, children }: { n: number; children?: ReactN
           ))}
         </div>
         <h3 className="xp-panel-title" style={{ marginTop: 10 }}>Every run</h3>
-        <DotRows rows={INIT_ROWS} ticks={[0, 0.25, 0.5, 0.75, 1]} fmt={pctTick} xLabel="trials near the light more than half the time" label="For each run's best robot, the share of 100 trials from random initial weights in which it was near the light more than half the time" />
+        <DotRows rows={INIT_ROWS} ticks={[0, 0.25, 0.5, 0.75, 1]} fmt={pctTick} xLabel="trials near the light more than half the time" label="For each run’s best robot, the share of 100 trials from random initial weights in which it was near the light more than half the time" />
         <p className="xp-panel-caption"><span>One dot per run: the share of 100 trials in which its best robot was near the light more than half the time.</span></p>
       </Figure>
       <p>
         Every extended robot found the light from more random starts than every basic one. The extended robots were
         near the light more than half the time in {s.initRange.extended} of 100 trials, the basic ones in{' '}
         {s.initRange.basic}, and the basic ones with dark trials in {s.initRange.basicDark}. The basic robots kept their neurons in their region
-        nearly all the time whatever they did, as in the paper: their homeostasis says nothing about their behaviour.
+        nearly all the time whatever they did, as in the paper: their homeostasis says nothing about their behavior.
       </p>
       <p>
-        The paper&apos;s Figure 2 also shows its extended robot&apos;s homeostasis rising and falling with its success, so
-        that a robot that misses the light loses its stability too. {cap(inWords(s.corrWith.length))} of our{' '}
+        The paper’s Figure 2 also shows its extended robot’s homeostasis rising and falling with its success, so
+        that a robot that misses the light loses its stability too. {cap(inWords(s.corrWith.length))} of this site’s{' '}
         {inWords(s.corr.length)} extended robots did this, with correlations across trials of{' '}
         {list(s.corrWith.map(f2))}; in the other {inWords(s.corrWithout.length)} it was between{' '}
         {f2(Math.min(...s.corrWithout))} and {f2(Math.max(...s.corrWithout))}. All {inWords(s.corr.length)} have the other half of the
@@ -190,11 +190,11 @@ export function MeasuredSections({ n, children }: { n: number; children?: ReactN
       </p>
       <Figure wide caption={<>Colors: {key}.</>}>
         <h3 className="xp-panel-title">Recovery after the sensor swap</h3>
-        <DotRows rows={SWAP_ROWS} ticks={[0, 0.25, 0.5, 0.75, 1]} fmt={pctTick} xLabel="trials recovered" label="For each run's best robot, the share of trials in which it recovered after the sensor swap" />
-        <p className="xp-panel-caption"><span>One dot per run: of the trials in which its best robot first adapted to its random weights (ten lights approached in a row within 100), the share that approached ten in a row again within 300 lights of the diagonal swap, as in the paper&apos;s Figure 3.</span></p>
+        <DotRows rows={SWAP_ROWS} ticks={[0, 0.25, 0.5, 0.75, 1]} fmt={pctTick} xLabel="trials recovered" label="For each run’s best robot, the share of trials in which it recovered after the sensor swap" />
+        <p className="xp-panel-caption"><span>One dot per run: of the trials in which its best robot first adapted to its random weights (ten lights approached in a row within 100), the share that approached ten in a row again within 300 lights of the diagonal swap, as in the paper’s Figure 3.</span></p>
       </Figure>
       <p>
-        This is the paper&apos;s main result, and it held: every extended robot recovered more often than every basic one.
+        This is the paper’s main result, and it held: every extended robot recovered more often than every basic one.
         After the swap the extended robots recovered in {s.recovery.extended} of trials, the basic ones in{' '}
         {s.recovery.basic}, and the basic ones with dark trials in {s.recovery.basicDark}. A basic robot that has settled
         stays settled: losing the light leaves its neurons in their region, and nothing changes.

@@ -28,13 +28,13 @@ export function ScentExplorable() {
       <Section id="hook" n={0} title="One nose, one number">
         <p className="xp-lede">
           A tiny worm smells food. Its chemical sensors are on its head, and at any moment they report one thing: how strong
-          the smell is right here. Not which way it's coming from, just how strong. How can an animal find the source with a
+          the smell is right here. Not which way it’s coming from, just how strong. How can an animal find the source with a
           single number?
         </p>
         <HookFigure />
         <p>
           This worm finds it, with a circuit of ten model neurons that was evolved, not designed. This page takes apart how it
-          does that, and uses it to show a second side of Beer's approach: models built not as abstract "frictionless" agents
+          does that, and uses it to show a second side of Beer’s approach: models built not as abstract “frictionless” agents
           but as close as current knowledge allows to a real animal, whose every part is known.
         </p>
       </Section>
@@ -42,35 +42,35 @@ export function ScentExplorable() {
       <Section id="worm" n={1} title="A real worm, a minimal model">
         <p>
           The animal is <i>Caenorhabditis elegans</i>, a millimeter-long nematode. Eduardo Izquierdo and Randall Beer call
-          it "perhaps the best characterized animal in the world": the first animal with a fully sequenced genome, and still
-          the only one whose complete cell lineage and complete wiring diagram of neurons, the <b>connectome</b>, have been
+          it “perhaps the best characterized animal in the world”: the first animal with a fully sequenced genome, and
+          the first whose complete cell lineage and complete wiring diagram of neurons, the <b>connectome</b>, were
           mapped. It has 302 neurons. Yet knowing every connection is not the same as knowing how the circuit works: we
           rarely know the strengths and signs of those connections, or how each neuron responds. In their words, connectivity
-          alone is "clearly insufficient".
+          alone is “clearly insufficient”.
         </p>
         <p>
-          Worms crawling up a salt gradient use two strategies. One is <b>klinokinesis</b>, "a biased random walk": crawl,
+          Worms crawling up a salt gradient use two strategies. One is <b>klinokinesis</b>, “a biased random walk”: crawl,
           and turn sharply at random, but less often when things are getting better. The other, studied here, is
-          <b> klinotaxis</b>: "a strategy for moving up a gradient through gradual changes in orientation directed towards the
-          source". The worm steers smoothly toward the peak as it crawls.
+          <b> klinotaxis</b>: “a strategy for moving up a gradient through gradual changes in orientation directed towards the
+          source”. The worm steers smoothly toward the peak as it crawls.
         </p>
         <p>
-          The model on this page, Izquierdo's, keeps only what klinotaxis needs from the worm's biology. A point head crawls
-          at the worm's speed (0.022 cm/s) and steers by the difference between two neck motor neurons (named after the worm's
+          The model on this page, Izquierdo’s, keeps only what klinotaxis needs from the worm’s biology. A point head crawls
+          at the worm’s speed (0.022 cm/s) and steers by the difference between two neck motor neurons (named after the worm’s
           SMB neurons, ventral and dorsal), which are also driven by a fixed rhythm that sweeps the head from side to side every
-          4.2 seconds. A pair of sensory cells, modeled on the worm's ASE neurons, reports changes in concentration. Between
+          4.2 seconds. A pair of sensory cells, modeled on the worm’s ASE neurons, reports changes in concentration. Between
           them sit six interneurons. Evolution set every weight, bias and time constant, judged only by how close the worm gets
           to the peak.
         </p>
         <Aside title="Two kinds of model in one program">
           <p>
-            Beer and Gallagher's first evolved circuits (1992) included chemotaxis in an abstract agent; the walker and the
+            Beer and Gallagher’s first evolved circuits (1992) included chemotaxis in an abstract agent; the walker and the
             visual agents on this site are idealized too, built to study general principles. Beer (2003) argued that such
-            "idealized models and empirically driven analysis of particular cognitive processes are complementary approaches,
-            and neither should proceed in isolation from the other". The worm models take the second road: the same methods,
+            “idealized models and empirically driven analysis of particular cognitive processes are complementary approaches,
+            and neither should proceed in isolation from the other”. The worm models take the second road: the same methods,
             evolution and dynamical analysis, applied with as many biological constraints as are known. Izquierdo and Beer
-            (2016) describe it as a methodology that can "gracefully cope with the constantly changing balance of known and
-            unknown biological constraints".
+            (2016) describe it as a methodology that can “gracefully cope with the constantly changing balance of known and
+            unknown biological constraints”.
           </p>
         </Aside>
       </Section>
@@ -91,8 +91,8 @@ export function ScentExplorable() {
 
       <Section id="sense" n={3} title="Sensing change">
         <p>
-          The worm's chemosensory ASE neurons do exactly that comparison. In real worms, ASEL responds when the concentration
-          rises (an <b>ON</b> cell) and ASER when it falls (an <b>OFF</b> cell). The model's sensory cells compare the average
+          The worm’s chemosensory ASE neurons do exactly that comparison. In real worms, ASEL responds when the concentration
+          rises (an <b>ON</b> cell) and ASER when it falls (an <b>OFF</b> cell). The model’s sensory cells compare the average
           concentration over the last N seconds with the average over the M seconds before that: the ON cell reports the
           difference when it is positive, the OFF cell when it is negative. Both N and M were evolved.
         </p>
@@ -107,7 +107,7 @@ export function ScentExplorable() {
 
       <Section id="weave" n={4} title="Weaving">
         <p>
-          Real worms don't crawl in straight lines. They undulate, and the head sweeps from side to side. The model keeps this
+          Real worms don’t crawl in straight lines. They undulate, and the head sweeps from side to side. The model keeps this
           as a fixed rhythm driving the two neck motor neurons in opposite phase, so that the head turns left, then right,
           every 4.2 seconds. Here is the worm with its sensory connections cut, so only that rhythm steers it.
         </p>
@@ -137,7 +137,7 @@ export function ScentExplorable() {
 
       <Section id="timing" n={6} title="When to turn">
         <p>
-          How does the circuit turn "rising during the leftward sweep" into "turn left"? Izquierdo and Beer (2013) found the
+          How does the circuit turn “rising during the leftward sweep” into “turn left”? Izquierdo and Beer (2013) found the
           answer with a simple experiment: put the model worm in a flat dish, where there is no gradient, and give it a sudden
           step in concentration at different moments of its head sweep. Then measure how much extra it turns.
         </p>
@@ -150,14 +150,14 @@ export function ScentExplorable() {
         <WhenNear minHeight={360}><PhaseFigure /></WhenNear>
         <p>
           That timing rule is klinotaxis. In a gradient, concentration rises as the head swings toward the peak and falls as
-          it swings away. Because the circuit's response depends on when in the sweep a rise or fall happens, the effects of
+          it swings away. Because the circuit’s response depends on when in the sweep a rise or fall happens, the effects of
           each sweep add up to a turn toward the peak. Izquierdo and Beer describe the same principles in their models: the two
-          neck motor neurons are biased so that one is sensitive when the other is not; ON responses reduce the path's
+          neck motor neurons are biased so that one is sensitive when the other is not; ON responses reduce the path’s
           curvature and OFF responses increase it; and sensory responses are transient, lasting about one head sweep.
         </p>
         <Aside title="Same mechanism, different details">
           <p>
-            In Izquierdo and Beer's connectome-constrained models the turning response grew in proportion to the size of the
+            In Izquierdo and Beer’s connectome-constrained models the turning response grew in proportion to the size of the
             step. In the worm on this page it saturates quickly: a step a quarter of this size already gives more than half
             the turn, because its evolved sensory weights are very large. Different evolved circuits can share a mechanism and
             still differ in detail, which is why Izquierdo and Beer study whole ensembles of evolved models rather than a
@@ -168,15 +168,15 @@ export function ScentExplorable() {
 
       <Section id="real" n={7} title="Idealized and real">
         <p>
-          This worm is not <i>C. elegans</i>. Its "interneurons" correspond to no particular cells, its body is a point,
-          and its head sweep is a fixed rhythm rather than a muscular wave. Izquierdo and Beer's later models went further:
+          This worm is not <i>C. elegans</i>. Its “interneurons” correspond to no particular cells, its body is a point,
+          and its head sweep is a fixed rhythm rather than a muscular wave. Izquierdo and Beer’s later models went further:
           they kept only the neurons and connections that the connectome allows between the ASE sensory neurons and the SMB
           neck motor neurons, which leaves just two classes of interneuron, AIY and AIZ. They evolved a hundred such
           circuits, analyzed the 27 best, and found the timing mechanism above carried out by model versions of identified cells.
         </p>
         <p>
-          Because the missing electrophysiology means many circuits fit what is known, evolution gives "an ensemble of possible
-          models" rather than one answer. That is a strength: the ensemble shows which features every solution shares, which
+          Because the missing electrophysiology means many circuits fit what is known, evolution gives “an ensemble of possible
+          models” rather than one answer. That is a strength: the ensemble shows which features every solution shares, which
           are predictions about the real worm, and where solutions differ, which tells experimenters what to measure next. For
           example, in all of their successful circuits, ablating either AIZ cell reduced performance, suggesting that both AIZ
           cells are crucial in the worm.
@@ -184,22 +184,22 @@ export function ScentExplorable() {
         <p>
           And the larger lesson of the walker returns. Steering is not in the circuit alone. It needs the head sweep to turn
           time into space, the gradient to turn movement into change, and the circuit to turn change at the right moment into
-          a turn. Izquierdo and Beer put it plainly: an animal's behavior "must be understood as a product not only of its
+          a turn. Izquierdo and Beer put it plainly: an animal’s behavior “must be understood as a product not only of its
           nervous system, but also of the ongoing feedback of this neural activity through the biomechanics of its body and
-          the ecology of its environment".
+          the ecology of its environment”.
         </p>
       </Section>
 
       <Section id="sandbox" n={8} title="Your turn">
         <p>
-          The lab page holds the full model: both evolved worms, every parameter, all evaluation runs, the neurons'
-          traces, dynamics, and in-browser evolution with Izquierdo's genome and fitness. <a href="#/chemotaxis">Open the
+          The lab page holds the full model: both evolved worms, every parameter, all evaluation runs, the neurons’
+          traces, dynamics, and in-browser evolution with Izquierdo’s genome and fitness. <a href="#/chemotaxis">Open the
           worm in the lab →</a>
         </p>
         <ul>
           <li>In the lab, steepen or flatten the gradient. Does the worm still find the peak?</li>
           <li>Evolve a worm yourself. How often does evolution find klinotaxis?</li>
-          <li>In step 3, make the windows very short or very long. What would that do to the worm's timing?</li>
+          <li>In step 3, make the windows very short or very long. What would that do to the worm’s timing?</li>
         </ul>
         <div className="xp-summary">
           <h3>What you built</h3>

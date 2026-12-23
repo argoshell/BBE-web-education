@@ -58,7 +58,7 @@ import { distanceErrors, sweep as pointSweep } from './analysis/pointing';
 import { accuracy as selfAccuracy, conditionTable, type SelfCondition } from './analysis/selfnonself';
 import { blinding as refBlinding, generalization as refGeneralization, pairTable as refPairTable, timeGrid as refTimes } from './analysis/referential';
 import type { RefCondition } from './agents/minimal/referential';
-import { agentTable as multiTable, playback as multiPlayback, removal as multiRemoval, switching as multiSwitching, timeGrid as multiTimes } from './analysis/onecircuit';
+import { objectCentred, offsetGrid, agentTable as multiTable, playback as multiPlayback, removal as multiRemoval, switching as multiSwitching, timeGrid as multiTimes } from './analysis/onecircuit';
 import { MULTI_CONDITIONS, type MultiCondition } from './agents/minimal/multieffector';
 import { forgettingCurve, learningFitness, learningMap, stages, strobes, type LearningState } from './agents/learning';
 
@@ -166,7 +166,6 @@ export const jobs = {
     return { rhythm: k.rhythm, equilibria: k.equilibria };
   }),
 
-  // ---- walker explorable: a short evolutionary run, with snapshots of the best walker
   // ---- neuromodulation explorable: speed at constant levels of modulation, one curve per walker
   'nm.curves': (a: { walkers: WalkerParams[]; ms: number[] }): number[][] => a.walkers.map((p) => constantCurve(p, a.ms)),
   // ---- RL-CTRNN explorable: one learning run in weight space, and a slice of the fitness landscape
@@ -175,6 +174,7 @@ export const jobs = {
   'ultra.portraits': (a: { circuit: UltrastableCircuit }) => portraits(a.circuit),
   'ultra.inputPlane': (a: { circuit: UltrastableCircuit; others?: number[][] }) => inputPlane(a.circuit, { others: a.others }),
   'rl.landscape': (a: { base: Circuit; a: number; b: number; size: number; transients: boolean }) => landscape(a.base, a.a, a.b, a.size, a.transients),
+  // ---- walker explorable: a short evolutionary run, with snapshots of the best walker
   'walker.evolve': (a: Parameters<typeof evolveWalkerDemo>[0]) => evolveWalkerDemo(a),
 
   // ---- chemotaxis explorable
@@ -235,6 +235,7 @@ export const jobs = {
   'pointing.sweep': (a: { n: number }) => pointSweep(['binary', 'fixed'], a.n),
   'pointing.distance': (a: { distances: number[] }) => distanceErrors(['binary', 'fixed'], a.distances),
   'self.table': (a: { n: number }) => conditionTable(a.n),
+  'multi.paths': (a: { n: number }) => { const offsets = offsetGrid(a.n); return { offsets, conditions: MULTI_CONDITIONS.map((cond) => ({ cond, ...objectCentred(cond, offsets) })) }; },
   'multi.playback': (a: { n: number }) => multiPlayback(a.n),
   'multi.removal': (a: { n: number; step: number }) =>
     MULTI_CONDITIONS.map((cond) => ({ cond, ...multiRemoval(cond, multiTimes(a.step), a.n) })),

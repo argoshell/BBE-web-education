@@ -155,6 +155,20 @@ describe('progress', () => {
     expect(nodeStatus('ashby1', [], p).next).toBe(false);
   });
 
+  it('names a goal by its id, or by its text whatever its punctuation, case or spelling', () => {
+    const s = fake();
+    recordGoal('glider', "Find a glider's neighbour, at the centre.", true, s);
+    recordGoal('glider', 'Find a glider’s neighbor at the center', false, s);
+    expect(nodeStatus('glider', [], readProgress(s))).toMatchObject({ goalsMet: 1, goalsSeen: 1 });
+  });
+
+  it('gathers the versions stored for a goal whose text changed as it was met', () => {
+    const s = fake();
+    s.setItem('bbe-explore-progress', JSON.stringify({ walker: { visited: true, goals: { 'Walk 60 units. Best so far: 0.': false, 'Walk 60 units. Best so far: 61.': true } } }));
+    recordGoal('walker', 'walk-60', false, s);
+    expect(nodeStatus('walker', [], readProgress(s))).toMatchObject({ goalsMet: 1, goalsSeen: 1 });
+  });
+
   it('survives missing or broken storage', () => {
     expect(readProgress(null)).toEqual({});
     expect(readProgress({ getItem: () => '{not json' })).toEqual({});

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Fall } from '../../../sim/agents/minimal/body';
 import { MinimalRun, type PageAgent } from '../../../sim/agents/minimal/explore';
-import { reducedMotion, useVisible } from '../useLive';
+import { reducedMotion, useFrameLoop, useVisible } from '../useLive';
 
 export function useLiveMinimal(agent: PageAgent, falls: Fall[], opts: { speed?: number; box?: React.RefObject<HTMLElement | null>; onEnd?: (dx: number[], falls: Fall[]) => void; autoNext?: () => Fall[] } = {}) {
   const { speed = 20, onEnd, autoNext } = opts;
@@ -37,13 +37,7 @@ export function useLiveMinimal(agent: PageAgent, falls: Fall[], opts: { speed?: 
     return true;
   }, [sim, restart]);
 
-  useEffect(() => {
-    if (!playing || !visible) return;
-    let raf = 0, last = performance.now();
-    const loop = (now: number) => { const changed = advance(Math.min(0.05, (now - last) / 1000) * speed); last = now; if (changed) setFrame((x) => x + 1); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, visible, speed, advance]);
+  useFrameLoop(playing && visible, speed, 0.1, (T) => { if (advance(T)) setFrame((f) => f + 1); });
 
   const s = sim.cur, r = s.run, a = r.agent;
   const objs = r.objects.map((o, k) => ({ x: o.cx, y: o.cy, r: o.size / 2, active: r.active[k], seen: r.sees(k) }));

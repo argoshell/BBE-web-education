@@ -31,7 +31,7 @@ export function BrakingExplorable() {
           David Lee (1976) argued that a driver does not need them. The changing image of the obstacle carries the time left
           before contact if the closing speed held, and its rate of change says whether the current braking is enough. This page
           builds his theory up and then closes the loop: a driver who brakes from the image alone. It is an example of what ecological psychology,
-          which Chiel and Beer (1997) count among the sources of the brain–body–environment view, calls information for action.
+          which Chiel and Beer (1997) count among the earlier forms of the brain–body–environment view, calls information for action.
         </p>
       </Section>
 
@@ -59,7 +59,7 @@ export function BrakingExplorable() {
           Lee suggested τ can also tell a driver when to start braking: begin once it falls to a margin value. Allowing 2 s to
           move the foot and reach the right braking, he worked out that starting at about 5 s left was safe up to 110 km/h if
           the car could brake hard, and about 8 s if the braking was to stay gentle. He warned that the same margin is not
-          safe behind a car that is itself braking. The figures below leave this step out: braking starts at the first moment.
+          safe behind a car that is itself braking. The figures on this page leave this step out: braking starts at the first moment.
         </p>
       </Section>
 
@@ -110,7 +110,7 @@ export function BrakingExplorable() {
         <p>
           The same rule, with no knowledge of speed, distance or size, stops cars approaching at quite different speeds from
           quite different distances. This is the ecological idea at work: the light reaching the eye is structured by the
-          situation, and some of that structure specifies what to do. The behaviour is not in the rule alone, nor in the road,
+          situation, and some of that structure specifies what to do. The behavior is not in the rule alone, nor in the road,
           but in the loop between them.
         </p>
       </Section>
@@ -149,7 +149,6 @@ export function BrakingExplorable() {
 
       <Section id="summary" n={6} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>τ, the image’s size over its rate of growth, equals the time to contact at the current speed, whatever the object’s size.</li>
             <li>Braking at a constant rate that stops exactly at the obstacle keeps τ̇ at −½; less braking leaves τ̇ below −½ and falling, more leaves it above and rising.</li>

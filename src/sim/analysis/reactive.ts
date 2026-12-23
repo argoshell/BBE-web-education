@@ -91,20 +91,6 @@ export function darkEquilibria(m: DarkMotors, n = 4000): DarkPoint[] {
   return out;
 }
 
-/** A trajectory of the dark motor pair from outputs (o1, o2), every `every` steps. */
-export function darkTrajectory(m: DarkMotors, o1: number, o2: number, T = 30, dt = 0.05, every = 4): { o1: number[]; o2: number[] } {
-  let y1 = logit(o1) - m.b, y2 = logit(o2) - m.b;
-  const a: number[] = [o1], b: number[] = [o2];
-  const steps = Math.round(T / dt);
-  for (let s = 1; s <= steps; s++) {
-    const p1 = sig(y1 + m.b), p2 = sig(y2 + m.b);
-    const d1 = (-y1 + m.ws * p1 + m.wc * p2 + m.I) / m.tau, d2 = (-y2 + m.ws * p2 + m.wc * p1 + m.I) / m.tau;
-    y1 += dt * d1; y2 += dt * d2;
-    if (s % every === 0) { a.push(sig(y1 + m.b)); b.push(sig(y2 + m.b)); }
-  }
-  return { o1: a, o2: b };
-}
-
 export const FAST_TRIALS: OrientTrial[] = [
   { x: -39, vx: -4.7, vy: -0.9 },
   { x: 30, vx: 5, vy: -1.2 },

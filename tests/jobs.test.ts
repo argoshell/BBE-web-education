@@ -7,6 +7,8 @@ import { defaultGrid } from '../src/sim/agents/visual/guided';
 import { trialSizes } from '../src/sim/agents/relcat/body';
 import { presetCircuits } from '../src/sim/agents/ultrastable/presets';
 import { presetNet } from '../src/sim/agents/infodyn';
+import { START2 } from '../src/sim/agents/rlctrnn/explore';
+import { presetWorms } from '../src/sim/agents/chemotaxis/explore';
 import { WALKERS } from '../src/ui/explore/walker/walkers';
 
 const p = (id: string) => agentModules[id].defaultParams();
@@ -64,11 +66,40 @@ const cases: [JobName, unknown][] = [
   ['pointing.sweep', { n: 3 }],
   ['pointing.distance', { distances: [45] }],
   ['self.table', { n: 2 }],
+  ['multi.paths', { n: 2 }],
   ['multi.playback', { n: 2 }],
   ['multi.removal', { n: 2, step: 110 }],
   ['multi.switch', { from: 'wheels', n: 2, step: 110 }],
   ['multi.table', { n: 2 }], ['ref.general', { cond: 'discrete', n: 3 }], ['ref.table', { cond: 'discrete', n: 2, m: 3 }], ['ref.blind', { cond: 'discrete', step: 45 }],
   ['self.accuracy', { n: 2, cond: 'intact' }],
+  ['visual.field', { circuit: p('visual').circuit, shape: 'circle' }],
+  ['visual.switch', { circuit: p('visual').circuit, start: 'circle' }],
+  ['visual.catchCurve', { circuit: p('visual').circuit }],
+  ['guided.curves', { agent: 'size', task: 'size', sizes: [30, 60] }],
+  ['guided.correct', { agents: ['both'], tasks: ['size'] }],
+  ['guided.paths', { agent: 'size', task: 'size', size: 30 }],
+  ['guided.holds', { holds: [0] }],
+  ['guided.bodies', { bodies: [30], sizes: [30, 60] }],
+  ['relcat.matrix', { agent: 'A', sizes: [30, 40] }],
+  ['relcat.mid', { agent: 'A', sizes: [30, 40] }],
+  ['relcat.traces', { agent: 'A', firsts: [30], second: 35 }],
+  ['relcat.accuracy', { agent: 'B', n: 4, minDiff: 5 }],
+  ['minimal.persistence', { agent: 'dynamical' }],
+  ['minimal.memoryVelocity', { xs: [10] }],
+  ['minimal.memoryAccuracy', { task: 'vertical' }],
+  ['minimal.attention', { n: 4 }],
+  ['learning.strobes', { which: 'discrete', sequences: 2 }],
+  ['learning.map', { steps: 2 }],
+  ['learning.corr', { which: 'discrete' }],
+  ['learning.forget', { kinds: ['random'], tests: 2, sequences: 2 }],
+  ['pce.shares', { pairs: ['cs2_1n'] }],
+  ['pce.ghost', { key: 'cs2_1n', shifts: [40] }],
+  ['pce.swap', { trials: 30 }],
+  ['nm.curves', { walkers: [WALKERS.cpg2.params()], ms: [1] }],
+  ['rl.path', { start: START2, seed: 1, duration: 20 }],
+  ['rl.landscape', { base: START2, a: 0, b: 3, size: 3, transients: false }],
+  ['chemo.lesions', presetWorms[0].worm],
+  ['chemo.phase', { worm: presetWorms[0].worm, step: Math.PI / 2 }],
 ];
 
 describe('background analysis jobs', () => {
@@ -95,9 +126,9 @@ describe('background analysis jobs', () => {
     expect(() => structuredClone(r)).not.toThrow();
   }, 60000);
 
-  it('covers every job except the slow ensembles and on-request analyses', () => {
+  it('covers every job except the labs’ slow ensembles and those checked in other tests', () => {
     const tested = new Set(cases.map((c) => c[0]));
-    const skipped = ['rl.path', 'rl.landscape', 'nm.curves', 'visual.field', 'visual.switch', 'visual.catchCurve', 'guided.curves', 'guided.correct', 'guided.paths', 'pce.shares', 'pce.ghost', 'pce.swap', 'learning.strobes', 'learning.map', 'learning.corr', 'learning.forget', 'minimal.persistence', 'minimal.memoryVelocity', 'minimal.memoryAccuracy', 'minimal.attention', 'relcat.matrix', 'relcat.mid', 'relcat.traces', 'relcat.accuracy', 'guided.holds', 'guided.bodies', 'chemo.lesions', 'chemo.phase', 'walker.evolve', 'info.over', 'info.detail', 'info.lagged', 'dynamics.cycles', 'chemotaxis.refined', 'chemotaxis.pinFits', 'orientation.ensemble', 'memory.ensemble', 'attention.ensemble'];
+    const skipped = ['walker.evolve', 'info.over', 'info.detail', 'info.lagged', 'dynamics.cycles', 'chemotaxis.refined', 'chemotaxis.pinFits', 'orientation.ensemble', 'memory.ensemble', 'attention.ensemble'];
     for (const k of Object.keys(jobs)) expect(tested.has(k as JobName) || skipped.includes(k)).toBe(true);
   });
 });

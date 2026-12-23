@@ -6,7 +6,7 @@ import { BodySize, MaxRayLength, type ObjectShape } from '../../../sim/agents/vi
 import { categorizer, rayEnds, rayInputs, START_Y } from '../../../sim/agents/visual/explore';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
-import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
+import { drawXAxis, drawYTicks, fillCell, linear, niceTicks } from '../../plot';
 import { divergingColor, useTheme, withAlpha, type Theme } from '../../theme';
 import { PAD, polyline } from '../ctrnn/draw';
 import { Figure } from '../widgets';
@@ -94,7 +94,7 @@ export function HookFigure() {
   const first = useMemo<VisualTrial>(() => ({ shape: 'circle', offset: 30 }), []);
   const v = useLiveVisual(categorizer, first, { box, speed: 25, autoNext: randomTrial, onEnd: (caught, tr) => setTally((t) => ({ right: t.right + (caught === (tr.shape === 'circle') ? 1 : 0), total: t.total + 1 })) });
   return (
-    <Figure caption={`An evolved agent with seven "eye" rays catches falling circles and avoids falling lines, one random trial after another. So far: ${tally.right} of ${tally.total} right.`}>
+    <Figure caption={`An evolved agent with seven “eye” rays catches falling circles and avoids falling lines, one random trial after another. So far: ${tally.right} of ${tally.total} right.`}>
       <div ref={box}><Arena v={v} /><VisualControls v={v} /></div>
     </Figure>
   );
@@ -130,7 +130,7 @@ export function SeeFigure() {
     </div>
   );
   return (
-    <Figure wide caption={<>Drag in either panel to move the object (both panels move together). Highlighted rays touch the object; each bar is one ray's input, longer when the object is closer along that ray (rays reach {MaxRayLength} units). Object at x = {pos[0]}, height {pos[1]}.</>}>
+    <Figure wide caption={<>Drag in either panel to move the object (both panels move together). Highlighted rays touch the object; each bar is one ray’s input, longer when the object is closer along that ray (rays reach {MaxRayLength} units). Object at x = {pos[0]}, height {pos[1]}.</>}>
       <div className="xp-fig-grid">
         <div><h3 className="xp-panel-title">A circle</h3>{canvas(a, 'Circle and rays')}{bars('circle')}</div>
         <div><h3 className="xp-panel-title">A line</h3>{canvas(b, 'Line and rays')}{bars('line')}</div>
@@ -172,7 +172,7 @@ export function DecideFigure() {
         <div>
           <h3 className="xp-panel-title">Paths, seen from the agent</h3>
           <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Object paths relative to the agent" /></div>
-          <div className="xp-panel-caption"><span>Where the object is relative to the agent as it falls, for six starting positions (gray) and the live trial (blue). The shaded band is the agent's body: ending inside it is a catch.</span></div>
+          <div className="xp-panel-caption"><span>Where the object is relative to the agent as it falls, for six starting positions (gray) and the live trial (blue). The shaded band is the agent’s body: ending inside it is a catch.</span></div>
         </div>
       </div>
     </Figure>
@@ -266,7 +266,7 @@ export function SwitchFigure() {
     const cw = (x(tmax) - x(0)) / (g.times.length - 1), chh = (y(-40) - y(40)) / (g.offsets.length - 1);
     g.offsets.forEach((off, i) => g.times.forEach((t, j) => {
       ctx.fillStyle = g.caught[i][j] ? withAlpha(theme.series[2], 0.75) : withAlpha(theme.series[4], 0.6);
-      ctx.fillRect(Math.round(x(t) - cw / 2), Math.round(y(off) - chh / 2), Math.ceil(cw), Math.ceil(chh));
+      fillCell(ctx, x(t) - cw / 2, y(off) - chh / 2, x(t) + cw / 2, y(off) + chh / 2);
     }));
     });
     ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]);
@@ -286,7 +286,7 @@ export function SwitchFigure() {
         <div>
           <h3 className="xp-panel-title">When does a switch still matter?</h3>
           <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Outcome against switch time and starting position" /></div>
-          <div className="xp-panel-caption"><span>Each cell: the object starts as a {start} at that position and turns into a {start === 'circle' ? 'line' : 'circle'} at that time. Green: caught; pink: avoided. The dashed line follows the live trial's time.</span></div>
+          <div className="xp-panel-caption"><span>Each cell: the object starts as a {start} at that position and turns into a {start === 'circle' ? 'line' : 'circle'} at that time. Green: caught; pink: avoided. The dashed line follows the live trial’s time.</span></div>
         </div>
       </div>
     </Figure>

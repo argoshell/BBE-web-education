@@ -318,7 +318,7 @@ export function LineFigure({ weights, line, s, setS, caption, lineControls }: { 
           <h3 className="xp-panel-title">Along the line</h3>
           <LineCanvas data={data} s={s} setS={setS} line={line} />
           <div className="xp-panel-caption">
-            <span>The <i>neuron 1 output</i> plot shows that output at each equilibrium (solid stable, dashed unstable); the green band is the range it swings through when the circuit oscillates. The <i>period</i> plot shows the rhythm's period.</span>
+            <span>The <i>neuron 1 output</i> plot shows that output at each equilibrium (solid stable, dashed unstable); the green band is the range it swings through when the circuit oscillates. The <i>period</i> plot shows the rhythm’s period.</span>
             {lineControls && <div className="xp-panel-controls">{lineControls}</div>}
             <span className="xp-canvas-hint">Drag along the diagram to move the circuit along the line.</span>
           </div>
@@ -421,8 +421,8 @@ export function InputSpaceFigure({ w, theta, setTheta, controls, onCount }: { w:
         <div className="xp-readout" style={{ alignSelf: 'center' }}>
           <h3 className="xp-panel-title">What the geometry says</h3>
           <p>The curves cross <b>{fixed.length}</b> time{fixed.length === 1 ? '' : 's'}: {fixed.length} equilibri{fixed.length === 1 ? 'um' : 'a'}, {fixed.filter((f) => f.stable).length} stable.</p>
-          <p>Neuron 1's curve folds over a width of <b>{d1.toFixed(2)}</b> (self-weight {w[0]}); the input it receives spans <b>{Math.abs(w[2]).toFixed(2)}</b> (the weight from neuron 2).</p>
-          <p>Neuron 2's curve folds over <b>{d2.toFixed(2)}</b> (self-weight {w[3]}); its input spans <b>{Math.abs(w[1]).toFixed(2)}</b>.</p>
+          <p>Neuron 1’s curve folds over a width of <b>{d1.toFixed(2)}</b> (self-weight {w[0]}); the input it receives spans <b>{Math.abs(w[2]).toFixed(2)}</b> (the weight from neuron 2).</p>
+          <p>Neuron 2’s curve folds over <b>{d2.toFixed(2)}</b> (self-weight {w[3]}); its input spans <b>{Math.abs(w[1]).toFixed(2)}</b>.</p>
           <p>{verdict}</p>
         </div>
       </div>
@@ -479,7 +479,7 @@ export function CenterFigure({ c, controls }: { c: number; controls?: React.Reac
     ctx.textAlign = 'left';
   }, [sim, ws, wFold, theme]);
   return (
-    <Figure wide caption={<>Center-crossing circuits with equal self-weights and cross-weights −{c.toFixed(1)} (1 → 2) and +{c.toFixed(1)} (2 → 1). Black line: the real part of the central equilibrium's eigenvalues, from the formula; above zero the equilibrium repels. Top strip, from simulation: <span style={{ color: theme.series[2] }}>■</span> rhythm, <span style={{ color: theme.series[7] }}>■</span> nine equilibria, gray: rest. {controls}</>}>
+    <Figure wide caption={<>Center-crossing circuits with equal self-weights and cross-weights −{c.toFixed(1)} (1 → 2) and +{c.toFixed(1)} (2 → 1). Black line: the real part of the central equilibrium’s eigenvalues, from the formula; above zero the equilibrium repels. Top strip, from simulation: <span style={{ color: theme.series[2] }}>■</span> rhythm, <span style={{ color: theme.series[7] }}>■</span> nine equilibria, gray: rest. {controls}</>}>
       <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label={`Center-crossing analysis: Hopf at self-weight 4; folds as wide as the cross-weights at ${wFold.toFixed(2)}`} /></div>
     </Figure>
   );

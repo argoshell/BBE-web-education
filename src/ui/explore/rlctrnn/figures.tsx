@@ -10,7 +10,7 @@ import { NpRandom } from '../../../sim/core/npRandom';
 import pre from '../../../sim/agents/rlctrnn/precomputed.json';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
-import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
+import { drawXAxis, drawYTicks, fillCell, linear, niceTicks } from '../../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
 import { frame, PAD, polyline } from '../ctrnn/draw';
 import { Figure, HoldButton, Scrub } from '../widgets';
@@ -86,7 +86,7 @@ function LearningTrace({ live, duration, maxAmp, relative = true, height = 200 }
     drawYTicks(ctx, yF, PAD.l - 4, relative ? [0, 0.5, 1] : niceTicks(0, fMax, 3), theme.grid, theme.muted, PAD.l, w - PAD.r);
     drawYTicks(ctx, yA, PAD.l - 4, niceTicks(0, maxAmp, 2), theme.grid, theme.muted, PAD.l, w - PAD.r);
     drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(0, duration, 5), theme.axis, theme.muted, 'time (s)');
-    yLabel(ctx, theme, relative ? 'fitness' : 'fitness', 8, mid - 6); yLabel(ctx, theme, 'fluctuation', mid + 8, h - PAD.b);
+    yLabel(ctx, theme, 'fitness', 8, mid - 6); yLabel(ctx, theme, 'fluctuation', mid + 8, h - PAD.b);
     ctx.strokeStyle = theme.accent; ctx.lineWidth = 2;
     polyline(ctx, H.FT.map((t, k): [number, number] => [x(t), yF(Math.min(fMax, H.FIT[k] / ref))])); ctx.stroke();
     ctx.strokeStyle = theme.text2; ctx.lineWidth = 2;
@@ -186,7 +186,7 @@ export function GameFigure({ onWin }: { onWin?: () => void }) {
   return (
     <Figure wide caption={<>
       Find the hidden target: a narrow spot, and the ground around it may mislead you. The weight wobbles around its center
-      (the black line); you can't move the center yourself. It drifts on its own toward the side of the wobble that felt
+      (the black line); you can’t move the center yourself. It drifts on its own toward the side of the wobble that felt
       warmer and away from the side that felt colder. All you control is how widely it wobbles: hold <b>wobble less</b> or{' '}
       <b>wobble more</b>. You win when the center sits within 0.5 of the target and the wobble is narrower than ±0.5, for 2
       seconds. Slow time down to give yourself more time to react.
@@ -281,7 +281,7 @@ export function RuleGameFigure() {
       <div ref={box} className="xp-fig-grid">
         <div>
           <h3 className="xp-panel-title">The weight</h3>
-          <div ref={board.boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={board.canvasRef} role="img" aria-label="The wobbling weight on the game's landscape" /></div>
+          <div ref={board.boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={board.canvasRef} role="img" aria-label="The wobbling weight on the game’s landscape" /></div>
           <div className="xp-controls">
             <button className="btn small" onClick={() => g.setPlaying(!g.playing)}>{g.playing ? '❚❚ Pause' : '▶ Play'}</button>
             <button className="btn small" onClick={g.again}>Run again</button>
@@ -402,7 +402,8 @@ export function TaskFigure() {
     <Figure wide caption={<>
       <span className="xp-controls" style={{ marginTop: 0 }}>
         <button className="btn small" aria-pressed={which === 'evolved'} onClick={() => setWhich('evolved')}>an evolved oscillator</button>
-        <button className="btn small" aria-pressed={which === 'far'} onClick={() => setWhich('far')}>the hook's starting circuit</button>
+        <button className="btn small" aria-pressed={which === 'far'} onClick={() => setWhich('far')}>the first figure’s
+        starting circuit</button>
       </span>
       Running average over about <Scrub value={win} onChange={setWin} min={3} max={1000} step={1} label="averaging window (steps)" /> steps of 0.01 s.
     </>}>
@@ -428,7 +429,7 @@ function PlanePlot({ path, idx, a, b, upto, grid, height = 260, label }: { path:
     ctx.fillStyle = theme.surface2; ctx.fillRect(ox, oy, s, s);
     if (grid) {
       const n = grid.length, cell = s / n, mx = Math.max(...grid.flat(), 1e-9);
-      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { ctx.fillStyle = heat(theme, grid[j][i] / mx); ctx.fillRect(ox + i * cell, oy + s - (j + 1) * cell, cell + 0.5, cell + 0.5); }
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { ctx.fillStyle = heat(theme, grid[j][i] / mx); fillCell(ctx, ox + i * cell, oy + s - (j + 1) * cell, ox + (i + 1) * cell, oy + s - j * cell); }
     }
     drawXAxis(ctx, x, oy + s, ox, ox + s, [-16, -8, 0, 8, 16], theme.axis, theme.muted, a);
     ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
@@ -486,7 +487,7 @@ export function PathFigure() {
         <div>
           <h3 className="xp-panel-title">Self-connections</h3>
           <PlanePlot path={p} idx={[0, 3]} a="n1→n1" b="n2→n2" upto={upto} grid={land.value} label="Path of the self-connection weights over the fitness landscape" />
-          <p className="xp-panel-caption"><span>Background: how much the circuit changes its outputs for each pair of self-connections (the stronger the shading, the more), with the other weights at the evolved oscillator's (✕).{' '}
+          <p className="xp-panel-caption"><span>Background: how much the circuit changes its outputs for each pair of self-connections (the stronger the shading, the more), with the other weights at the evolved oscillator’s (✕).{' '}
             <label className="chip"><input type="checkbox" checked={transients} onChange={(e) => setTransients(e.target.checked)} /> ignore the first 250 s</label></span></p>
         </div>
         <div>
@@ -497,7 +498,7 @@ export function PathFigure() {
       </div>
       <h3 className="xp-panel-title" style={{ marginTop: 10 }}>The wobble</h3>
       <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Fluctuation amplitude over the run" /></div>
-      <p className="xp-panel-caption">{p ? `This run ${p.converged ? `settled at ${p.end.toFixed(0)} s` : 'never settled'}; the fitness of its final weights is ${(outputChange({ ...START2, weights: p.w[p.w.length - 1] }) / ORIG).toFixed(2)} of the evolved oscillator's.` : 'Computing…'}</p>
+      <p className="xp-panel-caption">{p ? `This run ${p.converged ? `settled at ${p.end.toFixed(0)} s` : 'never settled'}; the fitness of its final weights is ${(outputChange({ ...START2, weights: p.w[p.w.length - 1] }) / ORIG).toFixed(2)} of the evolved oscillator’s.` : 'Computing…'}</p>
     </Figure>
   );
 }
@@ -524,7 +525,7 @@ export function CompareFigure() {
   }, [theme]);
   return (
     <Figure wide caption={<>
-      100 runs of each learner from the hook's starting circuit (fitness {CMP.startFit.toFixed(2)}). Fitness is the 10 s
+      100 runs of each learner from the first figure’s starting circuit (fitness {CMP.startFit.toFixed(2)}). Fitness is the 10 s
       output change relative to the evolved oscillator: of the current weights for the RL rule and the hill climber, and the
       best met so far for the random walk. The searches take steps of up to ±8 in each weight and spend 10 s of simulated time
       testing each.
@@ -591,7 +592,7 @@ export function GridFigure() {
   return (
     <Figure wide caption={<>
       Every combination of the four weights from −16 to 16 in steps of 4 (6,561 starting circuits, with the evolved
-      oscillator's biases), each learning for 10,000 s. Learner:{' '}
+      oscillator’s biases), each learning for 10,000 s. Learner:{' '}
       <button className="btn small" aria-pressed={regime === 'explore'} onClick={() => setRegime('explore')}>keeps exploring</button>{' '}
       <button className="btn small" aria-pressed={regime === 'settle'} onClick={() => setRegime('settle')}>settles down</button>
     </>}>
@@ -599,7 +600,7 @@ export function GridFigure() {
         <div>
           <h3 className="xp-panel-title">Success by starting distance</h3>
           <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Fraction of starting circuits that learn, by distance from the evolved weights" /></div>
-          <p className="xp-panel-caption">"Learn" means the final weights reach 90% of the evolved oscillator's fitness.</p>
+          <p className="xp-panel-caption">“Learn” means the final weights reach 90% of the evolved oscillator’s fitness.</p>
         </div>
         <div>
           <h3 className="xp-panel-title">Every starting circuit</h3>
@@ -636,7 +637,7 @@ export function MetaFigure() {
       <span className="xp-controls" style={{ marginTop: 0 }}>
         Vary the {META_KEYS.map((k) => <button key={k} className="btn small" aria-pressed={key === k} onClick={() => setKey(k)}>{META_NAMES[k]}</button>)}
       </span>
-      10 runs per value from the hook's starting circuit, everything else as in the settling learner (initial wobble 4,
+      10 runs per value from the first figure’s starting circuit, everything else as in the settling learner (initial wobble 4,
       convergence rate 0.1, periods 2–10 s, a 1000-step average, learning after 100 s).
     </>}>
       <div className="xp-fig-grid">
@@ -682,12 +683,12 @@ export function SizesFigure() {
   return (
     <Figure wide caption={<>
       100 random starting circuits for each size from 2 to 10 neurons, every weight and every bias wobbling, learning for
-      10,000 s with one global reward and the same settings at every size (those of the published code's learning from
+      10,000 s with one global reward and the same settings at every size (those of the published code’s learning from
       scratch).
     </>}>
       <h3 className="xp-panel-title">Before and after learning</h3>
       <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Output change before and after learning for networks of 2 to 10 neurons" /></div>
-      <p className="xp-panel-caption"><span>Fitness here is the average change in output per neuron per second. Grey dots: the random starting circuits. Blue dots: the same circuits after learning. Bars: the median after learning. ✕: the best circuit of that size found by evolution.</span></p>
+      <p className="xp-panel-caption"><span>Fitness here is the average change in output per neuron per second. Gray dots: the random starting circuits. Blue dots: the same circuits after learning. Bars: the median after learning. ✕: the best circuit of that size found by evolution.</span></p>
     </Figure>
   );
 }

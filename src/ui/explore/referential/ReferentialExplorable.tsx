@@ -39,9 +39,9 @@ export function ReferentialExplorable() {
         <p>
           The usual account of communication is that one animal sends a signal carrying information and another decodes it.
           Paul Williams, Randall Beer and Michael Gasser (2008) started from a different account, which they traced to
-          Maturana’s autopoietic theory: communication happens whenever one agent’s behaviour shapes another’s, so it is a
-          kind of coordinated behaviour, with no signals assumed. Signals and information, if there are any, are for an
-          observer to find afterwards. That view had been modelled mostly on tasks like deciding who leads. Could it also
+          Maturana’s autopoietic theory: communication happens whenever one agent’s behavior shapes another’s, so it is a
+          kind of coordinated behavior, with no signals assumed. Signals and information, if there are any, are for an
+          observer to find afterwards. That view had been modeled mostly on tasks like deciding who leads. Could it also
           produce communication <i>about</i> something distant, as the dance does?
         </p>
       </Section>
@@ -103,7 +103,7 @@ export function ReferentialExplorable() {
 
       <Section id="refer" n={3} title="What counts as telling">
         <p>
-          Williams, Beer and Gasser gave three marks of referential communication, stated in terms of behaviour rather than
+          Williams, Beer and Gasser gave three marks of referential communication, stated in terms of behavior rather than
           signals. The interaction must constrain what the receiver does next, out of all it might do. What it does must
           change with the thing referred to: a different target, a different destination. And the interaction must be
           separated from what it refers to, in space or time: the dance happens in the hive, not at the food.
@@ -147,7 +147,7 @@ export function ReferentialExplorable() {
         <p>
           In the paper’s best pair the exchange came down to two crossings: the receiver passes the sender, turns back,
           passes it again and goes on round. For targets further round, the first crossing came earlier and the second
-          later, and the receiver travelled further. The timing of the crossings varied smoothly with the target, and so did
+          later, and the receiver traveled further. The timing of the crossings varied smoothly with the target, and so did
           where the receiver ended: a continuous sign, like pointing, rather than a few words.
         </p>
         <p>
@@ -170,11 +170,10 @@ export function ReferentialExplorable() {
 
       <Section id="summary" n={7} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>Two agents on a circle, sensing each other only up close, with no channel for signals; the sender senses a target, the receiver only where it is.</li>
-            <li>Communication taken as coordinated behaviour: one agent’s behaviour shaping another’s.</li>
-            <li>Three marks of referential communication: the receiver’s behaviour is constrained, varies with the referent, and the exchange is separated from it.</li>
+            <li>Communication taken as coordinated behavior: one agent’s behavior shaping another’s.</li>
+            <li>Three marks of referential communication: the receiver’s behavior is constrained, varies with the referent, and the exchange is separated from it.</li>
             <li>A free sender shepherds the receiver or waits at a marked spot: neither is separated from the target.</li>
             <li>A sender kept at home uses a few distinct patterns for a few targets, like words, or a smoothly varying one for a continuum, like pointing.</li>
           </ul>

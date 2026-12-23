@@ -108,3 +108,9 @@ export function runs(n: number, pred: (i: number) => boolean): [number, number][
   if (s >= 0) out.push([s, n]);
   return out;
 }
+
+/** Fill one cell of a grid between two corners, with edges on whole pixels: neighbors neither overlap nor leave a gap. */
+export function fillCell(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number): void {
+  const a = Math.round(Math.min(x0, x1)), b = Math.round(Math.min(y0, y1));
+  ctx.fillRect(a, b, Math.round(Math.max(x0, x1)) - a, Math.round(Math.max(y0, y1)) - b);
+}

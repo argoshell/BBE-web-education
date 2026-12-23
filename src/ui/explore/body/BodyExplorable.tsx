@@ -62,9 +62,11 @@ export function BodyExplorable() {
         </Predict>
         <WhenNear minHeight={380}><MatchFigure /></WhenNear>
         <p>
-          The walkers come from the <a href="#/explore/walker">Locomotion</a> page; nothing about the circuits changed, only the
-          leg. Not every change to the body hurts: stronger muscles or longer legs speed every walker up. But a different swing
-          range breaks the timing the circuits evolved around, in both directions, which is what matching means.
+          The walkers come from <a href="#/explore/walker">Evolved locomotion</a>; nothing about the circuits changed, only the
+          leg. Not every change to the body hurts: stronger muscles or longer legs speed every walker up. But a
+          different swing range disturbs the timing the circuits evolved around, in both directions: the walkers without
+          a sensor lose a few percent, those that feel their leg much more, and the smallest of them hardly walks at
+          ±37°. That is what matching means.
         </p>
       </Section>
 
@@ -102,31 +104,30 @@ export function BodyExplorable() {
       <Section id="credit" n={5} title="Who gets the credit?">
         <p>
           Put together, the evidence says that nervous system, body and environment are each rich dynamical systems, coupled
-          to one another, and that adaptive behaviour comes from all three. The nervous system’s role is less to direct
-          behaviour than to shape it, evoking useful patterns from the whole coupled system. One consequence they draw is
-          that credit for a behaviour cannot be assigned to any one piece of the coupled system.
+          to one another, and that adaptive behavior comes from all three. The nervous system’s role is less to direct
+          behavior than to shape it, evoking useful patterns from the whole coupled system. One consequence they draw is
+          that credit for a behavior cannot be assigned to any one piece of the coupled system.
         </p>
         <p>
-          That is the view this chapter follows. The walkers, the klinotaxis worm and the braking driver are each a circuit,
-          a body and a world, and their behaviour is studied as the behaviour of the whole.
+          That is the view this chapter follows. The walkers, the klinotaxis worm and the braking driver are each a
+          controller, a body and a world, and their behavior is studied as the behavior of the whole.
         </p>
       </Section>
 
       <Section id="summary" n={6} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>The body filters what the nervous system sends and receives: a muscle turns a train of pulses into a smooth push, more or less smoothed by its time constant.</li>
             <li>Bodies and nervous systems are matched: the site’s evolved walkers walk slower in a leg with a wider or narrower swing than the one they evolved in.</li>
             <li>The body constrains and assists: springy muscles give a joint a resting angle it returns to after a push with no new command.</li>
             <li>Feedback is continuous: a reflexive walker’s rhythm lives in the loop through its leg, and cutting the sensor stops it.</li>
-            <li>Behaviour belongs to the coupled system of nervous system, body and environment, and no single piece gets the credit.</li>
+            <li>Behavior belongs to the coupled system of nervous system, body and environment, and no single piece gets the credit.</li>
           </ul>
         </div>
         <Sources ids={['chiel1997']} more={['beer1999', 'chiel1999']}>
           <p>
             The muscle, the joint and their numbers are this site’s own illustrations; the walkers are the site’s evolved
-            walkers from the Locomotion page, and the swing-range curves are computed and checked in the site’s tests.
+            walkers from Evolved locomotion, and the swing-range curves are computed and checked in the site’s tests.
           </p>
         </Sources>
       </Section>

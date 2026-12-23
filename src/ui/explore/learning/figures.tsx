@@ -7,7 +7,7 @@ import { LEARNERS, stateAfterPairing, type ForgetKind } from '../../../sim/agent
 import { RandomState } from '../../../sim/core/random';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
-import { drawXAxis, drawYTicks, linear } from '../../plot';
+import { drawXAxis, drawYTicks, fillCell, linear } from '../../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
 import { PAD, polyline } from '../ctrnn/draw';
 import { reducedMotion, useVisible } from '../useLive';
@@ -69,7 +69,7 @@ function drawTimeline(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h:
   for (const tst of L.tests) {
     const x0 = x(tst.t0 + 10), x1 = x(tst.t0 + 20);
     ctx.fillStyle = withAlpha(tst.same ? theme.accent : theme.muted, 0.18); ctx.fillRect(x0, rows[2].y0, x1 - x0, rows[2].h);
-    if (tst.t0 + 20 <= now) { ctx.fillStyle = tst.correct ? neuronColor(theme, 3) : neuronColor(theme, 2); ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(tst.correct ? '✓' : '✗', (x0 + x1) / 2, rows[2].y0 + rows[2].h + 9); }
+    if (tst.t0 + 20 <= now) { ctx.fillStyle = tst.correct ? theme.series[2] : theme.series[1]; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(tst.correct ? '✓' : '✗', (x0 + x1) / 2, rows[2].y0 + rows[2].h + 9); }
   }
   const upto = L.t.findIndex((t) => t > now), n = upto < 0 ? L.t.length : upto;
   const line = (vals: number[], r: { y0: number; h: number }, lo: number, hi: number, color: string) => {
@@ -77,8 +77,8 @@ function drawTimeline(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h:
     ctx.strokeStyle = color; ctx.lineWidth = 2; polyline(ctx, vals.slice(0, n).map((v, i): [number, number] => [x(L.t[i]), y(v)])); ctx.stroke();
   };
   // Temperature has its own color: 2 and 3 mean wrong/punishment and right/food in this view
-  line(L.T, rows[0], 0, 2.1, neuronColor(theme, 4));
-  line(L.F, rows[1], -1.1, 1.1, neuronColor(theme, 3));
+  line(L.T, rows[0], 0, 2.1, theme.series[3]);
+  line(L.F, rows[1], -1.1, 1.1, theme.series[2]);
   line(L.M, rows[2], 0, 1, theme.text);
   ctx.strokeStyle = theme.axis; ctx.beginPath(); ctx.moveTo(x(Math.min(now, L.end)), 4); ctx.lineTo(x(Math.min(now, L.end)), rows[2].y0 + rows[2].h + 2); ctx.stroke();
 }
@@ -86,7 +86,7 @@ function drawTimeline(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h:
 function Timeline({ L, now, height = 168 }: { L: Lifetime; now: number; height?: number }) {
   const theme = useTheme();
   const { boxRef, canvasRef } = useCanvas(height, (ctx, w, h) => drawTimeline(ctx, theme, w, h, L, now), [L, now, theme]);
-  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Temperature, food and reward, and the mouth over the agent's lifetime; shaded windows are the tests (blue: should open)" /></div>;
+  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Temperature, food and reward, and the mouth over the agent’s lifetime; shaded windows are the tests (blue: should open)" /></div>;
 }
 
 /** The "agent": a mouth, a thermometer and a food dot, at the playhead. */
@@ -99,11 +99,11 @@ function Mouth({ L, now }: { L: Lifetime; now: number }) {
   return (
     <svg viewBox="0 0 220 110" width="100%" style={{ maxWidth: 260, display: 'block', margin: '0 auto' }} role="img" aria-label={`Temperature ${T.toFixed(2)}, ${F > 0 ? 'food or reward' : F < 0 ? 'punishment' : 'no food'}, mouth ${M > 0.5 ? 'open' : 'closed'}`}>
       <rect x={14} y={14} width={14} height={80} rx={7} fill={theme.surface2} stroke={theme.axis} />
-      <rect x={17} y={14 + 80 - 37 * T} width={8} height={37 * T} rx={4} fill={neuronColor(theme, 4)} />
+      <rect x={17} y={14 + 80 - 37 * T} width={8} height={37 * T} rx={4} fill={theme.series[3]} />
       <text x={21} y={106} textAnchor="middle" fontSize={10} fill={theme.text2}>{T ? T.toFixed(2) : '–'}</text>
       <ellipse cx={120} cy={55} rx={52} ry={40} fill={withAlpha(theme.text2, 0.18)} stroke={theme.text2} strokeWidth={2} />
       <path d={`M90,55 Q120,${55 - open} 150,55 Q120,${55 + open} 90,55 z`} fill={theme.text} />
-      <circle cx={196} cy={55} r={10} fill={F > 0 ? neuronColor(theme, 3) : F < 0 ? neuronColor(theme, 2) : theme.surface2} stroke={theme.axis} />
+      <circle cx={196} cy={55} r={10} fill={F > 0 ? theme.series[2] : F < 0 ? theme.series[1] : theme.surface2} stroke={theme.axis} />
       <text x={196} y={80} textAnchor="middle" fontSize={10} fill={theme.text2}>{F > 0 ? (L.phase[i] === 'pair' ? 'food' : 'reward') : F < 0 ? 'punish' : ''}</text>
     </svg>
   );
@@ -151,20 +151,20 @@ function Strobes({ which, x, y, height = 230 }: { which: Which; x: number; y: nu
     drawXAxis(ctx, sx, h - PAD.b, PAD.l, w - PAD.r, [], theme.axis, theme.muted, `node ${x + 1} state${x === 0 ? ' (mouth)' : ''}`);
     ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.translate(12, (PAD.t + h - PAD.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(`node ${y + 1} state${y === 0 ? ' (mouth)' : ''}`, 0, 0); ctx.restore();
-    const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2);
+    const c1 = theme.series[0], c2 = theme.series[1];
     for (const p of pts) {
       const f = (p.pair - 1) / 1;
       ctx.fillStyle = which === 'discrete' ? (p.pair < 1.5 ? c1 : c2) : mix(c1, c2, f);
       ctx.beginPath(); ctx.arc(sx(p.state[x]), sy(p.state[y]), 2.6, 0, Math.PI * 2); ctx.fill();
     }
   }, [job.value, theme, x, y, which]);
-  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="The circuit's state at the end of each pairing, delay, test and reward, colored by the temperature paired with food" /></div>;
+  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="The circuit’s state at the end of each pairing, delay, test and reward, colored by the temperature paired with food" /></div>;
 }
 
 export function StrobeFigure() {
   const theme = useTheme();
   return (
-    <Figure wide caption={<>Each dot is the circuit's state at the end of a pairing, a delay, a test or a reward, over many random lifetimes, colored by the temperature that came with food (<span style={{ color: neuronColor(theme, 1) }}>cold, 1</span> to <span style={{ color: neuronColor(theme, 2) }}>hot, 2</span>). Two of each circuit's node states are shown.</>}>
+    <Figure wide caption={<>Each dot is the circuit’s state at the end of a pairing, a delay, a test or a reward, over many random lifetimes, colored by the temperature that came with food (<span style={{ color: neuronColor(theme, 1) }}>cold, 1</span> to <span style={{ color: neuronColor(theme, 2) }}>hot, 2</span>). Two of each circuit’s node states are shown.</>}>
       <div className="xp-fig-grid">
         <div><h3 className="xp-panel-title">Two temperatures (3 nodes)</h3><Strobes which="discrete" x={0} y={1} /></div>
         <div><h3 className="xp-panel-title">A continuum (5 nodes)</h3><Strobes which="continuum" x={1} y={3} /></div>
@@ -186,7 +186,7 @@ export function MapFigure() {
     (job.value ?? []).forEach((row, i) => row.forEach((m, j) => {
       const pair = 1 + i / (steps - 1), test = 1 + j / (steps - 1);
       ctx.fillStyle = withAlpha(theme.text, 0.05 + 0.9 * m);
-      ctx.fillRect(x(test) - cell / 2, y(pair) - cell / 2, cell + 0.5, cell + 0.5);
+      fillCell(ctx, x(test) - cell / 2, y(pair) - cell / 2, x(test) + cell / 2, y(pair) + cell / 2);
     }));
     ctx.strokeStyle = theme.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x(1), y(1)); ctx.lineTo(x(2), y(2)); ctx.stroke();
     drawXAxis(ctx, x, y0 + side + cell / 2, x0, x0 + side, [1, 1.5, 2], theme.axis, theme.muted, 'test temperature');
@@ -222,7 +222,7 @@ export function CorrelationFigure() {
     }
   }, [job.value, theme]);
   return (
-    <Figure caption={<>How strongly each node's state tracks the temperature that came with food, at the end of each phase of a lifetime. <span className="xp-legend">{taus.map((t, i) => <span key={i}><i style={{ background: neuronColor(theme, i + 1) }} />node {i + 1}{i === 0 ? ' (mouth)' : ''}, τ = {t.toFixed(1)}{t > 10 ? ' (slow)' : ''}</span>)}</span></>}>
+    <Figure caption={<>How strongly each node’s state tracks the temperature that came with food, at the end of each phase of a lifetime. <span className="xp-legend">{taus.map((t, i) => <span key={i}><i style={{ background: neuronColor(theme, i + 1) }} />node {i + 1}{i === 0 ? ' (mouth)' : ''}, τ = {t.toFixed(1)}{t > 10 ? ' (slow)' : ''}</span>)}</span></>}>
       <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Correlation of each node with the remembered temperature through a lifetime" /></div>
     </Figure>
   );
@@ -281,7 +281,7 @@ export function ForgetFigure() {
     ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
     ctx.translate(12, (PAD.t + h - PAD.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('right answers', 0, 0); ctx.restore();
     ctx.strokeStyle = theme.muted; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(PAD.l, y(0.5)); ctx.lineTo(w - PAD.r, y(0.5)); ctx.stroke(); ctx.setLineDash([]);
-    (job.value ?? []).forEach((v, k) => { ctx.strokeStyle = neuronColor(theme, k + 1); ctx.lineWidth = 2.5; polyline(ctx, v.map((p, i): [number, number] => [x(i + 1), y(p)])); ctx.stroke(); });
+    (job.value ?? []).forEach((v, k) => { ctx.strokeStyle = theme.series[k]; ctx.lineWidth = 2.5; polyline(ctx, v.map((p, i): [number, number] => [x(i + 1), y(p)])); ctx.stroke(); });
   }, [job.value, theme]);
   const labels = ['earlier tests all at the paired temperature', 'earlier tests random', 'earlier tests all at other temperatures'];
   return (
@@ -319,8 +319,8 @@ export function SandboxFigure() {
       <span><button className="btn small" onClick={() => p.setPlaying(!p.playing)}>{p.playing ? '❚❚ Pause' : '▶ Play'}</button>{' '}<button className="btn small" onClick={() => p.setTime(0)}>Replay</button> After the second pairing, the circuit is tested on the new temperature and then on the old one.</span>
     </>}>
       <div ref={box} className="xp-fig-grid side">
-        <div><Mouth L={L} now={p.time} /></div>
-        <div><Timeline L={L} now={p.time} /></div>
+        <div><h3 className="xp-panel-title">The agent</h3><Mouth L={L} now={p.time} /></div>
+        <div><h3 className="xp-panel-title">Its lifetime</h3><Timeline L={L} now={p.time} /></div>
       </div>
     </Figure>
   );

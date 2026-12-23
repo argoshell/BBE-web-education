@@ -15,7 +15,7 @@ const sections: SectionInfo[] = [
   { id: 'playback', title: 'Whose commands?' },
   { id: 'removal', title: 'Watching to the end' },
   { id: 'switch', title: 'A new body mid-fall' },
-  { id: 'where', title: 'Where the behaviours come from' },
+  { id: 'where', title: 'Where the behaviors come from' },
   { id: 'summary', title: 'What you built' },
 ];
 
@@ -24,7 +24,8 @@ export function OneCircuitExplorable() {
     <Article id="onecircuit" sections={sections}>
       <Section id="hook" n={0} title="One circuit, three bodies">
         <p className="xp-lede">
-          The same few neurons in an animal often produce quite different behaviours. The usual explanation puts the difference
+          The same few neurons in an animal often produce quite different behaviors. What decides which one you get? The
+          usual explanation puts the difference
           in the circuit: its synapses change, a neuromodulator retunes it, or it has several stable modes to choose between.
           Paul Williams and Randall Beer (2013) asked how far feedback through the body and the world could do the job
           instead, with a circuit that has none of those.
@@ -77,15 +78,15 @@ export function OneCircuitExplorable() {
             slightly differently (the circuit adds up its inputs in a different order), so they differ in about the sixteenth
             digit. Until about time 31 of the fall the two trials stay mirror images to nine decimal places; then the
             difference grows, and walking only, the agent catches the circle on one side and misses it on the other. Where
-            the agent walks, its behaviour can hang on differences far below anything a real sensor could register. For the same reason,
+            the agent walks, its behavior can hang on differences far below anything a real sensor could register. For the same reason,
             browsers that round a function such as the exponential differently in the last digit can give scores a point
             or two apart.
           </p>
         </Aside>
-        <Aside title="Same goal, different behaviour">
+        <Aside title="Same goal, different behavior">
           <p>
-            In one sense the behaviour is the same in all three conditions: the agent catches the circle. Williams and Beer
-            mean behaviour in the narrower sense of what the agent actually does to get there, the motions it makes and the
+            In one sense the behavior is the same in all three conditions: the agent catches the circle. Williams and Beer
+            mean behavior in the narrower sense of what the agent actually does to get there, the motions it makes and the
             commands that produce them. That is where the three differ.
           </p>
         </Aside>
@@ -106,8 +107,8 @@ export function OneCircuitExplorable() {
         <p>
           Every playback scores below the live circuit in the condition it is played into, so the circuit is not sending the
           same commands to all three bodies. The biggest drops come from the commands recorded while walking. Commands swapped
-          between wheels only and both lose less, so in this agent those two behaviours are the most alike. In Williams and
-          Beer’s agent it was the other way round: the largest drops involved wheels only, whose behaviour differed most.
+          between wheels only and both lose less, so in this agent those two behaviors are the most alike. In Williams and
+          Beer’s agent it was the other way round: the largest drops involved wheels only, whose behavior differed most.
         </p>
       </Section>
 
@@ -127,8 +128,8 @@ export function OneCircuitExplorable() {
           The circle matters almost to the end. Taken away at the start, the agent does no better than one that stays put,
           which scores about 50%. Walking, it gains steadily the longer it sees the circle; with wheels the gain is uneven,
           and some late removals still cost it a good deal. The paper found the same pattern, and its density plots placed
-          the costly moments where its agent was turning towards or away from the circle.
-          The agent is not choosing a behaviour and then playing it out; what it sees keeps steering it, and the steering
+          the costly moments where its agent was turning toward or away from the circle.
+          The agent is not choosing a behavior and then playing it out; what it sees keeps steering it, and the steering
           depends on how its body has just moved.
         </p>
       </Section>
@@ -151,17 +152,17 @@ export function OneCircuitExplorable() {
         </p>
       </Section>
 
-      <Section id="where" n={6} title="Where the behaviours come from">
+      <Section id="where" n={6} title="Where the behaviors come from">
         <p>
           The circuit is the same in every trial, with no signal saying which effectors work. What differs is what comes back
           to it: the same commands move each body differently, so the rays report different things, and the circuit answers
-          those. The three behaviours belong to the circuit, body and world together, not to the circuit alone.
+          those. The three behaviors belong to the circuit, body and world together, not to the circuit alone.
         </p>
         <p>
           This was a step on from Eduardo Izquierdo and Thomas Buhrmann (2008), who evolved one circuit with fixed weights both
           to walk, in a legged body, and to steer up a chemical gradient, in a different body and world, and found that both
-          behaviours used the same region of the circuit’s own dynamics. Williams and Beer kept the world and the task the
-          same and changed only which effectors worked. Their analysis was of behaviour; they did not take the circuit’s
+          behaviors used the same region of the circuit’s own dynamics. Williams and Beer kept the world and the task the
+          same and changed only which effectors worked. Their analysis was of behavior; they did not take the circuit’s
           dynamics apart.
         </p>
         <WhenNear minHeight={300}><AgentsFigure /></WhenNear>
@@ -169,18 +170,19 @@ export function OneCircuitExplorable() {
 
       <Section id="summary" n={7} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>An agent with wheels and a leg, controlled by one circuit with fixed weights, catches falling circles with both, with the leg only and with the wheels only.</li>
             <li>Nothing tells the circuit which effectors work; all it gets is what its rays see as a result of how it moves.</li>
             <li>It moves differently in each condition, and its commands from one condition do worse when played into another.</li>
             <li>It depends on seeing the circle until late in the fall, so it is not picking a mode at the start and running it.</li>
-            <li>It copes with most changes of body mid-fall: the behaviours come from the circuit, body and world together.</li>
+            <li>It copes with most changes of body mid-fall: the behaviors come from the circuit, body and world together.</li>
           </ul>
         </div>
         <Aside title="This site’s choices">
-          There is no published code for this experiment; the model follows the paper’s description, and its assumptions are
-          listed in src/sim/agents/minimal/multieffector.ts. The rays’ spread is damaged in the copy of the paper on hand
+          There is no published code for this experiment; the model follows the paper’s description, with its
+          assumptions listed in
+          <a href="https://github.com/argoshell/BBE-web-education/blob/main/src/sim/agents/minimal/multieffector.ts" target="_blank" rel="noreferrer">the
+          model’s source file</a>. The rays’ spread is damaged in the copy of the paper on hand
           and is read here as 60°. The paper does not say how the body moves under a force; here the motion is overdamped,
           as in the code of the same group’s relational categorization agent, so the body’s speed is the net force less a
           friction of 1. The leg follows Beer’s legged agent, made two-way, with the paper’s force, angular velocity and

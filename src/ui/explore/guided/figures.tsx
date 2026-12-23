@@ -8,7 +8,7 @@ import { guidedAgents, guidedView } from '../../../sim/agents/visual/guidedExplo
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
 import { drawXAxis, drawYTicks, linear, niceTicks } from '../../plot';
-import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
+import { useTheme, withAlpha, type Theme } from '../../theme';
 import { PAD, polyline } from '../ctrnn/draw';
 import { Figure } from '../widgets';
 import { useLiveGuided, type GuidedTrialSpec, type LiveGuided } from './useLiveGuided';
@@ -117,7 +117,7 @@ export function EyeFigure() {
     <Figure wide caption={<>
       <label className="xp-slider-row"><span>wall height</span><input type="range" min={40} max={240} step={2} value={height} onChange={(e) => setHeight(Number(e.target.value))} /><b className="num">{height}</b></label>
       <label className="xp-slider-row"><span>gap center</span><input type="range" min={-40} max={40} step={1} value={x} onChange={(e) => setX(Number(e.target.value))} /><b className="num">{x > 0 ? '+' : ''}{x}</b></label>
-      <span>Fifteen rays, each reporting how near the nearest surface is along it (a bar per ray, longer when nearer). The two gaps differ by 4 units, 13% of the agent's width.</span>
+      <span>Fifteen rays, each reporting how near the nearest surface is along it (a bar per ray, longer when nearer). The two gaps differ by 4 units, 13% of the agent’s width.</span>
     </>}>
       <div className="xp-fig-grid">{panel(a, 'A gap of 28 (too narrow)', 28)}{panel(b, 'A gap of 32 (wide enough)', 32)}</div>
     </Figure>
@@ -157,11 +157,11 @@ export function BoundaryFigure() {
   const circles = useJob('guided.curves', useMemo(() => ({ agent: 'size' as const, task: 'size' as const, sizes: SIZES }), []));
   const gaps = useJob('guided.curves', useMemo(() => ({ agent: 'aperture' as const, task: 'aperture' as const, sizes: SIZES }), []));
   return (
-    <Figure wide caption="Each curve is the fraction of starting positions (ten, five on each side) from which the agent ends up approaching: catching the circle, or centred under the gap. The dashed line is the agent's own width.">
+    <Figure wide caption="Each curve is the fraction of starting positions (ten, five on each side) from which the agent ends up approaching: catching the circle, or centered under the gap. The dashed line is the agent’s own width.">
       <div className="xp-fig-grid">
-        <div><h3 className="xp-panel-title">Circles (size specialist)</h3><CurvePlot curves={[{ values: circles.value, color: neuronColor(theme, 1), label: 'circles' }]} xLabel="circle diameter" />
+        <div><h3 className="xp-panel-title">Circles (size specialist)</h3><CurvePlot curves={[{ values: circles.value, color: theme.series[0], label: 'circles' }]} xLabel="circle diameter" />
           <p className="xp-panel-caption">Catches every circle up to 28 wide, avoids every one from 30 up.</p></div>
-        <div><h3 className="xp-panel-title">Gaps (gap specialist)</h3><CurvePlot curves={[{ values: gaps.value, color: neuronColor(theme, 2), label: 'gaps' }]} xLabel="gap width" />
+        <div><h3 className="xp-panel-title">Gaps (gap specialist)</h3><CurvePlot curves={[{ values: gaps.value, color: theme.series[1], label: 'gaps' }]} xLabel="gap width" />
           <p className="xp-panel-caption">Avoids nearly every gap up to 29.5 wide (it tries a 27 from two starting positions) and passes through every one from 30.5 up.</p></div>
       </div>
     </Figure>
@@ -182,7 +182,7 @@ function PathPlot({ paths, color, height = 230 }: { paths: [number, number][][] 
     ctx.strokeStyle = theme.axis; ctx.beginPath(); ctx.moveTo(x(0), PAD.t); ctx.lineTo(x(0), h - PAD.b); ctx.stroke();
     for (const p of paths ?? []) { ctx.strokeStyle = withAlpha(color, 0.75); ctx.lineWidth = 1.6; polyline(ctx, p.map(([ox, oy]): [number, number] => [x(ox), y(oy)])); ctx.stroke(); }
   }, [paths, theme, color]);
-  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Agent paths relative to the gap's center as the wall falls" /></div>;
+  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Agent paths relative to the gap’s center as the wall falls" /></div>;
 }
 
 export function DecideFigure() {
@@ -199,8 +199,8 @@ export function DecideFigure() {
       <span>Each line is one trial, from ten starting positions; time runs from top to bottom as the {task === 'size' ? 'circle' : 'wall'} falls. In the {task === 'size' ? 'circle' : 'gap'} the agent is at 0.</span>
     </>}>
       <div className="xp-fig-grid">
-        <div><h3 className="xp-panel-title">A {noun} of {lo} ({task === 'size' ? 'catch it' : 'too narrow'})</h3><PathPlot paths={a.value} color={neuronColor(theme, 1)} /></div>
-        <div><h3 className="xp-panel-title">A {noun} of {hi} ({task === 'size' ? 'avoid it' : 'wide enough'})</h3><PathPlot paths={b.value} color={neuronColor(theme, 2)} /></div>
+        <div><h3 className="xp-panel-title">A {noun} of {lo} ({task === 'size' ? 'catch it' : 'too narrow'})</h3><PathPlot paths={a.value} color={theme.series[0]} /></div>
+        <div><h3 className="xp-panel-title">A {noun} of {hi} ({task === 'size' ? 'avoid it' : 'wide enough'})</h3><PathPlot paths={b.value} color={theme.series[1]} /></div>
       </div>
     </Figure>
   );
@@ -218,14 +218,14 @@ export function BothFigure() {
   const g = useLiveGuided(AGENTS.both, trial, { box, speed: 25 });
   const pct = (v: number | undefined) => (v === undefined ? '…' : `${Math.round(v * 100)}%`);
   // Memoized so the static curves are not redrawn on every frame of the live trial
-  const curves = useMemo(() => [{ values: circles.value, color: neuronColor(theme, 1), label: 'circles' }, { values: gaps.value, color: neuronColor(theme, 2), label: 'gaps', dash: true }], [circles.value, gaps.value, theme]);
+  const curves = useMemo(() => [{ values: circles.value, color: theme.series[0], label: 'circles' }, { values: gaps.value, color: theme.series[1], label: 'gaps', dash: true }], [circles.value, gaps.value, theme]);
   return (
     <Figure wide caption="The agent evolved on both tasks: its answers over all sizes, and one live trial.">
       <div className="xp-fig-grid" ref={box}>
         <div>
           <h3 className="xp-panel-title">One agent, both tasks</h3>
           <CurvePlot curves={curves} xLabel="circle diameter or gap width" />
-          <p className="xp-panel-caption"><Legend items={[{ color: neuronColor(theme, 1), label: 'circles: catch the small ones' }, { color: neuronColor(theme, 2), label: 'gaps: pass the wide ones', dash: true }]} /></p>
+          <p className="xp-panel-caption"><Legend items={[{ color: theme.series[0], label: 'circles: catch the small ones' }, { color: theme.series[1], label: 'gaps: pass the wide ones', dash: true }]} /></p>
           <div className="xp-table-wrap" style={{ margin: '8px 0 0' }}>
             <table className="xp-table" style={{ minWidth: 0 }}>
               <thead><tr><th>right answers</th><th>circles</th><th>gaps</th></tr></thead>
@@ -266,7 +266,7 @@ export function HoldFigure() {
     ctx.translate(12, (PAD.t + h - PAD.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('right answers', 0, 0); ctx.restore();
     ctx.strokeStyle = theme.text2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x(hold), PAD.t); ctx.lineTo(x(hold), h - PAD.b); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle = theme.muted; ctx.beginPath(); ctx.moveTo(PAD.l, y(0.5)); ctx.lineTo(w - PAD.r, y(0.5)); ctx.stroke();
-    ([[series(0), neuronColor(theme, 1)], [series(1), neuronColor(theme, 2)]] as [(number | undefined)[], string][]).forEach(([v, c]) => {
+    ([[series(0), theme.series[0]], [series(1), theme.series[1]]] as [(number | undefined)[], string][]).forEach(([v, c]) => {
       const pts = v.map((p, k): [number, number] | null => (p === undefined ? null : [x(HOLDS[k]), y(p)])).filter((p): p is [number, number] => p !== null);
       if (pts.length > 1) { ctx.strokeStyle = c; ctx.lineWidth = 2.5; polyline(ctx, pts); ctx.stroke(); }
     });
@@ -278,7 +278,7 @@ export function HoldFigure() {
     </>}>
       <div className="xp-fig-grid" ref={box}>
         <div><h3 className="xp-panel-title">Right answers when held</h3><div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Fraction of right answers against how long the agent is held still" /></div>
-          <p className="xp-panel-caption"><Legend items={[{ color: neuronColor(theme, 1), label: 'size specialist, circles' }, { color: neuronColor(theme, 2), label: 'gap specialist, gaps' }]} /></p></div>
+          <p className="xp-panel-caption"><Legend items={[{ color: theme.series[0], label: 'size specialist, circles' }, { color: theme.series[1], label: 'gap specialist, gaps' }]} /></p></div>
         <div><h3 className="xp-panel-title">The size specialist, held</h3><World g={g} height={240} /><Controls g={g} /></div>
       </div>
     </Figure>
@@ -308,7 +308,7 @@ export function BodyFigure() {
     ctx.strokeStyle = theme.text2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x(20), y(20)); ctx.lineTo(x(44), y(44)); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle = theme.text2; ctx.beginPath(); ctx.moveTo(x(body), PAD.t); ctx.lineTo(x(body), h - PAD.b); ctx.stroke();
     const pts = boundaries.map((v, k): [number, number] | null => (v === undefined || Number.isNaN(v) ? null : [x(BODIES[k]), y(v)])).filter((p): p is [number, number] => p !== null);
-    if (pts.length > 1) { ctx.strokeStyle = neuronColor(theme, 2); ctx.lineWidth = 2.5; polyline(ctx, pts); ctx.stroke(); }
+    if (pts.length > 1) { ctx.strokeStyle = theme.series[1]; ctx.lineWidth = 2.5; polyline(ctx, pts); ctx.stroke(); }
   }, [job.value, theme, body]);
   return (
     <Figure wide caption={<>
@@ -317,7 +317,7 @@ export function BodyFigure() {
     </>}>
       <div className="xp-fig-grid" ref={box}>
         <div><h3 className="xp-panel-title">Where it draws the line</h3><div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="The narrowest gap the agent goes for, against its body width" /></div>
-          <p className="xp-panel-caption"><Legend items={[{ color: neuronColor(theme, 2), label: 'the gap specialist' }, { color: theme.text2, label: 'gaps it fits through', dash: true }]} /></p></div>
+          <p className="xp-panel-caption"><Legend items={[{ color: theme.series[1], label: 'the gap specialist' }, { color: theme.text2, label: 'gaps it fits through', dash: true }]} /></p></div>
         <div><h3 className="xp-panel-title">A gap of 34, body {body}</h3><World g={g} height={240} bodySize={body} /><Controls g={g} body={body} /></div>
       </div>
     </Figure>

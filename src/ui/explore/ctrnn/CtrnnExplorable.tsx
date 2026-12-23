@@ -74,17 +74,17 @@ export function CtrnnExplorable() {
     <Article id="ctrnn" sections={sections}>
       <Section id="hook" n={0} title="A steady push, a rhythm back">
         <p className="xp-lede">
-          Give a network a single, steady signal that means "go", and ask it to answer with a rhythm: on, off, on,
+          Give a network a single, steady signal that means “go”, and ask it to answer with a rhythm: on, off, on,
           off, at a regular pace. What kind of network can do that?
         </p>
         <p>
           Animals do it all the time. Breathing, walking, chewing and swimming are driven by <b>central pattern
-          generators</b>: networks of neurons that turn a steady drive into a rhythm. A lamprey's spinal cord, isolated
+          generators</b>: networks of neurons that turn a steady drive into a rhythm. A lamprey’s spinal cord, isolated
           from its brain and body and given only a steady chemical stimulus, still produces the alternating bursts that
           would make it swim.
         </p>
         <p>
-          Many artificial neural networks can't. In the next figure, the same steady drive goes into two small
+          Many artificial neural networks can’t. In the next figure, the same steady drive goes into two small
           networks. Move its slider and compare them.
         </p>
         <HookFigure drive={drive} setDrive={setDrive} />
@@ -95,10 +95,10 @@ export function CtrnnExplorable() {
           and its connections loop back. Above a drive of about 1 it produces a rhythm, and more drive makes it faster.
         </p>
         <p>
-          Every agent on this site, the walkers, the object catchers and the worm that follows a scent, is controlled by
-          a small CTRNN. Randall Beer and his colleagues don't design these networks: they evolve them. To understand what
+          Almost every evolved agent on this site, the walkers, the object catchers and the worm that follows a scent,
+          is controlled by a small CTRNN. Randall Beer and his colleagues don’t design these networks: they evolve them. To understand what
           evolution builds, you first need to know what such a circuit can do on its own. By the end of this page you
-          will have built a rhythm generator yourself, one piece at a time, and you'll be able to say why it oscillates.
+          will have built a rhythm generator yourself, one piece at a time, and you’ll be able to say why it oscillates.
         </p>
         <p className="secondary" style={{ fontSize: 15 }}>
           Every number in <Scrub label="example number" value={demo} onChange={setDemo} min={0} max={10} step={1} /> this
@@ -123,7 +123,7 @@ export function CtrnnExplorable() {
         <p>
           Read it as: <i>the state moves toward the input at a rate proportional to how far away it is.</i> The dot over
           <Sym c={c1}> y</Sym> means its rate of change. The <b>time constant</b> <Sym>τ</Sym> sets how sluggish the neuron is.
-          Change it in the figure's caption (it is {tau.toFixed(1)} now) and try the button again.
+          Change it in the figure’s caption (it is {tau.toFixed(1)} now) and try the button again.
         </p>
         <Predict question="If you double τ, the time it takes the state to get 63% of the way to I will…"
           options={[{ label: 'halve' }, { label: 'stay the same' }, { label: 'double', correct: true }, { label: 'quadruple' }]}>
@@ -139,12 +139,12 @@ export function CtrnnExplorable() {
           <p>
             The equation says how fast <Sym>y</Sym> changes, not what it is. A simulation takes small steps of size dt:
             <span className="xp-eq" style={{ display: 'block', fontSize: 18 }}>y ← y + (dt / τ)(−y + I)</span>
-            This is Euler's method, which Beer's EvolutionaryAgents code uses (with dt between 0.01 and 0.1). The step has to
+            This is Euler’s method, which Beer’s EvolutionaryAgents code uses (with dt between 0.01 and 0.1). The step has to
             be small compared with τ:
           </p>
           <EulerFigure tau={tau} />
           <p>
-            When a page in the lab lets you change the step size, this is what you're trading off: speed against fidelity.
+            When a page in the lab lets you change the step size, this is what you’re trading off: speed against fidelity.
             This page uses dt = 0.01.
           </p>
         </Aside>
@@ -152,14 +152,14 @@ export function CtrnnExplorable() {
           <FnText id="bucket" n={1}>
             Strictly, this holds only if the water drains slowly through a long, narrow tube or a porous plug, where the
             outflow is proportional to the depth of the water. Through a simple hole the outflow grows with the square root
-            of the depth (Torricelli's law). The neuron's equation is exactly the proportional case.
+            of the depth (Torricelli’s law). The neuron’s equation is exactly the proportional case.
           </FnText>
         </div>
       </Section>
 
       <Section id="output" n={2} title="From state to output">
         <p>
-          A neuron's state isn't what other neurons see. Neurons communicate through their <b>output</b> <Sym c={c1}>o</Sym>,
+          A neuron’s state isn’t what other neurons see. Neurons communicate through their <b>output</b> <Sym c={c1}>o</Sym>,
           a firing rate between 0 (silent) and 1 (firing as fast as it can). The output is a squashed version of the state:
         </p>
         <div className="xp-eq" role="math" aria-label="o equals sigma of y plus theta, where sigma of x is 1 over 1 plus e to the minus x">
@@ -169,14 +169,14 @@ export function CtrnnExplorable() {
         <p>
           Drag along the curve. Very negative states give an output near 0 and very positive states an output near 1: the
           output <b>saturates</b>. Only in a middle band does the output follow the state. The <b>bias</b> <Sym>θ</Sym> slides
-          that band along (change θ in the figure's caption). The output is exactly one half where
+          that band along (change θ in the figure’s caption). The output is exactly one half where
           <Sym c={c1}> y</Sym> = −<Sym>θ</Sym>, so with θ = {theta.toFixed(2)} the neuron needs a state above
           {' '}{(-theta).toFixed(2)} before it fires at more than half its maximum rate.
         </p>
         <Aside title="A third knob: gain">
           <p>
             The full CTRNN also has a <b>gain</b> g that sets how steep the sigmoid is: o = σ(g(y + θ)). A large gain makes
-            the neuron behave almost like an on/off switch. Every circuit on this page uses g = 1, as do most of Beer's
+            the neuron behave almost like an on/off switch. Every circuit on this page uses g = 1, as do most of Beer’s
             examples. Some agents in the lab evolve their sensor gains.
           </p>
         </Aside>
@@ -184,8 +184,8 @@ export function CtrnnExplorable() {
 
       <Section id="self" n={3} title="Listening to itself">
         <p>
-          Now connect the neuron's output back to its own input through a <b>weight</b> <Sym>w</Sym>. This loop is what the
-          "recurrent" in CTRNN means:
+          Now connect the neuron’s output back to its own input through a <b>weight</b> <Sym>w</Sym>. This loop is what the
+          “recurrent” in CTRNN means:
         </p>
         <div className="xp-eq" role="math" aria-label="tau times dy/dt equals minus y plus w sigma of y plus theta plus I">
           <Sym>τ</Sym> <Sym c={c1}>ẏ</Sym> = −<Sym c={c1}>y</Sym> + <Sym>w</Sym> σ(<Sym c={c1}>y</Sym> + <Sym>θ</Sym>) + <Sym>I</Sym>
@@ -193,8 +193,9 @@ export function CtrnnExplorable() {
         <p>
           The input the neuron receives now depends on its own state. Where does it come to rest? Where the state stops
           changing: where the total input, <Sym>w</Sym> σ(<Sym>y</Sym> + <Sym>θ</Sym>) + <Sym>I</Sym>, equals the leak,
-          <Sym> y</Sym>. The figure draws both sides, so resting states (<b>equilibria</b>) are where the curve crosses the
-          line. To the right of a crossing where the curve is below the line, the leak wins and the state moves back left;
+          <Sym> y</Sym>. The figure draws both sides, so the <b>equilibria</b>, the states that stay put (Ashby’s states
+          of equilibrium), are where the curve crosses the line. An equilibrium that nearby states return to is
+          <b>stable</b>, and that is where the neuron comes to rest: a <b>resting state</b>. To the right of a crossing where the curve is below the line, the leak wins and the state moves back left;
           the arrows show these directions. Click anywhere to drop the state there and watch it flow.
         </p>
         <WhenNear minHeight={420}><SelfLoopFigure w={w3} theta={th3} I={0} setW={setW3} setTheta={setTh3} onEquilibria={onEquilibria} /></WhenNear>
@@ -202,13 +203,13 @@ export function CtrnnExplorable() {
           With w = 0 the curve is flat, the crossing sits at <Sym>I</Sym> = 0, and you have the leaky neuron from step 1.
           Raise the weight to make the neuron excite itself, or make it negative so that it inhibits itself.
         </p>
-        <Goal done={foundSwitch}>
+        <Goal id="two-states" done={foundSwitch}>
           Find a self-weight and bias that give the neuron <b>two stable resting states</b>.{' '}
           {foundSwitch ? 'Found one: a neuron that can rest either low or high.' : nEq === 1 ? 'Right now it has one.' : ''}
         </Goal>
         <Aside title="Hint">
           <p>
-            The line has slope 1. The curve is steepest at the neuron's threshold, where its slope is <Sym>w</Sym>/4, so it
+            The line has slope 1. The curve is steepest at the neuron’s threshold, where its slope is <Sym>w</Sym>/4, so it
             can only cross the line three times if <Sym>w</Sym> &gt; 4. Then slide the threshold to where the curve rises, by
             setting θ near −w/2. <Act onClick={() => { setW3(6); setTh3(-3); }}>Show me w = 6, θ = −3</Act>
           </p>
@@ -228,7 +229,7 @@ export function CtrnnExplorable() {
         </p>
         <Predict question="Press “Pulse +3” once. When the pulse ends, the neuron will…"
           options={[{ label: 'fall back to its low state' }, { label: 'stay high', correct: true }, { label: 'start to oscillate' }]}>
-          The pulse pushes the state past the unstable watershed; once the pulse is over, the neuron's own excitation holds
+          The pulse pushes the state past the unstable watershed; once the pulse is over, the neuron’s own excitation holds
           it up. It has stored one bit: whether it last received a positive or a negative pulse.
         </Predict>
         <WhenNear minHeight={340}><MemoryFigure w={memW} theta={memTh} /></WhenNear>
@@ -240,7 +241,7 @@ export function CtrnnExplorable() {
           Drag across the resting states panel slowly from left to right and back (or change the steady input in the
           caption); the input glides after your pointer. On the way up the state clings to the lower branch until
           that branch ends near I = {folds[1].toFixed(2)}, then jumps up. On the way down it stays high until the upper branch
-          ends near I = {folds[0].toFixed(2)}. Between those values, the neuron's state depends on its history, not just on
+          ends near I = {folds[0].toFixed(2)}. Between those values, the neuron’s state depends on its history, not just on
           its input: this is <b>hysteresis</b>. At each branch end a stable and an unstable resting state meet and vanish
           together, an event called a <b>saddle-node bifurcation</b> (or fold).
         </p>
@@ -254,12 +255,12 @@ export function CtrnnExplorable() {
         </div>
         <p>
           Here <Sym>w</Sym><sub>21</sub> is the weight from neuron 2 to neuron 1, and each output is
-          o<sub>i</sub> = σ(y<sub>i</sub> + θ<sub>i</sub>) as before. The circuit's state is now a pair of numbers, so picture it
-          as a point in a plane with one axis per neuron's output. From every point, a small arrow shows which way the
+          o<sub>i</sub> = σ(y<sub>i</sub> + θ<sub>i</sub>) as before. The circuit’s state is now a pair of numbers, so picture it
+          as a point in a plane with one axis per neuron’s output. From every point, a small arrow shows which way the
           circuit heads: the <b>flow</b>.
         </p>
         <p>
-          Start with two copies of the switch from step 4 that don't talk to each other (w<sub>12</sub> = w<sub>21</sub> = 0).
+          Start with two copies of the switch from step 4 that don’t talk to each other (w<sub>12</sub> = w<sub>21</sub> = 0).
           The blue curves are where neuron 1 is at rest. They are called its <b>nullcline</b>. Because neuron 1 ignores
           neuron 2, they are three vertical lines: its low, middle and high resting states. The orange nullcline does the same
           for neuron 2. Where blue meets orange, <i>both</i> neurons are at rest: an equilibrium of the circuit.
@@ -268,13 +269,14 @@ export function CtrnnExplorable() {
           caption={<>The phase plane of two neurons. Blue and orange curves are the nullclines; the dark line is the path the circuit has taken in the last 60 time units.{basins && ' Dashed lines divide the plane into the regions (basins) that lead to each stable state.'}</>}
           planeControls={<label className="chip"><input type="checkbox" checked={basins} onChange={(e) => setBasins(e.target.checked)} /> show basins (the region that leads to each stable state)</label>} /></WhenNear>
         {planeIsSwitches && (
-          <Goal done={visited.size >= 4}>
+          <Goal id="four-memories" done={visited.size >= 4}>
             Click in the plane to find all <b>four</b> stable states. Found {Math.min(visited.size, 4)} of 4.
             {visited.size >= 4 && ' Two independent switches store two bits: four memories.'}
           </Goal>
         )}
         <p>
-          Nine equilibria, but only four are stable (filled). Four are <b>saddles</b>: stable in one direction and
+          Nine equilibria, but only four are stable (filled). A stable one is an <b>attractor</b>: every state in the
+          region around it, its <b>basin</b>, flows there. Four are <b>saddles</b>: stable in one direction and
           unstable in the other, so they act as watersheds between memories. The one in the middle is unstable in every
           direction. Turn on <i>show basins</i> to see the watersheds.
         </p>
@@ -291,8 +293,8 @@ export function CtrnnExplorable() {
         <p>
           Back to the question from the start: how does a network turn a steady drive into a rhythm? Each neuron below
           excites itself enough to be (just) bistable (w<sub>11</sub> = w<sub>22</sub> = 4.5), and the biases are set to the
-          middle of each neuron's range, so for now the circuit simply comes to rest. The two cross weights, in the
-          figure's caption, are yours.
+          middle of each neuron’s range, so for now the circuit simply comes to rest. The two cross weights, in the
+          figure’s caption, are yours.
         </p>
         <WhenNear minHeight={560}><PlaneFigure circuit={rhythm} y0={Y0_RHYTHM} onPeriod={setRhythmPeriod}
           caption={<>
@@ -310,7 +312,7 @@ export function CtrnnExplorable() {
         </Aside>
         <p>
           Follow the chase. When neuron 2 is on, it excites neuron 1, so neuron 1 switches on. Neuron 1 inhibits neuron 2,
-          so neuron 2 switches off. Without neuron 2's excitation neuron 1 switches off too, which releases neuron 2, and
+          so neuron 2 switches off. Without neuron 2’s excitation neuron 1 switches off too, which releases neuron 2, and
           the cycle starts again. Each neuron is a switch, and each keeps flipping the other.
         </p>
         <p>
@@ -322,20 +324,20 @@ export function CtrnnExplorable() {
           Where is the drive from the opening? A steady input to a neuron has exactly the same effect as a shift in its
           bias: the input can be folded into θ (and the state shifted by the same amount). So the drive slider was really
           sliding both biases. The opening circuit oscillates only while the drive keeps its biases near the middle of
-          each neuron's range; with too little drive, it rests.
+          each neuron’s range; with too little drive, it rests.
         </p>
         <Predict question="With the circuit oscillating, double both time constants. The period will…"
           options={[{ label: 'stay the same' }, { label: 'double', correct: true }, { label: 'halve' }, { label: 'the oscillation stops' }]}>
-          Just as in step 1, the time constants only rescale time. Try it with the time constants in the figure's
+          Just as in step 1, the time constants only rescale time. Try it with the time constants in the figure’s
           caption, and watch the period readout under the trace.
         </Predict>
         <Aside title="Why put the biases in the middle?">
           <p>
             Beer (1995) called a circuit <b>center-crossing</b> when each bias is minus half the total weight into the
-            neuron: θ<sub>i</sub> = −Σ<sub>j</sub> w<sub>ji</sub> / 2. Then the middle of each neuron's sigmoid sits in the
+            neuron: θ<sub>i</sub> = −Σ<sub>j</sub> w<sub>ji</sub> / 2. Then the middle of each neuron’s sigmoid sits in the
             middle of the range its inputs can drive it through, where it is most sensitive. Center-crossing circuits have
-            the richest dynamics, and oscillations are much easier to find there. The oscillator on this page is the example
-            circuit that ships with Beer's EvolutionaryAgents code.
+            the richest dynamics, and oscillations are much easier to find there. The oscillator you just built is the
+            example circuit that ships with Beer’s EvolutionaryAgents code.
           </p>
         </Aside>
       </Section>
@@ -343,14 +345,14 @@ export function CtrnnExplorable() {
       <Section id="time" n={7} title="Why continuous time?">
         <p>
           The rhythm needed recurrence: connections that loop back. Recurrent networks are common in machine learning
-          too, but most of them update in discrete ticks, every neuron at once. Elman's simple recurrent networks, for
+          too, but most of them update in discrete ticks, every neuron at once. Elman’s simple recurrent networks, for
           example, work like this:
         </p>
         <div className="xp-eq" role="math" aria-label="y i at t plus 1 equals the sum over j of w j i sigma of y j at t plus theta j, plus I i">
           <Sym>y</Sym><sub>i</sub>(t + 1) = Σ<sub>j</sub> <Sym>w</Sym><sub>ji</sub> σ(<Sym>y</Sym><sub>j</sub>(t) + <Sym>θ</Sym><sub>j</sub>) + <Sym>I</Sym><sub>i</sub>
         </div>
         <p>
-          There are no time constants: in one tick, a neuron's new value replaces its old one completely. Compare this
+          There are no time constants: in one tick, a neuron’s new value replaces its old one completely. Compare this
           with the Euler step from the aside in step 1, y ← y + (Δt / τ)(−y + input). Set Δt = τ and the old y cancels,
           leaving y ← input. <b>A discrete-time recurrent network is a CTRNN stepped forward with a time step as large as
           its time constants</b>, which is exactly the regime that aside warned about.
@@ -399,14 +401,14 @@ export function CtrnnExplorable() {
           <ParamTable c={sandbox} onChange={setSandbox} />
         </PlaneFigure></WhenNear>
         <p>
-          <a href={hashFor('oscillator', { circuit: sandbox, centerCrossing: false })}>Open this circuit in the lab's oscillator page →</a>{' '}
+          <a href={hashFor('oscillator', { circuit: sandbox, centerCrossing: false })}>Open this circuit in the lab’s oscillator page →</a>{' '}
           There you can add more neurons, measure periods and spectra, map parameter space, follow bifurcations, and evolve
           circuits toward a target rhythm.
         </p>
         <div className="xp-summary">
           <h3>What you built</h3>
           <ul>
-            <li>A neuron's state leaks toward its input, at a speed set by its time constant.</li>
+            <li>A neuron’s state leaks toward its input, at a speed set by its time constant.</li>
             <li>Its output is a squashed version of its state, shifted by its bias.</li>
             <li>A strong enough self-connection gives two stable states: one bit of memory, with hysteresis.</li>
             <li>Two neurons give a plane of states. Nullclines locate the equilibria, and saddles separate memories.</li>
@@ -419,19 +421,19 @@ export function CtrnnExplorable() {
           Two neurons gave a switch, a choice and a rhythm. How much more can CTRNNs do? In principle, everything a smooth
           dynamical system can do. Funahashi and Nakamura (1993) proved that CTRNNs are <b>universal approximators</b> of
           smooth dynamical systems: for any such system, any finite span of time and any tolerance, some CTRNN, with enough
-          hidden neurons and the right starting state, has output neurons that follow the system's trajectory within that
+          hidden neurons and the right starting state, has output neurons that follow the system’s trajectory within that
           tolerance. Rhythms, memories, decisions and, with three or more neurons, even chaos are all within reach.
         </p>
         <p>
           That is one reason Beer uses CTRNNs: evolution searches a space of circuits that contains every behavior a smooth
-          dynamical system can produce. The theorem doesn't say how many neurons a behavior needs or how to find the
+          dynamical system can produce. The theorem doesn’t say how many neurons a behavior needs or how to find the
           weights. Evolution finds the weights, and the analysis tools on this site, which part 2 introduces, help us
           understand what it found.
         </p>
         <Sources ids={['beer1995']} more={['beer2006', 'funahashi1993', 'elman1990']} />
         <p>
           <b>Next, <a href="#/explore/ctrnn-maps">part 2: two-neuron parameter space</a>.</b> Instead of one circuit at a time, step
-          back to see how behavior changes across all of them, through bifurcation diagrams and Beer's maps of parameter
+          back to see how behavior changes across all of them, through bifurcation diagrams and Beer’s maps of parameter
           space.
         </p>
       </Section>

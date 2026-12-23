@@ -43,6 +43,28 @@ export function useVisible(ref: React.RefObject<HTMLElement | null>): boolean {
   return visible;
 }
 
+/**
+ * Calls `advance` with a whole number of `step`s of simulated time each frame, `speed` time units per real second, while
+ * `running`. What doesn't fill a step is carried over, so the pace is the same at any refresh rate. A frame counts for at
+ * most 50 ms, so a page that was asleep doesn't try to catch up.
+ */
+export function useFrameLoop(running: boolean, speed: number, step: number, advance: (T: number) => void): void {
+  const fn = useRef(advance);
+  useEffect(() => { fn.current = advance; });
+  useEffect(() => {
+    if (!running) return;
+    let raf = 0, last = performance.now(), acc = 0;
+    const loop = (now: number) => {
+      acc += Math.min(0.05, (now - last) / 1000) * speed; last = now;
+      const n = Math.floor(acc / step + 1e-9);
+      if (n > 0) { acc -= n * step; fn.current(n * step); }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [running, speed, step]);
+}
+
 export function useLiveCircuit(params: CTRNNParams, opts: LiveOptions = {}) {
   const { speed = 4, dt = 0.01, window: win = 20 } = opts;
   const fallbackBox = useRef<HTMLElement>(null);

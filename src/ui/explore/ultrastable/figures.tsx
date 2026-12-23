@@ -87,7 +87,7 @@ export function TaskFigure({ tauE, onSeen }: { tauE: number; onSeen?: (k: 'rose'
         <div>
           <h3 className="xp-panel-title">The output square</h3>
           <div ref={sqBox} className="canvas-box"><canvas ref={sqCanvas} role="img" style={{ cursor: 'crosshair' }} onClick={place}
-            aria-label={`The square of the two neurons' outputs with the four regions; the outputs are at (${fmt(v.o[0])}, ${fmt(v.o[1])}), environment ${v.env + 1} outlined`} /></div>
+            aria-label={`The square of the two neurons’ outputs with the four regions; the outputs are at (${fmt(v.o[0])}, ${fmt(v.o[1])}), environment ${v.env + 1} outlined`} /></div>
           <p className="xp-panel-caption"><span>Click to set the two outputs. Each numbered region lies within 0.49 of a corner; the outlined one belongs to the environment in force.</span></p>
         </div>
         <div>
@@ -345,13 +345,13 @@ export function InputPlaneFigure({ circuit, onSeen }: { circuit: UltrastableCirc
   return (
     <Figure wide caption={<>
       The proxy is held at E = <Scrub value={E} onChange={changeE} min={0} max={1} step={0.02} digits={2} color={proxyColor(theme)} label="the proxy E, held" />,
-      which adds {fmt(path[0])} to neuron 1's input and {fmt(path[1])} to neuron 2's.
+      which adds {fmt(path[0])} to neuron 1’s input and {fmt(path[1])} to neuron 2’s.
       <span style={{ display: 'block', marginTop: 4 }} aria-live="polite">{eq ? <>{eq.length} equilibri{eq.length === 1 ? 'um' : 'a'}, {nStable} stable.</> : null}</span>
     </>}>
       <div className="xp-fig-grid">
         <div>
           <h3 className="xp-panel-title">Input space</h3>
-          <div ref={pBox} className="canvas-box"><canvas ref={pCanvas} role="img" aria-label={`The plane of the two neurons' inputs with saddle-node and Hopf curves; the proxy puts the circuit at (${fmt(path[0])}, ${fmt(path[1])})`} /></div>
+          <div ref={pBox} className="canvas-box"><canvas ref={pCanvas} role="img" aria-label={`The plane of the two neurons’ inputs with saddle-node and Hopf curves; the proxy puts the circuit at (${fmt(path[0])}, ${fmt(path[1])})`} /></div>
           <p className="xp-panel-caption"><span>Saddle-node curves solid, Hopf curves dashed. The thick line is every place the proxy can put the circuit, from E = 0 (ringed) to E = 1.</span></p>
         </div>
         <div>
@@ -398,11 +398,11 @@ export function ScoreFigure({ choices, onSeen }: { choices: CircuitChoice[]; onS
         Each environment lasts {[200, 1000].map((d) => <button key={d} className="btn small" aria-pressed={length === d} onClick={() => setLength(d)}>{d}</button>)} time units.
       </span>
       <span style={{ display: 'block', marginTop: 4 }} aria-live="polite">
-        {current ? <>Score on the paper's measure: <b className="num">{(fitness * 100).toFixed(0)}%</b>.</> : 'Running the test…'}
+        {current ? <>Score on the paper’s measure: <b className="num">{(fitness * 100).toFixed(0)}%</b>.</> : 'Running the test…'}
       </span>
     </>}>
-      <h3 className="xp-panel-title">The paper's test: environments 1, 2, 3, 4 and 1 again</h3>
-      <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label={`Outputs and E through the test; score ${(fitness * 100).toFixed(0)} per cent`} /></div>
+      <h3 className="xp-panel-title">The paper’s test: environments 1, 2, 3, 4 and 1 again</h3>
+      <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label={`Outputs and E through the test; score ${(fitness * 100).toFixed(0)} percent`} /></div>
       <p className="xp-panel-caption"><span>
         <b style={{ color: colors[0] }}>Neuron 1</b>, <b style={{ color: colors[1] }}>neuron 2</b> and <b style={{ color: red }}>E</b>; shaded while adapted. The score
         weights being adapted late in each environment more than early, divides by the number of times the network became unadapted, and leaves out the first environment.

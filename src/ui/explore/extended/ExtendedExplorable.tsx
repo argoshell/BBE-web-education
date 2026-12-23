@@ -41,7 +41,7 @@ export function ExtendedExplorable() {
           to be built so that the two go together. What has to be true of it for that link to be there every time?
         </p>
         <p>
-          In Di Paolo&apos;s robots of 2000 (see <a href="#/explore/homeostatic">Homeostatic plasticity</a>)
+          In Di Paolo’s robots of 2000 (see <a href="#/explore/homeostatic">Homeostatic plasticity</a>)
           plasticity switched on whenever a neuron fired outside its bounds, and evolution selected for phototaxis and
           for neurons within bounds. Nothing made the two depend on each other. Some evolved robots lost their inner
           stability when they lost the light, and searched until they found both again. Many kept their neurons in
@@ -92,7 +92,7 @@ export function ExtendedExplorable() {
         <p>
           So the strength of a connection is β sin(w). However far w goes, the strength comes back: a network that
           keeps changing keeps passing through new configurations, and stops only when its neurons are back above γ.
-          This is closer to Ashby&apos;s uniselectors, which stepped through settings until the essential variables
+          This is closer to Ashby’s uniselectors, which stepped through settings until the essential variables
           were back in their limits.
         </p>
       </Section>
@@ -110,7 +110,7 @@ export function ExtendedExplorable() {
 
       <Section id="life" n={4} title="From random weights to the light">
         <p>
-          Here is a robot evolved for this page with the extended network: of our {inWords(extRuns)} runs, the one
+          Here is a robot evolved for this page with the extended network: of this site’s {inWords(extRuns)} runs, the one
           whose best robot spent the most time near the light from random weights. It starts from one set of random
           weights; choose others in the caption. While it misses the lights, its neurons keep dropping below γ and its
           weights drift. Once it has the knack, its neurons stay above γ and its weights stop changing.
@@ -121,7 +121,7 @@ export function ExtendedExplorable() {
 
       <Section id="swap" n={5} title="Swapping the sensors">
         <p>
-          The paper&apos;s disruption swaps the sensors diagonally: the front-left sensor&apos;s light goes to the
+          The paper’s disruption swaps the sensors diagonally: the front-left sensor’s light goes to the
           back-right neuron, and so on. To the robot the light is now behind it when it is ahead. Iizuka and Di Paolo
           also swapped them back later, which the 2000 robots could not cope with.
         </p>
@@ -148,30 +148,39 @@ export function ExtendedExplorable() {
 
       <MeasuredSections n={7}>
 
-        <Aside title="What the paper leaves open, and what we chose">
+        <Aside title="What the paper leaves open, and this site’s choices">
           <p>
             The paper gives the equations, the ranges of every evolved parameter, the body, the sensors and their swap,
             the three conditions, the light and dark trials, and the tests. It does not give: which neurons receive the
-            sensors and which drive the motors (we use 1 to 4 and 5 to 8), the exact motor mapping (we use gain × (10 z_a
+            sensors and which drive the motors (here 1 to 4 and 5 to 8), the exact motor mapping (here gain × (10 z_a
             / (z_a + z_b) − 5)), whether γ is one value or one per neuron (one), the initial weights (uniform round the
             circle) and potentials (0), the time step (0.1), the source intensity and placement (60 from the robot, as in
-            the tests), ρ (0.5), the population size and mutation (60, and TSearch&apos;s defaults with crossover 0.5),
-            the number of trials in an evaluation, or what counts as approaching a light (we take within 30 at the end
-            of its 1,000 time units). The robot body moves like Di Paolo&apos;s 2000 robot.
+            the tests), ρ (0.5), the population size and mutation (60, and TSearch’s defaults with crossover 0.5),
+            the number of trials in an evaluation, or what counts as approaching a light (here, within 30 at the end
+            of its 1,000 time units). The robot body moves like Di Paolo’s 2000 robot.
           </p>
           <p>
-            Two of these we had to change after trying them. With a source intensity of 1, a lit sensor 60 away gets
+            Two of these had to change after a first try. With a source intensity of 1, a lit sensor 60 away gets
             less than 2 of input, too little to lift a network resting at α = −5 above γ, and evolution found only
-            robots that never left their region or never entered it; we use 10. With one light and one dark trial per
-            evaluation, the best of 60 robots was usually just the luckiest, and lucky trivial robots took over; we use
-            three of each.
+            robots that never left their region or never entered it; here it is 10. With one light and one dark trial per
+            evaluation, the best of 60 robots was usually just the luckiest, and lucky trivial robots took over; here
+            there are three of each.
           </p>
         </Aside>
 
+        <div className="xp-summary">
+          <h3>What you built</h3>
+          <ul>
+            <li>Neurons that fall quiet without light, so that a robot in the dark is a robot whose weights are changing.</li>
+            <li>Connection strengths that go round a circle, so the search does not get stuck at the end of a range.</li>
+            <li>A robot that finds the light from random weights, and often finds it again after its sensors are swapped.</li>
+            <li>Tied this way, inner stability and behavior stand or fall together far more often than in the basic robots, which stay settled whether or not they find the light.</li>
+          </ul>
+        </div>
         <Sources ids={['iizuka2008']} more={['diPaolo2000']}>
-          <p>The robots were evolved here from the paper&apos;s text; the settings it does not give are ours.</p>
+          <p>The robots were evolved here from the paper’s text; the settings it does not give are this site’s.</p>
         </Sources>
-        <p><a href="#/explore/homeostatic">← Homeostatic plasticity</a> · <a href="#/explore">All explorables</a></p>
+        
       </MeasuredSections>
     </Article>
   );

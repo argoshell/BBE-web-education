@@ -28,7 +28,7 @@ export const WALKERS: Record<WalkerId, WalkerInfo> = {
   reflex1: { label: '1-neuron RPG (reflexive, with a leg-angle sensor)', short: '1-neuron RPG', neurons: 1, kind: 'RPG', sensor: true, params: (body = defaultBody) => ({ controller: 'one', circuit: byController('one').circuit, sensorWeights: [0], body }) },
   cpg2: { label: '2-neuron CPG (central, no sensor)', short: '2-neuron CPG', neurons: 2, kind: 'CPG', sensor: false, params: (body = defaultBody) => ({ controller: 'two', circuit: byController('two').circuit, sensorWeights: [0, 0], body }) },
   reflex3: { label: '3-neuron RPG (reflexive, with a leg-angle sensor)', short: '3-neuron RPG', neurons: 3, kind: 'RPG', sensor: true, params: (body = defaultBody) => ({ controller: 'sensor', circuit: byController('sensor').circuit, sensorWeights: byController('sensor').sensorWeights, body }) },
-  beer: { label: "5-neuron CPG (Beer's walker; central, no sensor)", short: '5-neuron CPG', neurons: 5, kind: 'CPG', sensor: false, params: (body = defaultBody) => ({ controller: 'cpg', circuit: beerCpg, sensorWeights: [0, 0, 0, 0, 0], body }) },
+  beer: { label: '5-neuron CPG (Beer’s walker; central, no sensor)', short: '5-neuron CPG', neurons: 5, kind: 'CPG', sensor: false, params: (body = defaultBody) => ({ controller: 'cpg', circuit: beerCpg, sensorWeights: [0, 0, 0, 0, 0], body }) },
   mixed: { label: '5-neuron MPG (mixed, with a leg-angle sensor)', short: '5-neuron MPG', neurons: 5, kind: 'MPG', sensor: true, params: (body = defaultBody) => ({ controller: 'sensor', circuit: mixed.circuit, sensorWeights: mixed.sensorWeights, body }) },
 };
 

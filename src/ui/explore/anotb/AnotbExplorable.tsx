@@ -45,8 +45,9 @@ export function AnotbExplorable() {
         <p>
           Linda Smith, Esther Thelen, Robert Titzer and Dewey McLin (1999) proposed a different explanation: the reach back to
           A is made by the processes that take a hand to a place in visual space. Where to reach is coded relative to the
-          body, earlier reaches leave a memory that biases the next one, and looking and reaching are tightly coupled. If that
-          is right, the toy should hardly matter. Their experiments, with infants of eight to ten months, found that it didn't.
+          body, earlier reaches leave a memory that biases the next one, and looking and reaching are tightly coupled. If
+          that is right, the error should not need a hidden toy at all. Their experiments, with infants of eight to ten
+          months, found that it didn’t.
         </p>
         <ul>
           <li>
@@ -65,7 +66,7 @@ export function AnotbExplorable() {
         </ul>
         <p>
           Randall Beer (2000) chose this work as one of three examples of what a dynamical approach to cognition looks like,
-          and listed more of the error's sensitivity to context: it fades when the two lids look different, when there is no
+          and listed more of the error’s sensitivity to context: it fades when the two lids look different, when there is no
           delay, when the hidden object is very interesting, when the posture changes, and when infants only have to look at
           the right lid rather than reach for it. Any account of the error has to explain all of these.
         </p>
@@ -76,7 +77,7 @@ export function AnotbExplorable() {
           Thelen, Gregor Schöner, Christian Scheier and Smith (2001) turned the proposal into a model, and Evelina Dineva and
           Schöner (2018) revised it; this page uses the revision. The model is an activation field over the directions an arm
           could reach in, like a row of <a href={hashFor('#/explore/ctrnn')}>CTRNN neurons</a>, one per direction. Each site
-          leaks back to a resting level well below threshold. Sites above threshold excite their neighbours and inhibit every
+          leaks back to a resting level well below threshold. Sites above threshold excite their neighbors and inhibit every
           other site, so activation that crosses the threshold can hold itself up as a peak and push everything else down.
         </p>
         <p>
@@ -110,7 +111,7 @@ export function AnotbExplorable() {
       <Section id="infant" n={3} title="Six reaches to A, then B">
         <p>
           Here is the model of a young infant through the whole task: the field’s activation over time, the stronger the shade
-          the higher, and the memory trace beneath it. On each A trial, the cue at A leaves a hill that decays
+          the higher, and, in its own panel, the memory trace. On each A trial, the cue at A leaves a hill that decays
           during the delay, the boost turns what is left into a peak at A, and the trace at A grows. On the B trials the cue
           is at B, but by the end of the delay its hill has sunk to about the level of the hill at A, which the trace holds
           up, and the peak forms at A.
@@ -138,7 +139,7 @@ export function AnotbExplorable() {
           Older infants make the error only after longer delays: a classic finding that Dineva and Schöner’s model also
           reproduces. Thelen and
           colleagues proposed that what develops is the field’s ability to sustain a peak on its own, as the excitation
-          between its sites becomes stronger relative to their resting level, and modelled it simply by raising the resting
+          between its sites becomes stronger relative to their resting level, and modeled it simply by raising the resting
           level. At −9 the cue makes a peak at B that holds itself up through the delay, and the boost finds it there.
         </p>
         <WhenNear minHeight={260}>
@@ -210,14 +211,15 @@ export function AnotbExplorable() {
         <p>
           Piaget’s explanation put the error in what the infant knows: a concept of objects not yet complete. The dynamical
           account puts it in what the infant does: activation that has to be held up through a delay, a history of reaches, and
-          a decision made when the box comes within reach. On this account, the knowledge is not separate from the behaviour;
+          a decision made when the box comes within reach. On this account, the knowledge is not separate from the behavior;
           Smith and colleagues called their paper “knowing in the context of acting”.
         </p>
         <p>
           Beer (2000) drew out what is typical of the dynamical approach here. The model is not read for what its states
           represent; it explains by the shape of a trajectory and the forces acting on it: inputs, the field’s own interaction,
-          and its history. The context effects that troubled other accounts become changes in those forces: a different lid
-          is a different input, a shorter delay leaves less time to decay, and a new posture, if it resets the memory, removes
+          and its history. The context effects that troubled other accounts become changes in those forces: a different
+          lid is a different input, a more interesting object plausibly a stronger one (this site’s reading), a shorter
+          delay leaves less time to decay, and a new posture, if it resets the memory, removes
           the pull toward A. And development becomes a change in a parameter of the dynamics, not the arrival of a concept.
         </p>
         <div className="xp-summary">

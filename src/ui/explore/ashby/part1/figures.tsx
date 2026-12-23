@@ -88,7 +88,7 @@ export function MicroscopeFigure() {
     </>}>
       <div ref={boxRef} className="canvas-box" style={{ maxWidth: 300, margin: '0 auto' }}>
         <canvas ref={canvasRef} tabIndex={0} role="img" style={{ touchAction: 'none', cursor: over ? 'default' : 'grab', borderRadius: '50%' }}
-          aria-label={over ? 'The view down a microscope: all five specimens centred' : `The view down a microscope: specimen ${round + 1} of 5 is ${q[0] > 0 ? 'right' : 'left'} of and ${q[1] > 0 ? 'above' : 'below'} the centre`}
+          aria-label={over ? 'The view down a microscope: all five specimens centered' : `The view down a microscope: specimen ${round + 1} of 5 is ${q[0] > 0 ? 'right' : 'left'} of and ${q[1] > 0 ? 'above' : 'below'} the center`}
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); g.current.drag = [e.clientX, e.clientY]; }}
           onPointerMove={(e) => { const m = g.current, d = m.drag; if (!d) return; m.drag = [e.clientX, e.clientY]; move((e.clientX - d[0]) / m.R, -(e.clientY - d[1]) / m.R); }}
           onPointerUp={() => { g.current.drag = null; }} onPointerCancel={() => { g.current.drag = null; }}
@@ -126,7 +126,7 @@ export function CabFigure() {
     <Figure caption={<>
       The driver has learned one rule: at red, draw the hand in; at green, push it out. The signal shows{' '}
       <Seg value={signal} set={setSignal} options={[['red', 'red'], ['green', 'green']]} label="Signal" /> and the driver stands on the{' '}
-      <Seg value={side} set={setSide} options={[['left', 'usual side'], ['right', 'other side']]} label="Driver's side of the cab" /> of the cab.
+      <Seg value={side} set={setSide} options={[['left', 'usual side'], ['right', 'other side']]} label="Driver’s side of the cab" /> of the cab.
       <span style={{ display: 'block', marginTop: 4 }} aria-live="polite">
         The hand is {pull ? 'drawn in' : 'pushed out'}, the lever leans {leansLeft ? 'toward the usual side' : 'away from the usual side'} and the throttle{' '}
         <b>{closed ? 'closes' : 'opens'}</b>: <b style={{ color: right ? green : red }}>{right ? 'right' : 'wrong'}</b> for a {signal} signal.
@@ -172,11 +172,11 @@ export function TableLineFigure() {
         {T.x.map((_, i) => <button key={i} className="btn small" aria-pressed={k === i} onClick={() => setK(i)}>{i}</button>)}
       </span>{' '}
       picks a column of the record and a point in the plane. The record and the path hold the same facts; time is not one of
-      the plane's axes.
+      the plane’s axes.
     </>}>
       <div className="xp-fig-grid">
         <div>
-          <h3 className="xp-panel-title">The record (Ashby's Table 2/13/1)</h3>
+          <h3 className="xp-panel-title">The record (Ashby’s Table 2/13/1)</h3>
           <table className="xp-record">
             <tbody>
               <tr><th scope="row">Time</th>{T.x.map((_, i) => <td key={i} style={{ fontWeight: i === k ? 700 : 400, background: i === k ? theme.stance : undefined }}>{i}</td>)}</tr>
@@ -266,7 +266,7 @@ export function PendulumFigure() {
   };
   return (
     <Figure wide caption={<>
-      One machine, two dials. Each release starts a new line of behaviour, recorded two ways: each variable against time, and
+      One machine, two dials. Each release starts a new line of behavior, recorded two ways: each variable against time, and
       as the path of one point in the plane of the two variables, with a stroke across it every tenth of a second.
     </>}>
       <div ref={box} className="xp-fig-grid three">
@@ -343,7 +343,7 @@ export function FieldFigure({ onCount }: { onCount?: (n: number) => void }) {
       <label><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} /> fill in the rest of the field</label>
     </>}>
       <div ref={boxRef} className="canvas-box">
-        <canvas ref={canvasRef} role="img" style={{ cursor: 'crosshair' }} aria-label={`The pendulum's field: ${starts.length} lines of behaviour drawn${whole ? ', and the rest filled in' : ''}`}
+        <canvas ref={canvasRef} role="img" style={{ cursor: 'crosshair' }} aria-label={`The pendulum’s field: ${starts.length} lines of behavior drawn${whole ? ', and the rest filled in' : ''}`}
           onClick={(e) => {
             const sc = scale.current; if (!sc) return;
             const r = e.currentTarget.getBoundingClientRect(), ang = sc.x.invert(e.clientX - r.left), vel = sc.y.invert(e.clientY - r.top);
@@ -385,15 +385,15 @@ export function StateDeterminedFigure() {
       <label><input type="checkbox" checked={both} onChange={(e) => setBoth(e.target.checked)} /> also record the angular velocity</label>
       <span style={{ display: 'block', marginTop: 4 }} aria-live="polite">
         {both
-          ? <>Each dot's colour is now its angular velocity, from{' '}
+          ? <>Each dot’s color is now its angular velocity, from{' '}
             <b style={{ color: divergingColor(theme, -1) }}>{(-vmax).toFixed(1)} rad/s</b> to <b style={{ color: divergingColor(theme, 1) }}>+{vmax.toFixed(1)} rad/s</b>. The dots stacked over
-            one angle have different colours: they were different states all along. States equal in both angle and velocity were followed by
+            one angle have different colors: they were different states all along. States equal in both angle and velocity were followed by
             different states <b className="num">{clash.both}</b> times.</>
           : <>With the angle alone, the same angle was followed by clearly different angles <b className="num">{clash.angle}</b> times: over every angle there is a stack of dots.</>}
       </span>
     </>}>
       <div ref={boxRef} className="canvas-box" style={{ maxWidth: 340, margin: '0 auto' }}>
-        <canvas ref={canvasRef} role="img" aria-label={both ? 'Each angle against the next, coloured by angular velocity: dots over the same angle differ in colour' : 'Each angle against the next: nested loops, several successors for every angle'} />
+        <canvas ref={canvasRef} role="img" aria-label={both ? 'Each angle against the next, colored by angular velocity: dots over the same angle differ in color' : 'Each angle against the next: nested loops, several successors for every angle'} />
       </div>
     </Figure>
   );

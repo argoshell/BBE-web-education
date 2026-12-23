@@ -28,15 +28,17 @@ export function ReactiveExplorable() {
           connections to themselves and each other. Both catch most objects. They differ on objects that move fast sideways and
           fall slowly.
         </p>
-        <Predict question="An object drifts out of both agents’ field of view. What does the reactive agent do?"
-          options={[{ label: 'keeps moving the way it was going' }, { label: 'stops', correct: true }, { label: 'turns back' }]}>
-          It stops, and stays stopped. Beer’s dynamical agent kept pursuing objects that had passed out of view, and caught them
-          against the wall.
+        <Predict question="Close the dynamical agent’s eyes while it is chasing an object. How long does it keep going?"
+          options={[{ label: 'it stops within about a time unit, like the reactive one' }, { label: 'it slows down over many time units', correct: true }, { label: 'it keeps its speed until it reaches a wall' }]}>
+          It slows down gradually: its speed takes about eight time units to halve, where the reactive agent’s takes
+          about one. That is long enough to carry it after an object that has passed out of view, which is how Beer’s
+          dynamical agent caught objects against the wall. So it remembers, and it forgets. This page asks what sets how
+          fast.
         </Predict>
         <WhenNear minHeight={360}><ChaseFigure /></WhenNear>
         <p>
           The agents here are this site’s own, evolved in the <a href="#/orientation">orientation lab</a> following the
-          paper, and the <a href="#/explore/minimal">Out of sight</a> page shows them at work. This page opens the circuits up.
+          paper, and <a href="#/explore/minimal">Minimally cognitive behavior</a> shows them at work. This page opens the circuits up.
         </p>
       </Section>
 
@@ -61,7 +63,7 @@ export function ReactiveExplorable() {
         <p>
           With nothing in view, the dynamical agent’s five sensory neurons settle to their resting output and feed the motor
           neurons a constant input. What remains is a two-neuron circuit, M1 pushing right and M2 pushing left, of the kind mapped
-          on the <a href="#/explore/ctrnn-maps">Two-neuron map</a> page. Its rest point sits on the diagonal where both outputs
+          on the page <a href="#/explore/ctrnn-maps">Two-neuron parameter space</a>. Its resting state sits on the diagonal where both outputs
           are equal and the agent stands still.
         </p>
         <p>
@@ -78,8 +80,9 @@ export function ReactiveExplorable() {
         </p>
         <WhenNear minHeight={480}><MotorsFigure /></WhenNear>
         <p>
-          As the inhibition grows, the slow direction slows further, and at a weight of about −5.96 the rest point loses its
-          stability and splits into two: a pitchfork bifurcation, like the ones on the two-neuron map. Past it, the circuit is a
+          As the inhibition grows, the slow direction slows further, and at a weight of about −5.96 the resting state
+          loses its stability and two new ones appear, one on each side of it: a <b>pitchfork bifurcation</b>, the usual
+          way for a symmetric circuit to become a choice between two. Past it, the circuit is a
           switch. Whichever motor got ahead stays ahead, and the agent runs until it meets a wall, however long its eyes are
           closed. The evolved circuit sits short of the bifurcation, with a memory that fades.
         </p>
@@ -110,8 +113,8 @@ export function ReactiveExplorable() {
       <Section id="depth" n={5} title="Depth and width">
         <p>
           Beer (2023) names two dimensions of an agent’s internal state. Its <i>depth</i> is how much state lies between sensing
-          and acting: here, two motor neurons; in the memory and attention agents of <a href="#/explore/minimal">Out of sight</a>,
-          a few interneurons more; in a human, billions of neurons. Its <i>width</i> is the range of timescales it works on.
+          and acting: here, two motor neurons; in the memory and attention agents of
+          <a href="#/explore/minimal">Minimally cognitive behavior</a>, a few interneurons more; in a human, billions of neurons. Its <i>width</i> is the range of timescales it works on.
           Only fast dynamics do little better than a reactive agent; only slow ones track nothing but long averages. Natural
           environments change on many timescales at once, so an agent needs internal dynamics across a similar range, and the
           question is always whether they match the world it lives in.
@@ -120,7 +123,6 @@ export function ReactiveExplorable() {
 
       <Section id="summary" n={6} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>A reactive agent is a function of its current input: when nothing is in view it does what it always does with nothing in view, which for a symmetric agent is to stand still.</li>
             <li>The dynamical agent’s memory lives in its two motor neurons: with the eyes closed, their difference, the agent’s speed, fades slowly because each inhibits the other.</li>

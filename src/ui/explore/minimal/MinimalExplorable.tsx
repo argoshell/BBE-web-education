@@ -25,27 +25,28 @@ export function MinimalExplorable() {
       <Section id="hook" n={0} title="Out of sight">
         <p className="xp-lede">
           Toss a ball behind a sofa and a toddler crawls around to find it. Duck behind a wall and a dog waits for you on the
-          other side. Acting on things you can't see right now is one of the marks of a mind. How little does it take?
+          other side. Acting on things you can’t see right now is one of the marks of a mind. How little does it take?
         </p>
         <HookFigure />
         <p>
           This agent catches two falling circles. To do it, it has to choose which to go for first, ignore the other for a
           while, and then go back for one that may have left its view entirely. It has a body like the agents in{' '}
-          <a href="#/explore/visual">Active categorical perception</a>, a fan of nine rays and a circuit of 21 neurons.
+          <a href="#/explore/visual">Active categorical perception</a>, a fan of nine rays, one sensory neuron for each
+          and a circuit of twelve neurons behind them.
         </p>
       </Section>
 
       <Section id="hungry" n={1} title="Representation-hungry">
         <p>
           Philosophers who doubted that simple dynamical agents could tell us much about cognition pointed to exactly this
-          kind of ability. As Andrew Slocum, Douglas Downey and Randall Beer (2000) summarized the argument: "only agents that
+          kind of ability. As Andrew Slocum, Douglas Downey and Randall Beer (2000) summarized the argument: “only agents that
           can coordinate their behavior with environmental features that are not immediately present are sufficiently
-          'representation hungry' to be of cognitive interest" (after Andy Clark, 1997). An agent that only reacts to what it
-          sees now doesn't need anything inside that stands for the world. An agent that acts on what it saw a moment ago,
+          ‘representation hungry’ to be of cognitive interest” (after Andy Clark, 1997). An agent that only reacts to what it
+          sees now doesn’t need anything inside that stands for the world. An agent that acts on what it saw a moment ago,
           or on what it predicts, seems to.
         </p>
         <p>
-          Beer's response was characteristic: instead of arguing about it, build the agents and look. This page climbs a
+          Beer’s response was characteristic: instead of arguing about it, build the agents and look. This page climbs a
           ladder of three tasks, each taking the object away in a different way. First, the object escapes the field of
           view (Beer 1996). Then the agent goes blind as soon as it moves (Slocum et al. 2000, after Gallagher and Beer
           1999). Finally there are two objects, and one of them is ignored, then lost from view, while the agent deals with
@@ -62,16 +63,16 @@ export function MinimalExplorable() {
         </p>
         <Predict question="Would adding interneurons to the reactive agent fix this?"
           options={[{ label: 'yes, with enough of them' }, { label: 'no: no number of feedforward neurons can', correct: true }]}>
-          Beer: "adding any number of interneurons is not going to solve this problem. Rather, what is needed is for the
-          circuits controlling these agents to have internal dynamics." A feedforward circuit's output depends only on its
+          Beer: “adding any number of interneurons is not going to solve this problem. Rather, what is needed is for the
+          circuits controlling these agents to have internal dynamics.” A feedforward circuit’s output depends only on its
           input right now. When nothing is in view, the input is the same whatever happened before, so the output is too:
           for a left-right symmetric agent, that means standing still.
         </Predict>
         <WhenNear minHeight={360}><PersistenceFigure /></WhenNear>
         <p>
-          The reactive agent "ceases to move as soon as the object leaves its visual field", in Beer's words, while the
+          The reactive agent “ceases to move as soon as the object leaves its visual field”, in Beer’s words, while the
           <b> dynamical</b> agent, the same circuit with time constants and recurrent connections between its motor neurons
-          (four more parameters), "continues to pursue the object". On 100 trials of this kind the dynamical agent catches 82,
+          (four more parameters), “continues to pursue the object”. On 100 trials of this kind the dynamical agent catches 82,
           the reactive one 57. This is the most elementary form of what developmental psychologists call object persistence,
           and all it takes is a circuit whose state carries a little of its past.
         </p>
@@ -91,11 +92,12 @@ export function MinimalExplorable() {
         </Predict>
         <WhenNear minHeight={380}><MemoryFigure /></WhenNear>
         <p>
-          Slocum and colleagues' best agent solved the same task differently: it set off when the object crossed its
-          outermost ray, at a speed (0.53) that the geometry of that ray makes exactly right for every offset. Ours stores
+          Slocum and colleagues’ best agent solved the same task differently: it set off when the object crossed its
+          outermost ray, at a speed (0.53) that the geometry of that ray makes exactly right for every offset. This
+          site’s agent stores
           the offset as a delay instead. Both are memories made of timing rather than of a stored number, like the timer in{' '}
-          <a href="#/explore/relcat">Relational categorization</a>. Ours misses only at the edge of its view, where there is no
-          longer time to cover the distance; Slocum's also made small errors near the midline, where the object reached its
+          <a href="#/explore/relcat">Relational categorization</a>. It misses only at the edge of its view, where there is no
+          longer time to cover the distance; Slocum’s also made small errors near the midline, where the object reached its
           outermost ray too late.
         </p>
       </Section>
@@ -108,9 +110,9 @@ export function MinimalExplorable() {
         <WhenNear minHeight={320}><AccuracyFigure /></WhenNear>
         <p>
           The straight-down catcher is nearly perfect (a median miss of under 2 units). The diagonal catcher, a bigger circuit
-          with 82 parameters, does well but less exactly: by the papers' measure, 92% against Slocum and colleagues' 96%. They
-          found their diagonal agents used "a variation of the strategy employed by the vertical short-term memory agents,
-          but with a more complex transient structure to account for the horizontal velocities".
+          with 82 parameters, does well but less exactly: by the papers’ measure, 92% against Slocum and colleagues’ 96%. They
+          found their diagonal agents used “a variation of the strategy employed by the vertical short-term memory agents,
+          but with a more complex transient structure to account for the horizontal velocities”.
         </p>
       </Section>
 
@@ -118,24 +120,24 @@ export function MinimalExplorable() {
         <p>
           The last task is the hardest Slocum and colleagues attempted. Two circles fall at different speeds, and the agent
           must catch both. If it heads for the average of the two, it misses both. It must pick the one that will land first,
-          which isn't always the nearer one: "an object that is initially farther away can still reach the agent first if it
-          is falling faster", the <b>passing objects</b> problem. And while it catches the first, the second can drift out of
+          which isn’t always the nearer one: “an object that is initially farther away can still reach the agent first if it
+          is falling faster”, the <b>passing objects</b> problem. And while it catches the first, the second can drift out of
           view, the <b>object permanence</b> problem.
         </p>
         <WhenNear minHeight={380}><AttentionFigure /></WhenNear>
         <p>
-          The pattern of difficulty matches the paper's: trials where one object leaves view are harder, and trials with both
-          problems hardest. Slocum and colleagues put the challenge this way: "a successful agent must be able to partially
+          The pattern of difficulty matches the paper’s: trials where one object leaves view are harder, and trials with both
+          problems hardest. Slocum and colleagues put the challenge this way: “a successful agent must be able to partially
           decouple its behavior from its immediate circumstances while still remaining sensitive to them. It must also be
           capable of making and remembering predictions about the future configuration of objects based on observations of
-          their past motion." They found that their agents tried "to keep both objects in view as long as possible by making
-          large sweeps back and forth", tightening the scan as the first object neared.
+          their past motion.” They found that their agents tried “to keep both objects in view as long as possible by making
+          large sweeps back and forth”, tightening the scan as the first object neared.
         </p>
         <Aside title="Shaping">
           <p>
-            Agents like this don't evolve from scratch on the full task. Slocum and colleagues started evolution with a single
-            trial and added harder ones as the population improved, a process they called "an essential part of our
-            methodology" for difficult tasks. The agent here was evolved the same way (see the attention lab for the
+            Agents like this don’t evolve from scratch on the full task. Slocum and colleagues started evolution with a single
+            trial and added harder ones as the population improved, a process they called “an essential part of our
+            methodology” for difficult tasks. The agent here was evolved the same way (see the attention lab for the
             schedule).
           </p>
         </Aside>
@@ -149,13 +151,13 @@ export function MinimalExplorable() {
           were much easier to evolve. Their explanation was that the task is not uniformly hard. Random trials mix many
           different subproblems, and some are far rarer than others.
         </p>
-        <Predict question="In an unseen passing trial, the faster object overtakes the slower one so far to the side that the agent can't see both, so distance alone can't tell it which to follow. How often does one come up among random trials?"
+        <Predict question="In an unseen passing trial, the faster object overtakes the slower one so far to the side that the agent can’t see both, so distance alone can’t tell it which to follow. How often does one come up among random trials?"
           options={[{ label: 'about 1 in 10' }, { label: 'about 1 in 100' }, { label: 'about 1 in 1,000', correct: true }]}>
           About 1 in 1,000 in their count. Their shaping added random trials one at a time, so an agent met only a few
           hundred in all its evolution, and expected to meet fewer than one of these. Their best agent caught both objects
           on 99% of trials but on only 20% of unseen passing ones. It had settled on following the nearer object when it
-          couldn't keep both in view, a rule that is right on almost every trial it ever saw. Putting one unseen passing
-          trial into the shaping schedule early on raised later agents' average on them.
+          couldn’t keep both in view, a rule that is right on almost every trial it ever saw. Putting one unseen passing
+          trial into the shaping schedule early on raised later agents’ average on them.
         </Predict>
         <p>
           The other subproblems are common, and overlap: in nearly a third of trials the agent only has to react, in about
@@ -167,7 +169,7 @@ export function MinimalExplorable() {
           where it would have had to turn back.
         </p>
         <p>
-          So an agent's strengths and blind spots reflect what its evolution showed it, and how often. Before taking an
+          So an agent’s strengths and blind spots reflect what its evolution showed it, and how often. Before taking an
           evolved circuit apart, Goldenberg and colleagues argue, you need to take its task apart.
         </p>
       </Section>
@@ -176,17 +178,17 @@ export function MinimalExplorable() {
         <p>
           Going up the ladder, the circuits got bigger, but the decisive change happened at the first rung: the step from a
           circuit whose output depends only on its present input to one whose state carries its past. Everything after that
-          is a more elaborate use of the same resource. The orientation agent's momentum keeps it going after the object
-          vanishes. The memory agent's countdown holds where the object was. The attention agent's scanning and timing hold
+          is a more elaborate use of the same resource. The orientation agent’s momentum keeps it going after the object
+          vanishes. The memory agent’s countdown holds where the object was. The attention agent’s scanning and timing hold
           which object is coming first and roughly where the other went.
         </p>
         <p>
           Are these representations, then? They play the role Clark had in mind: internal states standing in for things that
-          are absent. But look at what they are: a motor neuron's lingering activity, a delay before setting off, a pattern of
+          are absent. But look at what they are: a motor neuron’s lingering activity, a delay before setting off, a pattern of
           sweeps. None looks like a stored description of the object, and each only works in the loop with the body and the
-          falling object, with the right speeds and the right geometry. Beer's suggestion, developed in{' '}
-          <a href="#/explore/visual">Active categorical perception</a>, is that the useful question is not whether an agent "has
-          representations" but how its dynamics, coupled to its world, make behavior depend on things that aren't there.
+          falling object, with the right speeds and the right geometry. Beer’s suggestion, developed in{' '}
+          <a href="#/explore/visual">Active categorical perception</a>, is that the useful question is not whether an agent “has
+          representations” but how its dynamics, coupled to its world, make behavior depend on things that aren’t there.
         </p>
       </Section>
 
@@ -206,8 +208,8 @@ export function MinimalExplorable() {
         <div className="xp-summary">
           <h3>What you built</h3>
           <ul>
-            <li>Acting on what isn't present is the classic test of a "representation-hungry" task.</li>
-            <li>A purely reactive circuit can't do it, whatever its size: when the object vanishes, it stops. Internal dynamics fix that.</li>
+            <li>Acting on what isn’t present is the classic test of a “representation-hungry” task.</li>
+            <li>A purely reactive circuit can’t do it, whatever its size: when the object vanishes, it stops. Internal dynamics fix that.</li>
             <li>An agent blinded as it moves can still catch a falling object, holding where it was as a countdown.</li>
             <li>Catching two objects means choosing, ignoring and predicting, and it gets harder exactly where the objects pass or vanish.</li>
             <li>The internal states that do this work are timings, momentum and scanning, meaningful only in the loop with body and world.</li>

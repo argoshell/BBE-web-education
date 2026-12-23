@@ -61,7 +61,7 @@ export function LegsFigure() {
   }, [t, theme, right, left]);
   return (
     <Figure wide caption={<>
-      The four dials of Ashby's Table 3/5/1, read every tenth of a second (the dots), and the legs they describe. Nothing
+      The four dials of Ashby’s Table 3/5/1, read every tenth of a second (the dots), and the legs they describe. Nothing
       here was added to the table except straight lines between its readings and legs of equal halves.
     </>}>
       <div ref={box} className="xp-fig-grid">
@@ -203,7 +203,7 @@ export function BicycleFigure({ onFallOpen, onHeld }: { onFallOpen?: () => void;
         </div>
         <div>
           <h3 className="xp-panel-title">Lean and steering against time</h3>
-          <div ref={traceBox} className="canvas-box"><canvas ref={traceCanvas} role="img" aria-label="The bicycle's lean and the angle of the front wheel plotted against time, with the limits of the lean shaded" /></div>
+          <div ref={traceBox} className="canvas-box"><canvas ref={traceCanvas} role="img" aria-label="The bicycle’s lean and the angle of the front wheel plotted against time, with the limits of the lean shaded" /></div>
           <p className="xp-panel-caption"><span className="legend">
             <span className="chip"><span className="swatch" style={{ background: theme.accent }} />lean</span>
             <span className="chip"><span className="swatch" style={{ background: theme.text }} />front wheel</span>

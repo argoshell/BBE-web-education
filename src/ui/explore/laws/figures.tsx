@@ -3,9 +3,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RandomState } from '../../../sim/core/random';
-import { averagedLaw, freeAmplitude, hkbPotential, orbit, OSC_DEFAULTS, predictedSwitch, ramp } from '../../../sim/analysis/laws';
+import { averagedLaw, freeAmplitude, hkbPotential, hkbRate, orbit, OSC_DEFAULTS, predictedSwitch, ramp } from '../../../sim/analysis/laws';
 import { LineChart } from '../../components/LineChart';
 import { useTheme } from '../../theme';
+import { reducedMotion, useVisible } from '../useLive';
 import { Figure, Goal, Scrub } from '../widgets';
 
 // ------------------------------------------------------------------ Kepler and Newton
@@ -100,16 +101,20 @@ export function PhaseLawFigure() {
   const [goals, setGoals] = useState({ switched: false, stayed: false });
   const [where, setWhere] = useState<'anti' | 'in' | 'between'>('anti');
   const wasAnti = useRef(true);
+  const box = useRef<HTMLDivElement>(null);
+  const visible = useVisible(box);
+  const [playing, setPlaying] = useState(() => !reducedMotion());
+  const [rng] = useState(() => new RandomState(3));
   useEffect(() => { ratioRef.current = ratio; }, [ratio]);
   useEffect(() => {
-    const rng = new RandomState(3);
+    if (!playing || !visible) return;
     let raf = 0, last = performance.now();
     const tick = (now: number) => {
       // Integrate the law with small random kicks, in a few substeps per frame
       const frame = Math.min(0.05, (now - last) / 1000); last = now;
       const r = ratioRef.current, steps = 6, dt = (frame * 12) / steps;
       let p = phi.current;
-      for (let k = 0; k < steps; k++) p += dt * (-Math.sin(p) - 2 * r * Math.sin(2 * p)) + 0.18 * Math.sqrt(dt) * rng.gaussianRandom(0, 1);
+      for (let k = 0; k < steps; k++) p += dt * hkbRate(p, 1, r) + 0.18 * Math.sqrt(dt) * rng.gaussianRandom(0, 1);
       if (p < PH0) p += 2 * Math.PI; else if (p > PH1) p -= 2 * Math.PI;
       phi.current = p;
       if (ball.current) {
@@ -126,7 +131,7 @@ export function PhaseLawFigure() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [playing, visible, rng]);
   const reset = () => { phi.current = Math.PI - 0.01; wasAnti.current = true; };
   const stable = ratio > 0.25;
   return (
@@ -138,6 +143,7 @@ export function PhaseLawFigure() {
           falls as the fingers speed up.
         </span>
         <div className="xp-controls">
+          <button className="btn small" onClick={() => setPlaying(!playing)}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
           <button className="btn small" onClick={reset}>put the fingers in anti-phase</button>
         </div>
         <span className="xp-readout" aria-live="polite">
@@ -145,9 +151,11 @@ export function PhaseLawFigure() {
           The fingers are {where === 'in' ? 'in phase' : where === 'anti' ? 'in anti-phase' : 'between patterns'}.
         </span>
       </div>}>
-        <Landscape ratio={ratio}>
-          <circle ref={ball} cx={LX(Math.PI)} cy={LY(hkbPotential(Math.PI, 1, ratio)) - 9} r="9" fill="var(--accent)" stroke="var(--surface-1)" strokeWidth="2" />
-        </Landscape>
+        <div ref={box}>
+          <Landscape ratio={ratio}>
+            <circle ref={ball} cx={LX(Math.PI)} cy={LY(hkbPotential(Math.PI, 1, ratio)) - 9} r="9" fill="var(--accent)" stroke="var(--surface-1)" strokeWidth="2" />
+          </Landscape>
+        </div>
       </Figure>
       <Goal done={goals.switched} hint="Start in anti-phase and lower b/a below ¼: the valley at 180° flattens and vanishes.">
         Speed the fingers up until anti-phase gives way.

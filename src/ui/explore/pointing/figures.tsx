@@ -9,7 +9,7 @@ import { armDrive, deg, HIT_RANGE, pointer, rayLengths, rayOutputs, rayResponse,
 import { LineChart } from '../../components/LineChart';
 import { useJob } from '../../hooks/useJob';
 import { useTheme } from '../../theme';
-import { Figure, Goal, Scrub } from '../widgets';
+import { Figure, Pending, Goal, Scrub } from '../widgets';
 
 const P: Record<'binary' | 'fixed', ReturnType<typeof pointer>> = { binary: pointer('binary'), fixed: pointer('fixed') };
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -47,11 +47,11 @@ export function SceneFigure() {
         the agent with <AgentPick k={k} set={setK} />
       </span>
       <span className="xp-readout" aria-live="polite">
-        Its arm comes to rest at <b>{fmt(deg(run.final))}°</b>, {fmt(Math.abs(a - deg(run.final)), 2)}° from the object’s centre.
+        Its arm comes to rest at <b>{fmt(deg(run.final))}°</b>, {fmt(Math.abs(a - deg(run.final)), 2)}° from the object’s center.
       </span>
     </div>}>
       <h3 className="xp-panel-title">The agent, its rays and its arm</h3>
-      <svg viewBox={`0 0 ${SW} ${SH}`} className="xo-scene" role="img" aria-label="The agent at the bottom with five rays, the object at arm's length, and the arm where it came to rest">
+      <svg viewBox={`0 0 ${SW} ${SH}`} className="xo-scene" role="img" aria-label="The agent at the bottom with five rays, the object at arm’s length, and the arm where it came to rest">
         {lens.map((len, i) => {
           const th = rayAngle(pointEye, i), x0 = 15 * Math.sin(th), y0 = 15 * Math.cos(th);
           const L = Math.min(len, 62);
@@ -105,7 +105,7 @@ export function ResponseFigure() {
         </span>
       </div>}>
         <h3 className="xp-panel-title">A ray sensor’s output against the ray’s length</h3>
-        <svg viewBox={`0 0 ${RW} ${RH}`} className="xo-response" role="img" aria-label="The ray sensor's output against how far the ray travels before it hits something">
+        <svg viewBox={`0 0 ${RW} ${RH}`} className="xo-response" role="img" aria-label="The ray sensor’s output against how far the ray travels before it hits something">
           <rect x={rx(HIT_RANGE[0])} y={ry(1)} width={rx(HIT_RANGE[1]) - rx(HIT_RANGE[0])} height={ry(0) - ry(1)} fill={theme.surface2} />
           <text className="xl-tick" x={(rx(HIT_RANGE[0]) + rx(HIT_RANGE[1])) / 2} y={ry(1) + 14} textAnchor="middle">object</text>
           {[0, 0.5, 1].map((v) => (
@@ -139,7 +139,7 @@ export function AccuracyFigure() {
     const eb = err('binary'), ef = err('fixed');
     return { x, eb, ef, mb: mean(eb), mf: mean(ef), steps: new Set(v.finals.binary.map((f) => deg(f).toFixed(1))).size };
   }, [v]);
-  if (!v || !stats) return <Figure><div className="xp-pending" style={{ height: 260 }}>Running 362 trials…</div></Figure>;
+  if (!v || !stats) return <Figure><Pending job={job} height={260}>Running 362 trials…</Pending></Figure>;
   return (
     <Figure wide caption={<span>
       Each agent in 181 trials, the object from −22.5° to 22.5°. Binary rays: mean error <b>{fmt(stats.mb, 2)}°</b>, with the arm
@@ -248,8 +248,8 @@ export function DistanceFigure() {
       {v ? <LineChart x={DISTANCES} series={[
         { label: 'binary rays', values: v.binary, color: theme.series[6] },
         { label: 'graded rays', values: v.fixed, color: theme.series[5] },
-      ]} yRange={[0, 12]} xLabel="distance of the object’s centre" yLabel="error (°)" marker={OBJECT_DISTANCE} height={220} />
-        : <div className="xp-pending" style={{ height: 220 }}>Running 1,612 trials…</div>}
+      ]} yRange={[0, 12]} xLabel="distance of the object’s center" yLabel="error (°)" marker={OBJECT_DISTANCE} height={220} />
+        : <Pending job={job} height={220}>Running 1,612 trials…</Pending>}
     </Figure>
   );
 }

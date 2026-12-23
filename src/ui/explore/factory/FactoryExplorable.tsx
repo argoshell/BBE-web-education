@@ -150,13 +150,13 @@ export function FactoryExplorable() {
         </p>
         <Aside title="Every choice this version makes">
           <ul>
-            <li>The grid is a rectangle, not a torus, as in the paper. Neighbours are numbered as in its Figure 3. Things move to one of the four side neighbours; reactions and bonds use all eight.</li>
+            <li>The grid is a rectangle, not a torus, as in the paper. Neighbors are numbered as in its Figure 3. Things move to one of the four side neighbors; reactions and bonds use all eight.</li>
             <li>Each step runs the appendix’s phases in order: substrate moves into holes (also through one thickness of bonded links), free links move, the catalyst moves, the catalyst makes at most one link, and links decay. Within a phase, things are taken in a random order.</li>
             <li>A link that moves or is made bonds if it can: to two chain ends at once, else to one chain end (and perhaps a free link), else to free links. When a link decays, the chain ends around it rebond where they can.</li>
             <li>The angle at a link between its two bonds is at least 90 degrees, and two diagonal bonds may not cross.</li>
-            <li>A decaying link leaves substrate where it was, and puts its second unit of substrate into a neighbouring hole if there is one. The paper does not say where it goes; here it is lost if there is no hole.</li>
-            <li>Bond inhibition: McMullin (2004) says free links near the membrane or any chain may not bond to one another; Beer (2024) puts it as bonding with a doubly bonded link. Here, a free link with a doubly bonded link among its eight neighbours bonds only to chain ends, and other free links may not bond to it.</li>
-            <li>Ours: links next to a catalyst do not bond, and the catalyst tries to move on only 5% of steps.</li>
+            <li>A decaying link leaves substrate where it was, and puts its second unit of substrate into a neighboring hole if there is one. The paper does not say where it goes; here it is lost if there is no hole.</li>
+            <li>Bond inhibition: McMullin (2004) says free links near the membrane or any chain may not bond to one another; Beer (2024) puts it as bonding with a doubly bonded link. Here, a free link with a doubly bonded link among its eight neighbors bonds only to chain ends, and other free links may not bond to it.</li>
+            <li>This site’s own: links next to a catalyst do not bond, and the catalyst tries to move on only 5% of steps.</li>
             <li>A cell counts as closed when the cells the catalyst could reach, moving sideways and never through a bonded link, do not touch the edge of the grid, and as a cell when there are at least six of them.</li>
           </ul>
           <p>
@@ -197,7 +197,7 @@ export function FactoryExplorable() {
           three catalysts are a place to look.
         </p>
         <p>
-          The model is also hard to analyse: it is random, and what matters, the network of productions, has to be read off
+          The model is also hard to analyze: it is random, and what matters, the network of productions, has to be read off
           a jumble of molecules. Beer later took the same questions to a simpler world, Conway’s Game of Life, where every
           process can be listed and every perturbation counted. That is the next page,
           <a href="#/explore/glider"> autopoiesis in the Game of Life</a>.
@@ -221,7 +221,7 @@ export function FactoryExplorable() {
             <li>The membrane keeps breaking and is mended from inside, so the cell outlasts every one of its parts.</li>
             <li>Decay must be slow enough for repair to keep up, below about 0.01 per step, and in this version fast enough to stop the inside filling up.</li>
             <li>The published rules were not enough: McMullin and Varela found a missing one in a listing of the original program, and this version needed two guesses of its own.</li>
-            <li>Whether the cell is autopoietic is argued over: it needs a catalyst it does not make, and, McMullin argues, neighbouring cells merge instead of staying apart.</li>
+            <li>Whether the cell is autopoietic is argued over: it needs a catalyst it does not make, and, McMullin argues, neighboring cells merge instead of staying apart.</li>
           </ul>
         </div>
         <Sources ids={['varela1974', 'beer2024', 'mcmullin2004']} more={['maturanaVarela1980', 'beer2015']}>
@@ -229,7 +229,7 @@ export function FactoryExplorable() {
             The model on this page is a reconstruction from the published algorithm, with the choices listed in section 5. The
             claims about it (formation, repair, turnover, the decay limit and the effect of bond inhibition) are measured by
             the site’s tests. The story of the missing rule follows McMullin (2004). Neither he nor Beer (2024) gives the
-            rule’s exact form: here it follows Beer’s wording (a doubly bonded neighbour), which is narrower than McMullin’s
+            rule’s exact form: here it follows Beer’s wording (a doubly bonded neighbor), which is narrower than McMullin’s
             (any chain nearby). McMullin and Varela’s detailed account and the recovered program were not on hand.
           </p>
         </Sources>

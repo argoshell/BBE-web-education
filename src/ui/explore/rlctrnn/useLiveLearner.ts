@@ -9,7 +9,7 @@ import { outputChange, RlCtrnn, type Circuit, type RlParams } from '../../../sim
 import { OscillatorTask, type TaskParams } from '../../../sim/agents/rlctrnn/task';
 import { CODE_NET, CODE_TASK } from '../../../sim/agents/rlctrnn/explore';
 import { HotColdGame, SingleLearner, type GameRule } from '../../../sim/agents/rlctrnn/single';
-import { useVisible } from '../useLive';
+import { reducedMotion, useVisible } from '../useLive';
 
 export interface LearnerConfig {
   start: Circuit;
@@ -29,8 +29,6 @@ export interface LearnerHistory {
   /** 10 s fitness of the weight centers, every 10 s. */
   FT: number[]; FIT: number[];
 }
-
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 function make(cfg: LearnerConfig) {
   const net = new RlCtrnn(cfg.start.n, { ...CODE_NET, ...cfg.net }, new NpRandom(cfg.seed));
@@ -102,7 +100,6 @@ export function useLiveLearner(cfg: LearnerConfig, opts: { speed?: number; windo
     weights: Array.from(net.weights), biases: Array.from(net.biases), outputs: Array.from(net.outputs),
     effective: Array.from({ length: net.n * net.n }, (_, q) => net.effectiveWeight(q)),
     /** Jump ahead without drawing every frame. */
-    skip: (T: number) => { advance(Math.round(T / task.p.dt)); setFrame((f) => f + 1); },
   };
 }
 
@@ -145,10 +142,7 @@ export function useLiveSingle(target: number, box: React.RefObject<HTMLElement |
 /**
  * The hot-or-cold game; the reader holds a button to widen or narrow the wobble. `speed` is simulated seconds per real
  * second; the buttons change the wobble at a fixed rate in real time, so slowing time gives the reader longer to react.
- * Like the other live figures it pauses off screen and starts paused for readers who prefer reduced motion.
- */
-/**
- * The hot-or-cold game. With `rule` (pass a memoized object) the rule sets the wobble's size itself, a history of the
+ * With `rule` (pass a memoized object) the rule sets the wobble's size itself, a history of the
  * center and the wobble is kept for plotting, and the run ends after `limit` simulated seconds if the target isn't held.
  */
 export function useHotCold(box: React.RefObject<HTMLElement | null>, speed = 1, rule: GameRule | null = null, limit = Infinity) {

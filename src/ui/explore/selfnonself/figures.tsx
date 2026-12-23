@@ -4,7 +4,7 @@
 // mirrored, and all twelve evolved agents. Model in src/sim/agents/minimal/selfnonself.ts; analysis in
 // src/sim/analysis/selfnonself.ts.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   HAND_SIZE, runSelf, SELF_ARM, SELF_OBJECT_SIZE, SELF_RAY_LENGTH, SELF_RAYS, SELF_SIZE, selfRayAngle, VISION_EDGE,
 } from '../../../sim/agents/minimal/selfnonself';
@@ -12,7 +12,8 @@ import { BEST_SEED, bundle, deg, handInView, selfAgent, type SelfCondition } fro
 import { LineChart, type Series } from '../../components/LineChart';
 import { useJob } from '../../hooks/useJob';
 import { useTheme, type Theme } from '../../theme';
-import { Figure, Goal, Scrub } from '../widgets';
+import { usePlayer } from '../usePlayer';
+import { Figure, Pending, Goal, Scrub } from '../widgets';
 
 const AGENT = selfAgent();
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -78,40 +79,23 @@ export function SceneFigure() {
   const [start, setStart] = useState<'left' | 'right'>('right');
   const run = useMemo(() => runSelf(AGENT, { x0: X0[side], phi: rad(phi), arm0: start === 'left' ? -VISION_EDGE : VISION_EDGE }, {}, true, 1), [side, phi, start]);
   const last = run.t.length - 1;
-  const [k, setK] = useState(last);
-  const [playing, setPlaying] = useState(false);
-  const raf = useRef(0);
-  const frame = Math.min(k, last);
-  useEffect(() => {
-    if (!playing) return;
-    let prev = performance.now(), f = 0;
-    const tick = (now: number) => {
-      f += (now - prev) / 16;
-      prev = now;
-      const next = Math.floor(f);
-      if (next >= last) { setK(last); setPlaying(false); return; }
-      setK(next);
-      raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf.current);
-  }, [playing, last]);
-  const change = (fn: () => void) => { setPlaying(false); fn(); setK(Number.MAX_SAFE_INTEGER); };
+  const { frame, playing, reset, seek, toggle } = usePlayer(last, 16);
+  const change = (fn: () => void) => { reset(); fn(); };
   const onHand = run.handRays[frame].filter(Boolean).length, onObj = run.rays[frame].filter((l, i) => l < SELF_RAY_LENGTH && !run.handRays[frame][i]).length;
   return (
     <Figure caption={<div className="xf-cap">
-      <Pick label="Object falls from the" value={side} set={(v) => change(() => setSide(v))} options={[['left', 'left'], ['centre', 'centre'], ['right', 'right']]} />
+      <Pick label="Object falls from the" value={side} set={(v) => change(() => setSide(v))} options={[['left', 'left'], ['centre', 'center'], ['right', 'right']]} />
       <span>
         and reaches the hand’s arc at <Scrub value={phi} min={-22.5} max={22.5} step={0.5} digits={1} label="where the object ends" unit="°" onChange={(v) => change(() => setPhi(v))} />;
       </span>
       <Pick label="the arm starts at the" value={start} set={(v) => change(() => setStart(v))} options={[['left', 'left edge'], ['right', 'right edge']]} />
       <span>
-        Time <Scrub value={run.t[frame]} min={0} max={run.t[last]} step={0.1} digits={1} label="time" onChange={(v) => { setPlaying(false); setK(Math.round(v / 0.1)); }} />{' '}
-        <button className="btn small" onClick={() => { if (!playing) setK(0); setPlaying(!playing); }}>{playing ? 'pause' : 'play'}</button>
+        Time <Scrub value={run.t[frame]} min={0} max={run.t[last]} step={0.1} digits={1} label="time" onChange={(v) => seek(Math.round(v / 0.1))} />{' '}
+        <button className="btn small" onClick={toggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
       </span>
       <span className="xp-readout" aria-live="polite">
         {onHand} {onHand === 1 ? 'ray' : 'rays'} on its hand, {onObj} on the object.{' '}
-        {frame === last ? <>It ends <b>{fmt(deg(run.error), 2)}°</b> from the object’s centre.</> : null}
+        {frame === last ? <>It ends <b>{fmt(deg(run.error), 2)}°</b> from the object’s center.</> : null}
       </span>
     </div>}>
       <h3 className="xp-panel-title">The agent, its rays, its arm and the falling object</h3>
@@ -127,11 +111,11 @@ export function AccuracyFigure() {
   const theme = useTheme();
   const job = useJob('self.accuracy', useMemo(() => ({ n: 31, cond: 'intact' as SelfCondition }), []));
   const v = job.value;
-  if (!v) return <Figure><div className="xp-pending" style={{ height: 260 }}>Running 465 trials…</div></Figure>;
+  if (!v) return <Figure><Pending job={job} height={260}>Running 465 trials…</Pending></Figure>;
   return (
     <Figure caption={<span>
       For each place the object ends, 15 trials: objects from five starting offsets, the arm starting at the left edge, the
-      centre or the right edge of vision. Over all of them, the hand ends on average <b>{fmt(v.meanError, 1)}°</b> from the object’s centre.
+      center or the right edge of vision. Over all of them, the hand ends on average <b>{fmt(v.meanError, 1)}°</b> from the object’s center.
     </span>}>
       <h3 className="xp-panel-title">Where the hand ends against where the object ends</h3>
       <LineChart x={v.objDeg} series={[
@@ -256,7 +240,7 @@ function bundleAt(cond: SelfCondition, endDeg: number) {
 export function TableFigure() {
   const job = useJob('self.table', useMemo(() => ({ n: 100 }), []));
   const v = job.value;
-  if (!v) return <Figure><div className="xp-pending" style={{ height: 320 }}>Running 4,800 trials…</div></Figure>;
+  if (!v) return <Figure><Pending job={job} height={320}>Running 4,800 trials…</Pending></Figure>;
   const cutWorse = v.filter((r) => r.errors.cut > 3 * r.errors.intact).length;
   const clearSame = v.filter((r) => r.errors.transparent - r.errors.intact < 2.5).length;
   const mirrorWorse = v.filter((r) => r.errors.mirror - r.errors.intact > 3).length;

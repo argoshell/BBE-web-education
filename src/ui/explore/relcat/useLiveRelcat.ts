@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RelcatNet } from '../../../sim/agents/relcat/body';
 import { RelRun, type RelTrialOptions } from '../../../sim/agents/relcat/explore';
-import { reducedMotion, useVisible } from '../useLive';
+import { reducedMotion, useFrameLoop, useVisible } from '../useLive';
 
 export interface RelPair { first: number; second: number }
 
@@ -40,13 +40,7 @@ export function useLiveRelcat(net: RelcatNet, pair: RelPair, opts: { setStates?:
     return true;
   }, [sim, restart]);
 
-  useEffect(() => {
-    if (!playing || !visible) return;
-    let raf = 0, last = performance.now();
-    const loop = (now: number) => { const changed = advance(Math.min(0.05, (now - last) / 1000) * speed); last = now; if (changed) setFrame((f) => f + 1); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, visible, speed, advance]);
+  useFrameLoop(playing && visible, speed, 0.1, (T) => { if (advance(T)) setFrame((f) => f + 1); });
 
   const s = sim.cur, r = s.run, a = r.agent;
   return {

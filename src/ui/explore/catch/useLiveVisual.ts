@@ -6,7 +6,7 @@ import { BodySize, VisualAgent, VisualObject, type ObjectShape } from '../../../
 import { FALL_SPEED, START_Y } from '../../../sim/agents/visual/explore';
 import { CTRNN, type CTRNNParams } from '../../../sim/core/ctrnn';
 import { RandomState } from '../../../sim/core/random';
-import { reducedMotion, useVisible } from '../useLive';
+import { reducedMotion, useFrameLoop, useVisible } from '../useLive';
 
 export interface VisualTrial { shape: ObjectShape; offset: number; size?: number; frozenY?: number }
 
@@ -47,13 +47,7 @@ export function useLiveVisual(circuit: CTRNNParams, trial: VisualTrial, opts: { 
     return true;
   }, [sim, restart]);
 
-  useEffect(() => {
-    if (!playing || !visible) return;
-    let raf = 0, last = performance.now();
-    const loop = (now: number) => { const changed = advance(Math.min(0.05, (now - last) / 1000) * speed); last = now; if (changed) setFrame((f) => f + 1); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, visible, speed, advance]);
+  useFrameLoop(playing && visible, speed, 0.1, (T) => { if (advance(T)) setFrame((f) => f + 1); });
 
   const s = sim.cur;
   return {

@@ -13,7 +13,7 @@ import {
   ProbeRaceFigure, RayInfoFigure,
 } from '../../agents/infodyn/InfodynFigures';
 import '../../agents/infodyn/infodyn.css';
-import { Figure } from '../widgets';
+import { Figure, Pending } from '../widgets';
 import { DataContext, pageNet, randomPair, type PageData } from './pageData';
 import { useLiveInfo, type InfoPair, type LiveInfo } from './useLiveInfo';
 import { World } from './World';
@@ -50,7 +50,7 @@ function useData(): PageData {
   return d;
 }
 
-const Wait = ({ h }: { h: number }) => <div className="xp-wait" style={{ minHeight: h }}><span className="small muted">Computing…</span></div>;
+const Wait = ({ h }: { h: number }) => <Pending height={h}>Computing…</Pending>;
 
 // ------------------------------------------------------------------ 2. how much does a neuron know?
 

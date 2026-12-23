@@ -48,24 +48,24 @@ export function GliderExplorable() {
         <p>
           Life is usually described in biological words: cells are born, and die of loneliness or overcrowding. Beer sets
           these words aside as metaphors. He treats Life’s rule as a physics: one law, the same everywhere, by which each
-          cell’s next state follows from its own state and how many of its eight neighbours are ON.
+          cell’s next state follows from its own state and how many of its eight neighbors are ON.
         </p>
         <p>
-          Seen this way, every cell with its neighbourhood takes part in a small reaction, which Beer calls a process. There
+          Seen this way, every cell with its neighborhood takes part in a small reaction, which Beer calls a process. There
           are 512 of them, and each is one of five kinds: <i>production</i> (an OFF cell turns ON), <i>destruction</i> (an ON
           cell turns OFF), <i>1-maintenance</i> and <i>0-maintenance</i> (a cell stays ON, or stays OFF), and
-          the <i>null</i> process of an OFF cell with no ON neighbours, the empty background.
+          the <i>null</i> process of an OFF cell with no ON neighbors, the empty background.
         </p>
         <WhenNear minHeight={300}><ProcessFigure /></WhenNear>
         <Predict question="Pick one of the 512 processes at random. Afterwards, is its cell more likely to be ON or OFF?"
           options={[{ label: 'about equally likely' }, { label: 'more likely ON' }, { label: 'more likely OFF', correct: true }]}>
-          OFF, nearly three times out of four: 372 processes leave their cell OFF and 140 leave it ON. That is why the soup
-          above runs down. Left to itself, Life decays toward an empty lattice; Beer measured the fraction of cells ON
+          OFF, nearly three times out of four: 372 processes leave their cell OFF and 140 leave it ON. That is why the
+          random start in the first figure runs down. Left to itself, Life decays toward an empty lattice; Beer measured the fraction of cells ON
           settling, on average, at about 3%.
         </Predict>
         <p>
           So anything that lasts in Life has to keep making itself against this decay. Even a block, which seems to do
-          nothing, is kept up: each of its four ON cells has exactly three ON neighbours, so at every update its four
+          nothing, is kept up: each of its four ON cells has exactly three ON neighbors, so at every update its four
           1-maintenance processes remake one another. Knock out a corner and the other three produce it again at the next
           update, as you can check in the next figure.
         </p>
@@ -74,7 +74,7 @@ export function GliderExplorable() {
       <Section id="organization" n={2} title="What a glider is made of">
         <p>
           Beer (2015) links each process of a pattern to the processes that depend on it: one process depends on another
-          when a cell the other produces lies in its neighbourhood at the next update. The network of these dependencies is
+          when a cell the other produces lies in its neighborhood at the next update. The network of these dependencies is
           the pattern’s <i>organization</i>. A block’s closes on itself at once: the processes of one update produce exactly
           the cells that enable the same processes at the next. A glider’s closes after four updates, in a new place: the
           glider has moved one cell diagonally, and the same network of processes is running again on different cells.
@@ -82,7 +82,7 @@ export function GliderExplorable() {
         </p>
         <WhenNear minHeight={480}><OrganizationFigure /></WhenNear>
         <p>
-          Look at which cells the figure colours. The OFF cells around the glider are not mere background. Their
+          Look at which cells the figure colors. The OFF cells around the glider are not mere background. Their
           0-maintenance processes have to keep them OFF, or the ON cells would not make the right next step; and whether they
           stay OFF depends in turn on the ON cells. So Beer counts them as part of the glider. They form its <i>boundary</i>, a
           ring of OFF cells that sets the glider apart from everything else (Beer 2004). A glider is its five ON cells and the
@@ -113,7 +113,7 @@ export function GliderExplorable() {
           For a glider, this set can be listed in full. Its 24 environment cells can be ON or OFF in
           2<sup>24</sup> = 16,777,216 patterns. Beer put a glider in each of them, in an otherwise empty lattice, and recorded
           what one update did to it. Both forms of glider, the wedge <St name="W0R" /> and the rocket <St name="R0R" />, have
-          the same 22-cell shape and the same 24 neighbours.
+          the same 22-cell shape and the same 24 neighbors.
         </p>
         <Predict question="Turn on a single cell next to a glider. Can that change the glider without destroying it?"
           options={[{ label: 'yes, some single cells turn it' }, { label: 'no: one cell either does nothing or destroys it', correct: true }]}>
@@ -124,7 +124,7 @@ export function GliderExplorable() {
         <WhenNear minHeight={900}><PerturbFigure /></WhenNear>
         <p>
           Press <i>Random</i> a few times: almost every pattern destroys the glider. The patterns it survives fall into six
-          classes, which Beer names after the colours of the arcs in his figure (here BLACK is drawn in the page’s ink colour,
+          classes, which Beer names after the colors of the arcs in his figure (here BLACK is drawn in the page’s ink color,
           so it looks white in dark mode). Two of them are <i>null</i>, BLACK for the
           wedge and GRAY for the rocket: the glider becomes what it would have become with nothing around it. The other four
           change it, in its form (wedge or rocket), its orientation, its chirality (whether it is mirrored), and so in the
@@ -216,12 +216,12 @@ export function GliderExplorable() {
           what it takes for a pattern to stay the same thing.
         </p>
         <p>
-          It also shows what Beer (2004) argued is the link between autopoiesis and the rest of this site. To study behaviour,
-          make two abstractions. Describe the agent by a few behavioural variables, as <i>F</i> does with form, orientation
+          It also shows what Beer (2004) argued is the link between autopoiesis and the rest of this site. To study behavior,
+          make two abstractions. Describe the agent by a few behavioral variables, as <i>F</i> does with form, orientation
           and chirality, rather than by everything it is made of. And collapse every destructive perturbation into one
-          terminal state, a <i>viability constraint</i> that behaviour must avoid. The agents in the later chapters are
+          terminal state, a <i>viability constraint</i> that behavior must avoid. The agents in the later chapters are
           dynamical systems of exactly this kind: their existence is taken for granted, and a task set by the experimenter
-          stands in for the viability constraint. Beer notes that this view of behaviour owes much
+          stands in for the viability constraint. Beer notes that this view of behavior owes much
           to <a href="#/explore/ashby2">Ashby</a>, whose essential variables, kept within limits, play much the same part.
         </p>
         <p>
@@ -251,7 +251,7 @@ export function GliderExplorable() {
             <li>Life’s rule, read as a physics, makes 512 kinds of local process, and most of them run the lattice down.</li>
             <li>A glider lasts because its processes form a closed network that remakes itself every four updates, on new cells.</li>
             <li>Its ring of OFF cells belongs to it: a boundary the network makes and needs.</li>
-            <li>Of the 16,777,216 patterns of its 24 neighbouring cells, a glider survives fewer than 1%, and sorts those into six classes: its cognitive domain.</li>
+            <li>Of the 16,777,216 patterns of its 24 neighboring cells, a glider survives fewer than 1%, and sorts those into six classes: its cognitive domain.</li>
             <li>Its states and their transitions form a map, a level of description that exists only where there is a glider.</li>
             <li>When the environment follows the same physics, only a few paths through that map stay open.</li>
             <li>A glider is autopoietic in Life’s physics: a model of life, not a living thing.</li>

@@ -6,7 +6,7 @@ import { RING, WIDTH, type PceAgentParams } from '../../../sim/agents/pce/body';
 import { pair, trialAt, type PairKey } from '../../../sim/agents/pce/explore';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
-import { neuronColor, useTheme, withAlpha, type Theme } from '../../theme';
+import { useTheme, withAlpha, type Theme } from '../../theme';
 import { Figure } from '../widgets';
 import { usePceLive, type LivePce, type PceTrial } from './usePceLive';
 
@@ -20,7 +20,7 @@ function drawRing(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: num
   const at = (x: number, rr: number): [number, number] => { const a = (2 * Math.PI * x) / RING - Math.PI / 2; return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; };
   ctx.fillStyle = theme.surface2; ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = theme.axis; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-  const radius = [r + 13, r - 13], col = [neuronColor(theme, 1), neuronColor(theme, 2)];
+  const radius = [r + 13, r - 13], col = [theme.series[0], theme.series[1]];
   const size = Math.max(5, (WIDTH / RING) * Math.PI * r * 1.1);
   // Fixed objects (one facing each agent)
   for (let a = 0; a < 2; a++) { const [x, y] = at(g.objects[a], radius[a]); ctx.fillStyle = theme.muted; ctx.fillRect(x - size, y - size, 2 * size, 2 * size); }
@@ -50,7 +50,7 @@ function drawStrip(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: nu
   // Objects as vertical bands
   ctx.fillStyle = withAlpha(theme.muted, 0.35);
   for (const o of g.objects) ctx.fillRect(x(o) - 1.5, 0, 3, h);
-  const col = [neuronColor(theme, 1), neuronColor(theme, 2)];
+  const col = [theme.series[0], theme.series[1]];
   for (let a = 0; a < 2; a++) {
     ctx.strokeStyle = a === 1 && g.ghost ? withAlpha(col[a], 0.5) : col[a]; ctx.lineWidth = 1.8; ctx.beginPath();
     let pen = false;
@@ -90,8 +90,8 @@ function Legend() {
   const theme = useTheme();
   return (
     <span className="xp-legend">
-      <span><i style={{ background: neuronColor(theme, 1) }} />agent facing out</span>
-      <span><i style={{ background: neuronColor(theme, 2) }} />agent facing in</span>
+      <span><i style={{ background: theme.series[0] }} />agent facing out</span>
+      <span><i style={{ background: theme.series[1] }} />agent facing in</span>
       <span><i style={{ background: 'transparent', borderTop: `2px dashed ${theme.text2}` }} />shadows</span>
       <span><i style={{ background: theme.muted }} />fixed objects</span>
     </span>
@@ -106,7 +106,7 @@ export function HookFigure() {
   const trial = useMemo<PceTrial>(() => trialAt(t), [t]);
   const g = usePceLive(PAIRS.cs1_3n, trial, { box, onEnd: () => setT((x) => (x + 7) % 30) });
   return (
-    <Figure caption={<>Two agents move around a ring. Each feels a buzz while it overlaps something: the other agent, the other agent's shadow, or its own fixed object. <Legend /></>}>
+    <Figure caption={<>Two agents move around a ring. Each feels a buzz while it overlaps something: the other agent, the other agent’s shadow, or its own fixed object. <Legend /></>}>
       <div ref={box}><Ring g={g} /><Strip g={g} /><Controls g={g} /></div>
     </Figure>
   );
@@ -146,7 +146,7 @@ export function GhostFigure() {
   const live = usePceLive(PAIRS[key], moved, { box: boxA });
   const ghost = usePceLive(PAIRS[key], trial, { box: boxB, ghostShift: shift });
   const job = useJob('pce.ghost', useMemo(() => ({ key, shifts: [shift] }), [key, shift]));
-  const r = job.value?.[0];
+  const r = job.pending ? undefined : job.value?.[0];
   const pct = (v: number) => `${Math.round(100 * v)}%`;
   return (
     <Figure wide caption={<>
@@ -156,9 +156,9 @@ export function GhostFigure() {
     </>}>
       <div className="xp-fig-grid">
         <div ref={boxA}><h3 className="xp-panel-title">Live partner</h3><Ring g={live} height={230} /><Strip g={live} height={110} /><Controls g={live} />
-          <p className="xp-panel-caption">{r ? <>Over 30 trials: score {r.live.toFixed(2)}; the outer agent's touches are {pct(r.touches.live.agent)} partner, {pct(r.touches.live.shadow)} shadow, {pct(r.touches.live.object)} object.</> : '…'}</p></div>
+          <p className="xp-panel-caption">{r ? <>Over 30 trials: score {r.live.toFixed(2)}; the outer agent’s touches are {pct(r.touches.live.agent)} partner, {pct(r.touches.live.shadow)} shadow, {pct(r.touches.live.object)} object.</> : '…'}</p></div>
         <div ref={boxB}><h3 className="xp-panel-title">Recording</h3><Ring g={ghost} height={230} /><Strip g={ghost} height={110} /><Controls g={ghost} />
-          <p className="xp-panel-caption">{r ? <>Over 30 trials: score {r.ghost.toFixed(2)}; the outer agent's touches are {pct(r.touches.ghost.agent)} recording, {pct(r.touches.ghost.shadow)} its shadow, {pct(r.touches.ghost.object)} object.</> : '…'}</p></div>
+          <p className="xp-panel-caption">{r ? <>Over 30 trials: score {r.ghost.toFixed(2)}; the outer agent’s touches are {pct(r.touches.ghost.agent)} recording, {pct(r.touches.ghost.shadow)} its shadow, {pct(r.touches.ghost.object)} object.</> : '…'}</p></div>
       </div>
     </Figure>
   );
@@ -209,8 +209,8 @@ export function SandboxFigure() {
       <Legend />
     </>}>
       <div ref={box} className="xp-fig-grid">
-        <div><Ring g={g} height={270} /><Controls g={g} /></div>
-        <div><Strip g={g} height={300} /></div>
+        <div><h3 className="xp-panel-title">The ring</h3><Ring g={g} height={270} /><Controls g={g} /></div>
+        <div><h3 className="xp-panel-title">Positions over time</h3><Strip g={g} height={300} /></div>
       </div>
     </Figure>
   );

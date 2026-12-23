@@ -11,13 +11,13 @@ export function ExploreHome() {
         <div className="xp-kicker">Explorable explanations</div>
         <h1>Brain, body and world, one idea at a time</h1>
         <p>
-          Dynamical ideas about brains and behaviour go back at least to W. Ross Ashby&apos;s <i>Design for a Brain</i>, and
+          Dynamical ideas about brains and behavior go back at least to W. Ross Ashby’s <i>Design for a Brain</i>, and
           returned in force in the late 1980s and 1990s across psychology, neuroscience, robotics and philosophy. Randall
-          Beer has spent the decades since building them into a framework for understanding behaviour, cognitive or
+          Beer has spent the decades since building them into a framework for understanding behavior, cognitive or
           otherwise.
         </p>
         <p>
-          In outline: a living thing has to keep itself going, and behaviour is how it does so. Behaviour belongs to the
+          In outline: a living thing has to keep itself going, and behavior is how it does so. Behavior belongs to the
           coupled system of nervous system, body and environment, not to the brain alone. Internal state, deep and spread
           over many timescales, lets an agent use the regularities of its world; memory, decisions and learning come from
           there. And the most sophisticated abilities are elaborations of simpler ones, so start with the simplest.
@@ -25,11 +25,11 @@ export function ExploreHome() {
         <p>
           The framework joins dynamical systems theory with situated and embodied cognition, ecological psychology,
           enaction, neuroethology, artificial life and biogenic approaches. Its method is the one these pages follow:
-          build small brain–body–environment models one behaviour at a time, evolve them, then take them apart with the
+          build small brain–body–environment models one behavior at a time, evolve them, then take them apart with the
           mathematics of dynamics and, where it helps, information theory. The chapters below follow his argument in the
           order of his essay{' '}
           <a href="https://doi.org/10.1111/tops.12686" target="_blank" rel="noreferrer">
-            &ldquo;On the proper treatment of dynamics in cognitive science&rdquo;
+            “On the proper treatment of dynamics in cognitive science”
           </a>. One chapter is added: adaptivity, following Di Paolo (2005), after the chapter on brain, body and world.
           Tap an explorable to see what it is about.
         </p>
@@ -38,7 +38,7 @@ export function ExploreHome() {
       <h2 className="xh-section-title">The lab</h2>
       <p className="secondary" style={{ maxWidth: 720, fontSize: 15, lineHeight: 1.6 }}>
         The lab pages along the top hold the complete tools for each system: every parameter, analysis, information
-        measure and in-browser evolution, all on one page. They are best once you know what you&apos;re looking at.
+        measure and in-browser evolution, all on one page. They are best once you know what you’re looking at.
       </p>
     </div>
   );

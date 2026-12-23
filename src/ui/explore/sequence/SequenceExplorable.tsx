@@ -31,7 +31,7 @@ export function SequenceExplorable() {
         <p>
           The circuit is a CTRNN of three neurons, all connected to each other, that all read the trigger. Neuron 1’s output is
           its answer. There is no clock: triggers come between 10 and 40 time steps apart, at random. Evolution tuned its 18
-          parameters, and nothing else: no states labelled “just said 1”, no counter.
+          parameters, and nothing else: no states labeled “just said 1”, no counter.
         </p>
         <WhenNear minHeight={340}><TimelineFigure /></WhenNear>
         <p>
@@ -49,7 +49,7 @@ export function SequenceExplorable() {
         </p>
         <p>
           Turn the trigger on and the picture changes: now there is a single resting state, and from either of the old ones the
-          circuit heads towards it. When the trigger ends, the two old resting states come back, and the circuit falls into
+          circuit heads toward it. When the trigger ends, the two old resting states come back, and the circuit falls into
           whichever one’s basin it has reached. So the trigger is a push, and the toggle works only if the push lands each
           starting point in the other one’s basin.
         </p>
@@ -110,7 +110,7 @@ export function SequenceExplorable() {
         <p>
           Left alone, its answer starts to swing between 0 and 1 by itself, a full swing every 144 steps or so: with no input,
           the circuit is an oscillator. Triggers and rewards keep pulling it back to one end of the swing, and which end
-          depends on which answer the rewards favoured. What it has learned lives in that tug-of-war, so it lasts only as long
+          depends on which answer the rewards favored. What it has learned lives in that tug-of-war, so it lasts only as long
           as the rewards keep coming. The learner that learns once has stable resting states for both answers and keeps its
           answer through any silence, but no reward can move it.
         </p>
@@ -136,20 +136,22 @@ export function SequenceExplorable() {
         <WhenNear minHeight={260}><DelayFigure /></WhenNear>
         <p>
           The learner that learns once makes one bet, on how long a reward can take, and a late reward makes it learn the wrong
-          thing permanently. The one that keeps learning goes wrong in a pattern set by its own swing. This is the chapter’s
-          point in small: what a circuit can learn depends on whether its timescales match its world’s.
+          thing permanently. The one that keeps learning goes wrong in a pattern set by its own swing. That is a point
+          the next pages return to: what a circuit can learn depends on whether its timescales match its world’s.
         </p>
       </Section>
 
       <Section id="summary" n={5} title="What you built">
-        <ul>
-          <li>A three-neuron circuit that answers 1, 0, 1, 0 to identical triggers at irregular times, keeping its place as
-            which of two resting states it is in.</li>
-          <li>A trigger that works as a push, switching the circuit between the two basins only if it lasts the right time.</li>
-          <li>Two learners with fixed weights: one decides once and keeps its answer forever; one keeps changing its mind
-            because, left alone, it would oscillate, and rewards hold it at one end.</li>
-          <li>A reward that comes too late, which teaches the first learner the wrong thing for good.</li>
-        </ul>
+        <div className="xp-summary">
+          <ul>
+            <li>A three-neuron circuit that answers 1, 0, 1, 0 to identical triggers at irregular times, keeping its place as
+              which of two resting states it is in.</li>
+            <li>A trigger that works as a push, switching the circuit between the two basins only if it lasts the right time.</li>
+            <li>Two learners with fixed weights: one decides once and keeps its answer forever; one keeps changing its mind
+              because, left alone, it would oscillate, and rewards hold it at one end.</li>
+            <li>A reward that comes too late, which teaches the first learner the wrong thing for good.</li>
+          </ul>
+        </div>
         <p>
           Learning, here, is the circuit settling into a different way of behaving, not a change to the circuit itself.
           Yamauchi and Beer argued that nothing in a nervous system forces us to think of learning as discrete states and a

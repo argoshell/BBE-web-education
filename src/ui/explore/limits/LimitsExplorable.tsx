@@ -22,8 +22,8 @@ export function LimitsExplorable() {
     <Article id="limits" sections={sections}>
       <Section id="hook" n={0} title="Research in progress">
         <p className="xp-lede">
-          How much can a few evolved neurons tell us about real brains and real behaviour? Every page on this site uses one
-          method: evolve a model agent, a small neural circuit in a body in a world, and then take it apart with the tools of
+          How much can a few evolved neurons tell us about real brains and real behavior? Most of the agents on this
+          site come from one method: evolve a model agent, a small neural circuit in a body in a world, and then take it apart with the tools of
           dynamics and, where they help, information. Randall Beer (2023) ends his account of that method by naming the lines
           along which it has been criticized, and by adding that other methods should be explored too.
         </p>
@@ -36,10 +36,10 @@ export function LimitsExplorable() {
       <Section id="questions" n={1} title="The questions it asks">
         <p>
           Beer frames the program as a set of questions. What dynamical structure do environments have, and what
-          opportunities for behaviour do they offer agents with different abilities? What structure do agents have, and how
-          does it vary across scales of space and time? How do particular patterns of behaviour arise from coupling agent and
-          environment? How is an agent organized inside so that it can hold a behaviour steady and also switch flexibly
-          between behaviours? What physiology supports this, and could technology reproduce it?
+          opportunities for behavior do they offer agents with different abilities? What structure do agents have, and how
+          does it vary across scales of space and time? How do particular patterns of behavior arise from coupling agent and
+          environment? How is an agent organized inside so that it can hold a behavior steady and also switch flexibly
+          between behaviors? What physiology supports this, and could technology reproduce it?
         </p>
         <p>
           His own answer has been to study toy models, many of them on this site, and to make them a little more complicated
@@ -50,7 +50,7 @@ export function LimitsExplorable() {
 
       <Section id="scale" n={2} title="Does it scale?">
         <p>
-          The first criticism is about scaling up to behaviour that is cognitive enough to matter. Andy Clark and Josefa
+          The first criticism is about scaling up to behavior that is cognitive enough to matter. Andy Clark and Josefa
           Toribio (1994) looked at the examples then offered against internal representation: Rodney Brooks’s robots, Beer’s
           evolved leg controllers for a six-legged walker, and Tim van Gelder’s steam-engine governor. Each, they argued,
           works where what matters can be picked up directly from the surroundings, so it cannot carry a general case. They
@@ -63,12 +63,13 @@ export function LimitsExplorable() {
           (2003).
         </p>
         <p>
-          Beer’s response was a research strategy. In 1996 he proposed studying <i>minimally cognitive behaviour</i>: the
-          simplest behaviour that raises cognitively interesting issues, rich enough to be worth studying and simple enough to
-          evolve and analyse. He took up their term: to test whether representation is needed, a task has to be
+          Beer’s response was a research strategy. In 1996 he proposed studying <i>minimally cognitive behavior</i>: the
+          simplest behavior that raises cognitively interesting issues, rich enough to be worth studying and simple enough to
+          evolve and analyze. He took up their term: to test whether representation is needed, a task has to be
           representation-hungry enough. In his categorization paper (2003) he granted some truth in the objection that an
-          object always in view is not hungry enough, while noting that the agent’s behaviour already depends on its own
-          changing state, not on the object alone. The pages in chapters 5 to 7 are such steps. Whether the steps add up to the behaviour critics
+          object always in view is not hungry enough, while noting that the agent’s behavior already depends on its own
+          changing state, not on the object alone. The pages in the chapters on internal state, many timescales and
+          other agents are such steps. Whether the steps add up to the behavior critics
           have in mind is the open question.
         </p>
         <p>
@@ -85,7 +86,7 @@ export function LimitsExplorable() {
         <p>
           A search that samples blindly spends nearly all its time among saturated circuits. Beer pointed to two ways of
           countering this: biasing the search toward center-crossing circuits, as the dashed curves show, and activity-dependent
-          regulation of the kind on the <a href="#/explore/homeostatic">Neural homeostasis</a> page.
+          regulation of the kind on the <a href="#/explore/homeostatic">Homeostatic plasticity</a> page.
         </p>
       </Section>
 
@@ -102,7 +103,8 @@ export function LimitsExplorable() {
           Saturation, a problem for the search, is also a foothold for understanding: a large circuit often behaves as a
           smaller active circuit with the rest pinned on or off, and Beer suggests treating the pinned part with the logic of
           switching networks. Other footholds are the overall structure of parameter space rather than its every detail, and
-          other lenses entirely, such as the information theory on the <a href="#/explore/infodyn">Two lenses</a> and{' '}
+          other lenses entirely, such as the information theory on the <a href="#/explore/infodyn">Two lenses on one
+          agent</a> and{' '}
           <a href="#/explore/pid">Partial information</a> pages.
         </p>
       </Section>
@@ -118,15 +120,16 @@ export function LimitsExplorable() {
         <p>
           Her quarrel was not with simplicity, nor with the dynamical analysis itself. Beer (2003) had compared such models
           to Galileo’s frictionless planes. Webb answered that an idealization needs a real target: without one there is no
-          way to say what was left out, why it doesn’t matter or how to put it back, and a modeller can notice only the data
+          way to say what was left out, why it doesn’t matter or how to put it back, and a modeler can notice only the data
           that happen to fit. Her alternative was a simplified, even inaccurate, model of a real animal, like her own robot
           cricket. Beer and Paul Williams replied in the same issue, under the title “Animals and animats: why not both
           iguanas?”.
         </p>
         <p>
           The program has also moved toward real targets, simplified models of real animals of the kind Webb asked for. Eduardo Izquierdo and Beer built models of the klinotaxis circuit of
-          the worm <i>C. elegans</i> constrained by its connectome (2013), the model behind the{' '}
-          <a href="#/explore/chemotaxis">Klinotaxis</a> page, and Kadihasanoglu, Beer and Bingham evolved braking agents
+          the worm <i>C. elegans</i> constrained by its connectome (2013; the
+          <a href="#/explore/chemotaxis">Klinotaxis</a> page shows the simpler model that came before them), and
+          Kadihasanoglu, Beer and Bingham evolved braking agents
           on a task taken from experiments with people (see <a href="#/explore/braking">Braking by time to contact</a>).
         </p>
       </Section>
@@ -142,10 +145,9 @@ export function LimitsExplorable() {
 
       <Section id="summary" n={6} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
-            <li>The method of evolving and analysing model agents faces three standing criticisms: scaling, understanding larger systems, and contact with experiment.</li>
-            <li>Critics argued that the tasks such models solved were not representation-hungry, so they could not show that cognition does without representations; Beer answered with an incremental program of minimally cognitive behaviour.</li>
+            <li>The method of evolving and analyzing model agents faces three standing criticisms: scaling, understanding larger systems, and contact with experiment.</li>
+            <li>Critics argued that the tasks such models solved were not representation-hungry, so they could not show that cognition does without representations; Beer answered with an incremental program of minimally cognitive behavior.</li>
             <li>As random circuits grow, almost all of them have neurons pinned on or off; center-crossing circuits resist this and oscillate far more often.</li>
             <li>Drawing a circuit’s structure works only for a few neurons; active subcircuits, overall structure and information theory are ways forward.</li>
             <li>Webb argued that animats meant to tell us about biology must be judged against real animals, and that simplified models of real animals would serve better; later work in the program has connectomes and experiments with people behind it.</li>

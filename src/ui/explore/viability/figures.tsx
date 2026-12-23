@@ -132,7 +132,7 @@ export function ProtocellFigure() {
   const arrow = (d: string, color = 'var(--text-secondary)', dash?: string) => <path d={d} fill="none" stroke={color} strokeWidth="1.8" strokeDasharray={dash} markerEnd="url(#xv-arrow)" />;
   return (
     <Figure caption={<span>The protocell of McShaffrey and Beer (2023), redrawn. Two foods, F1 and F2, cross the membrane freely and are kept at fixed levels. Each metabolite is made from its own food, with the other metabolite as catalyst (dashed arrows), and each decays into waste. The membrane keeps the metabolites in.</span>}>
-      <svg viewBox="0 0 400 200" className="xv-proto" role="img" aria-label="The protocell: two metabolites, each catalysing the other's production from food">
+      <svg viewBox="0 0 400 200" className="xv-proto" role="img" aria-label="The protocell: two metabolites, each catalyzing the other’s production from food">
         <defs>
           <marker id="xv-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0L10 5L0 10Z" fill="var(--text-secondary)" />
@@ -294,7 +294,7 @@ export function ViabilityFigure() {
         </span>
       </div>}>
         <div ref={boxRef} className="canvas-box xv-space">
-          <canvas ref={canvasRef} role="img" aria-label="The protocell's state space with its survival map" style={{ cursor: 'crosshair' }} onPointerDown={onDown} />
+          <canvas ref={canvasRef} role="img" aria-label="The protocell’s state space with its survival map" style={{ cursor: 'crosshair' }} onPointerDown={onDown} />
         </div>
       </Figure>
       <Goal done={goals.died} hint="Try a point near the lower left corner but inside the limits, such as M1 = 2, M2 = 1.">
@@ -324,7 +324,7 @@ export function IntrinsicFigure() {
           </marker>
         </defs>
         <rect x="6" y="6" width="388" height="208" rx="12" fill="var(--surface-2)" stroke="var(--axis)" strokeWidth="1.4" />
-        <text x="18" y="26" className="xv-label">no glider at the centre: {sci(outside)}</text>
+        <text x="18" y="26" className="xv-label">no glider at the center: {sci(outside)}</text>
         <ellipse cx="200" cy="132" rx="140" ry="74" fill="var(--text-muted)" fillOpacity="0.22" stroke="var(--text-secondary)" strokeWidth="1.4" />
         <ellipse cx="200" cy="138" rx="78" ry="38" fill="var(--accent)" fillOpacity="0.25" stroke="var(--accent)" strokeWidth="1.6" />
         <text x="200" y="134" textAnchor="middle" className="xv-label">interior: survives</text>

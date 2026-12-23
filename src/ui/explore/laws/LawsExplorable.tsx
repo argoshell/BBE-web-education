@@ -83,8 +83,9 @@ export function LawsExplorable() {
           Both were later measured: larger fluctuations before the switch, and a slower return (Kelso 2010 reviews both).
         </p>
         <p>
-          Philosophers have often taken this law as the model of what a dynamical explanation is. Zednik (2011) reads it as a
-          covering law: given a tempo and a starting phase, it predicts the pattern, hysteresis included. Its two quantities, the relative phase and b/a, describe the
+          Philosophers have often taken this law as the model of what a dynamical explanation is. The philosopher Carlos
+          Zednik (2011) reads it as a <i>covering law</i>, a general rule from which the pattern can be deduced: given a
+          tempo and a starting phase, it predicts what the fingers do, hysteresis included. Its two quantities, the relative phase and b/a, describe the
           coordination itself, not the nerves and muscles beneath it. In Beer’s word, it is phenomenal.
         </p>
       </Section>
@@ -125,14 +126,15 @@ export function LawsExplorable() {
       <Section id="scope" n={5} title="Local and global">
         <p>
           The cost of that simplicity, Beer argues, is scope. The phase law holds only while the attractor it summarizes is the
-          one in play. Give the two oscillators different tempos of their own with the detuning in the Two oscillators figure:
+          one in play. Give the two oscillators different tempos of their own with the detuning in the figure of <i>Two
+          oscillators beneath it</i>:
           a little detuning shifts the phase away from 0°, and more makes it slide round without settling. The phase law as
           written has no term for either, since Haken, Kelso and Bunz assumed the two hands alike. They noted it could be
           extended to unlike hands, but only by adding a term for that case, while the oscillators beneath it stay exactly the
           same.
         </p>
         <p>
-          So Beer calls phenomenal explanations <i>local</i>: they apply to the behaviour they target, such as the coordination
+          So Beer calls phenomenal explanations <i>local</i>: they apply to the behavior they target, such as the coordination
           of two fingers. Mechanistic ones are more <i>global</i>: they can reach the many patterns the same parts can take part
           in. By a mechanism he means the necessary underlying dynamics, not necessarily physical objects. The oscillators here
           are not muscles; they are a hypothesis about the dynamics behind the phase.
@@ -147,7 +149,8 @@ export function LawsExplorable() {
           <p>
             The evolved agents on this site are explained mechanistically: a circuit, a body and a world, each with its own
             equations, coupled together. One of Zednik’s two examples of a mechanistic dynamical explanation is such an
-            agent: Beer’s (2003) agent that catches circles and avoids diamonds. Beer splits it into two coupled parts, the
+            agent: Beer’s (2003) agent that catches circles and avoids diamonds. (The other is the model behind the next
+            page, <a href="#/explore/anotb">Reaching where you reached before</a>.) Beer splits it into two coupled parts, the
             embodied circuit and its environment, shows what each does to the other, and then explains the circuit’s part
             through its individual neurons. For Zednik that is a mechanism whose parts span brain, body and world, and act on
             each other continuously. Phenomenal descriptions still appear, such as a phase for the walker’s rhythm or a
@@ -159,7 +162,6 @@ export function LawsExplorable() {
 
       <Section id="summary" n={6} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>A phenomenal law describes an observed pattern in its own terms; a mechanistic law describes the parts whose dynamics produce it.</li>
             <li>Newton’s law of gravity gives Kepler’s ellipses, and also the open paths Kepler’s laws do not describe.</li>

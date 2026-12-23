@@ -8,7 +8,7 @@ import { LineChart } from '../../components/LineChart';
 import { useJob } from '../../hooks/useJob';
 import { useTheme } from '../../theme';
 import { presetNet } from '../../../sim/agents/infodyn';
-import { Figure, Goal, Scrub } from '../widgets';
+import { Figure, Pending, Goal, Scrub } from '../widgets';
 import { useGate, type GateState } from './useGate';
 
 const f2 = (x: number) => (Math.abs(x) < 5e-5 ? '0' : x.toFixed(Math.abs(x) >= 0.995 ? 2 : 3));
@@ -284,7 +284,7 @@ export function AgentSynergyFigure() {
   return (
     <Figure caption={<div className="xf-cap">
       <span>
-        The active agent of <a href="#/explore/infodyn">Two lenses</a>, over the probe stage, from {a ? a.pairs : '…'} pairs of
+        The active agent of <a href="#/explore/infodyn">Two lenses on one agent</a>, over the probe stage, from {a ? a.pairs : '…'} pairs of
         circle sizes. Each curve is a fraction of the probe size’s entropy (1 means the probe’s size is known exactly).
       </span>
       <span>
@@ -296,7 +296,7 @@ export function AgentSynergyFigure() {
     </div>}>
       <h3 className="xp-panel-title">Information about the probe’s size</h3>
       {a ? <LineChart x={a.t} series={series} yRange={[0, 0.4]} xLabel="time" yLabel="fraction of H(probe)" height={230} />
-        : <div className="xi-wait" style={{ height: 230 }}>Computing the ensemble…</div>}
+        : <Pending job={job} height={230}>Computing the ensemble…</Pending>}
     </Figure>
   );
 }

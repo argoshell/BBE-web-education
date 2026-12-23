@@ -95,11 +95,11 @@ export function SynapseFigure({ onSeen }: { onSeen?: (k: SynEvent) => void }) {
         <div>
           <h3 className="xp-panel-title">Firing rate and facilitation</h3>
           <div ref={fBox} className="canvas-box"><canvas ref={fCanvas} role="img" aria-label={`Firing rate and plastic facilitation against cell potential; neuron 2 is at ${f2(v.x)}, facilitation ${signed(v.p)}`} /></div>
-          <p className="xp-panel-caption"><span>The paper's Figure 2, redrawn. Outside the shaded bounds a neuron facilitates change in the weights of its incoming connections, positively when it fires too much and negatively when it fires too little. The dot is neuron 2.</span></p>
+          <p className="xp-panel-caption"><span>The paper’s Figure 2, redrawn. Outside the shaded bounds a neuron facilitates change in the weights of its incoming connections, positively when it fires too much and negatively when it fires too little. The dot is neuron 2.</span></p>
         </div>
         <div>
           <h3 className="xp-panel-title">Neuron 2 and its weight over time</h3>
-          <div ref={tBox} className="canvas-box"><canvas ref={tCanvas} role="img" aria-label={`Neuron 2's cell potential and the plastic weight over the last ${live.window} time units`} /></div>
+          <div ref={tBox} className="canvas-box"><canvas ref={tCanvas} role="img" aria-label={`Neuron 2’s cell potential and the plastic weight over the last ${live.window} time units`} /></div>
           <p className="xp-panel-caption"><span>Shading marks where neuron 2 is out of bounds. Neuron 1 fires steadily at the edge of its own bounds (bias 2), so its weights never change.</span></p>
         </div>
       </div>
@@ -279,7 +279,7 @@ export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [],
           <h3 className="xp-panel-title">The arena</h3>
           <div ref={aBox} className="canvas-box"><canvas ref={aCanvas} role="img" aria-label={`The robot ${Math.round(v.dist)} units from the light source${v.swapped ? ', with its sensors swapped' : ''}`} /></div>
           <p className="xp-panel-caption"><span>
-            The view follows the current source (the star; dashed circle: within 4 body radii). The robot's sensors are colored by the neuron that receives their light, {sensorNames};
+            The view follows the current source (the star; dashed circle: within 4 body radii). The robot’s sensors are colored by the neuron that receives their light, {sensorNames};
             its motors are <b style={{ color: neuronColor(theme, 1) }}>neuron 1</b> and <b style={{ color: neuronColor(theme, 2) }}>neuron 2</b>.{v.swapped ? ' The sensors are swapped.' : ''}
           </span></p>
         </div>
@@ -292,12 +292,12 @@ export function LifeFigure({ robots, trial: trial0 = 1, experiment, panels = [],
             </>}
             {has('weights') && <>
               <h3 className="xp-panel-title">Weights into the motor neurons</h3>
-              <div ref={wBox} className="canvas-box"><canvas ref={wCanvas} role="img" aria-label="Weights of the connections into the two motor neurons over the robot's life" /></div>
-              <p className="xp-panel-caption"><span>The three weights into each motor neuron that have changed most so far, each in the color of the neuron it comes from (as in the paper's Figure 8).</span></p>
+              <div ref={wBox} className="canvas-box"><canvas ref={wCanvas} role="img" aria-label="Weights of the connections into the two motor neurons over the robot’s life" /></div>
+              <p className="xp-panel-caption"><span>The three weights into each motor neuron that have changed most so far, each in the color of the neuron it comes from (as in the paper’s Figure 8).</span></p>
             </>}
             {has('homeo') && <>
               <h3 className="xp-panel-title">Neurons in bounds</h3>
-              <div ref={hBox} className="canvas-box"><canvas ref={hCanvas} role="img" aria-label="Share of the eight neurons inside their bounds over the robot's life" /></div>
+              <div ref={hBox} className="canvas-box"><canvas ref={hCanvas} role="img" aria-label="Share of the eight neurons inside their bounds over the robot’s life" /></div>
               <p className="xp-panel-caption"><span>The share of the eight neurons not facilitating plastic change, averaged over every 10 time units.</span></p>
             </>}
           </div>
@@ -327,7 +327,7 @@ export function TrialsFigure({ robots, reading = 'strict' }: { robots: RobotChoi
     // The span of the paper's examples (Figures 3 to 5: about 10,000 to 65,000)
     ctx.fillStyle = withAlpha(theme.accent, 0.12); ctx.fillRect(x(10000), top - 6, x(65000) - x(10000), h - top - bottom + 12);
     ctx.fillStyle = theme.accent; ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText(narrow ? "paper's examples" : "times in the paper's examples", (x(10000) + x(65000)) / 2, top - 8);
+    ctx.fillText(narrow ? 'paper’s examples' : 'times in the paper’s examples', (x(10000) + x(65000)) / 2, top - 8);
     ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textBaseline = 'top';
     ctx.fillText('kept', Lw + keptW / 2, h - bottom + 4); ctx.fillText('never', w - 8 - neverW / 2, h - bottom + 4);
     for (const t of niceTicks(0, T_MAX, narrow ? 3 : 6)) ctx.fillText(fmtTime(t), x(t), h - bottom + 4);
@@ -396,5 +396,5 @@ export function HardeningFigure({ preset }: { preset: string }) {
       ctx.fillText(`${p.adapted} of ${p.runs}`, px + 9, h - bottom - 3);
     }
   }, [theme, m]);
-  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Time to recover against time of the swap: the paper's means and ours, with how many of five trials recovered" /></div>;
+  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Time to recover against time of the swap: the paper’s means and this site’s, with how many of five trials recovered" /></div>;
 }

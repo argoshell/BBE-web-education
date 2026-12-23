@@ -24,7 +24,7 @@ export function ViabilityExplorable() {
       <Section id="hook" n={0} title="A stone and a cell">
         <p className="xp-lede">
           A stone can sit on a hillside for a million years without doing anything to stay a stone. A cell that stops
-          remaking itself is gone within hours. Living things are fragile in a way that stones are not, and behaviour, on
+          remaking itself is gone within hours. Living things are fragile in a way that stones are not, and behavior, on
           the view this chapter follows, is part of how they keep going.
         </p>
         <p>
@@ -49,7 +49,7 @@ export function ViabilityExplorable() {
         <WhenNear minHeight={420}><FragilityFigure /></WhenNear>
         <p>
           This is less trivial than it sounds. Many models of cells take the cell as given and declare it dead when some
-          quantity crosses a limit the modeller chose; nothing in them can fall apart on its own. A system is systemically
+          quantity crosses a limit the modeler chose; nothing in them can fall apart on its own. A system is systemically
           fragile, Beer and Di Paolo argue, to the extent that its organization emerges from something underneath, which it
           can decay back into.
         </p>
@@ -68,7 +68,7 @@ export function ViabilityExplorable() {
           model that fully captures this kind of fragility.
         </p>
         <FragilitySetsFigure />
-        <Predict question="Is the cell of the 1974 chemistry, on the page before last, processually fragile? Think about the catalyst's composition reaction."
+        <Predict question="Is the cell of the 1974 chemistry, on the page before last, processually fragile? Think about the catalyst’s composition reaction."
           options={[{ label: 'yes: every process needs the cell' }, { label: 'not entirely: composition runs with or without a cell', correct: true }, { label: 'no: none of its processes needs the cell' }]}>
           The catalyst never wears out and makes links from substrate whether or not a membrane surrounds it, so composition
           does not depend on the network. Bonding and repair do: without a membrane there is nothing to mend. This is this
@@ -161,7 +161,7 @@ export function ViabilityExplorable() {
 
       <Section id="within" n={6} title="Limits from within">
         <p>
-          The protocell’s limits are the modeller’s choice. Nothing inside it fails at 0.1; the model just stops calling it
+          The protocell’s limits are the modeler’s choice. Nothing inside it fails at 0.1; the model just stops calling it
           alive. Beer, McShaffrey and Gaul (2024) call such a constraint <i>extrinsic</i>, and ask what an <i>intrinsic</i> one
           would be: limits that come from the organization of the system itself. Only a systemically fragile system can
           have them, since only it can actually fall apart.
@@ -170,7 +170,7 @@ export function ViabilityExplorable() {
           A glider can, and from the closed network of its processes they derive its viability constraint, the first time
           this has been done for an emergent individual, as far as they know. Its space holds every setting of the 78 cells
           made up of a glider, its immediate environment and the ring of cells beyond. In some there is a glider at the
-          centre that will still be there after the next update: the constraint’s interior. In others there is a glider
+          center that will still be there after the next update: the constraint’s interior. In others there is a glider
           that will not: its boundary. In the rest there is no glider at all.
         </p>
         <WhenNear minHeight={360}><IntrinsicFigure /></WhenNear>
@@ -186,14 +186,13 @@ export function ViabilityExplorable() {
           environment, but not to the cells two away, so part of its viability boundary is out of its reach. Beer, McShaffrey
           and Gaul set this against Di Paolo’s account of adaptivity, in which an organism senses whether it is moving
           toward the edge of its viability region or away from it. Here that edge is partly beyond what the glider can
-          sense, in line with earlier work showing that adaptive behaviour does not need its limits to be sensed directly.
+          sense, in line with earlier work showing that adaptive behavior does not need its limits to be sensed directly.
           The <a href="#/explore/homeostatic">adaptivity chapter</a> takes up Di Paolo’s side with robots.
         </p>
       </Section>
 
       <Section id="summary" n={7} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>Precariousness has at least three readings: the network can fall apart (systemic), its processes can run down without it (processual), and its form can be set by energy flows (thermodynamic).</li>
             <li>A glider is systemically and processually fragile, not thermodynamically. Systemic fragility needs an organization that emerges from something it can decay back into.</li>

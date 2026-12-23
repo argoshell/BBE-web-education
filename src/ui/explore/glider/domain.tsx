@@ -235,7 +235,7 @@ export function MapFigure() {
             </g>
           ))}
         </svg>
-        <p className="xp-panel-caption"><span>Each corner holds the four states a glider passes through when nothing disturbs it (BLACK and GRAY arcs in turn), gliding toward that corner (grey arrow). {showAll ? 'All other arcs are faint; ' : ''}The current state’s other arcs are bold.</span></p>
+        <p className="xp-panel-caption"><span>Each corner holds the four states a glider passes through when nothing disturbs it (BLACK and GRAY arcs in turn), gliding toward that corner (gray arrow). {showAll ? 'All other arcs are faint; ' : ''}The current state’s other arcs are bold.</span></p>
       </Figure>
       <Goal done={solved} hint={<>Start with BLUE. Beer (2014) gives two routes; one is BLUE, BROWN, GREEN, GRAY.</>}>
         Starting from <St name="W0R" />, reach <St name="WpiL" /> (the same wedge, turned round and mirrored) in exactly four perturbations.
@@ -295,7 +295,7 @@ export function CouplingFigure() {
   const debris = run.tracked ? 0 : run.L.cells.reduce((a, b) => a + b, 0);
   return (
     <>
-      <Figure wide caption={<span>The pattern in <i>Imposed once</i> is set around the wedge at the start; after that, every cell follows Life, the glider’s surroundings included. The glider’s outline takes the colour of each update’s class, and goes when the glider is destroyed. The counts are of updates the glider survives: the debris it leaves is no longer a glider, and can go on changing for much longer. The lattice wraps round at its edges.</span>}>
+      <Figure wide caption={<span>The pattern in <i>Imposed once</i> is set around the wedge at the start; after that, every cell follows Life, the glider’s surroundings included. The glider’s outline takes the color of each update’s class, and goes when the glider is destroyed. The counts are of updates the glider survives: the debris it leaves is no longer a glider, and can go on changing for much longer. The lattice wraps round at its edges.</span>}>
         <div className="xp-fig-grid" ref={box}>
           <div>
             <h3 className="xp-panel-title">Imposed once</h3>

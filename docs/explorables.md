@@ -46,7 +46,7 @@ it before changing the home page or the map, or starting a new explorable.
 
 - **Open with a question** and a live preview of the payoff (the CTRNN page opens with the oscillator it ends with).
 - **One idea per section**, each reusing the previous section's widget or parameters and adding one thing.
-- **Scrubbable numbers** (`Scrub`) in the prose own the shared parameters, so sentences and figures stay in sync.
+- **Scrubbable numbers** (`Scrub`) in a figure's caption own its parameters, so sentences and figures stay in sync.
 - **Predict, then reveal** (`Predict`) before each non-obvious result; **goals** (`Goal`) for puzzles, checked
   by the figure itself (e.g. "find two stable states" from the computed equilibria).
 - **Inline actions** (`Act`) apply a configuration the text is talking about ("let neuron 1 inhibit neuron 2").
@@ -68,12 +68,29 @@ it before changing the home page or the map, or starting a new explorable.
 - **No positional panel references.** Multi-panel figures stack on phones, so "left/right/above/below" break.
   Give each panel a visible title and refer to it by name ("the *resting states* panel").
 
+## Writing style (permanent, 2026-12-23)
+
+- **American spelling** (behavior, center, neighbor, analyze, organize), except in quotations and titles.
+- **Curly quotation marks and apostrophes** in reader-visible text, typed as characters rather than entities.
+- **"This site's"**, not "our" or "we", for what was built here ("we" is fine for the reader and the page together). Departures from a
+  paper go in an aside titled "This site's choices".
+- **One word per idea.** *Equilibrium* for any state that stays put, *resting state* for a stable one, *attractor* for a stable state or
+  cycle (defined on the CTRNN page). A page that uses another field's word (Ashby's *state of equilibrium*, *fixed point*) ties it to these.
+- **Link other pages by their catalog titles**, not their map labels, numbers ("chapter 3") or positions ("the previous page").
+- **Don't write "every page" or "every agent on this site"**: later pages make it false.
+- **End with a "What you built" box** (`xp-summary`), after the sandbox if there is one. In a section already titled that, the box needs no
+  heading.
+
 ## Engineering rules
 
 - Simulations use the ported classes (`CTRNN`, agent bodies) so explorables show exactly what the lab does.
   Pure math for a page goes in `src/sim/analysis/` with tests (e.g. `neuron1d.ts`).
 - Live figures use `useLiveCircuit` (`src/ui/explore/useLive.ts`): Euler steps in scaled real time, paused off
   screen, paused at start for reduced motion. Pass the figure's container as `box`.
+- Other live figures use `useFrameLoop` (same file), which keeps the same pace on any screen; recorded trials play with
+  `usePlayer` (`src/ui/explore/usePlayer.ts`). Show `Pending` while a job runs: it also reports a failed one.
+- `Goal` keeps its check mark once met and is remembered by its text; give it an `id` if its text changes with the figure.
+- Grids of cells are drawn with `fillCell` (`src/ui/plot.ts`).
 - Wrap every figure below the first screen in `WhenNear` so the page mounts quickly. Check with a long-task
   measurement (no task over 50 ms on load or while scrubbing, also at 4× CPU throttle).
 - Verify every claim the prose makes about the dynamics (counts of equilibria, which settings oscillate) with a

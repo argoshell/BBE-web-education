@@ -23,7 +23,7 @@ const doi = (d: string) => `https://doi.org/${d}`;
 const LIST = {
   ashby1960: {
     authors: 'W. Ross Ashby', year: '1960', title: '*Design for a Brain: The Origin of Adaptive Behaviour*',
-    venue: '2nd edition, Chapman & Hall', url: BOOK.scan, linkNote: "the MBLWHOI Library's scan at the Internet Archive",
+    venue: '2nd edition, Chapman & Hall', url: BOOK.scan, linkNote: 'the MBLWHOI Library’s scan at the Internet Archive',
   },
   auvray2009: {
     authors: 'M. Auvray, C. Lenay and J. Stewart', year: '2009', title: 'Perceptual interactions in a minimalist virtual environment',
@@ -159,7 +159,7 @@ const LIST = {
     authors: 'E. A. Di Paolo', year: '2003',
     title: 'Organismically-inspired robotics: homeostatic adaptation and teleology beyond the closed sensorimotor loop',
     venue: 'In K. Murase and T. Asakura (eds), *Dynamical Systems Approach to Embodiment and Sociality*, pp. 19–42, Advanced Knowledge International',
-    url: doi('10.3406/intel.2010.1181'), linkNote: 'the link is to his revised version, "Robotics inspired in the organism", *Intellectica* 53: 129–162, 2010',
+    url: doi('10.3406/intel.2010.1181'), linkNote: 'the link is to his revised version, “Robotics inspired in the organism”, *Intellectica* 53: 129–162, 2010',
   },
   diPaolo2005: {
     authors: 'E. A. Di Paolo', year: '2005', title: 'Autopoiesis, adaptivity, teleology, agency',
@@ -171,7 +171,7 @@ const LIST = {
     venue: '*New Ideas in Psychology* 26(2): 278–294', url: doi('10.1016/j.newideapsych.2007.07.006'),
   },
   dineva2018: {
-    authors: 'E. Dineva and G. Schöner', year: '2018', title: "How infants' reaches reveal principles of sensorimotor decision making",
+    authors: 'E. Dineva and G. Schöner', year: '2018', title: 'How infants’ reaches reveal principles of sensorimotor decision making',
     venue: '*Connection Science* 30(1): 53–80', url: doi('10.1080/09540091.2017.1405382'),
   },
   edelman2003: {
@@ -344,7 +344,7 @@ const LIST = {
   webb2009: {
     authors: 'B. Webb', year: '2009', title: 'Animals versus animats: or why not model the real iguana?',
     venue: '*Adaptive Behavior* 17(4): 269–286', url: doi('10.1177/1059712309339867'),
-    also: [{ label: "author's preprint", url: 'https://homepages.inf.ed.ac.uk/bwebb/publications/animals_v_animats.pdf' }],
+    also: [{ label: 'author’s preprint', url: 'https://homepages.inf.ed.ac.uk/bwebb/publications/animals_v_animats.pdf' }],
   },
   weiWebb2018a: {
     authors: 'T. Wei and B. Webb', year: '2018', title: 'A bio-inspired reinforcement learning rule to optimise dynamical neural networks for robot control',
@@ -378,6 +378,10 @@ const LIST = {
   yamauchi1994: {
     authors: 'B. Yamauchi and R. D. Beer', year: '1994', title: 'Sequential behavior and learning in evolved dynamical neural networks',
     venue: '*Adaptive Behavior* 2(3): 219–246', url: doi('10.1177/105971239400200301'),
+  },
+  yamauchi1994a: {
+    authors: 'B. Yamauchi and R. D. Beer', year: '1994', title: 'Integrating reactive, sequential, and learning behavior using dynamical neural networks',
+    venue: '*From Animals to Animats 3*, pp. 382–391, MIT Press', url: doi('10.7551/mitpress/3117.003.0057'),
   },
   yoder2018: {
     authors: 'J. A. Yoder and E. J. Izquierdo', year: '2018',

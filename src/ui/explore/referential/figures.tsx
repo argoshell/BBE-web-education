@@ -4,7 +4,7 @@
 // and 8), the free-condition pairs and their strategies, and this site's own test of cutting the agents' view of each
 // other part way. Model in src/sim/agents/minimal/referential.ts; analysis in src/sim/analysis/referential.ts.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   REF_OFFSETS, REF_RANGE, REF_T1, REF_T2, refTargets, runRef, SENDER_LIMIT, senderConfined, wrapAngle, type RefCondition, type RefRun,
 } from '../../../sim/agents/minimal/referential';
@@ -12,7 +12,8 @@ import { bestRef, CONDITION_LABEL, refPair, refSeeds, targetRange } from '../../
 import { LineChart } from '../../components/LineChart';
 import { useJob } from '../../hooks/useJob';
 import { useTheme, type Theme } from '../../theme';
-import { Figure, Goal, Scrub } from '../widgets';
+import { usePlayer } from '../usePlayer';
+import { Figure, Pending, Goal, Scrub } from '../widgets';
 
 const DEG = 180 / Math.PI;
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -54,7 +55,7 @@ export function Ring({ run, k, cond, target, targets }: { run: RefRun; k: number
   const s = run.sender[k], r = run.receiver[k], contact = run.contact[k];
   const [sx, sy] = ringXY(s), [rx, ry] = ringXY(r);
   return (
-    <svg viewBox={`0 0 ${RW} ${RH}`} className="xr-ring" role="img"
+    <svg viewBox={`0 0 ${RW} ${RH}`} className="xrf-ring" role="img"
       aria-label={`The circle with the sender at ${deg(wrapAngle(s))}, the receiver at ${deg(wrapAngle(r))} and the target at ${deg(target)}`}>
       <circle cx={RC} cy={RC} r={RR} fill="none" stroke={theme.axis} strokeWidth={1.5} />
       {senderConfined(cond) && <path d={arcPath(-SENDER_LIMIT, SENDER_LIMIT, RR)} fill="none" stroke={senderColor(theme)} strokeOpacity={0.25} strokeWidth={14} />}
@@ -74,39 +75,13 @@ export function Ring({ run, k, cond, target, targets }: { run: RefRun; k: number
 function RingLegend() {
   const theme = useTheme();
   return (
-    <div className="xr-legend">
+    <div className="xrf-legend">
       <span><i style={{ background: senderColor(theme) }} /> sender</span>
       <span><i style={{ background: receiverColor(theme) }} /> receiver</span>
       <span><b>◆</b> target</span>
-      <span><i className="xr-arc" style={{ borderColor: theme.muted }} /> what each senses</span>
+      <span><i className="xrf-arc" style={{ borderColor: theme.muted }} /> what each senses</span>
     </div>
   );
-}
-
-function usePlayer(last: number) {
-  const [k, setK] = useState(Number.MAX_SAFE_INTEGER);
-  const [playing, setPlaying] = useState(false);
-  const raf = useRef(0);
-  useEffect(() => {
-    if (!playing) return;
-    let prev = performance.now(), f = 0;
-    const tick = (now: number) => {
-      f += (now - prev) / 40;
-      prev = now;
-      const next = Math.floor(f);
-      if (next >= last) { setK(last); setPlaying(false); return; }
-      setK(next);
-      raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf.current);
-  }, [playing, last]);
-  return {
-    frame: Math.min(k, last), playing,
-    reset: () => { setPlaying(false); setK(Number.MAX_SAFE_INTEGER); },
-    seek: (v: number) => { setPlaying(false); setK(v); },
-    toggle: () => { if (!playing) setK(0); setPlaying(!playing); },
-  };
 }
 
 const EVERY = 4;
@@ -122,18 +97,18 @@ export function RingFigure({ initial = 'continuum' as RefCondition }) {
   const t = Math.min(hi, Math.max(lo, target));
   const run = useMemo(() => runRef(refPair(cond), cond, t, offset, {}, true, EVERY), [cond, t, offset]);
   const last = run.t.length - 1;
-  const p = usePlayer(last);
+  const p = usePlayer(last, 40);
   const change = (fn: () => void) => { p.reset(); fn(); };
   return (
     <Figure caption={<div className="xf-cap">
       <Pick label="Condition" value={cond} set={(v) => change(() => setCond(v))} options={[['free', CONDITION_LABEL.free], ['discrete', CONDITION_LABEL.discrete], ['continuum', CONDITION_LABEL.continuum]]} />
       <span>
-        Target at <Scrub value={Math.round(t * DEG)} min={Math.round(lo * DEG)} max={Math.round(hi * DEG) - (cond === 'free' ? 1 : 0)} step={1} digits={0} unit="°" label="the target's angle" onChange={(v) => change(() => setTarget(v / DEG))} />;
+        Target at <Scrub value={Math.round(t * DEG)} min={Math.round(lo * DEG)} max={Math.round(hi * DEG) - (cond === 'free' ? 1 : 0)} step={1} digits={0} unit="°" label="the target’s angle" onChange={(v) => change(() => setTarget(v / DEG))} />;
       </span>
       <Pick label="Receiver starts at" value={offset} set={(v) => change(() => setOffset(v))} options={OFFSET_OPTIONS} />
       <span>
         Time <Scrub value={run.t[p.frame]} min={0} max={REF_T2} step={1} digits={0} label="time" onChange={(v) => p.seek(Math.round(v / (0.1 * EVERY)))} />{' '}
-        <button className="btn small" onClick={p.toggle}>{p.playing ? 'pause' : 'play'}</button>
+        <button className="btn small" onClick={p.toggle}>{p.playing ? '❚❚ Pause' : '▶ Play'}</button>
       </span>
       <span className="xp-readout" aria-live="polite">
         {p.frame === last
@@ -174,7 +149,7 @@ export function Tracks({ tracks, cond, label, senderDash = false }: { tracks: Tr
   const theme = useTheme();
   const ticks = [-45, 0, 90, 180, 270].map((d) => d / DEG);
   return (
-    <svg viewBox={`0 0 ${TW} ${TH}`} className="xr-tracks" role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${TW} ${TH}`} className="xrf-tracks" role="img" aria-label={label}>
       {senderConfined(cond) && <rect x={tx(-SENDER_LIMIT)} y={TP.t} width={tx(SENDER_LIMIT) - tx(-SENDER_LIMIT)} height={TH - TP.t - TP.b} fill={senderColor(theme)} fillOpacity={0.1} />}
       {ticks.map((a) => <g key={a}>
         <line x1={tx(a)} x2={tx(a)} y1={TP.t} y2={TH - TP.b} stroke={theme.grid} />
@@ -199,8 +174,8 @@ export function Tracks({ tracks, cond, label, senderDash = false }: { tracks: Tr
 function TrackLegend({ fan }: { fan?: boolean }) {
   const theme = useTheme();
   return fan
-    ? <div className="xr-legend"><span><i className="xr-dash" style={{ borderColor: theme.text2 }} /> sender</span><span><i style={{ background: theme.text2 }} /> receiver</span><span><i className="xr-dot" style={{ borderColor: theme.text2 }} /> target</span><span>one colour per trial</span></div>
-    : <div className="xr-legend"><span><i style={{ background: senderColor(theme) }} /> sender</span><span><i style={{ background: receiverColor(theme) }} /> receiver</span><span><i className="xr-dot" style={{ borderColor: theme.text }} /> target</span></div>;
+    ? <div className="xrf-legend"><span><i className="xrf-dash" style={{ borderColor: theme.text2 }} /> sender</span><span><i style={{ background: theme.text2 }} /> receiver</span><span><i className="xrf-dot" style={{ borderColor: theme.text2 }} /> target</span><span>one color per trial</span></div>
+    : <div className="xrf-legend"><span><i style={{ background: senderColor(theme) }} /> sender</span><span><i style={{ background: receiverColor(theme) }} /> receiver</span><span><i className="xrf-dot" style={{ borderColor: theme.text }} /> target</span></div>;
 }
 
 /** One panel per target, for the condition's evolved targets. */
@@ -240,7 +215,7 @@ export function OneTrackFigure({ cond, goal }: { cond: RefCondition; goal?: { te
   return (
     <Figure caption={<div className="xf-cap">
       <span>
-        Target at <Scrub value={Math.round(target * DEG)} min={Math.round(lo * DEG)} max={Math.round(hi * DEG) - (cond === 'free' ? 1 : 0)} step={1} digits={0} unit="°" label="the target's angle" onChange={(v) => setTarget(v / DEG)} />;
+        Target at <Scrub value={Math.round(target * DEG)} min={Math.round(lo * DEG)} max={Math.round(hi * DEG) - (cond === 'free' ? 1 : 0)} step={1} digits={0} unit="°" label="the target’s angle" onChange={(v) => setTarget(v / DEG)} />;
       </span>
       <Pick label="Receiver starts at" value={offset} set={setOffset} options={OFFSET_OPTIONS} />
       <span className="xp-readout" aria-live="polite">The receiver ends at <b>{deg(run.final)}</b>, {deg(run.d2)} from the target: a score of <b>{pct(run.score)}</b>.</span>
@@ -279,7 +254,7 @@ export function GeneralizationFigure({ cond, stepGoal }: { cond: RefCondition; s
   const theme = useTheme();
   const [seed, setSeed] = useState(bestRef(cond));
   const job = useJob('ref.general', useMemo(() => ({ cond, n: 91, seed }), [cond, seed]));
-  const v = job.value;
+  const v = job.pending ? undefined : job.value;
   const [found, setFound] = useState(false);
   if (stepGoal && v && v.seed === seed && v.flat >= STEPPY && !found) setFound(true);
   const [lo, hi] = targetRange(cond);
@@ -297,7 +272,7 @@ export function GeneralizationFigure({ cond, stepGoal }: { cond: RefCondition; s
     </div>}>
       <h3 className="xp-panel-title">Where the receiver ends, for each target</h3>
       {v ? (
-        <svg viewBox={`0 0 ${GW} ${GH}`} className="xr-tracks" role="img" aria-label="Final receiver angle against target angle">
+        <svg viewBox={`0 0 ${GW} ${GH}`} className="xrf-tracks" role="img" aria-label="Final receiver angle against target angle">
           <line x1={gx(lo)} y1={gy(lo)} x2={gx(hi)} y2={gy(hi)} stroke={theme.grid} strokeWidth={2} />
           {ticks.map((d) => <g key={d}>
             <text x={gx(d / DEG)} y={GH - GP.b + 13} textAnchor="middle" fontSize={10} fill={theme.muted}>{d}°</text>
@@ -312,7 +287,7 @@ export function GeneralizationFigure({ cond, stepGoal }: { cond: RefCondition; s
             return <circle key={`${j}-${i}`} cx={gx(v.targets[i])} cy={gy(Math.min(hi + 0.25, Math.max(lo - 0.25, fa)))} r={1.8} fill={receiverColor(theme)} fillOpacity={0.6} />;
           }))}
         </svg>
-      ) : <div className="xp-pending" style={{ height: GH }}>Running…</div>}
+      ) : <Pending job={job} height={GH}>Running…</Pending>}
     </Figure>
   );
 }
@@ -321,14 +296,14 @@ export function GeneralizationFigure({ cond, stepGoal }: { cond: RefCondition; s
 
 export function PairsTable({ cond, onPick, picked }: { cond: RefCondition; onPick?: (seed: number) => void; picked?: number }) {
   const job = useJob('ref.table', useMemo(() => ({ cond, n: 36, m: 13 }), [cond]));
-  const v = job.value;
-  if (!v) return <div className="xp-pending" style={{ height: 160 }}>Running every pair…</div>;
+  const v = job.pending ? undefined : job.value;
+  if (!v) return <Pending job={job} height={160}>Running every pair…</Pending>;
   return (
-    <table className="xq-table xr-table">
+    <table className="xq-table xrf-table">
       <thead><tr><th scope="col">Pair</th><th scope="col">score (evolved trials)</th><th scope="col">score (unseen trials)</th><th scope="col">time in touch</th><th scope="col">sender’s spot vs target</th></tr></thead>
       <tbody>
         {v.map((r) => (
-          <tr key={r.seed} className={r.seed === picked ? 'xr-on' : undefined}>
+          <tr key={r.seed} className={r.seed === picked ? 'xrf-on' : undefined}>
             <th scope="row">{onPick ? <button className="btn small" aria-pressed={r.seed === picked} onClick={() => onPick(r.seed)}>{r.seed}</button> : r.seed}</th>
             <td>{pct(r.fitness)}</td><td>{pct(r.test)}</td><td>{pct(r.contact)}</td><td>±{deg(r.senderSpread)}</td>
           </tr>
@@ -356,7 +331,7 @@ export function BlindFigure() {
       <h3 className="xp-panel-title">Score when the agents lose touch part way</h3>
       {v ? <LineChart x={v.times} height={220} yRange={[0, 1]} xLabel="time the agents stop sensing each other" yLabel="mean score"
         series={[{ label: 'cut off', values: v.score, color: receiverColor(theme), width: 2 }, { label: 'never cut off', values: v.times.map(() => v.normal), color: theme.muted, dash: [4, 3] }]} />
-        : <div className="xp-pending" style={{ height: 220 }}>Running…</div>}
+        : <Pending job={job} height={220}>Running…</Pending>}
     </Figure>
   );
 }

@@ -124,7 +124,7 @@ export function ManualFigure({ onProgress }: { onProgress?: (distance: number, s
   useEffect(() => { onProgress?.(d, v); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [whole]);
   const toggleFoot = () => { const nv = !controls.current.footDown; controls.current.footDown = nv; setFootDown(nv); walker.setPlaying(true); };
   return (
-    <Figure wide caption={<>You are the nervous system. <b>Foot</b> plants or lifts the foot. <b>Leg back</b> and <b>Leg forward</b> push the leg (hold them down; on a keyboard, Space or Enter). With the foot down, moving the leg back pushes the body forward. With the foot up, the body can't move, but the leg swings freely. The time runs slower here so you can keep up.</>}>
+    <Figure wide caption={<>You are the nervous system. <b>Foot</b> plants or lifts the foot. <b>Leg back</b> and <b>Leg forward</b> push the leg (hold them down; on a keyboard, Space or Enter). With the foot down, moving the leg back pushes the body forward. With the foot up, the body can’t move, but the leg swings freely. The time runs slower here so you can keep up.</>}>
       <div ref={box}>
         <LegScene walker={walker} />
         <div className="xp-manual">
@@ -177,7 +177,7 @@ export function EvolveFigure() {
     <Figure wide caption={<>
       <button className="btn small" onClick={() => run('cpg')}>Evolve a walker without a sensor</button>{' '}
       <button className="btn small" onClick={() => run('one')}>Evolve a walker with a leg-angle sensor</button>{' '}
-      Blue: the best walker so far; gray: the population's average. Beer's genetic algorithm (TSearch) with a population of {req?.pop ?? 96}; each walker is scored by its average speed over 220 time units.{job.pending ? ' Evolving…' : ''}
+      Blue: the best walker so far; gray: the population’s average. Beer’s genetic algorithm (TSearch) with a population of {req?.pop ?? 96}; each walker is scored by its average speed over 220 time units.{job.pending ? ' Evolving…' : ''}
     </>}>
       <div className="xp-fig-grid">
         <div>
@@ -230,7 +230,7 @@ export function KindsFigure({ id, setId, cut, setCut }: { id: WalkerId; setId: (
         <div>
           <h3 className="xp-panel-title">Inside the walker</h3>
           <WalkerCircuit key={id} params={params} walker={walker} />
-          <p className="xp-panel-caption">Neurons fill with their output. Connections take the sending neuron's color (⊕ ● excitatory, ⊖ ▮ inhibitory, thicker = stronger). {params.circuit.size >= 3 ? 'Tap a neuron to pick out its connections. ' : ''}The bars show what the leg is being told to do.</p>
+          <p className="xp-panel-caption">Neurons fill with their output. Connections take the sending neuron’s color (⊕ ● excitatory, ⊖ ▮ inhibitory, thicker = stronger). {params.circuit.size >= 3 ? 'Tap a neuron to pick out its connections. ' : ''}The bars show what the leg is being told to do.</p>
         </div>
       </div>
     </Figure>

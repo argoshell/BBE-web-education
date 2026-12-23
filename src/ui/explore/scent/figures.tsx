@@ -9,7 +9,7 @@ import { drawXAxis, drawYTicks, linear } from '../../plot';
 import { useTheme, withAlpha, type Theme } from '../../theme';
 import { dot, PAD, polyline } from '../ctrnn/draw';
 import { LiveTrace, type TraceSeries } from '../views';
-import { useVisible } from '../useLive';
+import { reducedMotion, useVisible } from '../useLive';
 import { Figure, HoldButton, Scrub } from '../widgets';
 import { useLiveWorm, type LiveWorm, type WormHistory } from './useLiveWorm';
 
@@ -153,13 +153,14 @@ export function SensorFigure() {
   const [m, setM] = useState(0.2);
   const box = useRef<HTMLDivElement>(null);
   const visible = useVisible(box);
+  const [playing, setPlaying] = useState(() => !reducedMotion());
   const [level, setLevel] = useState(0.5);
   const emptyHist = () => ({ t: [] as number[], c: [] as number[], on: [] as number[], off: [] as number[] });
   const st = useRef({ t: 0, level: 0.5, buf: [] as number[], hist: emptyHist() });
   const [live, setLive] = useState(() => ({ hist: emptyHist(), time: 0, window: 12 }));
   const dtS = 0.02;
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || !playing) return;
     let raf = 0, last = performance.now(), acc = 0;
     const loop = (now: number) => {
       acc += Math.min(0.05, (now - last) / 1000); last = now;
@@ -181,7 +182,7 @@ export function SensorFigure() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [n, m, visible]);
+  }, [n, m, visible, playing]);
   const setLevelLive = useCallback((v: number) => { setLevel(v); st.current.level = v; }, []);
   type H = typeof live.hist;
   const series: TraceSeries<H>[] = useMemo(() => [
@@ -190,10 +191,13 @@ export function SensorFigure() {
     { label: 'OFF cell (falls)', color: theme.series[4], get: (h) => h.off.map((v) => 0.5 + 2 * v) },
   ], [theme]);
   return (
-    <Figure wide caption={<>Drag the slider to change the concentration at the worm's head (real time). The ON and OFF cells compare the average over the last N = <Scrub label="recent window N" value={n} onChange={setN} min={0.1} max={4.2} step={0.1} digits={1} unit=" s" /> with the average over the M = <Scrub label="earlier window M" value={m} onChange={setM} min={0.1} max={4.2} step={0.1} digits={1} unit=" s" /> before that. ON and OFF are drawn from a baseline of 0.5.</>}>
+    <Figure wide caption={<>
       <label className="xp-slider-row" style={{ gridTemplateColumns: '150px minmax(0,1fr) 50px' }}><span>concentration</span>
         <input type="range" min={0} max={1} step={0.01} value={level} onChange={(e) => setLevelLive(Number(e.target.value))} />
         <b className="num">{level.toFixed(2)}</b></label>
+      Drag the slider to change the concentration at the worm’s head (real time). The ON and OFF cells compare the average over the last N = <Scrub label="recent window N" value={n} onChange={setN} min={0.1} max={4.2} step={0.1} digits={1} unit=" s" /> with the average over the M = <Scrub label="earlier window M" value={m} onChange={setM} min={0.1} max={4.2} step={0.1} digits={1} unit=" s" /> before that. ON and OFF are drawn from a baseline of 0.5.
+      <span className="xp-controls"><button className="btn small" onClick={() => setPlaying(!playing)}>{playing ? '❚❚ Pause' : '▶ Play'}</button></span>
+    </>}>
       <div ref={box}><LiveTrace live={live} series={series} range={[0, 1]} height={170} /></div>
     </Figure>
   );
@@ -242,8 +246,8 @@ export function KlinoFigure() {
   const fmt = (v?: number) => (v === undefined ? '…' : v.toFixed(2));
   return (
     <Figure wide caption={<>
-      <label className="chip"><input type="checkbox" checked={!!lesion.cutOn} onChange={(e) => setLesion({ ...lesion, cutOn: e.target.checked })} /> cut the ON cell's connections</label>{' '}
-      <label className="chip"><input type="checkbox" checked={!!lesion.cutOff} onChange={(e) => setLesion({ ...lesion, cutOff: e.target.checked })} /> cut the OFF cell's connections</label>
+      <label className="chip"><input type="checkbox" checked={!!lesion.cutOn} onChange={(e) => setLesion({ ...lesion, cutOn: e.target.checked })} /> cut the ON cell’s connections</label>{' '}
+      <label className="chip"><input type="checkbox" checked={!!lesion.cutOff} onChange={(e) => setLesion({ ...lesion, cutOff: e.target.checked })} /> cut the OFF cell’s connections</label>
     </>}>
       <div ref={box} className="xp-fig-grid">
         <div><h3 className="xp-panel-title">The dish</h3><Dish worm={worm} height={280} /></div>
@@ -289,7 +293,7 @@ export function PhaseFigure() {
     for (const st of steps) { const ys = st.up ? data?.up : data?.down; if (!ys || !data) continue; const k = Math.round((st.phase / (2 * Math.PI)) * (data.phases.length - 1)); dot(ctx, x(st.phase), y(ys[k]), 5, st.up ? theme.series[2] : theme.series[4], theme.surface); }
   }, [data, worm.phase, steps, theme]);
   return (
-    <Figure wide caption={<>Curves: in a flat dish, a step up (green) or down (pink) in concentration, delivered at each phase of the head sweep, and the extra turning it causes over the next two sweeps compared with no step. Dashed line: the live worm's phase now. Try it: <button className="btn small" onClick={() => deliver(true)}>Step up now</button> <button className="btn small" onClick={() => deliver(false)}>Step down now</button> and watch the worm's path bend (time runs 4 times faster than real).</>}>
+    <Figure wide caption={<>Curves: in a flat dish, a step up (green) or down (pink) in concentration, delivered at each phase of the head sweep, and the extra turning it causes over the next two sweeps compared with no step. Dashed line: the live worm’s phase now. Try it: <button className="btn small" onClick={() => deliver(true)}>Step up now</button> <button className="btn small" onClick={() => deliver(false)}>Step down now</button> and watch the worm’s path bend (time runs 4 times faster than real).</>}>
       <div className="xp-fig-grid">
         <div><h3 className="xp-panel-title">Turning versus timing</h3><div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Extra turning against the phase at which a concentration step arrives" /></div></div>
         <div ref={box}><h3 className="xp-panel-title">A worm in a flat dish</h3><Dish worm={worm} height={230} half={1.2} showField={false} follow /><WormControls worm={worm} /></div>

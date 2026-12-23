@@ -52,19 +52,19 @@ export function HandFigure({ onSeen }: { onSeen?: (v: 'returned' | 'runaway') =>
       <button className="btn small" onClick={() => live.setPlaying(!live.playing)}>{live.playing ? '❚❚ Pause' : '▶ Play'}</button>
       <span style={{ display: 'block', marginTop: 4 }} aria-live="polite">
         With these settings the field is <b>{v.stable ? 'stable' : 'unstable'}</b>.
-        {ran ? ' A needle is against the end of its trough: a runaway.' : centred ? ' Both needles are at the centre.' : ''}
+        {ran ? ' A needle is against the end of its trough: a runaway.' : centred ? ' Both needles are at the center.' : ''}
       </span>
     </>}>
       <div ref={box} className="xp-fig-grid">
         <div>
           <h3 className="xp-panel-title">The two needles</h3>
-          <div ref={needleBox} className="canvas-box"><canvas ref={needleCanvas} role="img" aria-label={`Two needles: unit 1 at ${(v.x[0] * 57.3).toFixed(0)} degrees from the centre, unit 2 at ${(v.x[1] * 57.3).toFixed(0)} degrees`} /></div>
-          <p className="xp-panel-caption"><span>Each needle swings along its trough. The dotted marks are 45° either side of the centre.</span></p>
+          <div ref={needleBox} className="canvas-box"><canvas ref={needleCanvas} role="img" aria-label={`Two needles: unit 1 at ${(v.x[0] * 57.3).toFixed(0)} degrees from the center, unit 2 at ${(v.x[1] * 57.3).toFixed(0)} degrees`} /></div>
+          <p className="xp-panel-caption"><span>Each needle swings along its trough. The dotted marks are 45° either side of the center.</span></p>
         </div>
         <div>
           <h3 className="xp-panel-title">Their positions against time</h3>
-          <div ref={recBox} className="canvas-box"><canvas ref={recCanvas} role="img" aria-label="The positions of the two needles against time, one row for each unit, with dotted lines at 45 degrees either side of the centre" /></div>
-          <p className="xp-panel-caption"><span>One row for each needle, as on Ashby's records: up is one way along the trough, down the other.</span></p>
+          <div ref={recBox} className="canvas-box"><canvas ref={recCanvas} role="img" aria-label="The positions of the two needles against time, one row for each unit, with dotted lines at 45 degrees either side of the center" /></div>
+          <p className="xp-panel-caption"><span>One row for each needle, as on Ashby’s records: up is one way along the trough, down the other.</span></p>
         </div>
       </div>
     </Figure>
@@ -109,7 +109,7 @@ export function ReversalFigure({ onSeen }: { onSeen?: (v: 'pushed' | 'adapted' |
       <button className="btn small" onClick={reverse}>Reverse the commutator by hand (R)</button>{' '}
       <button className="btn small" onClick={() => live.setPlaying(!live.playing)}>{live.playing ? '❚❚ Pause' : '▶ Play'}</button>
       <span style={{ display: 'block', marginTop: 4 }} aria-live="polite">
-        Unit 1 acts on unit 2 through the commutator, set by hand: <b className="num">{signed(byHand)}</b>. Unit 2 acts on unit 1 through unit 1's
+        Unit 1 acts on unit 2 through the commutator, set by hand: <b className="num">{signed(byHand)}</b>. Unit 2 acts on unit 1 through unit 1’s
         uniselector, now at position {v.pos[0] + 1} of {POSITIONS}: <b className="num">{signed(byUni)}</b>, so a push that sends needle 2 one way
         sends needle 1 <b>{byUni > 0 ? 'the same way' : 'the opposite way'}</b>. The field is <b>{v.stable ? 'stable' : 'unstable'}</b>.
       </span>
@@ -117,13 +117,13 @@ export function ReversalFigure({ onSeen }: { onSeen?: (v: 'pushed' | 'adapted' |
       <div ref={box} className="xp-fig-grid">
         <div>
           <h3 className="xp-panel-title">The two needles</h3>
-          <div ref={needleBox} className="canvas-box"><canvas ref={needleCanvas} role="img" aria-label={`Two needles: unit 1 at ${(v.x[0] * 57.3).toFixed(0)} degrees from the centre, unit 2 at ${(v.x[1] * 57.3).toFixed(0)} degrees`} /></div>
+          <div ref={needleBox} className="canvas-box"><canvas ref={needleCanvas} role="img" aria-label={`Two needles: unit 1 at ${(v.x[0] * 57.3).toFixed(0)} degrees from the center, unit 2 at ${(v.x[1] * 57.3).toFixed(0)} degrees`} /></div>
           <p className="xp-panel-caption"><span>Only unit 1 has a connection under its uniselector, so only needle 1 passing a dotted mark can cause a change.</span></p>
         </div>
         <div>
           <h3 className="xp-panel-title">The record</h3>
-          <div ref={recBox} className="canvas-box"><canvas ref={recCanvas} role="img" aria-label={`A record of the two needles against time, with ${v.n} marks on the line U for moves of unit 1's uniselector`} /></div>
-          <p className="xp-panel-caption"><span>D marks each push and R each reversal. Each stroke on the line U is one move of unit 1's uniselector.</span></p>
+          <div ref={recBox} className="canvas-box"><canvas ref={recCanvas} role="img" aria-label={`A record of the two needles against time, with ${v.n} marks on the line U for moves of unit 1’s uniselector`} /></div>
+          <p className="xp-panel-caption"><span>D marks each push and R each reversal. Each stroke on the line U is one move of unit 1’s uniselector.</span></p>
         </div>
       </div>
     </Figure>
@@ -180,10 +180,10 @@ export function MachineFigure({ onSeen }: { onSeen?: (v: 'found' | 'pushed' | 'r
         Push needle
         {[0, 1, 2, 3].map((i) => <button key={i} className="btn small" onClick={() => doPush(i)} aria-label={`Push needle ${i + 1}`}>{i + 1}</button>)}
       </span>{' '}
-      <label><input type="checkbox" checked={turned} onChange={turn} /> unit 1's output leads turned round</label>{' '}
+      <label><input type="checkbox" checked={turned} onChange={turn} /> unit 1’s output leads turned round</label>{' '}
       <label><input type="checkbox" checked={jammed} onChange={jam} /> needle 4 held hard over</label>
       <span style={{ display: 'block', marginTop: 6 }}>
-        Each unit's effect on itself: <Scrub value={self} onChange={changeSelf} min={-1} max={-0.1} step={0.05} digits={2} label="each unit's effect on itself" />.{' '}
+        Each unit’s effect on itself: <Scrub value={self} onChange={changeSelf} min={-1} max={-0.1} step={0.05} digits={2} label="each unit’s effect on itself" />.{' '}
         <button className="btn small" onClick={restart}>A new machine</button>{' '}
         <button className="btn small" onClick={() => live.setPlaying(!live.playing)}>{live.playing ? '❚❚ Pause' : '▶ Play'}</button>
       </span>
@@ -196,8 +196,8 @@ export function MachineFigure({ onSeen }: { onSeen?: (v: 'found' | 'pushed' | 'r
         <div className="xp-fig-grid">
           <div>
             <h3 className="xp-panel-title">The four needles</h3>
-            <div ref={needleBox} className="canvas-box"><canvas ref={needleCanvas} role="img" aria-label={`Four needles, at ${v.x.map((x) => (x * 57.3).toFixed(0)).join(', ')} degrees from their centres`} /></div>
-            <p className="xp-panel-caption"><span>A needle beyond a dotted mark at the next test moves that unit's uniselector on.</span></p>
+            <div ref={needleBox} className="canvas-box"><canvas ref={needleCanvas} role="img" aria-label={`Four needles, at ${v.x.map((x) => (x * 57.3).toFixed(0)).join(', ')} degrees from their centers`} /></div>
+            <p className="xp-panel-caption"><span>A needle beyond a dotted mark at the next test moves that unit’s uniselector on.</span></p>
           </div>
           <div>
             <h3 className="xp-panel-title">The values now in force</h3>
@@ -215,14 +215,14 @@ export function MachineFigure({ onSeen }: { onSeen?: (v: 'found' | 'pushed' | 'r
                 </tbody>
               </table>
             </div>
-            <p className="xp-panel-caption"><span>Each row is one unit's three inputs from the others, set by its uniselector's position (1 to {POSITIONS}), and, in italics, its effect on itself, set by hand.</span></p>
+            <p className="xp-panel-caption"><span>Each row is one unit’s three inputs from the others, set by its uniselector’s position (1 to {POSITIONS}), and, in italics, its effect on itself, set by hand.</span></p>
           </div>
         </div>
         <h3 className="xp-panel-title" style={{ marginTop: 12 }}>The record</h3>
         <div ref={recBox} className="canvas-box"><canvas ref={recCanvas} role="img" aria-label={`A record of the four needles against time, with ${v.n} marks on the line U for moves of the uniselectors`} /></div>
         <p className="xp-panel-caption"><span>
-          Strokes on the line U are moves of a uniselector, in the colour of the unit it belongs to. D marks a push, R a
-          turning-round of unit 1's leads, H the holding of needle 4 and F its freeing.
+          Strokes on the line U are moves of a uniselector, in the color of the unit it belongs to. D marks a push, R a
+          turning-round of unit 1’s leads, H the holding of needle 4 and F its freeing.
         </span></p>
       </div>
     </Figure>

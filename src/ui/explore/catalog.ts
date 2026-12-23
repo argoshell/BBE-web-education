@@ -51,20 +51,20 @@ export const chapters: Chapter[] = [
     claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
   {
-    id: 'life', title: 'Life and what behaviour is for', essay: '§4.1–2', members: ['factory', 'glider', 'viability'],
+    id: 'life', title: 'Life and what behavior is for', essay: '§4.1–2', members: ['factory', 'glider', 'viability'],
     planned: [],
-    claim: 'An organism has to keep itself going, and behaviour is how it does.',
+    claim: 'An organism has to keep itself going, and behavior is how it does.',
   },
   {
     id: 'bbe', title: 'Brain, body and world', essay: '§4.3–4', members: ['walker', 'body', 'neuromod', 'chemotaxis', 'braking'], planned: [],
-    claim: 'Behaviour belongs to the coupled system, not to the brain.',
+    claim: 'Behavior belongs to the coupled system, not to the brain.',
   },
   {
     // Not a section of its own in the essay: Di Paolo's (2005) adaptivity, split from what life is (chapter 3) and placed
     // once agents have bodies, since two of its pages are robots
     id: 'adapt', title: 'Adaptivity', essay: '§4.1–2', with: 'Di Paolo (2005)', members: ['homeostatic', 'extended', 'ultrastable'],
     planned: [],
-    claim: 'An agent adapts when it senses itself drifting toward its limits and changes until it is back inside them.',
+    claim: 'An agent adapts when losing its inner balance sets off changes that go on until it is regained.',
   },
   {
     id: 'state', title: 'Internal state', essay: '§4.5, 4.8', members: ['visual', 'guided', 'relcat', 'minimal', 'reactive', 'pointing', 'selfnonself'],
@@ -74,11 +74,11 @@ export const chapters: Chapter[] = [
   {
     id: 'time', title: 'Many timescales', essay: '§4.6', members: ['sequence', 'learning', 'rlctrnn', 'onecircuit'],
     planned: ['Action switching'],
-    claim: "An agent needs dynamics as slow and as fast as its world's; switching and learning live there.",
+    claim: 'An agent needs dynamics as slow and as fast as its world’s; switching and learning live there.',
   },
   {
     id: 'others', title: 'Other agents', essay: '§4.7', members: ['pce', 'referential'], planned: [],
-    claim: "Each agent is part of the others' world.",
+    claim: 'Each agent is part of the others’ world.',
   },
   {
     id: 'explain', title: 'Explaining what evolved', essay: '§5', members: ['infodyn', 'pid', 'limits'], planned: [],
@@ -89,33 +89,33 @@ export const chapters: Chapter[] = [
 export const explorables: ExplorableEntry[] = [
   {
     id: 'ashby1', title: 'How can a machine adapt?', short: 'Adapting machines', requires: [], draft: true,
-    subtitle: "Nothing inside it knows what better means: Ashby's problem, and the language he built for it",
+    subtitle: 'Nothing inside it knows what better means: Ashby’s problem, and the language he built for it',
     source: 'W. Ross Ashby, *Design for a Brain* (1960), chapters 1–3 · part 1 of 3',
-    question: "How could a machine get better at something when no part of it can be told what better means? The first three chapters of W. Ross Ashby's book: the problem, and his language of states, lines of behaviour and fields.",
+    question: 'How could a machine get better at something when no part of it can be told what better means? The first three chapters of W. Ross Ashby’s book: the problem, and his language of states, lines of behavior and fields.',
   },
   {
     id: 'ashby2', title: 'Adaptation as stability', short: 'Adaptation', requires: ['ashby1'], draft: true,
-    subtitle: "Ashby's claim that adapted behaviour is the behaviour of a stable system, feedback included",
+    subtitle: 'Ashby’s claim that adapted behavior is the behavior of a stable system, feedback included',
     source: 'W. Ross Ashby, *Design for a Brain* (1960), chapters 4–5 · part 2 of 3',
-    question: "Ashby's chapters 4 and 5: stability as a property of a whole field, feedback, and the claim that adapted behaviour is the behaviour of a stable system that keeps its essential variables within limits.",
+    question: 'Ashby’s chapters 4 and 5: stability as a property of a whole field, feedback, and the claim that adapted behavior is the behavior of a stable system that keeps its essential variables within limits.',
   },
   {
     id: 'ashby3', title: 'Ultrastability and the Homeostat', short: 'The Homeostat', requires: ['ashby2'], draft: true,
-    subtitle: "Step-functions that change a system's parameters until its essential variables are held again",
+    subtitle: 'Step-functions that change a system’s parameters until its essential variables are held again',
     source: 'W. Ross Ashby, *Design for a Brain* (1960), chapters 6–9 · part 3 of 3',
-    question: "Ashby's chapters 6 to 9: parameters, step-functions and the ultrastable system, with a working Homeostat that searches for a stable field after you reverse its wiring.",
+    question: 'Ashby’s chapters 6 to 9: parameters, step-functions and the ultrastable system, with a working Homeostat that searches for a stable field after you reverse its wiring.',
   },
   {
     id: 'ctrnn', title: 'Continuous-time recurrent neural networks', short: 'CTRNNs', lab: 'oscillator', requires: ['ashby3'], draft: true,
-    subtitle: 'The model neuron behind every agent here: leak, sigmoid output, self-connection, oscillation',
+    subtitle: 'The model neuron behind most agents here: leak, sigmoid output, self-connection, oscillation',
     source: 'Beer (1995) · part 1 of 2',
-    question: 'How can a circuit with no clock keep a beat? Build a continuous-time recurrent neural network one neuron at a time: leak, output, memory, rhythm.',
+    question: 'What kind of network can turn a steady push into a rhythm? Build a continuous-time recurrent neural network one neuron at a time: leak, output, memory, rhythm.',
   },
   {
     id: 'ctrnn-maps', title: 'Two-neuron parameter space', short: 'Two-neuron map', lab: 'oscillator', requires: ['ctrnn'], draft: true,
-    subtitle: "Beer's map of every two-neuron circuit, region by region",
+    subtitle: 'Beer’s maps of two-neuron circuits, slice by slice and region by region',
     source: 'Beer (1995, 2006) · part 2 of 2',
-    question: "CTRNN part 2. Step back from single circuits to all of them: how do equilibria and rhythms appear and vanish as parameters change, and what does Beer's map of every two-neuron circuit look like?",
+    question: 'CTRNN part 2. Step back from single circuits to all of them: how do equilibria and rhythms appear and vanish as parameters change, and what do Beer’s maps of two-neuron circuits look like?',
   },
   {
     id: 'computer', title: 'A computer as a dynamical system', short: 'Computation', requires: ['ashby1'], draft: true,
@@ -145,7 +145,7 @@ export const explorables: ExplorableEntry[] = [
     id: 'glider', title: 'Autopoiesis in the Game of Life', short: 'Autopoiesis', requires: ['ashby2'], draft: true,
     subtitle: 'Is a glider alive? A pattern that keeps remaking itself, the boundary it makes, and everything it can survive',
     source: 'Beer (2004, 2014, 2015)',
-    question: "A glider in Conway's Game of Life is never made of the same cells twice, yet it persists. What keeps it the same thing, what can its surroundings do to it without destroying it, and is it alive? Beer's answers, checked cell by cell over all 16,777,216 possible surroundings.",
+    question: 'A glider in Conway’s Game of Life is never made of the same cells twice, yet it persists. What keeps it the same thing, what can its surroundings do to it without destroying it, and is it alive? Beer’s answers, checked cell by cell over all 16,777,216 possible surroundings.',
   },
   {
     id: 'viability', title: 'Precarious and viable', short: 'Viability', requires: ['glider', 'ashby2'], draft: true,
@@ -161,7 +161,7 @@ export const explorables: ExplorableEntry[] = [
   },
   {
     id: 'body', title: 'What the body contributes', short: 'The body’s part', requires: ['walker'], draft: true,
-    subtitle: 'The body filters, matches, constrains and feeds back to the nervous system, so behaviour belongs to all of them together',
+    subtitle: 'The body filters, matches, constrains and feeds back to the nervous system, so behavior belongs to all of them together',
     source: 'Chiel & Beer (1997)',
     question: 'Is the nervous system the body’s conductor, or one player in a jazz group? Four lines of evidence, each with a small model: a muscle as a filter, walkers matched to their legs, a springy joint, and a rhythm that lives in the loop.',
   },
@@ -175,7 +175,7 @@ export const explorables: ExplorableEntry[] = [
     id: 'chemotaxis', title: 'Klinotaxis', short: 'Klinotaxis', lab: 'chemotaxis', requires: ['ctrnn'], draft: true,
     subtitle: 'How a model *C. elegans* steers up a chemical gradient with a single sensor',
     source: 'Izquierdo and Lockery (2010); Izquierdo and Beer (2013)',
-    question: 'A worm with one chemical sensor steers up a gradient by weaving. How do two neurons turn a single number into a heading?',
+    question: 'A worm with one chemical sensor steers up a gradient by weaving. How does a circuit of ten neurons turn a single number into a heading?',
   },
   {
     id: 'braking', title: 'Braking by time to contact', short: 'Time to contact', requires: ['ashby1'], draft: true,
@@ -191,7 +191,7 @@ export const explorables: ExplorableEntry[] = [
   },
   {
     id: 'guided', title: 'Perceiving affordances', short: 'Affordances', lab: 'guided', requires: ['visual'], draft: true,
-    subtitle: "Is it bigger than me? Will I fit through the gap? Perception scaled to the agent's own body",
+    subtitle: 'Is it bigger than me? Will I fit through the gap? Perception scaled to the agent’s own body',
     source: 'Gibson (1979); Slocum, Downey and Beer (2000)',
     question: 'Is the object bigger than me? Will I fit through the gap? Perceiving what the world affords through active movement.',
   },
@@ -215,12 +215,12 @@ export const explorables: ExplorableEntry[] = [
   },
   {
     id: 'limits', title: 'What the method can’t do yet', short: 'Open questions', requires: ['infodyn', 'ctrnn-maps'], draft: true,
-    subtitle: 'The three standing criticisms of evolving and analysing model agents, what the critics argued, and how Beer answered',
+    subtitle: 'The three standing criticisms of evolving and analyzing model agents, what the critics argued, and how Beer answered',
     source: 'Beer (2023, 2006, 1996); Clark & Toribio (1994); Edelman (2003); Webb (2009)',
     question: 'Does the method scale, can bigger circuits be understood, and does it make contact with experiment? See why random circuits fill up with saturated neurons as they grow, and what the replies have been.',
   },
   {
-    id: 'minimal', title: 'Minimally cognitive behaviour', short: 'Out of sight', lab: 'orientation', requires: ['visual'], draft: true,
+    id: 'minimal', title: 'Minimally cognitive behavior', short: 'Out of sight', lab: 'orientation', requires: ['visual'], draft: true,
     subtitle: 'Orienting, catching blind, and catching two objects at once with a small evolved circuit',
     source: 'Beer (1996); Slocum, Downey and Beer (2000)',
     question: 'Orientation when the object leaves view, catching while blind, and catching two objects at once: how little does it take to act on what you can no longer see?',
@@ -241,7 +241,7 @@ export const explorables: ExplorableEntry[] = [
     id: 'selfnonself', title: 'Telling your hand from the world', short: 'Self and nonself', requires: ['pointing'], draft: true,
     subtitle: 'An agent catches falling circles with a hand its own eyes can see, and has to discount the hand it feels from what it sees',
     source: 'Slocum, Downey and Beer (2000)',
-    question: 'An agent\'s own hand shows up in its eyes just like the object it is trying to catch. How does it tell what it controls from what it doesn\'t?',
+    question: 'An agent’s own hand shows up in its eyes just like the object it is trying to catch. How does it tell what it controls from what it doesn’t?',
   },
   {
     id: 'sequence', title: 'Sequences without a clock', short: 'Sequences', requires: ['ctrnn'], draft: true,
@@ -250,10 +250,10 @@ export const explorables: ExplorableEntry[] = [
     question: 'Triggers come at irregular times and all look alike. How can a small circuit answer them in a fixed sequence, or learn from reward which answer is wanted, when nothing in it counts and no weight ever changes?',
   },
   {
-    id: 'onecircuit', title: 'Several behaviours, one circuit', short: 'Several behaviours', requires: ['visual', 'walker'], draft: true,
+    id: 'onecircuit', title: 'Several behaviors, one circuit', short: 'Several behaviors', requires: ['visual', 'walker'], draft: true,
     subtitle: 'One fixed circuit catches falling circles with wheels, with a leg, or with both, and nothing tells it which body it has',
     source: 'Williams and Beer (2013)',
-    question: 'A circuit with fixed weights drives wheels and a leg. Lesion either and it still catches, moving in a different way each time. With no signal saying which body it has, where do the different behaviours come from?',
+    question: 'A circuit with fixed weights drives wheels and a leg. Lesion either and it still catches, moving in a different way each time. With no signal saying which body it has, where do the different behaviors come from?',
   },
   {
     id: 'learning', title: 'Learning without synaptic plasticity', short: 'Associative learning', lab: 'learning', requires: ['ctrnn'], draft: true,
@@ -287,9 +287,9 @@ export const explorables: ExplorableEntry[] = [
   },
   {
     id: 'extended', title: 'Extended homeostatic adaptation', short: 'Extended adaptation', requires: ['homeostatic'], draft: true,
-    subtitle: "Tying a robot's inner stability to how it behaves, not just to what its neurons do",
+    subtitle: 'Tying a robot’s inner stability to how it behaves, not just to what its neurons do',
     source: 'Iizuka and Di Paolo (2008)',
-    question: 'Iizuka and Di Paolo (2008) made the link between inner stability and behaviour less of an accident: neurons that fall quiet without light, connection strengths that go round a circle, and selection for restlessness in the dark.',
+    question: 'Iizuka and Di Paolo (2008) made the link between inner stability and behavior less of an accident: neurons that fall quiet without light, connection strengths that go round a circle, and selection for restlessness in the dark.',
   },
   {
     id: 'ultrastable', title: 'Ultrastability in dynamical networks', short: 'Ultrastable CTRNNs', requires: ['ctrnn-maps', 'ashby3'], draft: true,

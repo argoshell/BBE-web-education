@@ -4,16 +4,17 @@
 // condition mid-fall, and all the evolved agents. Model in src/sim/agents/minimal/multieffector.ts; analysis in
 // src/sim/analysis/onecircuit.ts.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   LEG_LENGTH, MULTI_BODY, MULTI_CONDITIONS, MULTI_FALL_TIME, MULTI_OBJECT, MULTI_RAY_LENGTH, hasLeg, hasWheels,
   multiRayAngle, runMulti, type MultiCondition,
 } from '../../../sim/agents/minimal/multieffector';
-import { BEST_MULTI, CONDITION_NAME, multiAgent, objectCentred, offsetGrid, playbackMeans } from '../../../sim/analysis/onecircuit';
+import { BEST_MULTI, CONDITION_NAME, multiAgent, playbackMeans } from '../../../sim/analysis/onecircuit';
 import { LineChart } from '../../components/LineChart';
 import { useJob } from '../../hooks/useJob';
 import { useTheme, type Theme } from '../../theme';
-import { Figure, Goal, Scrub } from '../widgets';
+import { usePlayer } from '../usePlayer';
+import { Figure, Goal, Pending, Scrub } from '../widgets';
 
 const AGENT = multiAgent();
 const fmt = (v: number, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '–');
@@ -75,40 +76,23 @@ export function SceneFigure() {
   const [offset, setOffset] = useState(100);
   const run = useMemo(() => runMulti(AGENT, offset, cond, {}, true, 2), [offset, cond]);
   const last = run.t.length - 1;
-  const [k, setK] = useState(Number.MAX_SAFE_INTEGER);
-  const [playing, setPlaying] = useState(false);
-  const raf = useRef(0);
-  const frame = Math.min(k, last);
-  useEffect(() => {
-    if (!playing) return;
-    let prev = performance.now(), f = 0;
-    const tick = (now: number) => {
-      f += (now - prev) / 9;
-      prev = now;
-      const next = Math.floor(f);
-      if (next >= last) { setK(last); setPlaying(false); return; }
-      setK(next);
-      raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf.current);
-  }, [playing, last]);
-  const change = (fn: () => void) => { setPlaying(false); fn(); setK(Number.MAX_SAFE_INTEGER); };
+  const { frame, playing, reset, seek, toggle } = usePlayer(last, 9);
+  const change = (fn: () => void) => { reset(); fn(); };
   return (
     <Figure caption={<div className="xf-cap">
       <Pick label="The agent with" value={cond} set={(v) => change(() => setCond(v))} options={CONDITION_OPTIONS} />
       <span>
-        catches a circle that starts <Scrub value={offset} min={-150} max={150} step={5} digits={0} label="the circle's starting offset" onChange={(v) => change(() => setOffset(v))} /> to
+        catches a circle that starts <Scrub value={offset} min={-150} max={150} step={5} digits={0} label="the circle’s starting offset" onChange={(v) => change(() => setOffset(v))} /> to
         the {offset < 0 ? 'left' : 'right'} of it.
       </span>
       <span>
-        Time <Scrub value={run.t[frame]} min={0} max={run.t[last]} step={1} digits={0} label="time" onChange={(v) => { setPlaying(false); setK(Math.round(v / (2 * 0.1))); }} />{' '}
-        <button className="btn small" onClick={() => { if (!playing) setK(0); setPlaying(!playing); }}>{playing ? 'pause' : 'play'}</button>
+        Time <Scrub value={run.t[frame]} min={0} max={run.t[last]} step={1} digits={0} label="time" onChange={(v) => seek(Math.round(v / (2 * 0.1)))} />{' '}
+        <button className="btn small" onClick={toggle}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
       </span>
       <span className="xp-readout" aria-live="polite">
         {frame === last
-          ? <>It ends <b>{fmt(run.distance, 1)}</b> from the circle’s centre: a score of <b>{pct(run.perf)}</b>.</>
-          : <>{hasLeg(cond) ? (run.foot[frame] ? 'Foot down. ' : 'Foot up. ') : ''}{fmt(Math.abs(run.x[frame] - run.objX), 0)} from the circle’s centre.</>}
+          ? <>It ends <b>{fmt(run.distance, 1)}</b> from the circle’s center: a score of <b>{pct(run.perf)}</b>.</>
+          : <>{hasLeg(cond) ? (run.foot[frame] ? 'Foot down. ' : 'Foot up. ') : ''}{fmt(Math.abs(run.x[frame] - run.objX), 0)} from the circle’s center.</>}
       </span>
     </div>}>
       <h3 className="xp-panel-title">The agent, its rays, wheels and leg, and the falling circle</h3>
@@ -132,10 +116,10 @@ export function GaitFigure() {
     <Figure caption={<div className="xf-cap">
       <Pick label="The agent with" value={cond} set={setCond} options={[['walking', 'walking only'], ['both', 'walking and wheels']]} />
       <span>
-        and a circle starting <Scrub value={offset} min={-150} max={150} step={5} digits={0} label="the circle's starting offset" onChange={setOffset} /> to
+        and a circle starting <Scrub value={offset} min={-150} max={150} step={5} digits={0} label="the circle’s starting offset" onChange={setOffset} /> to
         the {offset < 0 ? 'left' : 'right'}.
       </span>
-      <span className="xp-readout" aria-live="polite">It puts its foot down <b>{downs}</b> {downs === 1 ? 'time' : 'times'} and ends <b>{fmt(run.distance, 1)}</b> from the circle’s centre.</span>
+      <span className="xp-readout" aria-live="polite">It puts its foot down <b>{downs}</b> {downs === 1 ? 'time' : 'times'} and ends <b>{fmt(run.distance, 1)}</b> from the circle’s center.</span>
     </div>}>
       <div className="xp-fig-grid">
         <div>
@@ -158,18 +142,20 @@ export function GaitFigure() {
 
 // ------------------------------------------------------------------ paths in each condition
 
+const PATHS_ARGS = { n: 7 };
+
 export function PathsFigure() {
   const theme = useTheme();
-  const offsets = useMemo(() => offsetGrid(7), []);
-  const all = useMemo(() => MULTI_CONDITIONS.map((cond) => ({ cond, ...objectCentred(cond, offsets) })), [offsets]);
+  const job = useJob('multi.paths', PATHS_ARGS);
+  const all = job.value?.conditions, offsets = job.value?.offsets ?? [];
   // One scale for all three panels, wide enough for the widest scan
-  const lim = useMemo(() => 50 * Math.ceil(Math.max(...all.flatMap((a) => a.paths.flat().map(Math.abs))) / 50), [all]);
+  const lim = useMemo(() => 50 * Math.ceil(Math.max(50, ...(all ?? []).flatMap((a) => a.paths.flat().map(Math.abs))) / 50), [all]);
   return (
     <Figure wide caption={<span>
       Each line is one trial, seen from the circle: 0 is right under it. The circles start from 150 to the left to 150 to
       the right, and the lines end where the agent is when the circle lands.
     </span>}>
-      <div className="xp-fig-grid three">
+      {!all ? <Pending job={job} height={250}>Running the trials…</Pending> : <div className="xp-fig-grid three">
         {all.map(({ cond, t, paths, perf }) => (
           <div key={cond}>
             <h3 className="xp-panel-title">{CAP[cond]}</h3>
@@ -178,7 +164,7 @@ export function PathsFigure() {
             <div className="xp-panel-caption"><span>Mean score <b>{pct(perf.reduce((a, b) => a + b, 0) / perf.length)}</b>.</span></div>
           </div>
         ))}
-      </div>
+      </div>}
     </Figure>
   );
 }
@@ -194,7 +180,7 @@ export function SameCircleFigure() {
   return (
     <Figure caption={<div className="xf-cap">
       <span>
-        One circle, starting <Scrub value={offset} min={-150} max={150} step={5} digits={0} label="the circle's starting offset" onChange={setOffset} /> to
+        One circle, starting <Scrub value={offset} min={-150} max={150} step={5} digits={0} label="the circle’s starting offset" onChange={setOffset} /> to
         the {offset < 0 ? 'left' : 'right'}, caught three times.
       </span>
       <span className="xp-readout" aria-live="polite">
@@ -221,7 +207,7 @@ export function PlaybackFigure() {
   const job = useJob('multi.playback', useMemo(() => ({ n: 31 }), []));
   const v = job.value;
   const means = useMemo(() => (v ? playbackMeans(v) : null), [v]);
-  if (!v || !means) return <Figure><div className="xp-pending" style={{ height: 300 }}>Recording and playing back 279 trials…</div></Figure>;
+  if (!v || !means) return <Figure><Pending job={job} height={300}>Recording and playing back 279 trials…</Pending></Figure>;
   const others = MULTI_CONDITIONS.filter((c) => c !== from);
   return (
     <Figure caption={<div className="xf-cap">
@@ -257,7 +243,7 @@ export function RemovalFigure() {
   const theme = useTheme();
   const job = useJob('multi.removal', useMemo(() => ({ n: 21, step: 5 }), []));
   const v = job.value;
-  if (!v) return <Figure><div className="xp-pending" style={{ height: 260 }}>Running 2,835 trials…</div></Figure>;
+  if (!v) return <Figure><Pending job={job} height={260}>Running 2,835 trials…</Pending></Figure>;
   const times = v[0].times;
   // The earliest removal time from which every later one leaves all three conditions within 10% of normal
   let settle = -1;
@@ -295,7 +281,7 @@ export function SwitchFigure() {
       {v ? (
         <LineChart x={v.times} height={230} yRange={[0, 1]} xLabel="time of the switch" yLabel="mean score"
           series={MULTI_CONDITIONS.filter((c) => c !== from).map((c) => ({ label: `switched to ${CONDITION_NAME[c]}`, values: v.perf[c]!, color: condColor(theme, c), width: 2 }))} />
-      ) : <div className="xp-pending" style={{ height: 230 }}>Running…</div>}
+      ) : <Pending job={job} height={230}>Running…</Pending>}
     </Figure>
   );
 }
@@ -305,7 +291,7 @@ export function SwitchFigure() {
 export function AgentsFigure() {
   const job = useJob('multi.table', useMemo(() => ({ n: 31 }), []));
   const v = job.value;
-  if (!v) return <Figure><div className="xp-pending" style={{ height: 240 }}>Running every agent…</div></Figure>;
+  if (!v) return <Figure><Pending job={job} height={240}>Running every agent…</Pending></Figure>;
   return (
     <Figure caption={<span>Mean score over 31 starting offsets from −150 to 150, in each condition. The agent in the other figures is highlighted.</span>}>
       <table className="xq-table xm-table">

@@ -9,7 +9,7 @@ import { Aside, Predict, WhenNear } from '../widgets';
 import { AccuracyFigure, DistanceFigure, ResponseFigure, RestFigure, SceneFigure, TuningFigure } from './figures';
 
 const sections: SectionInfo[] = [
-  { id: 'hook', title: 'Point at the centre' },
+  { id: 'hook', title: 'Point at the center' },
   { id: 'ray', title: 'What a ray reports' },
   { id: 'accuracy', title: 'Coarse and fine' },
   { id: 'between', title: 'Seeing between the rays' },
@@ -21,13 +21,13 @@ const sections: SectionInfo[] = [
 export function PointingExplorable() {
   return (
     <Article id="pointing" sections={sections}>
-      <Section id="hook" n={0} title="Point at the centre">
+      <Section id="hook" n={0} title="Point at the center">
         <p className="xp-lede">
           If your only eyes were five rays, 7.5° apart, how precisely could you point at something? It seems you could do
-          no better than the gap between neighbouring rays. The last of Randall Beer’s (1996) experiments puts this to an
+          no better than the gap between neighboring rays. The last of Randall Beer’s (1996) experiments puts this to an
           agent that cannot move. It has five rays of vision spread over 30°, and a transparent arm that swings about its
-          centre. A circle appears at arm’s length, somewhere within 22.5° of straight ahead, and the agent has to point the arm
-          at the circle’s centre and hold it there.
+          center. A circle appears at arm’s length, somewhere within 22.5° of straight ahead, and the agent has to point the arm
+          at the circle’s center and hold it there.
         </p>
         <WhenNear minHeight={320}><SceneFigure /></WhenNear>
         <p>
@@ -83,7 +83,7 @@ export function PointingExplorable() {
         <p>
           The circuit has no loops, so it settles within a few time units, and the arm moves slowly by comparison. So for each
           object angle and arm angle there is a steady drive on the arm, set by the rays and by the arm’s own angle sensors, and the arm moves until that
-          drive is zero. The arm’s final angle is a stable equilibrium of a one-dimensional system, and the object only moves
+          drive is zero. The arm’s final angle is a resting state, a stable equilibrium, of a one-dimensional system, and the object only moves
           where the equilibrium lies.
         </p>
         <WhenNear minHeight={320}><RestFigure /></WhenNear>
@@ -117,13 +117,12 @@ export function PointingExplorable() {
         </p>
         <Aside title="Evolution finds the graded rays too">
           With the ray bias and gain free to evolve in Beer’s ranges, five of eight of this site’s searches ended with biases
-          near −9 and graded rays (one of them is in the tests), and three with binary rays like the agent on this page.
+          near −9 and graded rays, and three with binary rays like the agent on this page.
         </Aside>
       </Section>
 
       <Section id="summary" n={6} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>A ray sensor’s bias and gain decide what it reports: binary rays only say hit or miss; graded rays say where on the object they hit.</li>
             <li>With binary rays the arm can rest at only a handful of angles; with graded rays it points to a fraction of a degree, far finer than the 7.5° between rays.</li>
@@ -134,10 +133,10 @@ export function PointingExplorable() {
         </div>
         <Aside title="This site’s choices">
           The paper doesn’t give everything needed to rebuild the task, so this site chose the rest. The arm’s range of 45° is
-          taken as 22.5° either side of centre, the same spread as the objects’ positions. Objects sit at arm’s length (45),
+          taken as 22.5° either side of center, the same spread as the objects’ positions. Objects sit at arm’s length (45),
           and the rays start at the body’s edge; with these, the paper’s near-optimal ray bias and gain give rays like those in
-          its Figure 9a. The arm angle sensors read 0 with the arm centred and 1 at its limit. Each agent is scored on 15
-          trials, the object at evenly spaced angles and the arm starting centred, by the mean distance between arm and object
+          its Figure 9a. The arm angle sensors read 0 with the arm centered and 1 at its limit. Each agent is scored on 15
+          trials, the object at evenly spaced angles and the arm starting centered, by the mean distance between arm and object
           over time 20 to 30, not at time 20 as in the paper, because agents scored at one moment learned to time a moving arm.
           Time constants are 0.75, biases and weights lie in −5 to 5, and the search is this site’s rather than the paper’s
           evolution strategy.

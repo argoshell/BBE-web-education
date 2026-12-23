@@ -112,7 +112,7 @@ function DayPlot({ runs, mod, height = 200 }: { runs: DayRun[]; mod: Modulation;
       polyline(ctx, s.t.map((t, k): [number, number] => [x(t), yV(Math.max(0, Math.min(SPEED_MAX, s.v[k])))])); ctx.stroke();
     });
   }, [times, mod, theme]);
-  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Modulation over time and each walker's speed" /></div>;
+  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Modulation over time and each walker’s speed" /></div>;
 }
 
 function Legend({ items }: { items: { label: string; color: string }[] }) {
@@ -135,7 +135,7 @@ export function HookFigure() {
   return (
     <Figure wide caption={<>
       Both walkers feel the same slow modulation, M = 1 + <Scrub value={A} onChange={setA} min={0.1} max={0.5} step={0.05} label="amplitude A" /> · sin(2πt / 2200):
-      every neuron's state, and the sensor signal, is multiplied by M. One period of M is one "day".
+      every neuron’s state, and the sensor signal, is multiplied by M. One period of M is one “day”.
     </>}>
       <div ref={box} className="xp-fig-grid">
         <div>
@@ -152,7 +152,7 @@ export function HookFigure() {
         <div>
           <h3 className="xp-panel-title">Through the day</h3>
           <DayPlot runs={[{ label: 'CPG', color: cCpg, walker: cpg }, { label: 'MPG', color: cMpg, walker: mpg }]} mod={mod} height={240} />
-          <p className="xp-panel-caption"><Legend items={[{ label: '5-neuron CPG', color: cCpg }, { label: '5-neuron MPG', color: cMpg }]} /> The top strip is M; the bottom strip is each walker's speed, averaged over 40 time units.</p>
+          <p className="xp-panel-caption"><Legend items={[{ label: '5-neuron CPG', color: cCpg }, { label: '5-neuron MPG', color: cMpg }]} /> The top strip is M; the bottom strip is each walker’s speed, averaged over 40 time units.</p>
         </div>
       </div>
     </Figure>
@@ -271,8 +271,8 @@ export function SwitchFigure() {
           <WalkerCircuit params={params} walker={walker} />
         </div>
         <div>
-          <h3 className="xp-panel-title">Neuron 2's switch</h3>
-          <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Neuron 2's resting states against its input from neuron 1, with the range neuron 1 can reach" /></div>
+          <h3 className="xp-panel-title">Neuron 2’s switch</h3>
+          <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Neuron 2’s resting states against its input from neuron 1, with the range neuron 1 can reach" /></div>
           <p className="xp-panel-caption">
             Where neuron 2 (swing) would rest for each fixed input from neuron 1 (solid stable, dashed unstable). Between the
             dashed vertical lines it has two resting states, off and on. The shaded band is the input neuron 1 can give, from
@@ -467,7 +467,7 @@ export function SandboxFigure() {
         <div>
           <h3 className="xp-panel-title">Inside the walker</h3>
           <WalkerCircuit key={key} params={params} walker={walker} />
-          <p className="xp-panel-caption">As the walker runs, M scales every neuron's state before its bias is added, making its output more sensitive (M above 1) or less (M below 1), and it scales the sensor signal. The weights and biases drawn don't change.</p>
+          <p className="xp-panel-caption">As the walker runs, M scales every neuron’s state before its bias is added, making its output more sensitive (M above 1) or less (M below 1), and it scales the sensor signal. The weights and biases drawn don’t change.</p>
         </div>
       </div>
     </Figure>

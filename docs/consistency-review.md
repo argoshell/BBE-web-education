@@ -1,6 +1,11 @@
 # Consistency review of the explorables (2026-12-23)
 
-All 35 pages were read in full, with their code. Nothing on the site was changed for this review. ✔ marks what was checked a second
+**Status (2026-12-23):** the author chose American spelling and asked for everything here to be fixed and for the three "strong fits" in
+section E to be built. Sections A, B, C and the bugs, broken rules and test gaps in D are done; the style decisions are now rules in
+`docs/explorables.md`. Of the repetition in D, the frame loop of the falling-object figures, the trial player, the waiting box and the grid
+cells are shared now; the Play/Pause buttons, option buttons, plot frames, number formats and the two slider styles are still repeated.
+
+All 35 pages were read in full, with their code. ✔ marks what was checked a second
 time against the source, a paper on hand or the stored data; the rest was found and checked once. File paths are under `src/ui/explore/`.
 
 ## A. Decisions for the author

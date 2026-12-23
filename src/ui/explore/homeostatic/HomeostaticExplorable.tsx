@@ -81,8 +81,8 @@ export function HomeostaticExplorable() {
         </p>
         <p>
           Experiments with distorting lenses go back to Helmholtz and to George Stratton, who wore an inverting lens in
-          the 1890s. In the 1940s and 50s Ivo Kohler's group at Innsbruck had people wear such goggles for weeks.
-          James Taylor (1962) tried to explain what they found with Ross Ashby's ultrastability: the goggles upset
+          the 1890s. In the 1940s and 50s Ivo Kohler’s group at Innsbruck had people wear such goggles for weeks.
+          James Taylor (1962) tried to explain what they found with Ross Ashby’s ultrastability: the goggles upset
           something inside that has to stay within limits, and changes go on inside until it is stable again.
         </p>
         <p>
@@ -92,8 +92,8 @@ export function HomeostaticExplorable() {
         </p>
         <LifeFigure robots={PREVIEW} trial={2} experiment="swap" panels={['distance']} tools={{ options: [], speed: true }} pace={PREVIEW_PACE} span={36000} />
         <p>
-          This page follows Di Paolo's paper. Nothing in it comes with code, so every robot here was re-implemented
-          from the paper and evolved here, and where our results differ from the paper's, the page says so. They
+          This page follows Di Paolo’s paper. Nothing in it comes with code, so every robot here was re-implemented
+          from the paper and evolved here, and where this site’s results differ from the paper’s, the page says so. They
           differ most in how often a robot recovers.
         </p>
         <p>
@@ -128,7 +128,7 @@ export function HomeostaticExplorable() {
         </WhenNear>
         <Goal done={!!seen['robot:lost']}>Swap the eyes and watch the robot lose five sources in a row.</Goal>
         <p>
-          Di Paolo chose this swap as the robot's nearest thing to inverting goggles, and placed the sensors far apart
+          Di Paolo chose this swap as the robot’s nearest thing to inverting goggles, and placed the sensors far apart
           so that it would not be trivial. In preliminary runs, robots without plasticity were evolved to cope with
           both arrangements at once. With the sensors closer than 60 degrees that was easy. With wider angles, evolution
           tended to settle on robots that steered by one sensor and ignored the other.
@@ -137,10 +137,10 @@ export function HomeostaticExplorable() {
 
       <Section id="bounds" n={2} title="Neurons that keep themselves in bounds">
         <p>
-          Ashby defined adaptive behaviour as behaviour that keeps an organism's essential variables within limits.
+          Ashby defined adaptive behavior as behavior that keeps an organism’s essential variables within limits.
           His Homeostat made it concrete: whenever a needle went too far, a step-mechanism changed the wiring at
           random, and kept changing it until the needles were held. Di Paolo moves the essential variables inside
-          each neuron. A neuron's firing rate should stay neither too high nor too low. When it strays, the neuron
+          each neuron. A neuron’s firing rate should stay neither too high nor too low. When it strays, the neuron
           turns on plastic change in the weights of the connections coming into it.
         </p>
         <p>
@@ -162,14 +162,14 @@ export function HomeostaticExplorable() {
         </WhenNear>
         <Goal done={!!seen['syn:away']}>Let the weight run to its limit with the neuron still out of bounds.</Goal>
         <Goal done={!!seen['syn:back']}>Find a rate that brings neuron 2 back into bounds by plastic change.</Goal>
-        <Goal done={!!seen['syn:stuck']} hint={<>Try rule R1 with the rate at 0.9 and the input at 4, starting from weight 0. R1 stops changing where the sending neuron's rate equals the threshold, which rises with the weight.</>}>
+        <Goal done={!!seen['syn:stuck']} hint={<>Try rule R1 with the rate at 0.9 and the input at 4, starting from weight 0. R1 stops changing where the sending neuron’s rate equals the threshold, which rises with the weight.</>}>
           Find a setting where neuron 2 stays out of bounds but its weight stops changing short of the limit.
         </Goal>
         <p>
           With R0 and a negative rate, the weight moves whichever way returns the neuron to its bounds, from above
           or from below. It returns to the edge of its bounds, not to the middle, because facilitation falls to zero
           there. The same rule with a positive rate drives the neuron further out. Nothing in the network says which
-          sign helps, so in a robot with 64 such connections, plastic change is not homeostatic by design. Di Paolo's
+          sign helps, so in a robot with 64 such connections, plastic change is not homeostatic by design. Di Paolo’s
           plan was to let evolution select robots in which it is.
         </p>
       </Section>
@@ -177,22 +177,22 @@ export function HomeostaticExplorable() {
       <Section id="evolve" n={3} title="Evolving for two things at once">
         <p>
           A genetic algorithm evolved 60 robots at a time. Every weight, bias, time constant, rate and gain, and every
-          connection's rule, was in the genome. Each robot was scored on a few runs of six lights by three terms
+          connection’s rule, was in the genome. Each robot was scored on a few runs of six lights by three terms
           added together: how much closer it got to each light (F<sub>D</sub>), how long it spent within 4 body radii
-          of one (F<sub>P</sub>), and the share of its neurons in bounds over time (F<sub>H</sub>). The paper's first
+          of one (F<sub>P</sub>), and the share of its neurons in bounds over time (F<sub>H</sub>). The paper’s first
           robot had weights 0.21, 0.64 and 0.15 on the three. Too much weight on F<sub>H</sub> gives robots that keep
           their neurons in bounds by never moving.
         </p>
         <p>
           The swap was never part of evolution. What was selected was phototaxis together with stable weights: a robot
-          whose plasticity wrecked its own phototaxis scored badly. Di Paolo's hypothesis is that selecting for both at
+          whose plasticity wrecked its own phototaxis scored badly. Di Paolo’s hypothesis is that selecting for both at
           once shapes the space of weight change, so that weights settle when phototaxis is going on and keep moving
           when it is not.
         </p>
         <p>
           The paper tested evolved robots for long-term stability, phototaxis over 100 to 400 lights instead of
           six, and counted searches whose robots failed it as failures. About half of its searches gave mostly stable
-          robots. Ours did worse. The robot in this figure holds nearly every light at first, and then, after about 190
+          robots. The robots here did worse. The robot in this figure holds nearly every light at first, and then, after about 190
           of them, loses phototaxis by itself, with no swap at all.
         </p>
         <WhenNear minHeight={560}>
@@ -206,14 +206,14 @@ export function HomeostaticExplorable() {
           change goes on all the time in this robot. Of the robots evolved here, the one stable for 400 sources is the
           one evolved with half the noise (see <a href="#sandbox">the sandbox</a>), and it never recovers from the swap.
         </p>
-        <Aside title="What the paper leaves open, and what we chose">
+        <Aside title="What the paper leaves open, and this site’s choices">
           <p>
             The paper gives the network equation, the parameter ranges, the four rules, the facilitation curve, the
             step size, the evaluation and the fitness terms. It does not give the form of the damping factor δ (we
             use 1 − |w|/8), how the noise is drawn (uniform over the stated range, every step), how the sensors are
             turned (the pair together, by up to 5 degrees), where the robot starts, the mutation size, or whether
-            weights carry over between evaluations (we reset them). It says both that each rule gene has three
-            alleles and that it is an integer from 0 to 3, one for each of the four rules; we use four. Each choice is marked in the code and listed in
+            weights carry over between evaluations (here they are reset). It says both that each rule gene has three
+            alleles and that it is an integer from 0 to 3, one for each of the four rules; here there are four. Each choice is marked in the code and listed in
             the project plan. Some of them may matter a great deal; see <a href="#often">how often</a>.
           </p>
         </Aside>
@@ -223,7 +223,7 @@ export function HomeostaticExplorable() {
         <p>
           The experiment: run a robot for a while, swap its sensors just after a new light appears (here, the first
           after t = 1,000), and keep presenting lights for a long time. In this figure, phototaxis has come back when
-          the robot holds ten lights in a row, spending at least half of each light's time within 4 body radii.
+          the robot holds ten lights in a row, spending at least half of each light’s time within 4 body radii.
         </p>
         <WhenNear minHeight={700}>
           <LifeFigure robots={PREVIEW} trial={2} experiment="swap" panels={['distance', 'weights']} tools={{ trial: true, speed: true, options: ['swapFrozen', 'freeze', 'unswap'] }} speed={500} span={60000} onSeen={onSwap} />
@@ -233,13 +233,13 @@ export function HomeostaticExplorable() {
         </Goal>
         <Goal done={!!seen['swap:frozen-lost']}>Start again, and this time swap the eyes with every weight frozen.</Goal>
         <p>
-          In trial 2, the robot wanders for 29,000 time units, about 70 lights, and then holds them again. The paper's
+          In trial 2, the robot wanders for 29,000 time units, about 70 lights, and then holds them again. The paper’s
           examples took 25,000 to 40,000 (its Figures 3 and 4). After recovery the robot holds most lights but not all:
           77% in this trial, against all of them before the swap. With every weight frozen at the swap, no trial
           recovers. The recovery is the work of plastic change.
         </p>
         <p>
-          The paper's Figure 8 shows weights into the motor neurons changing little during the time lost, then
+          The paper’s Figure 8 shows weights into the motor neurons changing little during the time lost, then
           jumping near the moment of recovery, then staying put. Trial 2 here looks much the same: weights into the
           right motor move soon after the swap, while those into the left motor creep for most of the time lost and
           then run to the end of their range just before the robot recovers. Trials 4 and 6 are different: their motor
@@ -248,7 +248,7 @@ export function HomeostaticExplorable() {
         <p>
           The way of approaching changes too. Before the swap the robot turns mostly one way, and now and then the
           other; after recovery, in all three trials, it turns the other way less than 1% of the time and approaches the
-          light in loops (watch the arena). The paper's robot did the same: its approach after adaptation was a cycloid, with the angle
+          light in loops (watch the arena). The paper’s robot did the same: its approach after adaptation was a cycloid, with the angle
           only ever increasing.
         </p>
       </Section>
@@ -273,15 +273,15 @@ export function HomeostaticExplorable() {
               </div>
               Each dot is a trial. <b>kept</b>: phototaxis from the first light after the swap. A time: phototaxis came
               back that long after the swap. <b>never</b>: not within 300 lights. The shaded span covers the times in
-              the paper's examples.
+              the paper’s examples.
             </figcaption>
           </figure>
         </WhenNear>
         <p>
           The looser reading finds more recoveries, and sooner, for the robot that recovers in some trials: two more
-          trials, and all five between 21,000 and 25,000 time units, inside the paper's range. It finds none with
+          trials, and all five between 21,000 and 25,000 time units, inside the paper’s range. It finds none with
           every weight frozen. The robot evolved with T = 800 is often unbroken at first, and frozen it keeps
-          holding the lights. With plasticity on it loses them later: its plastic change destroys a behaviour that
+          holding the lights. With plasticity on it loses them later: its plastic change destroys a behavior that
           worked.
         </p>
         <p>
@@ -292,20 +292,20 @@ export function HomeostaticExplorable() {
           from 10 of the 40 runs.
         </p>
         <p>
-          One reading of the paper made a difference. We gave each connection's rule four alleles, one per rule. With
+          One reading of the paper made a difference. This site gave each connection’s rule four alleles, one per rule. With
           three, as the paper also says, leaving out R3, the rule that never changes, plasticity-dependent recoveries
           came in 5 of 7 runs instead of 5 of 33, and in 17 of 1,260 trials instead of 10 of 5,940. The robot kept
           here as <i>three alleles, not stable</i> is the best of them. It recovers in 9 of its 10 trials, never with
           its weights frozen, and in 8 of the 9 it then holds more than 80% of the remaining lights. But with nothing
           changed it holds about 20 lights early in its life and then loses phototaxis by itself, so it would have
-          failed the paper's test of long-term stability, which every robot had to pass before its sensors were
+          failed the paper’s test of long-term stability, which every robot had to pass before its sensors were
           swapped.
         </p>
         <p>
-          So this replication reproduces the phenomenon (a long time lost, then phototaxis again, and never without
-          plasticity) but not its frequency in robots that are stable. Other readings of what the paper leaves open
+          So this replication reproduces the phenomenon (a long time lost, then phototaxis again, and, in the robots
+          kept here, not with the weights frozen) but not its frequency in robots that are stable. Other readings of what the paper leaves open
           did not close the gap: noise of half the width, longer trials, re-evaluating robots during evolution, and
-          larger mutations. Our robots also kept fewer of their neurons in bounds than the hypothesis needs, and on
+          larger mutations. This site’s robots also kept fewer of their neurons in bounds than the hypothesis needs, and on
           average the swap did not push more of them out of bounds, which is what is supposed to start the search.
         </p>
       </Section>
@@ -314,20 +314,21 @@ export function HomeostaticExplorable() {
         <p>
           One result in the paper looks like development: the later the swap, the longer the recovery takes. Its
           Figure 5 shows the time to recover rising from about 16,000 for a swap near t = 900 to about 54,000 for one
-          at t = 6,000. Plasticity "hardens", as in animals that adapt to prisms only when young.
+          at t = 6,000. Plasticity “hardens”, as in animals that adapt to prisms only when young.
         </p>
         <WhenNear minHeight={300}>
           <figure className="xp-fig">
             <HardeningFigure preset="adapts" />
             <figcaption>
-              Squares: the paper's means and standard deviations over five runs, read off its Figure 5. Dots: every
-              trial of our robot that recovered, five trials per time of swap, with the count below.
+              Squares: the paper’s means and standard deviations over five runs, read off its Figure 5. Dots: every
+              trial of this site’s robot that recovered, five trials per time of swap, with the count below.
             </figcaption>
           </figure>
         </WhenNear>
         <p>
-          Our robot shows nothing like it. It recovers more often when the swap comes later (4 of 5 trials at
-          t = 6,000, none at 1,000), and its times do not rise. Since this robot's weights drift in normal life too, a
+          This site’s robot shows nothing like it. In these new trials it recovers in 4 of 5 when the swap comes at t =
+          6,000 and in none at 1,000 (in the ten trials of the last section, also at 1,000, it recovered in 3), and its
+          times do not rise. Since this robot’s weights drift in normal life too, a
           later swap meets a different robot, but not, it seems, a harder one.
         </p>
       </Section>
@@ -337,19 +338,19 @@ export function HomeostaticExplorable() {
           If the plasticity was never selected to deal with the swap, it should deal with other disruptions too.
           The paper changed single gains: either motor by ±50%, the right sensor by −25% or +50%, and the left sensor
           by −75% or +100%. Each gave a time lost followed by adaptation, typically within 10,000 time units. Its
-          Figure 9 shows recovery from a 40% cut in the right motor's gain. In this figure the chosen change is made at
+          Figure 9 shows recovery from a 40% cut in the right motor’s gain. In this figure the chosen change is made at
           the first new light after t = 2,000; choosing another starts the run again.
         </p>
         <WhenNear minHeight={560}>
           <LifeFigure robots={GAINS} experiment="gain" panels={['distance']} tools={{ trial: true, speed: true, options: GAIN_OPTIONS }} speed={500} span={30000} onSeen={onGain} />
         </WhenNear>
-        <Goal done={!!seen['gain:recovered-gain']} hint={<>The robot that recovers in some trials, with its left sensor's gain cut by 75%, recovers in trials 1 and 2.</>}>
+        <Goal done={!!seen['gain:recovered-gain']} hint={<>The robot that recovers in some trials, with its left sensor’s gain cut by 75%, recovers in trials 1 and 2.</>}>
           Find a change of gain that the robot loses phototaxis over and then recovers from.
         </Goal>
         <p>
-          Ours are mixed. In three trials of each change, the robot that recovers from the swap kept phototaxis through
+          The results here are mixed. In three trials of each change, the robot that recovers from the swap kept phototaxis through
           both changes to its right sensor. It recovered within 4,000 time units from the 75% cut in its left sensor
-          and from a 50% rise in its left motor's gain (twice each, the third trial unbroken), and from the 40% cut in
+          and from a 50% rise in its left motor’s gain (twice each, the third trial unbroken), and from the 40% cut in
           its right motor once. It never recovered from doubling its left sensor, from a 50% cut in its left motor, or
           from either change of 50% to its right motor. The robot that never recovers from the swap did recover from
           some motor changes.
@@ -358,8 +359,8 @@ export function HomeostaticExplorable() {
 
       <Section id="why" n={8} title="Why it might work">
         <p>
-          Di Paolo's explanation is Ashby's. Selecting for phototaxis and stable weights as one and the same end
-          shapes the space of weight change, so that there is a stable attractor while the robot's sensorimotor
+          Di Paolo’s explanation is Ashby’s. Selecting for phototaxis and stable weights as one and the same end
+          shapes the space of weight change, so that there is a stable attractor while the robot’s sensorimotor
           activity is that of being near a light: the weights stop changing. In other situations, such as the swapped
           sensors, they will most probably keep changing, until the robot is back in a pattern of activity in which
           they are stable. No part of the robot judges what is good. The change is driven by neurons out of bounds.
@@ -372,10 +373,10 @@ export function HomeostaticExplorable() {
           their sensors were swapped back.
         </p>
         <p>
-          Later work tightened the link between internal stability and behaviour: Di Paolo's own light-powered robot
+          Later work tightened the link between internal stability and behavior: Di Paolo’s own light-powered robot
           (2003), in the next two sections, and Iizuka and Di Paolo (2008), in
           <a href="#/explore/extended">Extended homeostatic adaptation</a>. Izquierdo, Aguilera and Beer (2013) went the other way and asked how much of
-          Ashby's ultrastability a few neurons can show with no plasticity at all;
+          Ashby’s ultrastability a few neurons can show with no plasticity at all;
           see <a href="#/explore/ultrastable">Ultrastability in dynamical networks</a>.
         </p>
       </Section>
@@ -384,35 +385,36 @@ export function HomeostaticExplorable() {
         <p>
           Three years later Di Paolo (2003) listed what was wrong with these robots. Their rules of plastic change
           settle into stable weights rather than searching, the positional damping pins weights to the ends of their
-          range, and initial weights come from the genome. The task allows only three kinds of behaviour: approach,
+          range, and initial weights come from the genome. The task allows only three kinds of behavior: approach,
           avoid or ignore the light. Above all, performance and internal stability are disjoint. Evolution is asked
           for both, and it may find robots in which each needs the other, which adapt, or robots in which the two
-          simply do not interfere, which keep their neurons in bounds whatever happens to phototaxis. The robot
-          evolved with T = 800 on this page is one of those.
+          simply do not interfere, which keep their neurons in bounds whatever happens to phototaxis. The robot evolved
+          with T = 800 on this page leans that way: the swap rarely upsets it at first, though its weights still drift.
         </p>
         <p>
           His answer was a second robot in which the link is built in. It is powered by light: an internal battery
           runs down over time and recharges when light falls on the sensors. The battery is the essential variable.
           There is no neural network and no evolution. Each sensor drives each motor through a map, a line through four
           points, and each motor takes the mean of its two maps. While the battery is within bounds nothing changes.
-          Outside them, the points of every map take small random steps, as the Homeostat's uniselectors did. The only
-          condition stable both inside and in behaviour is phototaxis.
+          Outside them, the points of every map take small random steps, where the Homeostat’s uniselectors jumped to a
+          new setting. The only
+          condition stable both inside and in behavior is phototaxis.
         </p>
         <WhenNear minHeight={640}>
           <BatteryFigure onSeen={onBattery} />
         </WhenNear>
         <Goal done={!!seen['bat:settled']} hint={<>Robot 1 settles after about 1,200 lights. At 100,000 time units per second that takes a little over a second.</>}>
-          Watch the robot&apos;s maps stop changing, with its battery above the bound for 200 lights in a row.
+          Watch the robot’s maps stop changing, with its battery above the bound for 200 lights in a row.
         </Goal>
         <Goal done={!!seen['bat:resettled']} hint={<>Once robot 1 has settled, swap its eyes. Its battery runs down below the bound within about 25 lights, and it settles again after some thousands.</>}>
           Swap the eyes of a settled robot, and watch it lose the lights and find new maps.
         </Goal>
         <p>
-          The paper's Figure 6 shows one run of 20,000 lights with the eyes swapped halfway: about 150,000 time units
-          of random change before the battery stays up, then the swap, a fall below the bound, and recovery. Our
+          The paper’s Figure 6 shows one run of 20,000 lights with the eyes swapped halfway: about 150,000 time units
+          of random change before the battery stays up, then the swap, a fall below the bound, and recovery. Most of the
           twenty robots in this figure did the same. {bs.settled} of {bs.robots} settled before the swap, after a median
           of {fmtInt(bs.medianSettle)} lights ({bs.timeUnit(bs.medianSettle)} time units). The swap took the battery out of
-          bounds in {bs.lost} of them, and all {bs.back} settled again, after a median of {fmtInt(bs.medianBack)} lights.
+          bounds in {bs.lost} of the twenty (one of which had not settled before it), and all {bs.back} settled again, after a median of {fmtInt(bs.medianBack)} lights.
         </p>
         <WhenNear minHeight={420}>
           <figure className="xp-fig wide">
@@ -428,10 +430,10 @@ export function HomeostaticExplorable() {
           Two things differ from the paper. In {bs.robots - bs.lost} of the twenty robots the swap did not take the
           battery out of bounds at all: the maps they had found gathered enough light with the eyes either way round,
           so nothing changed. And a settled robot comes within 25 units of between 5% and 63% of the lights, 38% for
-          the median robot. A battery bound of 3 is easy to keep above. The paper's Figure 7 also shows missed lights,
+          the median robot. A battery bound of 3 is easy to keep above. The paper’s Figure 7 also shows missed lights,
           but fewer.
         </p>
-        <Aside title="What the 2003 paper leaves open, and what we chose">
+        <Aside title="What the 2003 paper leaves open, and this site’s choices">
           <p>
             The paper gives the maps (four points, the outer ones at sensor values 0 and 10), the averaging at each
             motor, the battery equation with its time constant of 2,500 and charge of 10, the clipping of the sensors at
@@ -440,15 +442,15 @@ export function HomeostaticExplorable() {
             0.001; at 0.0005 the median robot took about six times as long to settle, and one of ten did not settle in
             10,000 lights. Its Figures 5 and 8 show map outputs from −10 to 10
             and inner points at a third and two thirds of the range, and say only the outputs changed. The bounds are
-            the figure's: below 3 and above 20, softened over 0.5 to 3 and 20 to 30.
+            the figure’s: below 3 and above 20, softened over 0.5 to 3 and 20 to 30.
           </p>
           <p>
-            The body, the light and the noise are not described. We use the 2000 robot's body and sensors (light
-            falling with the square of the distance, the body's shadow), lights 50 to 100 away with intensity 500 to
+            The body, the light and the noise are not described. This site uses the 2000 robot’s body and sensors (light
+            falling with the square of the distance, the body’s shadow), lights 50 to 100 away with intensity 500 to
             1,500 lasting 75 to 125, wheel speeds equal to the motor outputs, and noise of ±0.25 on each sensor and ±2.5
             on each motor. One choice had to differ from 2000: there, sensor noise has a mean of 0.25, which alone
             would hold this battery near 2.5. In Figure 6 a robot that has lost the lights sits near 0.6, so the noise
-            here has a mean of 0. Our robots without phototaxis sit near 1.5.
+            here has a mean of 0. This site’s robots without phototaxis sit near 1.5.
           </p>
         </Aside>
       </Section>
@@ -458,7 +460,7 @@ export function HomeostaticExplorable() {
           James Taylor once wore left-right inverting goggles in the mornings and took them off in the afternoons, for
           several days. In the end he was adapted to both, and could put the goggles on or take them off while riding a
           bicycle. Di Paolo gave the light-powered robot the same treatment: its eyes swapped at every new light. In the
-          paper's Figure 8 it found maps that work both ways round, after about 4.4 million time units, some 44,000
+          paper’s Figure 8 it found maps that work both ways round, after about 4.4 million time units, some 44,000
           lights.
         </p>
         <WhenNear minHeight={640}>
@@ -466,21 +468,21 @@ export function HomeostaticExplorable() {
         </WhenNear>
         <Goal done={!!seen['gog:both']}>Watch a robot settle with its eyes swapped at every light.</Goal>
         <p>
-          Ours found such maps far sooner. All {bs.alt} robots we ran settled, after {fmtInt(bs.altMin)} to{' '}
+          The robots here found such maps far sooner. All {bs.alt} of them settled, after {fmtInt(bs.altMin)} to{' '}
           {fmtInt(bs.altMax)} lights, and afterwards their battery stayed within bounds almost all the time. That fits
           the difference above: a robot that only has to keep its battery above 3, and gets there by approaching a third
           of the lights, has many maps to choose from that work with the eyes either way.
         </p>
         <p>
           Di Paolo named two more problems this robot makes plain. Nothing guarantees how long adaptation takes, and
-          nothing guarantees that a new adaptation will not undo an old one. The link between battery and behaviour is
-          so direct that the result is almost trivial, and maps have none of a neural network&apos;s inner dynamics.
+          nothing guarantees that a new adaptation will not undo an old one. The link between battery and behavior is
+          so direct that the result is almost trivial, and maps have none of a neural network’s inner dynamics.
           His proposal for bringing the link back into a neural network (a single generic rule, random initial weights,
           damping that depends on the direction of change) is what Iizuka and Di Paolo (2008) later built on; see{' '}
           <a href="#/explore/extended">Extended homeostatic adaptation</a>.
         </p>
         <p>
-          We tried the last of those changes alone in the 2000 robot: damping that slows a weight only as it moves toward
+          This site tried the last of those changes alone in the 2000 robot: damping that slows a weight only as it moves toward
           the nearer end of its range, so nothing pins it there. Six evolutions, otherwise as before, gave 1,080 test
           trials. In 67 of them the robot lost the light after the swap, held it again by the strict reading, and did not
           get it back with plasticity frozen, against 27 of 7,200 with the 2000 rule. One run supplied nine robots
@@ -494,7 +496,7 @@ export function HomeostaticExplorable() {
           {ds.frozen ? `in ${ds.frozen}` : 'never'} with its weights frozen at the swap
           {ds.frozenLoose > ds.frozen ? <> (by the looser reading, {ds.frozenLoose === 1 ? 'one frozen trial comes' : `${ds.frozenLoose} frozen trials come`} back)</> : null}.
           Like the three-allele robot, though, its phototaxis fades by
-          itself: it holds about two thirds of the lights early in its life and about a third late, so the paper&apos;s
+          itself: it holds about two thirds of the lights early in its life and about a third late, so the paper’s
           test of long-term stability would have rejected it too.
         </p>
       </Section>
@@ -507,10 +509,19 @@ export function HomeostaticExplorable() {
         <WhenNear minHeight={760}>
           <LifeFigure robots={SANDBOX} panels={['distance', 'weights', 'homeo']} tools={{ trial: true, speed: true, options: EVERYTHING }} speed={500} span={60000} />
         </WhenNear>
+        <div className="xp-summary">
+          <h3>What you built</h3>
+          <ul>
+            <li>A light-seeking robot whose connections change only while a neuron’s activity is out of its bounds: Ashby’s essential variables, put inside the neurons.</li>
+            <li>With its eyes swapped it can lose the light, drift for a long time and find it again, though nothing in its evolution prepared it for that.</li>
+            <li>That happens only when losing the light also upsets the neurons. Nothing forces evolution to tie the two together, and here it seldom did.</li>
+            <li>A robot that feeds on light has the tie built in: missing the light runs its battery down, and that is what sets it searching.</li>
+          </ul>
+        </div>
         <Sources ids={['diPaolo2000', 'diPaolo2003']} more={['taylor1962', 'ashby1960']}>
-          <p>The robots were evolved here from the paper&apos;s text; the settings it does not give are ours.</p>
+          <p>The robots were evolved here from the paper’s text; the settings it does not give are this site’s.</p>
         </Sources>
-        <p><a href="#/explore/ashby3">← Ultrastability and the Homeostat</a> · <a href="#/explore/extended">Extended homeostatic adaptation →</a> · <a href="#/explore">All explorables</a></p>
+        
       </Section>
     </Article>
   );

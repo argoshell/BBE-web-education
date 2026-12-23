@@ -6,7 +6,7 @@ import { traceCircuit, type Sampling } from '../../../sim/analysis/limits';
 import { LineChart } from '../../components/LineChart';
 import { useJob } from '../../hooks/useJob';
 import { neuronColor, useTheme } from '../../theme';
-import { Figure, Goal, Scrub } from '../widgets';
+import { Figure, Pending, Goal, Scrub } from '../widgets';
 
 const SIZES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -18,7 +18,7 @@ export function ScalingFigure() {
   return (
     <Figure caption={<span>
       300 circuits of each size drawn at random (weights between −16 and 16, biases between −24 and 24, as in Beer’s 2006
-      illustrations), and 300 center-crossing circuits, whose biases are set so that each neuron’s inputs centre on its most
+      illustrations), and 300 center-crossing circuits, whose biases are set so that each neuron’s inputs center on its most
       sensitive point. Each runs from a random state; a neuron counts as active if its output is not pinned near 0 or 1 at
       the end.
     </span>}>
@@ -39,7 +39,7 @@ export function ScalingFigure() {
             ]} yRange={[0, 100]} xLabel="neurons" yLabel="% of circuits" height={190} />
           </div>
         </div>
-      ) : <div className="xp-pending" style={{ height: 220 }}>Drawing and running 6,000 circuits…</div>}
+      ) : <Pending job={job} height={220}>Drawing and running 6,000 circuits…</Pending>}
     </Figure>
   );
 }

@@ -44,11 +44,11 @@ export function AshbyPart1() {
         </p>
         <MicroscopeFigure />
         <p>
-          Most people's times fall. Nothing on this page changed between your first try and your last. You did.
+          Your times probably fell. Nothing on this page changed between your first try and your last. You did.
         </p>
         <p>
           W. Ross Ashby, an English psychiatrist, opens <i>Design for a Brain</i> with cases like this one (the microscope
-          is his, S. 1/4) and picks out the feature he wants explained (S. 1/5): behaviour that is learned does not merely
+          is his, S. 1/4) and picks out the feature he wants explained (S. 1/5): behavior that is learned does not merely
           change, it usually changes for the better. A child who has been burned keeps away from the fire afterwards; the
           child does not learn to reach it sooner. What kind of machine does that?
         </p>
@@ -62,10 +62,10 @@ export function AshbyPart1() {
           <p>
             This is the first of three pages that walk through the first nine chapters of the second edition (1960), up
             to the Homeostat and the idea Ashby called ultrastability. References such as S. 2/15 are his own numbering:
-            chapter 2, section 15. The figures you can handle are ours, built from his descriptions; where he printed a
-            figure of his own, a line under ours opens it, cropped from{' '}
-            <a href={BOOK.scan} target="_blank" rel="noreferrer">the Internet Archive's scan of the book</a>. Where he
-            gives no equations we have supplied ordinary ones and say so.
+            chapter 2, section 15. The figures you can handle are this site’s, built from his descriptions; where he printed a
+            figure of his own, a line under this site’s opens it, cropped from{' '}
+            <a href={BOOK.scan} target="_blank" rel="noreferrer">the Internet Archive’s scan of the book</a>. Where he
+            gives no equations this site has supplied ordinary ones and says so.
           </p>
         </Aside>
       </Section>
@@ -73,19 +73,19 @@ export function AshbyPart1() {
       <Section id="right" n={1} title="Right, relative to what?">
         <p>
           The obvious design is a rule for each case. An engine-driver sees a red signal and closes the throttle, sees
-          green and opens it. Two chains of nerve cells, one from each colour to its own movement of the arm, would do
+          green and opens it. Two chains of nerve cells, one from each color to its own movement of the arm, would do
           (S. 1/8).
         </p>
         <Predict question="The driver crosses to the other side of the cab. The signal turns red, and the arm makes the movement that has always been right at red. What does the throttle do?"
           options={[{ label: 'It closes, as before' }, { label: 'It opens', correct: true }, { label: 'It stays where it is' }]}>
-          The lever is now on the driver's other side, so drawing the hand in pushes the lever the other way. The train
+          The lever is now on the driver’s other side, so drawing the hand in pushes the lever the other way. The train
           speeds up at a red signal.
         </Predict>
         <CabFigure />
         <p>
-          The arm did exactly what it did before. What changed was everything around it. Ashby's conclusion (S. 1/8) is
+          The arm did exactly what it did before. What changed was everything around it. Ashby’s conclusion (S. 1/8) is
           that no movement, and so no activity of any nerve cell, is right in itself. It is right or wrong only in relation
-          to what the other parts are doing, as they are in relation to it. "Better" therefore cannot be handed to the
+          to what the other parts are doing, as they are in relation to it. “Better” therefore cannot be handed to the
           parts one at a time. The parts have to come to fit one another, and the question becomes what kind of machine
           can bring its own parts into co-ordination.
         </p>
@@ -111,19 +111,19 @@ export function AshbyPart1() {
         <p>
           He allows himself one basic experiment, the <b>primary operation</b> (S. 2/8): put the system in a state of your
           choosing, let a unit of time pass, and note the state it has moved to. Do it again from there, and again, and you
-          have a <b>line of behaviour</b> (S. 2/11): the states the system passed through, in order, with the times between.
+          have a <b>line of behavior</b> (S. 2/11): the states the system passed through, in order, with the times between.
         </p>
         <p>
-          A line of behaviour can be kept as a table, which Ashby prefers because a table holds the observations and
+          A line of behavior can be kept as a table, which Ashby prefers because a table holds the observations and
           nothing more (S. 2/12). It can also be drawn, in a way that will carry the rest of the book (S. 2/13). Use the
-          variables as the axes. A state is then a point, called the representative point, and a line of behaviour is the
+          variables as the axes. A state is then a point, called the representative point, and a line of behavior is the
           path that point takes. He calls the space <b>phase-space</b>.
         </p>
         <TableLineFigure />
         <BookFigure id="2/13/1" />
         <BookFigure id="2/12/1">
           A record of the more usual kind, each variable against time. The four values at any instant are one state, and
-          the four traces together are one line of behaviour.
+          the four traces together are one line of behavior.
         </BookFigure>
       </Section>
 
@@ -150,14 +150,14 @@ export function AshbyPart1() {
 
       <Section id="field" n={4} title="The field">
         <p>
-          One line of behaviour says what the machine did once. Ashby wants what it does. So the primary operation is
+          One line of behavior says what the machine did once. Ashby wants what it does. So the primary operation is
           repeated from many different states, with the surrounding conditions kept the same, and all the lines are
-          collected in one phase-space. He calls the result the system's <b>field</b> (S. 2/14).
+          collected in one phase-space. He calls the result the system’s <b>field</b> (S. 2/14).
         </p>
         <WhenNear minHeight={420}><FieldFigure onCount={setFieldLines} /></WhenNear>
         <Goal done={fieldLines >= 8}>Run at least eight experiments, some starting at rest and some with a velocity.</Goal>
         <BookFigure id="2/15/1">
-          Ashby drew three gentle swings. Our field runs further out, to swings wide enough to carry the pendulum over the
+          Ashby drew three gentle swings. This site’s field runs further out, to swings wide enough to carry the pendulum over the
           top.
         </BookFigure>
         <BookFigure id="2/14/1">
@@ -166,8 +166,8 @@ export function AshbyPart1() {
         </BookFigure>
         <p>
           Two things make the field the central object of the book (S. 2/14). It is built from observations only, so two
-          observers can agree on it. And it replaces the loose phrase "how this machine behaves" with one fixed thing that
-          can be set beside another machine's, or beside the same machine's after it has changed. When Ashby later says
+          observers can agree on it. And it replaces the loose phrase “how this machine behaves” with one fixed thing that
+          can be set beside another machine’s, or beside the same machine’s after it has changed. When Ashby later says
           that a brain has learned, he will mean that a field has been replaced by a different field.
         </p>
       </Section>
@@ -183,13 +183,13 @@ export function AshbyPart1() {
         </Predict>
         <WhenNear minHeight={420}><StateDeterminedFigure /></WhenNear>
         <p>
-          This is Ashby's test for whether a list of variables hangs together as a machine (S. 2/15). A system is{' '}
+          This is Ashby’s test for whether a list of variables hangs together as a machine (S. 2/15). A system is{' '}
           <b>state-determined</b> if, with the surrounding conditions fixed, a given state is always followed by the same
-          next state. In its field, then, only one line of behaviour passes through each point: lines may run together,
+          next state. In its field, then, only one line of behavior passes through each point: lines may run together,
           but they cannot cross, because at a crossing the state would have two futures. Leave out a variable that
-          matters and the behaviour looks capricious; put it back and the caprice goes.
+          matters and the behavior looks capricious; put it back and the caprice goes.
         </p>
-        <p>He gives a short record of a system that fails the test (Table 2/15/1). Two lines of behaviour were observed:</p>
+        <p>He gives a short record of a system that fails the test (Table 2/15/1). Two lines of behavior were observed:</p>
         <div className="xp-record-wrap">
           <table className="xp-record">
             <tbody>
@@ -207,21 +207,21 @@ export function AshbyPart1() {
           the list.
         </p>
         <BookFigure id="2/15/2">
-          A field of a system that is not state-determined: lines of behaviour cross at C.
+          A field of a system that is not state-determined: lines of behavior cross at C.
         </BookFigure>
         <p>
           Science, Ashby remarks, always looks for the state-determined (S. 2/16): the working rule is that any list of
-          variables can be enlarged until it becomes one. From here on, "machine" means a state-determined system.
+          variables can be enlarged until it becomes one. From here on, “machine” means a state-determined system.
         </p>
       </Section>
 
       <Section id="organism" n={6} title="The organism as a machine">
         <p>
-          Chapter 3 turns the method on living things. The first question is whether behaviour can be put on dials at
+          Chapter 3 turns the method on living things. The first question is whether behavior can be put on dials at
           all (S. 3/2 to 3/4). Positions, joint angles, tensions, rates of secretion, pulse and temperature plainly can.
           Events can too: a light switched on is a variable that was at zero until then. And what one dial cannot
-          express, several together often can. As an example he prints four angles of a man's legs, taken from a film,
-          every tenth of a second (Table 3/5/1): w and x are the right and left thighs' angles from the vertical, y and
+          express, several together often can. As an example he prints four angles of a man’s legs, taken from a film,
+          every tenth of a second (Table 3/5/1): w and x are the right and left thighs’ angles from the vertical, y and
           z the angles at the right and left knees.
         </p>
         <div className="xp-record-wrap">
@@ -232,9 +232,9 @@ export function AshbyPart1() {
             </tbody>
           </table>
         </div>
-        <Predict question="Ashby leaves the reader to recognise the activity from the numbers. The man moves forward with his body upright. What is he doing?"
+        <Predict question="Ashby leaves the reader to recognize the activity from the numbers. The man moves forward with his body upright. What is he doing?"
           options={[{ label: 'Walking' }, { label: 'Running', correct: true }, { label: 'Climbing stairs' }, { label: 'Pedalling a bicycle' }]}>
-          Ashby never says, so this is our reading. Drawn from his numbers, each knee comes up high in front and each foot
+          Ashby never says, so the reading here is this site’s. Drawn from his numbers, each knee comes up high in front and each foot
           kicks up behind, the foot under the body moves back at about three metres a second for a man with legs 90 cm
           long, and twice in each cycle neither foot is as low as a straight leg reaches: he is off the ground. Play
           the figure and judge for yourself.
@@ -242,7 +242,7 @@ export function AshbyPart1() {
         <WhenNear minHeight={380}><LegsFigure /></WhenNear>
         <p>
           Four numbers at each instant were enough to hold a run. The state of this system is those four numbers, and the
-          run is one line of behaviour in a space of four dimensions: a closed loop, travelled once every 0.8 s.
+          run is one line of behavior in a space of four dimensions: a closed loop, traveled once every 0.8 s.
         </p>
         <p>
           His other example (S. 3/5) is a dog losing blood, with three dials: the flow of blood through a great vein,
@@ -251,19 +251,19 @@ export function AshbyPart1() {
           different pattern of response.
         </p>
         <BookFigure id="3/5/1" />
-        <BookFigure id="3/5/2">The same record as one line of behaviour.</BookFigure>
+        <BookFigure id="3/5/2">The same record as one line of behavior.</BookFigure>
       </Section>
 
       <Section id="loop" n={7} title="Organism and environment are one system">
         <p>
           A nervous system on a laboratory bench can be made state-determined by isolating it. A free-living animal
           cannot be isolated from its surroundings, and Ashby does not try. He defines the <b>environment</b> by what it
-          does (S. 3/8): the variables whose changes affect the organism, together with the variables the organism's
-          behaviour changes. Then he treats organism and environment as a single state-determined system (S. 3/9).
+          does (S. 3/8): the variables whose changes affect the organism, together with the variables the organism’s
+          behavior changes. Then he treats organism and environment as a single state-determined system (S. 3/9).
         </p>
         <p>
           His example is a rider balancing on a bicycle (S. 3/10). Follow one disturbance round. The hand turns the front
-          wheel; the points where the wheels touch the road move sideways; the rider's weight is no longer over them; the
+          wheel; the points where the wheels touch the road move sideways; the rider’s weight is no longer over them; the
           rider begins to fall; the organs of balance report it; and in a trained rider the nervous system moves the hand
           to push the wheel back. Rider acts on bicycle and bicycle acts on rider. Ashby gives the chain of causes and no
           equations, so the bicycle here is the simplest textbook one, with a rider who steers toward the fall.
@@ -274,12 +274,12 @@ export function AshbyPart1() {
           When each of two parts acts on the other, the system has <b>feedback</b> (S. 3/11). The balancing is not in the
           rider, who falls with the hands tied, and not in the bicycle, which falls alone. It is a property of the two
           joined in a loop. The loop also has to be the right way round: set the steering below zero and the same hands,
-          moving just as readily, throw the rider off faster than no steering at all. That is the engine-driver's cab
+          moving just as readily, throw the rider off faster than no steering at all. That is the engine-driver’s cab
           again.
         </p>
         <p>
           Most laboratory preparations are arranged to have no such loop, Ashby notes, which is convenient for analysis
-          and unlike life. Where behaviour looks one-way, cutting the return path often shows it was not. Walking is
+          and unlike life. Where behavior looks one-way, cutting the return path often shows it was not. Walking is
           wrecked by a disease that destroys the sensations coming back from the legs and leaves the nerves to the muscles
           intact.
         </p>
@@ -288,7 +288,7 @@ export function AshbyPart1() {
             If organism and environment are one system, the line between them is partly a matter of convenience
             (S. 3/12). A mechanic with an artificial arm, a sculptor with a chisel: the arm and the chisel can be counted
             on either side. So can the bones of the hand that holds the chisel. Ashby uses this freedom later, when he
-            treats one part of the brain as the environment of another. From here on "the system" means organism and
+            treats one part of the brain as the environment of another. From here on “the system” means organism and
             environment together, and a property shown for the whole is not thereby a property of the nervous system.
           </p>
         </Aside>
@@ -296,7 +296,7 @@ export function AshbyPart1() {
 
       <Section id="survival" n={8} title="Survival is a line that stays inside">
         <p>
-          One thing is still missing: what "better" is measured against. Ashby takes the biologist's answer, survival,
+          One thing is still missing: what “better” is measured against. Ashby takes the biologist’s answer, survival,
           and puts it in the terms built so far (S. 3/14). For an animal to stay alive, certain variables must stay
           within limits: the oxygen in the blood, the pressure of the blood, the temperature of the body. He calls them
           the <b>essential variables</b>. They can be found by experiment: displace most variables and the displacement
@@ -304,9 +304,9 @@ export function AshbyPart1() {
           something else.
         </p>
         <p>
-          Survival then needs no talk of life or purpose. In his words, "it occurs when a line of behaviour takes no
-          essential variable outside given limits" (S. 3/15). For the bicycle and rider, let the lean stand in for an
-          essential variable. To draw the whole field in a plane the hands here follow the rider's intention at once,
+          Survival then needs no talk of life or purpose. In his words, “it occurs when a line of behaviour takes no
+          essential variable outside given limits” (S. 3/15). For the bicycle and rider, let the lean stand in for an
+          essential variable. To draw the whole field in a plane the hands here follow the rider’s intention at once,
           which leaves two variables: the lean and how fast it is changing.
         </p>
         <WhenNear minHeight={420}><SurvivalFigure onCount={onSurvival} /></WhenNear>
@@ -319,24 +319,24 @@ export function AshbyPart1() {
         <div className="xp-summary">
           <h3>What Ashby has built by the end of chapter 3</h3>
           <ul>
-            <li>Learned behaviour changes for the better, and "better" cannot be defined for one part alone: the parts must come to fit each other.</li>
-            <li>A system is a list of variables; its state is their values at one instant; a line of behaviour is the path of that state through phase-space.</li>
-            <li>A field is all the lines of behaviour from all starting states: one object that stands for what the machine does.</li>
+            <li>Learned behavior changes for the better, and “better” cannot be defined for one part alone: the parts must come to fit each other.</li>
+            <li>A system is a list of variables; its state is their values at one instant; a line of behavior is the path of that state through phase-space.</li>
+            <li>A field is all the lines of behavior from all starting states: one object that stands for what the machine does.</li>
             <li>In a state-determined system each state has one successor, so lines in the field never cross.</li>
             <li>Organism and environment act on each other and are treated as one system, with feedback.</li>
-            <li>Survival is a line of behaviour that keeps the essential variables within their limits.</li>
+            <li>Survival is a line of behavior that keeps the essential variables within their limits.</li>
           </ul>
         </div>
         <p>
-          The kitten's problem can now be put more sharply. The kitten and the fire form one system. Its first fields
-          send lines of behaviour outside the limits; the cat's field keeps them in. Chapters 4 and 5, in part 2, give
+          The kitten’s problem can now be put more sharply. The kitten and the fire form one system. Its first fields
+          send lines of behavior outside the limits; the cat’s field keeps them in. Chapters 4 and 5, in part 2, give
           the property that separates the two kinds of field its name: stability.
         </p>
         <Sources ids={['ashby1960']}>
           <p>
             This page follows chapters 1–3. The scan, from the MBLWHOI Library, has no known copyright restrictions. The
-            pendulum, the bicycle and the stick figure&apos;s proportions are ours; the tables and the figures shown as
-            &quot;Ashby&apos;s original&quot; are his.
+            pendulum, the bicycle and the stick figure’s proportions are this site’s; the tables and the figures shown as
+            “Ashby’s original” are his.
           </p>
         </Sources>
       </Section>

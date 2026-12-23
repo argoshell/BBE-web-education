@@ -91,13 +91,13 @@ export function EuclidFigure() {
         </span>
       </div>}>
         <div ref={boxRef} className="canvas-box xc-square">
-          <canvas ref={canvasRef} role="img" aria-label="Euclid's algorithm on the grid of pairs of whole numbers" style={{ cursor: 'crosshair' }} onPointerDown={onDown} />
+          <canvas ref={canvasRef} role="img" aria-label="Euclid’s algorithm on the grid of pairs of whole numbers" style={{ cursor: 'crosshair' }} onPointerDown={onDown} />
         </div>
       </Figure>
       <Goal done={goals.twelve} hint="Both numbers must be multiples of 12, with no larger common factor, such as 24 and 36. Shading by the fixed point shows where they lie.">
         Start from a state that ends at the fixed point (12, 0).
       </Goal>
-      <Goal done={goals.slowest} hint="Shade by steps and look for the most strongly shaded state. Its two numbers are neighbours in the Fibonacci sequence 1, 2, 3, 5, 8, 13, …">
+      <Goal done={goals.slowest} hint="Shade by steps and look for the most strongly shaded state. Its two numbers are neighbors in the Fibonacci sequence 1, 2, 3, 5, 8, 13, …">
         Find the state in the square that takes the longest to reach a fixed point.
       </Goal>
     </>
@@ -185,7 +185,7 @@ export function NewtonFigure() {
     <>
       <Figure caption={<div className="xf-cap">
         <span>
-          Starting guesses z in the complex plane, coloured by the cube root of 1 (circled) that Newton’s method finds from
+          Starting guesses z in the complex plane, colored by the cube root of 1 (circled) that Newton’s method finds from
           them: blue for 1, orange and green for the other two. Click to run the method from a guess.
         </span>
         <label className="xf-checks"><span><input type="checkbox" checked={shade} onChange={(e) => setShade(e.target.checked)} /> fade guesses by how many steps they need</span></label>
@@ -197,10 +197,10 @@ export function NewtonFigure() {
         </span>
       </div>}>
         <div ref={boxRef} className="canvas-box xc-square">
-          <canvas ref={canvasRef} role="img" aria-label="The basins of Newton's method for z cubed equals 1" style={{ cursor: 'crosshair' }} onPointerDown={onDown} />
+          <canvas ref={canvasRef} role="img" aria-label="The basins of Newton’s method for z cubed equals 1" style={{ cursor: 'crosshair' }} onPointerDown={onDown} />
         </div>
       </Figure>
-      <Goal done={slow} hint="Try very close to the centre, or where the three colours meet.">
+      <Goal done={slow} hint="Try very close to the center, or where the three colors meet.">
         Find a starting guess from which the method needs 15 steps or more.
       </Goal>
     </>

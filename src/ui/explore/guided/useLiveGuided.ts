@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GuidedController, GuidedTask } from '../../../sim/agents/visual/guided';
 import { APPROACH_DISTANCE, GuidedRun, rayView, type TrialOptions } from '../../../sim/agents/visual/guidedExplore';
-import { reducedMotion, useVisible } from '../useLive';
+import { reducedMotion, useFrameLoop, useVisible } from '../useLive';
 
 export interface GuidedTrialSpec { task: GuidedTask; pos: number; size: number }
 
@@ -46,13 +46,7 @@ export function useLiveGuided(ctl: GuidedController, trial: GuidedTrialSpec, opt
     return true;
   }, [sim, restart]);
 
-  useEffect(() => {
-    if (!playing || !visible) return;
-    let raf = 0, last = performance.now();
-    const loop = (now: number) => { const changed = advance(Math.min(0.05, (now - last) / 1000) * speed); last = now; if (changed) setFrame((f) => f + 1); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, visible, speed, advance]);
+  useFrameLoop(playing && visible, speed, 0.1, (T) => { if (advance(T)) setFrame((f) => f + 1); });
 
   const s = sim.cur, r = s.run;
   const view = rayView(r.agent, r.objects);

@@ -24,7 +24,7 @@ export function TaskFigure() {
   );
   return (
     <Figure caption={<span>
-      The task in its classic form: a box with two wells, each under a lid, pushed out of the infant's reach. The toy is hidden
+      The task in its classic form: a box with two wells, each under a lid, pushed out of the infant’s reach. The toy is hidden
       under lid A (here it is shown with the lid lifted), the infant waits a few seconds, and then the box is pushed forward
       and the infant reaches. After six such A trials, the toy is hidden under lid B, in full view.
     </span>}>
@@ -64,7 +64,7 @@ export function DecisionFigure() {
       <span>
         Activation over the directions an arm could reach in (blue), after the field has settled for 7 seconds, and the input it
         gets (dashed): the two lids, a memory trace at A, and the boost when it is on. The inputs fluctuate a little, and so
-        does the field. Above the threshold line, sites excite their neighbours and inhibit everything else.
+        does the field. Above the threshold line, sites excite their neighbors and inhibit everything else.
       </span>
       <span>
         Memory trace at A: <Scrub value={trace} min={0} max={1.5} step={0.1} digits={1} label="memory trace at A" onChange={setTrace} />.{' '}
@@ -258,7 +258,7 @@ export function CrowdFigure({ initial, total, controls, bars, goal, children }: 
         <div className={bars ? 'xp-fig-grid' : undefined}>
           <div>
             {bars && <h3 className="xp-panel-title">Each infant’s eight reaches</h3>}
-            <div className={`xab-crowd${total > 60 ? ' dense' : ''}`} role="img" aria-label={`${runs.length} simulated infants' reaches`}>
+            <div className={`xab-crowd${total > 60 ? ' dense' : ''}`} role="img" aria-label={`${runs.length} simulated infants’ reaches`}>
               {sorted.map((r, i) => (
                 <span key={i} className="xab-kid">
                   {[...r].map((c, k) => <i key={k} className={c === 'A' ? 'a' : c === 'B' ? 'b' : 'n'} />)}

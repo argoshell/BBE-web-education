@@ -87,28 +87,30 @@ export function MapsExplorable() {
           choice, a rhythm. Each was a particular set of numbers. A two-neuron CTRNN has ten of them: four weights, two
           biases, two time constants and two gains. What happens at all the other settings?
         </p>
-        <Predict question="Ignoring the exact shapes and speeds, how many qualitatively different kinds of phase portrait can a two-neuron CTRNN have?"
+        <Predict question="Ignoring the exact shapes and speeds, how many qualitatively different kinds of phase
+        portrait (the whole pattern of flow in the plane, what Ashby called the field) can a two-neuron CTRNN have?"
           options={[{ label: 'about 3' }, { label: 'about a dozen', correct: true }, { label: 'hundreds' }, { label: 'infinitely many' }]}>
-          Randall Beer (1995) found only eleven, counting how many equilibria there are (always an odd number: 1, 3, 5, 7
-          or 9) and whether there is a limit cycle. The numbers can be set in infinitely many ways, but the behaviors
-          fall into a few families. This page builds a map of where each family lives, in the spirit of Beer's figures.
+          Randall Beer (1995) found only eleven, sorted by how many equilibria there are (always an odd number: 1, 3, 5,
+          7 or 9), how they are arranged, and whether there is a limit cycle. The numbers can be set in infinitely many ways, but the behaviors
+          fall into a few families. This page maps where the families live, in the spirit of Beer’s figures. (Its maps
+          count equilibria and rhythms but not arrangements, so they show fewer than eleven.)
         </Predict>
         <p>
-          Ten parameters are too many to picture at once, so we'll climb in steps: from one circuit, to a line of circuits,
+          Ten parameters are too many to picture at once, so we’ll climb in steps: from one circuit, to a line of circuits,
           to a plane of them.
         </p>
       </Section>
 
       <Section id="point" n={1} title="A circuit is a point">
         <p>
-          Fix the weights and time constants (the circuit from part 1's opening: each neuron excites itself with weight 7;
+          Fix the weights and time constants (the circuit from part 1’s opening: each neuron excites itself with weight 7;
           neuron 1 inhibits neuron 2 with weight −5; neuron 2 excites neuron 1 with weight 5). That leaves the two biases.
           Every pair of biases is a different circuit, so every point in a square is a circuit. Here the square is
           blank: drag the dot and watch the circuit change.
         </p>
         <WhenNear minHeight={520}><MapFigure weights={MAIN} point={p1} setPoint={setP1} classes={false}
           caption={<><i>Every circuit with these weights</i> is the plane of the two biases, with the center-crossing circuit marked +. <i>The circuit at the dot</i> shows that circuit, live.</>} /></WhenNear>
-        <Goal done={found.has('1') && found.has('3') && found.has('rhythm')}>
+        <Goal id="three-kinds" done={found.has('1') && found.has('3') && found.has('rhythm')}>
           Find a circuit with <b>one</b> equilibrium {found.has('1') ? '✓' : ''}, one with <b>three</b> {found.has('3') ? '✓' : ''},
           and one with a <b>rhythm</b> {found.has('rhythm') ? '✓' : ''}.
         </Goal>
@@ -121,36 +123,36 @@ export function MapsExplorable() {
       <Section id="line" n={2} title="Walking along a line">
         <p>
           Wandering is slow. Instead, walk along one line through the square and record what you pass. Hold θ₂ fixed and
-          slide θ₁ from left to right. At each θ₁, plot neuron 1's output at every equilibrium. Where the circuit
+          slide θ₁ from left to right. At each θ₁, plot neuron 1’s output at every equilibrium. Where the circuit
           oscillates, shade the range its output swings through. The result is a <b>bifurcation diagram</b>.
         </p>
         <WhenNear minHeight={520}><LineFigure weights={MAIN} line={line} s={s} setS={setS}
           caption="The bifurcation diagram along a line through the bias plane, and the circuit at the chosen point on it."
           lineControls={<>
             Line: <button className="btn small" aria-pressed={lineKind === 'horizontal'} onClick={() => { setLineKind('horizontal'); setS(0.5); }}>θ₁ varies, θ₂ fixed</button>{' '}
-            <button className="btn small" aria-pressed={lineKind === 'drive'} onClick={() => { setLineKind('drive'); setS(0.4); }}>part 1's drive slider</button>
+            <button className="btn small" aria-pressed={lineKind === 'drive'} onClick={() => { setLineKind('drive'); setS(0.4); }}>part 1’s drive slider</button>
             {lineKind === 'horizontal' && <> · θ₂ = <Scrub label="theta 2" value={t2} onChange={setT2} min={-7} max={5} step={0.25} digits={2} /></>}
           </>} /></WhenNear>
         <p>
           Reading from the left: one stable equilibrium (solid). At the first <b>fold</b> a new pair appears, a stable one
-          and an unstable one (dashed): three equilibria, as in part 1's switch. At the next fold, a stable and an unstable
+          and an unstable one (dashed): three equilibria, as in part 1’s switch. At the next fold, a stable and an unstable
           equilibrium meet and vanish together, and the circuit has nowhere to rest: it oscillates.
         </p>
         <Predict question="Drag the dot along the diagram toward either edge of the green band. Just inside the edge, the rhythm…"
           options={[{ label: 'shrinks and fades away' }, { label: 'keeps its full size but slows down more and more', correct: true }, { label: 'speeds up' }]}>
-          Watch the period panel shoot up near the edges. The equilibria vanished, but their ghost lingers: the circuit
+          Watch the <i>period</i> plot shoot up near the edges. The equilibria vanished, but their ghost lingers: the circuit
           still crawls through the spot where they were, a little more slowly each time you move closer. Right at the
           fold the period becomes infinite. This is a <b>saddle-node bifurcation on a loop</b>, the way Beer (1995)
           describes oscillation ending near the center of his maps.
         </Predict>
         <p>
-          Now switch to <i>part 1's drive slider</i>. That slider added the same steady input to both neurons, which
+          Now switch to <i>part 1’s drive slider</i>. That slider added the same steady input to both neurons, which
           shifts both biases equally: it walks along a diagonal line through the square.
         </p>
         <Predict question="Along the drive line, where the rhythm begins it is…"
           options={[{ label: 'full-size but extremely slow' }, { label: 'tiny, at a steady pace', correct: true }]}>
           Here the green band starts as a point and widens, while the period starts finite (about 15). The equilibrium
-          doesn't vanish; it turns from a stable spiral into an unstable one and sheds a small cycle that grows as you go.
+          doesn’t vanish; it turns from a stable spiral into an unstable one and sheds a small cycle that grows as you go.
           This is a <b>Hopf bifurcation</b>. A rhythm can be born either way: at full size and infinitely slow, or tiny and at a
           definite pace.
         </Predict>
@@ -166,8 +168,8 @@ export function MapsExplorable() {
           caption="Each point is classified by its number of equilibria and whether it oscillates. Click anywhere to step back down to that circuit." /></WhenNear>
         <p>
           The rhythm lives in a diamond around the center-crossing circuit. Its edges are fold curves, where the rhythm ends
-          infinitely slowly, except near the diamond's corners, where Hopf curves take over and the rhythm starts small; part
-          1's drive line enters through one of those corners. Outside the diamond, arms with three equilibria stretch away in
+          infinitely slowly, except near the diamond’s corners, where Hopf curves take over and the rhythm starts small; part
+          1’s drive line enters through one of those corners. Outside the diamond, arms with three equilibria stretch away in
           a cross: in each arm, one neuron is a switch on its own, with two resting states, while the other sits on or off.
           Far from the center, both neurons sit on or off whatever happens: one equilibrium, and nothing much else.
           Beer (1995) noted the same thing in his maps: most of the interesting behavior happens near their centers.
@@ -179,9 +181,9 @@ export function MapsExplorable() {
 
       <Section id="methods" n={4} title="Three ways to know">
         <p>
-          The map above took about four thousand little computations, each finding a circuit's equilibria and, where
-          needed, simulating it. That's the brute-force route. Beer's 1995 maps came from a different mix: in his words,
-          "a combination of elementary analysis and numerical studies". There are three kinds of tool, and they answer
+          The map above took about four thousand little computations, each finding a circuit’s equilibria and, where
+          needed, simulating it. That’s the brute-force route. Beer’s 1995 maps came from a different mix: in his words,
+          “a combination of elementary analysis and numerical studies”. There are three kinds of tool, and they answer
           different questions:
         </p>
         <div className="xp-table-wrap">
@@ -191,34 +193,34 @@ export function MapsExplorable() {
               <tr><th>How</th><td>Start the circuit somewhere and run the equations forward.</td><td>Solve for equilibria and for the conditions of a bifurcation, then follow the solutions as parameters change.</td><td>Reason about the shapes of the equations and derive formulas.</td></tr>
               <tr><th>Gives</th><td>What the circuit does from those starting points: rhythms, their periods and sizes.</td><td>Exact equilibria, including unstable ones, and exact fold and Hopf curves.</td><td>Why a boundary is where it is, for whole families of circuits at once.</td></tr>
               <tr><th>Misses</th><td>Unstable states, behaviors reached only from other starting points, regions thinner than its grid, and anything slower than the time it runs.</td><td>Needs a starting solution, and only sees local events (not, for example, a rhythm colliding with a saddle).</td><td>Usually only special cases: center-crossing circuits, or limits where the weights are large.</td></tr>
-              <tr><th>On this page</th><td>The green rhythm bands, periods, and part of the map's coloring.</td><td>The fold and Hopf curves and the equilibrium branches (the same code as the lab's Dynamics card). Equilibria are found by Newton's method, solving the equations rather than simulating.</td><td>The saturation lines, the center-crossing point, and the next two figures.</td></tr>
+              <tr><th>On this page</th><td>The green rhythm bands, periods, and part of the map’s coloring.</td><td>The fold and Hopf curves and the equilibrium branches (the same code as the lab’s Dynamics card). Equilibria are found by Newton’s method, solving the equations rather than simulating.</td><td>The saturation lines, the center-crossing point, and the next two figures.</td></tr>
             </tbody>
           </table>
         </div>
         <p>
-          Beer's central analytical trick reuses part 1. Call neuron 1's input from neuron 2 J₁ = w₂₁ o₂, and neuron 2's input
+          Beer’s central analytical trick reuses part 1. Call neuron 1’s input from neuron 2 J₁ = w₂₁ o₂, and neuron 2’s input
           from neuron 1 J₂ = w₁₂ o₁. Neuron 1 is at rest exactly when its state sits on the resting curve of a single
-          self-connected neuron receiving input J₁: the curve from part 1's step 4, with its fold. Plot each neuron's
+          self-connected neuron receiving input J₁: the curve from part 1’s step 4, with its fold. Plot each neuron’s
           resting curve against these two inputs and you get two copies of that one curve, one lying on its side. Where they
-          cross, both neurons rest: those crossings are the circuit's equilibria.
+          cross, both neurons rest: those crossings are the circuit’s equilibria.
         </p>
         <WhenNear minHeight={480}><InputSpaceFigure w={inputW} theta={inputTheta} setTheta={setInputTheta} onCount={setInputCount}
-          controls={<>Weights: <Act onClick={() => { setInputW(MAIN.w); setInputTheta([-5, 0]); }}>part 1's circuit</Act> <Act onClick={() => { setInputW([6.5, 1, 1, 6.5]); setInputTheta([-3.2, -4.4]); }}>Beer 1995, Fig. 7A</Act></>} /></WhenNear>
-        <Goal done={inputCount === 9}>With Beer's Fig. 7A weights, slide the two curves until they cross <b>nine</b> times. Right now they cross {inputCount} time{inputCount === 1 ? '' : 's'}.</Goal>
+          controls={<>Weights: <Act onClick={() => { setInputW(MAIN.w); setInputTheta([-5, 0]); }}>part 1’s circuit</Act> <Act onClick={() => { setInputW([6.5, 1, 1, 6.5]); setInputTheta([-3.2, -4.4]); }}>Beer 1995, Fig. 7A</Act></>} /></WhenNear>
+        <Goal id="nine-crossings" done={inputCount === 9}>With Beer’s Fig. 7A weights, slide the two curves until they cross <b>nine</b> times. Right now they cross {inputCount} time{inputCount === 1 ? '' : 's'}.</Goal>
         <p>
-          Now the geometry does the work. In Beer's words, biases slide the curves, cross-weights "merely scale" them, and
-          self-weights decide whether and how far each one folds. Nine crossings need each curve's fold to be wider than the
+          Now the geometry does the work. In Beer’s words, biases slide the curves, cross-weights “merely scale” them, and
+          self-weights decide whether and how far each one folds. Nine crossings need each curve’s fold to be wider than the
           range of input that neuron receives, so the folds can hook around each other. That is a condition you can check with
           a calculator before simulating anything. Each crossing that appears or vanishes as a curve slides past a fold is a
-          saddle-node bifurcation, so the folds' edges predict where the boundaries of the map must lie.
+          saddle-node bifurcation, so the folds’ edges predict where the boundaries of the map must lie.
         </p>
       </Section>
 
       <Section id="center" n={5} title="Exact answers at the center">
         <p>
           At one special place, everything can be computed by hand: the center-crossing circuit. There, every neuron sits
-          at the middle of its sigmoid, where its slope is exactly 1/4, so the circuit's behavior near its central
-          equilibrium follows from a formula. For two neurons with time constants 1, the central equilibrium's eigenvalues
+          at the middle of its sigmoid, where its slope is exactly 1/4, so the circuit’s behavior near its central
+          equilibrium follows from a formula. For two neurons with time constants 1, the central equilibrium’s eigenvalues
           (its growth rates) are
         </p>
         <div className="xp-eq" role="math" aria-label="lambda equals minus 1 plus the sum of the self weights over 8, plus or minus the square root of the difference of the self weights over 8 squared plus w12 w21 over 16">
@@ -232,7 +234,7 @@ export function MapsExplorable() {
         <WhenNear minHeight={320}><CenterFigure c={centerC}
           controls={<>Cross-weight size c = <Scrub label="cross-weight size" value={centerC} onChange={setCenterC} min={1} max={8} step={0.5} />.</>} /></WhenNear>
         <p>
-          The rhythm's other end comes from the geometry of step 4. As the self-weights grow, the folds widen; once each fold
+          The rhythm’s other end comes from the geometry of step 4. As the self-weights grow, the folds widen; once each fold
           is wider than the cross-weight, the two curves cross nine times at the center, and the rhythm gives way to resting
           states. For c = 5 the two answers agree to two decimals (w ≈ 11.74); for c = 1 the rhythm ends a little earlier,
           near 6.2, because the geometric condition is exact only for large weights. (The same condition, fold width equal
@@ -241,7 +243,7 @@ export function MapsExplorable() {
         </p>
         <Aside title="When analysis caught the simulation out">
           <p>
-            When this page was first built, the map's simulation stopped finding the rhythm a little before that geometric
+            When this page was first built, the map’s simulation stopped finding the rhythm a little before that geometric
             limit. The circuits there still had a single, repelling equilibrium. Analysis says such a circuit <i>must</i>
             oscillate: in a plane, a path that stays inside a bounded region and avoids every equilibrium has to settle onto
             a closed loop (the Poincaré–Bendixson theorem). The rhythm was there, only too slow to show up within the simulated
@@ -261,7 +263,7 @@ export function MapsExplorable() {
           options={[{ label: 'grow' }, { label: 'stay about the same' }, { label: 'vanish, giving way to circuits with more resting states', correct: true }]}>
           Strong self-excitation makes each neuron a decisive switch, so the nullclines fold deeply and cross more often: the
           circuits fill with three, five and, at the center, nine equilibria instead, just as step 5 predicted. Beer (1995)
-          chose self-weights "sufficiently small that limit cycles were possible" for his oscillatory map. Too little
+          chose self-weights “sufficiently small that limit cycles were possible” for his oscillatory map. Too little
           self-excitation fails too: below 4 the center becomes a stable spiral. Rhythms live in a window of self-weights.
         </Predict>
         <WhenNear minHeight={520}><MapFigure weights={weights4} point={p4} setPoint={setP4} curves
@@ -271,18 +273,18 @@ export function MapsExplorable() {
             cross-weights of size <Scrub label="cross-weights" value={cross4} onChange={(v) => { setCross4(v); recenter4(weightsOf(self4, v, sym4)); }} min={0.5} max={8} step={0.5} />,{' '}
             <button className="btn small" aria-pressed={!sym4} onClick={() => { setSym4(false); recenter4(weightsOf(self4, cross4, false)); }}>one excites, one inhibits</button>{' '}
             <button className="btn small" aria-pressed={sym4} onClick={() => { setSym4(true); recenter4(weightsOf(self4, cross4, true)); }}>both excite</button>.
-            Presets: <Act onClick={() => preset(7, 5, false)}>part 1's circuit</Act> <Act onClick={() => preset(5.5, 1, false)}>Beer 1995, Fig. 7B</Act> <Act onClick={() => preset(6.5, 1, true)}>Beer 1995, Fig. 7A</Act>
+            Presets: <Act onClick={() => preset(7, 5, false)}>part 1’s circuit</Act> <Act onClick={() => preset(5.5, 1, false)}>Beer 1995, Fig. 7B</Act> <Act onClick={() => preset(6.5, 1, true)}>Beer 1995, Fig. 7A</Act>
           </>} /></WhenNear>
         <p>
-          Try Beer's two bias maps from his 1995 paper. With weak cross-weights of opposite sign (Fig. 7B), the rhythm
+          Try Beer’s two bias maps from his 1995 paper. With weak cross-weights of opposite sign (Fig. 7B), the rhythm
           shrinks to a small region at the center of a diamond. With cross-weights of the same sign (Fig. 7A), there is no
           rhythm at all, but the center now holds circuits with five, seven and even nine equilibria, the maximum a
-          two-neuron circuit can have: four stable states, two bits of memory, as in part 1's two switches.
+          two-neuron circuit can have: four stable states, two bits of memory, as in part 1’s two switches.
         </p>
         <Aside title="What about the time constants?">
           <p>
-            Only their ratio matters, since scaling both just rescales time. The nullclines don't depend on them, so they
-            can't change the number of equilibria, but they can change stability: changing the ratio can create or destroy a
+            Only their ratio matters, since scaling both just rescales time. The nullclines don’t depend on them, so they
+            can’t change the number of equilibria, but they can change stability: changing the ratio can create or destroy a
             rhythm through a Hopf bifurcation (Beer 1995). Try it in the sandbox below.
           </p>
         </Aside>
@@ -299,13 +301,13 @@ export function MapsExplorable() {
         <WhenNear minHeight={520}><MapFigure weights={MAIN} point={p5} setPoint={setP5} saturation
           caption="Dashed lines: beyond them, a neuron is saturated off or on whatever the other neuron does (computed from where its input range clears its folds). Click in a corner and in the center to compare." /></WhenNear>
         <p>
-          These lines aren't simulated. They come straight from the folds of step 4: a neuron is saturated when the whole
+          These lines aren’t simulated. They come straight from the folds of step 4: a neuron is saturated when the whole
           range of input it can receive lies beyond one edge of its fold. Beer (1995) derived lines like these as the
-          large-weight limits of the map's saddle-node curves; Beer (2006) showed that the outermost of them divide
+          large-weight limits of the map’s saddle-node curves; Beer (2006) showed that the outermost of them divide
           parameter space into regions with different numbers of active neurons. The dashed lines cut the square into nine
           regions. In the four corners both neurons are saturated: the circuit is
           effectively zero-dimensional, one fixed state. Along the edges one neuron is saturated and the other is alone: the
-          arms of three equilibria that reach out there are that single self-exciting neuron switching, as in part 1's step 3.
+          arms of three equilibria that reach out there are that single self-exciting neuron switching, as in part 1’s step 3.
           Only the central region has both neurons active, and only there can the two interact to make a rhythm.
         </p>
         <Predict question="Pick a two-neuron circuit at random, with every weight and bias uniform between −16 and 16. What is the chance it has nine equilibria, the richest phase portrait?"
@@ -319,8 +321,8 @@ export function MapsExplorable() {
           of a random circuit having some saturated neurons <i>exponentially overwhelms</i> the chance of all of them being
           active. This matters for evolution, which starts from random circuits: it mostly explores saturated, simpler ones.
           Beer (1995) suggested focusing the search near center-crossing circuits, either by seeding the first generation
-          with them (like the <i>Biases near center-crossing</i> button) or by evolving offsets from center-crossing biases, which the lab's
-          oscillator page offers as an option. Saturated circuits aren't useless, though: a large circuit with some neurons saturated
+          with them (like the <i>Biases near center-crossing</i> button) or by evolving offsets from center-crossing biases, which the lab’s
+          oscillator page offers as an option. Saturated circuits aren’t useless, though: a large circuit with some neurons saturated
           can still have rich dynamics in the rest, and inputs can switch which neurons are active.
         </p>
       </Section>
@@ -346,7 +348,7 @@ export function MapsExplorable() {
           <li>With both cross-weights negative, what does the center of the map hold?</li>
         </ul>
         <p>
-          <a href={hashFor('oscillator', { circuit: circuitAt({ weights: sandboxW.w, taus: sandboxW.taus }, p6[0], p6[1]), centerCrossing: false })}>Open the circuit at the dot in the lab's oscillator page →</a>{' '}
+          <a href={hashFor('oscillator', { circuit: circuitAt({ weights: sandboxW.w, taus: sandboxW.taus }, p6[0], p6[1]), centerCrossing: false })}>Open the circuit at the dot in the lab’s oscillator page →</a>{' '}
           Its parameter map can sweep any two parameters, not just the biases, and its Dynamics card follows equilibria and
           limit cycles as a parameter changes.
         </p>
@@ -354,7 +356,7 @@ export function MapsExplorable() {
           <h3>What you built</h3>
           <ul>
             <li>A circuit is a point in parameter space; a slice through it is a map you can color by behavior.</li>
-            <li>A bifurcation diagram is a line through the map; its folds and Hopf points are where the map's colors change.</li>
+            <li>A bifurcation diagram is a line through the map; its folds and Hopf points are where the map’s colors change.</li>
             <li>A rhythm can be born at a fold on a loop (full size, infinitely slow) or at a Hopf bifurcation (small, steady pace).</li>
             <li>Weights decide which behaviors exist at all; biases decide which one you get.</li>
             <li>Saturation makes most of parameter space simple, and more so for bigger circuits. The richest dynamics sit near center-crossing.</li>

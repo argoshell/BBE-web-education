@@ -198,7 +198,7 @@ export function RoundaboutFigure({ onCount }: { onCount?: (n: number) => void })
     </>}>
       <FieldPlane lines={lines} starts={starts} xr={[0, 6]} yr={[0, 4]} xLabel="x" yLabel="y" overlay={roundaboutOverlay} height={(w) => Math.min(320, Math.max(240, w * 0.55))}
         onPick={(px, py) => setStarts((s) => [...s.slice(-7), [px, py]])}
-        label={`Lines of behaviour in a stable field of two variables: from each start x first travels out to about ${RFAR}, then y returns to ${RY}, then x returns to ${RX}`} />
+        label={`Lines of behavior in a stable field of two variables: from each start x first travels out to about ${RFAR}, then y returns to ${RY}, then x returns to ${RX}`} />
     </Figure>
   );
 }

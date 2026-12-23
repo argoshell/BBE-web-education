@@ -24,7 +24,7 @@ export function ComputerExplorable() {
       <Section id="hook" n={0} title="Computer or dynamical system?">
         <p className="xp-lede">
           Is the brain a computer, or a dynamical system? The question was argued for decades, and the agents on this site
-          might seem to have taken a side: they are built from differential equations and analysed with attractors and
+          might seem to have taken a side: they are built from differential equations and analyzed with attractors and
           bifurcations.
         </p>
         <p>
@@ -53,14 +53,15 @@ export function ComputerExplorable() {
           Euclid’s algorithm finds the greatest common divisor of two whole numbers: replace the pair (a, b) by (b, the
           remainder of a divided by b), and repeat until the remainder is zero. Read as a dynamical system, its states are
           pairs of whole numbers, its times are steps, and its rule is that replacement. The pairs with b = 0 never change:
-          they are fixed points, and every other state flows to one of them.
+          they are <b>fixed points</b>, what the CTRNN pages call equilibria, and every other state flows to one of
+          them.
         </p>
         <WhenNear minHeight={640}><EuclidFigure /></WhenNear>
         <p>
           Shaded by the fixed point each state reaches, the diagonal stands out: every pair (a, a) ends at (a, 0). Along
           any line through the corner, the pairs share a ratio, and the fixed point they reach grows as you move out along
           it. The states that end at the same fixed point form its basin of attraction. Shaded by steps, the square shows how long the transients last. The longest in
-          the square starts from 34 and 55, neighbours in the Fibonacci sequence: Gabriel Lamé showed in 1844 that
+          the square starts from 34 and 55, neighbors in the Fibonacci sequence: Gabriel Lamé showed in 1844 that
           consecutive Fibonacci numbers are the smallest pairs needing any given number of steps.
         </p>
       </Section>
@@ -89,7 +90,7 @@ export function ComputerExplorable() {
         <WhenNear minHeight={640}><NewtonFigure /></WhenNear>
         <p>
           As a computation, the method takes a guess and returns a root. As a dynamical system, the roots are attracting
-          fixed points, each with a basin, and the borders between the basins are fractal: wherever two colours meet, the
+          fixed points, each with a basin, and the borders between the basins are fractal: wherever two colors meet, the
           third is there too, in ever smaller pieces. Near a border, guesses a hair apart return different roots, and the
           method takes a long time to decide. That structure is a fact about the computation, but it is stated in the
           language of dynamics.
@@ -124,15 +125,14 @@ export function ComputerExplorable() {
         <p>
           What is left to argue about is which language is more productive for a given question. This site mostly uses the
           dynamical one, for a reason that fits its agents: they run continuously, coupled to a body and a world, with no
-          stopping point and no final state to read as an answer. Their behaviour is the ongoing trajectory itself. Chapter 3
-          takes the Game of Life, a system that can carry out any computation, and studies it through the dynamics of
-          a <a href="#/explore/glider">glider</a>.
+          stopping point and no final state to read as an answer. Their behavior is the ongoing trajectory itself. A
+          later page, <a href="#/explore/glider">Autopoiesis in the Game of Life</a>, takes a system that can carry out
+          any computation and studies it through the dynamics of one of its patterns.
         </p>
       </Section>
 
       <Section id="summary" n={7} title="What you built">
         <div className="xp-summary">
-          <h3>What you built</h3>
           <ul>
             <li>A dynamical system is a set of states, a set of times and a rule; the states can be symbols and the times steps.</li>
             <li>Euclid’s algorithm is an iterated map whose fixed points are its outputs and whose basins are the pairs with the same greatest common divisor.</li>

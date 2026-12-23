@@ -20,11 +20,6 @@ export interface SeqNet {
   sensor: number[][];
 }
 
-/** Genes per neuron: time constant, bias, one weight per sensor, then its incoming weights (the paper's module). */
-export function seqGenomeSize(n: number, sensors: number): number {
-  return n * (2 + sensors + n);
-}
-
 export function decodeSeq(g: ArrayLike<number>, n: number, sensors: number): SeqNet {
   const taus: number[] = [], biases: number[] = [], weights = new Array(n * n).fill(0);
   const sensor = Array.from({ length: sensors }, () => new Array(n).fill(0));

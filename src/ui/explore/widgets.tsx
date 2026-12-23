@@ -154,25 +154,35 @@ export function Sym({ c, children }: { c?: string; children: ReactNode }) {
   return <span className="xp-sym" style={c ? { color: c } : undefined}>{children}</span>;
 }
 
-/** A goal for the reader, with a check mark once the widget reports it reached, and an optional hint to reveal. */
-export function Goal({ done, hint, children }: { done: boolean; hint?: ReactNode; children: ReactNode }) {
+/**
+ * A goal for the reader, with a check mark once the widget reports it reached (it stays checked), and an optional hint to
+ * reveal. Give it an `id` when its text changes with the figure: it is remembered by its text otherwise.
+ */
+export function Goal({ done, id, hint, children }: { done: boolean; id?: string; hint?: ReactNode; children: ReactNode }) {
   const [showHint, setShowHint] = useState(false);
-  // Remembered in this browser (by the goal's text) for the home page's tree
+  const [met, setMet] = useState(done);
+  if (done && !met) setMet(true);
+  // Remembered in this browser for the home page's map
   const text = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const id = explorableIdFromHash(location.hash), key = text.current?.textContent?.trim().slice(0, 160);
-    if (id && key) recordGoal(id, key, done);
-  }, [done]);
+    const page = explorableIdFromHash(location.hash), goal = id ?? text.current?.textContent?.trim();
+    if (page && goal) recordGoal(page, goal, met);
+  }, [met, id]);
   return (
-    <div className={`xp-goal${done ? ' done' : ''}`} aria-live="polite">
-      <span className="xp-goal-mark" aria-hidden>{done ? '✓' : '○'}</span>
+    <div className={`xp-goal${met ? ' done' : ''}`} aria-live="polite">
+      <span className="xp-goal-mark" aria-hidden>{met ? '✓' : '○'}</span>
       <span>
         <span ref={text}>{children}</span>
-        {hint && !done && !showHint && <> <button className="xp-hint-btn" onClick={() => setShowHint(true)}>Hint</button></>}
+        {hint && !met && !showHint && <> <button className="xp-hint-btn" onClick={() => setShowHint(true)}>Hint</button></>}
         {hint && showHint && <span className="xp-hint">{hint}</span>}
       </span>
     </div>
   );
+}
+
+/** Stands in for a figure while its background job runs, and says so if the job fails. */
+export function Pending({ job, height, children = 'Running…' }: { job?: { error?: string }; height: number; children?: ReactNode }) {
+  return <div className="xp-pending" style={{ height }} role="status">{job?.error ? 'This calculation failed. Reload the page to try again.' : children}</div>;
 }
 
 /** Mount children only once they come near the viewport, so a long article doesn't analyse every figure on load. */

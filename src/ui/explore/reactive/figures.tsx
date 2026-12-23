@@ -7,7 +7,7 @@ import { blindRun, chase, darkEquilibria, darkMotors, FAST_TRIALS, nullcline, or
 import { LineChart } from '../../components/LineChart';
 import { useJob } from '../../hooks/useJob';
 import { useTheme } from '../../theme';
-import { Figure, Goal, Scrub } from '../widgets';
+import { Figure, Pending, Goal, Scrub } from '../widgets';
 
 const REACTIVE = orientAgent('reactive'), DYNAMICAL = orientAgent('dynamical');
 const EVOLVED_WC = darkMotors(DYNAMICAL.ctl.circuit).wc;
@@ -136,14 +136,15 @@ export function MotorsFigure() {
         </span>
         <span className="xp-readout" aria-live="polite">
           {m.latched
-            ? <>The rest point has split in two: <b>two stable states</b>, one for each direction. With its eyes closed, the agent keeps going until it reaches a wall.</>
+            ? <>The resting state has split in two: <b>two stable states</b>, one for each direction. With its eyes closed, the agent keeps going until it reaches a wall.</>
             : <>Near rest, a difference between the motors (the speed) fades with a time constant of <b>{fmt(m.memory)}</b>; their sum settles in {fmt(m.settle)}.</>}
         </span>
       </div>}>
         <div className="xp-fig-grid">
           <div>
             <h3 className="xp-panel-title">The motor neurons with the eyes closed</h3>
-            <svg viewBox={`0 0 ${S} ${S}`} className="xr-plane" role="img" aria-label="The two motor neurons' outputs with nothing in view: nullclines, rest points and the path after the eyes close">
+            <svg viewBox={`0 0 ${S} ${S}`} className="xr-plane" role="img" aria-label="The two motor neurons’ outputs with nothing in view: nullclines,
+            equilibria and the path after the eyes close">
               <rect x={X(0)} y={Y(1)} width={X(1) - X(0)} height={Y(0) - Y(1)} fill={theme.surface2} />
               {[0, 0.5, 1].map((v) => (
                 <g key={v}>
@@ -170,7 +171,7 @@ export function MotorsFigure() {
                 <span><i style={{ background: theme.series[1] }} />M2 at rest</span>
                 <span><i style={{ background: theme.text }} />path after the eyes close (square: start)</span>
               </span>
-              Filled circles are stable rest points, open ones unstable; on the dashed line the agent stands still.
+              Filled circles are resting states (stable equilibria), open ones unstable equilibria; on the dashed line the agent stands still.
             </p>
           </div>
           <div>
@@ -188,7 +189,7 @@ export function MotorsFigure() {
       <Goal done={longer} hint="Make the inhibition between the motor neurons stronger (more negative).">
         Make the speed fade three times more slowly than in the evolved circuit (a time constant over 18).
       </Goal>
-      <Goal done={latched} hint="Keep strengthening the inhibition until the rest point splits.">
+      <Goal done={latched} hint="Keep strengthening the inhibition until the resting state splits.">
         Make the memory permanent.
       </Goal>
     </>
@@ -208,7 +209,8 @@ export function WorldsFigure() {
   ];
   return (
     <Figure caption={<span>
-      The same 100 fast, shallow objects as on the <a href="#/explore/minimal">Out of sight</a> page, in two worlds: Beer’s, where
+      The same 100 fast, shallow objects as in <a href="#/explore/minimal">Minimally cognitive behavior</a>, in two
+      worlds: Beer’s, where
       an object stops moving sideways at a wall, and one where it bounces back off the wall at the same speed. An object counts as
       caught if the agent is within 15 of it when it lands.
     </span>}>
@@ -229,7 +231,7 @@ export function WorldsFigure() {
             ))}
           </tbody>
         </table>
-      ) : <div className="xp-pending" style={{ height: 150 }}>Running 600 trials…</div>}
+      ) : <Pending job={job} height={150}>Running 600 trials…</Pending>}
     </Figure>
   );
 }

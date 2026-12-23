@@ -48,13 +48,13 @@ export function HookFigure({ drive, setDrive }: { drive: number; setDrive: (v: n
   const period = useMemo(() => circuitPeriod({ ...DRIVEN_OSCILLATOR, biases: DRIVEN_OSCILLATOR.biases.map((b) => b + drive) }, { T: 400, transient: 200 }), [drive]);
   const ffNow = ffOut(ff, drive);
   return (
-    <Figure wide caption={<>One steady drive goes into two networks of two neurons each. Each circle's brightness is that neuron's output; traces show the last 60 time units. <SignKey /></>}>
+    <Figure wide caption={<>One steady drive goes into two networks of two neurons each. Each circle’s brightness is that neuron’s output; traces show the last 60 time units. <SignKey />
+      <span className="xp-drive">
+        <label htmlFor="xp-drive-slider"><b>Steady drive</b></label>
+        <input id="xp-drive-slider" type="range" min={0} max={2.5} step={0.05} value={drive} onChange={(e) => setDrive(Number(e.target.value))} />
+        <span className="num"><b>{drive.toFixed(2)}</b></span>
+      </span></>}>
       <div ref={box}>
-        <div className="xp-drive">
-          <label htmlFor="xp-drive-slider"><b>Steady drive</b></label>
-          <input id="xp-drive-slider" type="range" min={0} max={2.5} step={0.05} value={drive} onChange={(e) => setDrive(Number(e.target.value))} />
-          <span className="num"><b>{drive.toFixed(2)}</b></span>
-        </div>
         <div className="xp-fig-grid">
           <div>
             <h3 className="xp-panel-title">Feedforward network</h3>
@@ -392,7 +392,7 @@ export function MemoryFigure({ w, theta }: { w: number; theta: number }) {
     if (folds) { ctx.fillStyle = theme.muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('two resting states here', x((folds[0] + folds[1]) / 2), PAD.t + 14); ctx.textAlign = 'left'; }
   }, [curve, folds, base, INow, yNow, live.hist, live.time, theme, c]);
   return (
-    <Figure wide caption={<><i>Over time</i>: the neuron's input and state. <i>Resting states</i>: every resting state for each steady input (solid stable, dashed unstable); the dot is the neuron now, with its recent path. Self-weight {w.toFixed(1)}, bias {theta.toFixed(2)}.</>}>
+    <Figure wide caption={<><i>Over time</i>: the neuron’s input and state. <i>Resting states</i>: every resting state for each steady input (solid stable, dashed unstable); the dot is the neuron now, with its recent path. Self-weight {w.toFixed(1)}, bias {theta.toFixed(2)}.</>}>
       <div ref={box} className="xp-fig-grid">
         <div><h3 className="xp-panel-title">Over time</h3><LiveTrace live={live} series={series} range={yr} height={230} /></div>
         <div ref={boxRef} className="canvas-box"><h3 className="xp-panel-title">Resting states</h3><canvas ref={canvasRef} role="img" style={{ cursor: 'crosshair', touchAction: 'pan-y' }}
