@@ -387,6 +387,32 @@ const LIST = {
     authors: 'P. L. Williams and R. D. Beer', year: '2013', title: 'Environmental feedback drives multiple behaviors from the same neural circuit',
     venue: '*Advances in Artificial Life, ECAL 2013*, pp. 268–275, MIT Press', url: doi('10.1162/978-0-262-31709-2-ch041'),
   },
+  stolting2023: {
+    authors: 'L. Stolting, R. D. Beer and E. J. Izquierdo', year: '2023', title: 'Characterizing the role of homeostatic plasticity in central pattern generators',
+    venue: '*ALIFE 2023*, 35: 92, MIT Press', url: doi('10.1162/isal_a_00599'),
+    also: [{ label: 'code', url: 'https://github.com/ljstolting/RoleofHPinCPGs' }],
+  },
+  stolting2026: {
+    authors: 'L. J. Stolting and R. D. Beer', year: '2026', title: 'When can neuronal activity-dependent homeostatic plasticity maintain circuit-level properties?',
+    venue: '*Journal of Computational Neuroscience* 54: 365–391', url: doi('10.1007/s10827-026-00936-7'),
+  },
+  williams2004hp: {
+    authors: 'H. Williams', year: '2004', title: 'Homeostatic plasticity in recurrent neural networks',
+    venue: '*From Animals to Animats 8*, pp. 344–353, MIT Press', url: 'https://ieeexplore.ieee.org/document/6281987',
+  },
+  golowasch1999: {
+    authors: 'J. Golowasch, M. Casey, L. F. Abbott and E. Marder', year: '1999', title: 'Network stability from activity-dependent regulation of neuronal conductances',
+    venue: '*Neural Computation* 11(5): 1079–1096', url: doi('10.1162/089976699300016359'),
+  },
+  luther2003: {
+    authors: 'J. A. Luther, A. A. Robie, J. Yarotsky, C. Reina, E. Marder and J. Golowasch', year: '2003',
+    title: 'Episodic bouts of activity accompany recovery of rhythmic output by a neuromodulator- and activity-deprived adult neural network',
+    venue: '*Journal of Neurophysiology* 90(4): 2720–2730', url: doi('10.1152/jn.00370.2003'),
+  },
+  prinz2004: {
+    authors: 'A. A. Prinz, D. Bucher and E. Marder', year: '2004', title: 'Similar network activity from disparate circuit parameters',
+    venue: '*Nature Neuroscience* 7(12): 1345–1352', url: doi('10.1038/nn1352'),
+  },
   yamauchi1994: {
     authors: 'B. Yamauchi and R. D. Beer', year: '1994', title: 'Sequential behavior and learning in evolved dynamical neural networks',
     venue: '*Adaptive Behavior* 2(3): 219–246', url: doi('10.1177/105971239400200301'),

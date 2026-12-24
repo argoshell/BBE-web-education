@@ -82,7 +82,7 @@ describe('chapters', () => {
   it('mark what an explorable builds on in earlier chapters, but not the CTRNN page', () => {
     const marked = Object.fromEntries(explorables.map((e) => [e.id, earlierPrereqs(e.id)]).filter(([, k]) => k.length));
     expect(marked).toEqual({
-      ctrnn: ['ashby3'], homeostatic: ['ashby3'], ultrastable: ['ctrnn-maps', 'ashby3'], infodyn: ['visual', 'relcat'], factory: ['ashby2'], glider: ['ashby2'], viability: ['ashby2'], computer: ['ashby1'], braking: ['ashby1'], limits: ['ctrnn-maps'], evolution: ['ctrnn-maps'], reactive: ['ctrnn-maps'], onecircuit: ['visual', 'walker'],
+      ctrnn: ['ashby3'], homeostatic: ['ashby3'], ultrastable: ['ctrnn-maps', 'ashby3'], rhythm: ['ctrnn-maps'], infodyn: ['visual', 'relcat'], factory: ['ashby2'], glider: ['ashby2'], viability: ['ashby2'], computer: ['ashby1'], braking: ['ashby1'], limits: ['ctrnn-maps'], evolution: ['ctrnn-maps'], reactive: ['ctrnn-maps'], onecircuit: ['visual', 'walker'],
     });
   });
 
@@ -97,7 +97,7 @@ describe('chapters', () => {
 
   it('keep the homeostasis pages in a chapter on adaptivity, after the one on bodies', () => {
     const at = (id: string) => chapters.findIndex((c) => c.id === id);
-    expect(chapters[at('adapt')].members).toEqual(['homeostatic', 'extended', 'ultrastable']);
+    expect(chapters[at('adapt')].members).toEqual(['homeostatic', 'extended', 'ultrastable', 'rhythm']);
     expect(at('adapt')).toBe(at('bbe') + 1);
     expect(chapters[at('life')].members).toEqual(['factory', 'glider', 'viability']);
   });

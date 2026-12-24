@@ -8,6 +8,7 @@ import { setParam } from './core/circuitParams';
 import type { CTRNNParams } from './core/ctrnn';
 import { RandomState } from './core/random';
 import { runAllTrials as runAllVisualTrials, type VisualState } from './agents/visual';
+import { heldRhythms, PAIRS, periodAt, recover, recoverAll, sampleRoles, type Targets, type Trio } from './analysis/homeorhythm';
 import { visualEnsemble } from './agents/visual/ensemble';
 import { meanScore, runAllGuidedTrials, type GuidedState, type TrialGrid } from './agents/visual/guided';
 import { guidedEnsemble } from './agents/visual/guidedEnsemble';
@@ -253,6 +254,11 @@ export const jobs = {
   // What the body contributes (explorable): each walker's speed in legs with other swing ranges
   'body.ranges': (a: { walkers: WalkerParams[]; ranges: number[] }) => rangeCurves(a.walkers, a.ranges),
   // Evolved, not designed (explorable): random circuits, the landscape of one-neuron walkers, a population on it, and blends
+  'hr.held': (a: { circuit: CTRNNParams; biases: number[] }) => heldRhythms(a.circuit, a.biases),
+  'hr.pace': (a: { taus: number[] }) => PAIRS.map((p) => a.taus.map((t) => periodAt(p.circuit, t))),
+  'hr.roles': (a: { from: number; count: number }) => sampleRoles(a.from, a.count),
+  'hr.recover': (a: { trio: Trio; from: [number, number]; targets: Targets; T: number; every: number }) => recover(a.trio, a.from, a.targets, a.T, a.every),
+  'hr.recoverAll': (a: { trio: Trio; targets: Targets }) => recoverAll(a.trio, a.targets),
   'evo.random': (a: { from: number; count: number }) => randomTries(a.from, a.count),
   'evo.map': (a: { n: number }) => sliceMap(a.n),
   'evo.climb': (a: { st: ClimbSettings; gens: number }) => climb(a.st, a.gens),

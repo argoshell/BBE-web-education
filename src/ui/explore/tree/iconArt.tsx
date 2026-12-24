@@ -160,6 +160,14 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <circle className="ag xt-la-ball" cx="34" cy="25" r="3.2" />
     </>
   ),
+  rhythm: () => (
+    // A neuron's activity rising and falling between the two edges of the range it tries to stay in, going round for ever
+    <>
+      <path className="st" strokeDasharray="3 3" d="M5 15H43M5 33H43" />
+      <path className="agS" d="M5 38C10 38 9 10 15 10S20 38 25 38S30 10 35 10S39 30 43 36" />
+      <circle className="ag xt-rh-dot" cx="25" cy="38" r="3.2" />
+    </>
+  ),
   evolution: () => (
     // A landscape with a ridge: a scattered population, and one that has climbed to the top
     <>

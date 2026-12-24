@@ -1,5 +1,6 @@
 // Every background job runs on default parameters and returns structured-cloneable data (what a worker can post back).
 
+import { PAIRS } from '../src/sim/analysis/homeorhythm';
 import { describe, expect, it } from 'vitest';
 import { jobs, type JobName } from '../src/sim/jobs';
 import { agentModules } from '../src/sim/agents/registry';
@@ -16,6 +17,7 @@ const osc = p('oscillator');
 const circuit = osc.circuit, n = circuit.size;
 const family = { circuit, key: 'bias:0', inputs: new Array(n).fill(0) };
 
+const TRIO = { taus: [1, 1, 1], biases: [0, 0, 0], weights: [5, -3, 0, 0, 5, -3, -3, 0, 5] };
 const cases: [JobName, unknown][] = [
   ['agent.simulate', { agent: 'visual', state: p('visual') }],
   ['agent.simulateMany', { agent: 'chemotaxis', states: [p('chemotaxis')], keys: [1] }],
@@ -98,6 +100,11 @@ const cases: [JobName, unknown][] = [
   ['nm.curves', { walkers: [WALKERS.cpg2.params()], ms: [1] }],
   ['rl.path', { start: START2, seed: 1, duration: 20 }],
   ['rl.landscape', { base: START2, a: 0, b: 3, size: 3, transients: false }],
+  ['hr.held', { circuit: PAIRS[0].circuit, biases: [-3] }],
+  ['hr.pace', { taus: [5] }],
+  ['hr.roles', { from: 0, count: 2 }],
+  ['hr.recover', { trio: TRIO, from: [0, 0], targets: { lp: 0.3, pd: 0.4 }, T: 20, every: 10 }],
+  ['hr.recoverAll', { trio: TRIO, targets: { lp: 0.3, pd: 0.4 } }],
   ['evo.random', { from: 0, count: 3 }],
   ['evo.map', { n: 4 }],
   ['evo.climb', { st: { w: 2, b: 8, variance: 0.05, seed: 1 }, gens: 2 }],

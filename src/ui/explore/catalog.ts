@@ -62,7 +62,7 @@ export const chapters: Chapter[] = [
   {
     // Not a section of its own in the essay: Di Paolo's (2005) adaptivity, split from what life is (chapter 3) and placed
     // once agents have bodies, since two of its pages are robots
-    id: 'adapt', title: 'Adaptivity', essay: '§4.1–2', with: 'Di Paolo (2005)', members: ['homeostatic', 'extended', 'ultrastable'],
+    id: 'adapt', title: 'Adaptivity', essay: '§4.1–2', with: 'Di Paolo (2005)', members: ['homeostatic', 'extended', 'ultrastable', 'rhythm'],
     planned: [],
     claim: 'An agent adapts when losing its inner balance sets off changes that go on until it is regained.',
   },
@@ -302,6 +302,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'How small a CTRNN can be and still re-adapt like the Homeostat, with no random switches',
     source: 'Izquierdo, Aguilera and Beer (2013)',
     question: 'Izquierdo, Aguilera and Beer (2013) asked how small a dynamical network can be and still re-adapt like the Homeostat, with no random switches inside it.',
+  },
+  {
+    id: 'rhythm', title: 'Rhythms that homeostasis makes and mends', short: 'Self-tuned rhythms', requires: ['ctrnn', 'ctrnn-maps', 'homeostatic'], draft: true,
+    subtitle: 'Neurons that only keep themselves in range can make a rhythm that stops without them, and can restore an order that none of them senses',
+    source: 'Stolting, Beer and Izquierdo (2023); Stolting and Beer (2026)',
+    question: 'A neuron that has been too quiet makes itself more excitable. Is that just upkeep, or can it be what keeps a rhythm going? And how can neurons that each sense only their own average activity put a broken rhythm back in order?',
   },
 ];
 

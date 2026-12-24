@@ -459,3 +459,20 @@
 .xev-matrix rect:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .xev-genes { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
 .xev-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 3px 0 6px; }
+
+/* rhythm: homeostatic plasticity and rhythms */
+.xrh-key { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; }
+.xrh-band { display: inline-block; width: 16px; height: 11px; background: var(--stance); border: 1px solid var(--border); }
+.xrh-held { display: inline-block; width: 14px; height: 11px; flex: none; background: var(--series-4); opacity: 0.45; }
+.xrh-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 2px; flex: none; }
+.xrh-kinds { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+.xrh-kind { display: inline-block; width: 12px; height: 12px; flex: none; border: 1px solid var(--border); background: var(--surface-2); }
+.xrh-kind.k1 { background: var(--axis); } .xrh-kind.k2 { background: var(--text-muted); } .xrh-kind.k3 { background: var(--series-7); } .xrh-kind.on { background: var(--series-4); }
+.xrh-tally { display: grid; gap: 12px; padding: 6px 0 10px; }
+.xrh-row { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 14px; }
+.xrh-bar { grid-column: 1 / -1; height: 14px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.xrh-bar i { display: block; height: 100%; }
+.xp-article .xrh-rules { list-style: none; margin: 6px 0 0; padding: 0; font-size: 14px; }
+.xrh-rules li.no { color: var(--text-muted); }
+.xrh-time { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.xrh-time input { flex: 1; min-width: 0; }

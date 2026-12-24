@@ -110,10 +110,11 @@ Read as abstracts only so far. *Open* means a free copy is available.
 **Strong fits**
 1. **Behaviour that keeps an organism going** (chapter 3). The chapter claims this is what behaviour is for, but its three pages show only
    things that persist. Egbert, Barandiaran & Di Paolo (2010), "A minimal model of metabolism-based chemotaxis", *PLoS Computational Biology*
-   (doi 10.1371/journal.pcbi.1001004, open): a protocell that climbs a gradient because of how its metabolism is doing. It would also show
+   (doi 10.1371/journal.pcbi.1001004, open; read 2026-12-24 from a saved page without its Tables 1 and 2, the rate constants and
+   equations, which the gathering depends on strongly: the page waits for them): a protocell that climbs a gradient because of how its metabolism is doing. It would also show
    Di Paolo's adaptivity properly, and leads on to McShaffrey & Beer (2022), "Maintaining viability with multiple needs"
    (doi 10.1109/SSCI51031.2022.10022260, closed). *A new page, after Precarious and viable.*
-2. **Homeostatic plasticity and rhythm** (chapter 5). Stolting, Beer & Izquierdo (2023), "Characterizing the role of homeostatic plasticity in
+2. **Homeostatic plasticity and rhythm (built 2026-12-24, `#/explore/rhythm`).** Stolting, Beer & Izquierdo (2023), "Characterizing the role of homeostatic plasticity in
    central pattern generators" (doi 10.1162/isal_a_00599, open): some oscillations exist only while the plasticity keeps running. Stolting & Beer
    (2026, *Journal of Computational Neuroscience*, doi 10.1007/s10827-026-00936-7, open): when it can restore a circuit. It joins the
    two-neuron map, walking and homeostasis. *A new page.*
