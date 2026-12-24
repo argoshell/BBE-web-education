@@ -51,7 +51,7 @@ export const chapters: Chapter[] = [
     claim: 'A kind of model, a mathematics and a way of explaining, not a claim about what minds are.',
   },
   {
-    id: 'life', title: 'Life and what behavior is for', essay: '§4.1–2', members: ['factory', 'glider', 'viability'],
+    id: 'life', title: 'Life and what behavior is for', essay: '§4.1–2', members: ['factory', 'glider', 'viability', 'metabolism'],
     planned: [],
     claim: 'An organism has to keep itself going, and behavior is how it does.',
   },
@@ -152,6 +152,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'What it means for a living thing to be at risk: three kinds of fragility, and the line between living on and dying, set from outside or derived from within',
     source: 'Beer and Di Paolo (2023); McShaffrey and Beer (2023); Beer, McShaffrey and Gaul (2024)',
     question: 'A stone can sit for a million years; a cell has to keep making itself or it is gone. What exactly makes a living thing fragile, and where is the line between living on and dying? Imposed from outside, as in a model protocell, or derived from within, as for a glider?',
+  },
+  {
+    id: 'metabolism', title: 'Behavior from metabolism', short: 'Metabolic steering', requires: ['viability'], draft: true,
+    subtitle: 'Cells that cannot sense food gather around it, because how often they turn depends on how well they are doing',
+    source: 'Egbert, Barandiaran and Di Paolo (2010)',
+    question: 'A cell with no sensor swims in straight lines and turns at random. If the only thing that affects its turning is its own metabolism, can it find food, avoid poison, and act on what has happened to it?',
   },
   {
     id: 'walker', title: 'Evolved locomotion', short: 'Locomotion', lab: 'walker', requires: ['ctrnn'], draft: true,

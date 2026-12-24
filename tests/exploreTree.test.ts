@@ -99,7 +99,7 @@ describe('chapters', () => {
     const at = (id: string) => chapters.findIndex((c) => c.id === id);
     expect(chapters[at('adapt')].members).toEqual(['homeostatic', 'extended', 'ultrastable', 'rhythm']);
     expect(at('adapt')).toBe(at('bbe') + 1);
-    expect(chapters[at('life')].members).toEqual(['factory', 'glider', 'viability']);
+    expect(chapters[at('life')].members).toEqual(['factory', 'glider', 'viability', 'metabolism']);
   });
 });
 

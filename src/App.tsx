@@ -48,6 +48,7 @@ const routes: Record<string, Page> = {
   'explore/pid': page(() => import('./ui/explore/pid/PidExplorable'), (m) => m.PidExplorable),
   'explore/computer': page(() => import('./ui/explore/computer/ComputerExplorable'), (m) => m.ComputerExplorable),
   'explore/laws': page(() => import('./ui/explore/laws/LawsExplorable'), (m) => m.LawsExplorable),
+  'explore/metabolism': page(() => import('./ui/explore/metabolism/MetabolismExplorable'), (m) => m.MetabolismExplorable),
   'explore/rhythm': page(() => import('./ui/explore/rhythm/RhythmExplorable'), (m) => m.RhythmExplorable),
   'explore/evolution': page(() => import('./ui/explore/evolution/EvolutionExplorable'), (m) => m.EvolutionExplorable),
   'explore/anotb': page(() => import('./ui/explore/anotb/AnotbExplorable'), (m) => m.AnotbExplorable),

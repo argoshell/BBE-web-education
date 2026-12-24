@@ -169,6 +169,11 @@
 .xt-la-ball { animation: xt-la 4s ease-in-out infinite; }
 @keyframes xt-la { 0%, 30% { transform: translate(0, 0); } 45% { transform: translate(-8px, -10px); } 60%, 90% { transform: translate(-18px, 8px); }
   100% { transform: translate(0, 0); } }
+/* metabolism: a cell swims in straight runs with sharp turns until it reaches the food, and stays */
+.xt-mb-dot { animation: xt-mb 5s linear infinite; }
+@keyframes xt-mb { 0%, 5% { transform: translate(-21px, 22px); } 20% { transform: translate(-12px, 11px); } 32% { transform: translate(-18px, 2px); }
+  46% { transform: translate(-6px, 6px); } 56% { transform: translate(0, 0); } 62% { transform: translate(1px, 0.8px); } 68% { transform: translate(-0.6px, 1px); }
+  74% { transform: translate(0.8px, -0.8px); } 80%, 100% { transform: translate(0, 0); } }
 /* rhythm: the neuron's activity runs along its own rhythm, over one edge of the range and back over the other */
 .xt-rh-dot { animation: xt-rh 4s ease-in-out infinite; }
 @keyframes xt-rh { 0%, 100% { transform: translate(-10px, -28px); } 25%, 75% { transform: translate(0, 0); } 50% { transform: translate(10px, -28px); } }

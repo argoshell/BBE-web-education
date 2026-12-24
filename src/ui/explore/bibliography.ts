@@ -387,6 +387,26 @@ const LIST = {
     authors: 'P. L. Williams and R. D. Beer', year: '2013', title: 'Environmental feedback drives multiple behaviors from the same neural circuit',
     venue: '*Advances in Artificial Life, ECAL 2013*, pp. 268–275, MIT Press', url: doi('10.1162/978-0-262-31709-2-ch041'),
   },
+  egbert2010: {
+    authors: 'M. D. Egbert, X. E. Barandiaran and E. A. Di Paolo', year: '2010', title: 'A minimal model of metabolism-based chemotaxis',
+    venue: '*PLoS Computational Biology* 6(12): e1001004', url: doi('10.1371/journal.pcbi.1001004'),
+  },
+  alexandre2001: {
+    authors: 'G. Alexandre and I. B. Zhulin', year: '2001', title: 'More than one way to sense chemicals',
+    venue: '*Journal of Bacteriology* 183(16): 4681–4686', url: doi('10.1128/JB.183.16.4681-4686.2001'),
+  },
+  adler1969: {
+    authors: 'J. Adler', year: '1969', title: 'Chemoreceptors in bacteria',
+    venue: '*Science* 166(3913): 1588–1597', url: doi('10.1126/science.166.3913.1588'),
+  },
+  goldstein2008: {
+    authors: 'R. A. Goldstein and O. S. Soyer', year: '2008', title: 'Evolution of taxis responses in virtual bacteria: Non-adaptive dynamics',
+    venue: '*PLoS Computational Biology* 4(5): e1000084', url: doi('10.1371/journal.pcbi.1000084'),
+  },
+  schnitzer1993: {
+    authors: 'M. J. Schnitzer', year: '1993', title: 'Theory of continuum random walks and application to chemotaxis',
+    venue: '*Physical Review E* 48(4): 2553–2568', url: doi('10.1103/PhysRevE.48.2553'),
+  },
   stolting2023: {
     authors: 'L. Stolting, R. D. Beer and E. J. Izquierdo', year: '2023', title: 'Characterizing the role of homeostatic plasticity in central pattern generators',
     venue: '*ALIFE 2023*, 35: 92, MIT Press', url: doi('10.1162/isal_a_00599'),

@@ -337,6 +337,15 @@ export const ICONS: Record<string, () => JSX.Element> = {
       <polygon className="wo" points={star(24, 24, 5)} />
     </>
   ),
+  metabolism: () => (
+    // Food in rings on one side; a cell runs and turns its way in from the other, and turns on the spot once it is fed
+    <>
+      <circle className="mu dashed" cx="33" cy="17" r="12" />
+      <circle className="mu dashed" cx="33" cy="17" r="6" />
+      <path className="st" d="M6 41L15 30L9 21L21 25L27 19" />
+      <circle className="ag xt-mb-dot" cx="27" cy="19" r="3.2" />
+    </>
+  ),
   viability: () => (
     // A viable region drawn as a dashed boundary: a state inside it is carried to the stable state, while one that
     // brushes the boundary on the way dies

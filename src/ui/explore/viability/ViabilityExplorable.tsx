@@ -187,7 +187,8 @@ export function ViabilityExplorable() {
           and Gaul set this against Di Paolo’s account of adaptivity, in which an organism senses whether it is moving
           toward the edge of its viability region or away from it. Here that edge is partly beyond what the glider can
           sense, in line with earlier work showing that adaptive behavior does not need its limits to be sensed directly.
-          The <a href="#/explore/homeostatic">adaptivity chapter</a> takes up Di Paolo’s side with robots.
+          <a href="#/explore/metabolism">Behavior from metabolism</a> shows cells that keep themselves going without sensing any limit, and
+          the <a href="#/explore/homeostatic">adaptivity chapter</a> takes up Di Paolo’s side with robots.
         </p>
       </Section>
 
