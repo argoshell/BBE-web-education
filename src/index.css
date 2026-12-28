@@ -91,6 +91,11 @@ a { color: var(--accent); }
 .main-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .row-2 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
 @media (max-width: 1200px) { .row-2 { grid-template-columns: minmax(0, 1fr); } }
+/* A card that has grown (several phase portraits) takes a row of its own, and so does the card beside it */
+.row-2:has(> .span-all) > * { grid-column: 1 / -1; }
+.chip.nowrap { white-space: nowrap; }
+.chip.nowrap select { max-width: 9.5em; }
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px 18px; align-items: start; }
 
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; min-width: 0; }
 .stale-build {

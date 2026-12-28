@@ -11,6 +11,7 @@ import { useJob } from '../hooks/useJob';
 import { drawXAxis, drawYTicks, extent, fmt, linear, niceTicks, padExtent } from '../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../theme';
 import { PhasePortrait3D } from './PhasePortrait3D';
+import { strokePainted, type TrajectoryPaint } from './trajectoryPaint';
 
 export interface PhaseOverlay {
   rec: Recording;
@@ -29,6 +30,15 @@ interface Props {
   onAxes: (x: string, y: string) => void;
   overlays?: PhaseOverlay[];
   stanceKey?: string;
+  /** The third axis, when the parent keeps it (a card of several portraits); otherwise the portrait keeps its own. */
+  zKey?: string;
+  onZ?: (z: string) => void;
+  /** Colors the current individual's path by time or by the neurons in transition, instead of by stance. */
+  paint?: TrajectoryPaint | null;
+  /** One of several portraits side by side: a lower picture. */
+  compact?: boolean;
+  /** Shown at the end of the row of axis choices (a card of several portraits puts "remove" there). */
+  tools?: React.ReactNode;
 }
 
 const PAD = { l: 44, r: 12, t: 10, b: 34 };
@@ -55,7 +65,7 @@ function neuronOf(cv: CircuitView | null, key: string): { i: number; space: Plan
   return null;
 }
 
-export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1], xKey, yKey, onAxes, overlays: overlaysProp, stanceKey }: Props) {
+export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1], xKey, yKey, onAxes, overlays: overlaysProp, stanceKey, zKey: zProp, onZ, paint, compact, tools }: Props) {
   const overlays = overlaysProp && overlaysProp.length > 0 ? overlaysProp : NO_OVERLAYS;
   const theme = useTheme();
   const [showField, setShowField] = useState(true);
@@ -65,7 +75,9 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
   const [byStance, setByStance] = useState(true);
   const [hover, setHover] = useState<{ x: number; y: number; px: number; py: number } | null>(null);
   // A third axis turns the portrait into a box; kept only while that channel exists (another agent may not have it)
-  const [zChoice, setZKey] = useState('');
+  const [zOwn, setZOwn] = useState('');
+  const zChoice = zProp ?? zOwn, setZKey = onZ ?? setZOwn;
+  const maxH = compact ? 330 : 440;
   const zKey = zChoice && rec.channels[zChoice] && zChoice !== xKey && zChoice !== yKey ? zChoice : '';
   const keys3 = useMemo((): [string, string, string] => [xKey, yKey, zKey], [xKey, yKey, zKey]);
 
@@ -116,7 +128,7 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
   const analysis = slice && done && analysisJob.value && done.i === slice.spec.i && done.j === slice.spec.j && done.space === slice.spec.space
     && done.circuit.size === slice.spec.circuit.size ? analysisJob.value : null;
 
-  const { boxRef, canvasRef, width } = useCanvas((w) => Math.max(240, Math.min(w, 440)), (ctx, w, h) => {
+  const { boxRef, canvasRef, width } = useCanvas((w) => Math.max(240, Math.min(w, maxH)), (ctx, w, h) => {
     const x = linear(ranges.x[0], ranges.x[1], PAD.l, w - PAD.r);
     const y = linear(ranges.y[0], ranges.y[1], h - PAD.b, PAD.t);
     ctx.fillStyle = theme.surface2;
@@ -202,7 +214,8 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
     }
 
     // Main trajectory (plain ink while comparing)
-    if (xs && ys) {
+    if (xs && ys && paint && overlays.length === 0) strokePainted(ctx, paint, theme, i0, end, 1, (k) => [x(xs[k]), y(ys[k])]);
+    else if (xs && ys) {
       const stance = stanceKey && overlays.length === 0 ? rec.channels[stanceKey] : undefined;
       // Every sample when the line style follows stance, so that the style changes at the right sample
       const step = byStance && stance ? 1 : stride;
@@ -264,7 +277,7 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
     ctx.textBaseline = 'top';
     ctx.fillText(specOf(yKey)?.label ?? yKey, 0, 0);
     ctx.restore();
-  }, [rec, xKey, yKey, idx, i0, end, ranges, slice, analysis, showField, showNull, showFixed, showManifolds, byStance, theme, overlays, stanceKey]);
+  }, [rec, xKey, yKey, idx, i0, end, ranges, slice, analysis, showField, showNull, showFixed, showManifolds, byStance, theme, overlays, stanceKey, paint, maxH]);
 
   const groups = [...new Set(channels.map((c) => c.group))];
   const select = (label: string, value: string, on: (v: string) => void) => (
@@ -277,13 +290,14 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
     </select>
   );
 
-  const h = Math.max(240, Math.min(width, 440));
+  const h = Math.max(240, Math.min(width, maxH));
+  const stanceStyle = !!stanceKey && overlays.length === 0 && !paint;
   return (
     <div>
       <div className="inline small" style={{ marginBottom: 6 }}>
-        <span className="muted">x</span>{select('Horizontal axis', xKey, (v) => onAxes(v, yKey))}
-        <span className="muted">y</span>{select('Vertical axis', yKey, (v) => onAxes(xKey, v))}
-        <span className="muted">z</span>
+        <label className="chip nowrap">x {select('Horizontal axis', xKey, (v) => onAxes(v, yKey))}</label>
+        <label className="chip nowrap">y {select('Vertical axis', yKey, (v) => onAxes(xKey, v))}</label>
+        <label className="chip nowrap">z
         <select aria-label="Third axis (3D)" value={zKey} onChange={(e) => setZKey(e.target.value)}>
           <option value="">none (flat)</option>
           {groups.map((g) => (
@@ -291,9 +305,10 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
               {channels.filter((c) => c.group === g && c.key !== xKey && c.key !== yKey).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
             </optgroup>
           ))}
-        </select>
+        </select></label>
+        {tools}
       </div>
-      {zKey ? <PhasePortrait3D rec={rec} channels={channels} circuitView={circuitView} idx={idx} window={[i0, i1]} keys={keys3} overlays={overlays} /> : <>
+      {zKey ? <PhasePortrait3D rec={rec} channels={channels} circuitView={circuitView} idx={idx} window={[i0, i1]} keys={keys3} overlays={overlays} paint={paint} compact={compact} /> : <>
       <div ref={boxRef} className="canvas-box">
         <canvas
           ref={canvasRef}
@@ -316,7 +331,7 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
         )}
       </div>
       <div className="legend" style={{ marginTop: 6 }}>
-        {overlays.length === 0 && stanceKey && byStance && <>
+        {stanceStyle && byStance && <>
           <span className="chip"><LineKey color={theme.text} />stance</span>
           <span className="chip"><LineKey color={theme.text} dashed />swing</span>
         </>}
@@ -327,13 +342,13 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
           <span className="chip"><span className="swatch" style={{ background: colorOf(theme, circuitView, plane.j) }} />{nameOf(circuitView, plane.j)} nullcline</span>
         </>}
         {plane && showFixed && <span className="chip">● stable · ○ unstable · ⊗ saddle</span>}
-        {plane && showManifolds && analysis && analysis.manifolds.length > 0 && <>
+        {plane && showManifolds && <>
           <span className="chip"><LineKey color={theme.text2} />separatrix (stable manifold)</span>
           <span className="chip"><LineKey color={theme.text2} dashed />unstable manifold</span>
         </>}
       </div>
       <div className="inline small" style={{ marginTop: 6 }}>
-        {stanceKey && overlays.length === 0 && <label className="chip"><input type="checkbox" checked={byStance} onChange={(e) => setByStance(e.target.checked)} />color by stance</label>}
+        {stanceStyle && <label className="chip"><input type="checkbox" checked={byStance} onChange={(e) => setByStance(e.target.checked)} />color by stance</label>}
         {plane ? <>
           <label className="chip"><input type="checkbox" checked={showField} onChange={(e) => setShowField(e.target.checked)} />flow</label>
           <label className="chip"><input type="checkbox" checked={showNull} onChange={(e) => setShowNull(e.target.checked)} />nullclines</label>

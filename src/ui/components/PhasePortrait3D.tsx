@@ -10,6 +10,7 @@ import { useJob } from '../hooks/useJob';
 import { extent, fmt, padExtent } from '../plot';
 import { useTheme, withAlpha } from '../theme';
 import type { PhaseOverlay } from './PhasePortrait';
+import { strokePainted, type TrajectoryPaint } from './trajectoryPaint';
 
 interface Props {
   rec: Recording;
@@ -19,6 +20,8 @@ interface Props {
   window: [number, number];
   keys: [string, string, string];
   overlays: PhaseOverlay[];
+  paint?: TrajectoryPaint | null;
+  compact?: boolean;
 }
 
 const MAX_POINTS = 4000;
@@ -27,7 +30,8 @@ const START = { az: -0.6, el: 0.42 };
 const CORNERS = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [k & 1 ? 1 : -1, k & 2 ? 1 : -1, k & 4 ? 1 : -1] as const);
 const EDGES = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]] as const;
 
-export function PhasePortrait3D({ rec, channels, circuitView, idx, window: [i0, i1], keys, overlays }: Props) {
+export function PhasePortrait3D({ rec, channels, circuitView, idx, window: [i0, i1], keys, overlays, paint, compact }: Props) {
+  const maxH = compact ? 330 : 440;
   const theme = useTheme();
   const [view, setView] = useState(START);
   const [showEq, setShowEq] = useState(false);
@@ -38,9 +42,10 @@ export function PhasePortrait3D({ rec, channels, circuitView, idx, window: [i0, 
 
   const ranges = useMemo(() => keys.map((key): [number, number] => {
     const spec = channels.find((c) => c.key === key), data = rec.channels[key];
-    if (spec?.range) return padExtent(spec.range, 0.03);
-    if (!data) return [0, 1];
+    if (!data) return spec?.range ? padExtent(spec.range, 0.03) : [0, 1];
     let [lo, hi] = extent(data, i0, end + 1);
+    // A channel's nominal range, widened to hold the path where it leaves that range (a leg pushed past its limit)
+    if (spec?.range) { if (lo >= spec.range[0] && hi <= spec.range[1]) return padExtent(spec.range, 0.03); lo = Math.min(lo, spec.range[0]); hi = Math.max(hi, spec.range[1]); }
     for (const o of overlays) {
       const d = o.rec.channels[key];
       if (d) { const [a, b] = extent(d, i0, Math.min(end + 1, d.length)); lo = Math.min(lo, a); hi = Math.max(hi, b); }
@@ -63,7 +68,7 @@ export function PhasePortrait3D({ rec, channels, circuitView, idx, window: [i0, 
   }, [canEq, showEq, circuitView, rec, idx]);
   const eq = useJob('dynamics.point', eqArgs).value;
 
-  const { boxRef, canvasRef } = useCanvas((w) => Math.max(240, Math.min(w, 440)), (ctx, w, h) => {
+  const { boxRef, canvasRef } = useCanvas((w) => Math.max(240, Math.min(w, maxH)), (ctx, w, h) => {
     const ca = Math.cos(view.az), sa = Math.sin(view.az), ce = Math.cos(view.el), se = Math.sin(view.el);
     const scale = Math.min(w, h) * 0.27, cx = w / 2, cy = h / 2 + 4;
     // Unit cube coordinates → screen. The third channel is up; depth grows away from the eye.
@@ -121,9 +126,12 @@ export function PhasePortrait3D({ rec, channels, circuitView, idx, window: [i0, 
     // The paths
     for (const o of overlays) if (has(o.rec.channels)) { ctx.strokeStyle = o.color; ctx.lineWidth = 1.5; path(o.rec.channels, Math.min(end, o.rec.t.length - 1), false); }
     if (has(rec.channels)) {
-      ctx.strokeStyle = withAlpha(theme.text, 0.35); ctx.lineWidth = 1.25; path(rec.channels, end, false);
-      // What has happened up to the current time, in full ink
-      if (idx > i0) { ctx.strokeStyle = theme.text; ctx.lineWidth = 2; path(rec.channels, Math.min(idx, end), false); }
+      if (paint && overlays.length === 0) strokePainted(ctx, paint, theme, i0, end, stride, (k) => { const p = at(rec.channels, k); return [p[0], p[1]]; });
+      else {
+        ctx.strokeStyle = withAlpha(theme.text, 0.35); ctx.lineWidth = 1.25; path(rec.channels, end, false);
+        // What has happened up to the current time, in full ink
+        if (idx > i0) { ctx.strokeStyle = theme.text; ctx.lineWidth = 2; path(rec.channels, Math.min(idx, end), false); }
+      }
       // Start
       const s = at(rec.channels, i0);
       ctx.beginPath(); ctx.arc(s[0], s[1], 4, 0, 2 * Math.PI); ctx.fillStyle = theme.surface2; ctx.fill(); ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; ctx.stroke();
@@ -146,7 +154,7 @@ export function PhasePortrait3D({ rec, channels, circuitView, idx, window: [i0, 
       ctx.beginPath(); ctx.arc(f[0], f[1], 2.5, 0, 2 * Math.PI); ctx.fillStyle = theme.muted; ctx.fill();
       ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, 2 * Math.PI); ctx.fillStyle = theme.text; ctx.fill(); ctx.strokeStyle = theme.surface; ctx.lineWidth = 2; ctx.stroke();
     }
-  }, [rec, keys.join(), idx, i0, end, ranges, view, theme, overlays, eq, canEq]);
+  }, [rec, keys.join(), idx, i0, end, ranges, view, theme, overlays, eq, canEq, paint, maxH]);
 
   const turn = (daz: number, del: number) => setView((v) => ({ az: v.az + daz, el: Math.max(-1.5, Math.min(1.5, v.el + del)) }));
   return (

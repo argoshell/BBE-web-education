@@ -9,7 +9,8 @@ import { EquilibriumSweep } from '../../components/EquilibriumSweep';
 import { DynamicsCard, type FamilyOption } from '../../components/DynamicsPanel';
 import { rangeAround } from '../../../sim/core/circuitParams';
 import { getParam, paramKeys, paramLabel, setParam } from '../../../sim/core/circuitParams';
-import { PhasePortrait, type PhaseOverlay } from '../../components/PhasePortrait';
+import type { PhaseOverlay } from '../../components/PhasePortrait';
+import { PhasePortraits } from '../../components/PhasePortraits';
 import { TraceStack, type TraceRow } from '../../components/TraceStack';
 import { Transport } from '../../components/Transport';
 import { EvolutionPanel } from '../../evolution/EvolutionPanel';
@@ -132,16 +133,10 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
             </div>
             <TraceStack rec={rec} rows={rows} idx={cur} onSeek={ex.setIdx} window={window} stanceKey="footState" />
           </div>
-          <div className="card">
-            <div className="card-head">
-              <h2>Phase portrait</h2>
-              <div className="spacer" />
-              {ex.pins.length > 0 && <label className="chip"><input type="checkbox" checked={compareInPhase} onChange={(e) => setCompareInPhase(e.target.checked)} />show pinned</label>}
-            </div>
-            <PhasePortrait rec={rec} channels={ex.channels} circuitView={ex.circuitView} idx={cur} window={window}
-              xKey={ex.axes[0]} yKey={ex.axes[1]} onAxes={(x, y) => ex.setAxes([x, y])} stanceKey="footState"
-              overlays={compareInPhase ? overlays : []} />
-          </div>
+          <PhasePortraits rec={rec} channels={ex.channels} circuitView={ex.circuitView} idx={cur} window={window}
+            xKey={ex.axes[0]} yKey={ex.axes[1]} onAxes={(x, y) => ex.setAxes([x, y])} onSeek={ex.setIdx} stanceKey="footState"
+            overlays={compareInPhase ? overlays : undefined}
+            head={ex.pins.length > 0 && <label className="chip"><input type="checkbox" checked={compareInPhase} onChange={(e) => setCompareInPhase(e.target.checked)} />show pinned</label>} />
         </div>
 
         {sweep && ex.circuitView && (
