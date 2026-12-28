@@ -3,13 +3,13 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { BodySize, MaxRayLength, type ObjectShape } from '../../../sim/agents/visual/body';
-import { categorizer, rayEnds, rayInputs, START_Y } from '../../../sim/agents/visual/explore';
+import { categorizer, fieldDisagreement, OUTCOME_OFFSETS, rayEnds, rayInputs, START_Y, type CommitRun, type VelocityField } from '../../../sim/agents/visual/explore';
 import { useCanvas } from '../../hooks/useCanvas';
 import { useJob } from '../../hooks/useJob';
 import { drawXAxis, drawYTicks, fillCell, linear, niceTicks } from '../../plot';
 import { divergingColor, useTheme, withAlpha, type Theme } from '../../theme';
 import { PAD, polyline } from '../ctrnn/draw';
-import { Figure } from '../widgets';
+import { Figure, Goal, Scrub } from '../widgets';
 import { useLiveVisual, type LiveVisual, type VisualTrial } from './useLiveVisual';
 
 /**
@@ -38,7 +38,7 @@ const VIEW = { xr: 110, yTop: 290 };
 /** Pixels per world unit in an arena canvas of this size (shared by drawing and pointer handling). */
 const arenaScale = (w: number, h: number) => Math.min(w / (2 * VIEW.xr), (h - 16) / VIEW.yTop);
 
-function drawArena(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: number, agentX: number, object: { shape: ObjectShape; x: number; y: number; size: number } | null, path: [number, number][], opts: { relative?: boolean; rays?: boolean } = {}) {
+function drawArena(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: number, agentX: number, object: { shape: ObjectShape; x: number; y: number; size: number } | null, path: [number, number][], opts: { relative?: boolean; rays?: boolean; faded?: boolean } = {}) {
   // Agent-centred view: the agent stays in the middle, the world moves
   const s = arenaScale(w, h);
   const cx = opts.relative === false ? 0 : agentX;
@@ -60,7 +60,7 @@ function drawArena(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: nu
   ctx.fillStyle = theme.text2; ctx.beginPath(); ctx.arc(X(agentX), Y(0), (BodySize / 2) * s, Math.PI, 0); ctx.fill();
   // Object
   if (object) {
-    ctx.fillStyle = theme.text; ctx.strokeStyle = theme.text; ctx.lineWidth = 3;
+    ctx.fillStyle = ctx.strokeStyle = opts.faded ? withAlpha(theme.text, 0.22) : theme.text; ctx.lineWidth = 3;
     if (object.shape === 'circle') { ctx.beginPath(); ctx.arc(X(object.x), Y(object.y), (object.size / 2) * s, 0, Math.PI * 2); ctx.fill(); }
     else { ctx.beginPath(); ctx.moveTo(X(object.x - object.size / 2), Y(object.y)); ctx.lineTo(X(object.x + object.size / 2), Y(object.y)); ctx.stroke(); }
   }
@@ -80,7 +80,7 @@ function VisualControls({ v, children }: { v: LiveVisual; children?: React.React
 
 function Arena({ v, height = 260, rays = true }: { v: LiveVisual; height?: number; rays?: boolean }) {
   const theme = useTheme();
-  const { boxRef, canvasRef } = useCanvas(height, (ctx, w, h) => { drawArena(ctx, theme, w, h, v.agentX, v.object, v.path, { rays }); }, [v.agentX, v.object, v.path, theme, rays]);
+  const { boxRef, canvasRef } = useCanvas(height, (ctx, w, h) => { drawArena(ctx, theme, w, h, v.agentX, v.object, v.path, { rays: rays && !v.hidden, faded: v.hidden }); }, [v.agentX, v.object, v.path, v.hidden, theme, rays]);
   return <div ref={boxRef} className="canvas-box" style={{ borderRadius: 6, overflow: 'hidden' }}><canvas ref={canvasRef} role="img" aria-label={`Agent and falling ${v.object.shape}`} /></div>;
 }
 
@@ -181,6 +181,30 @@ export function DecideFigure() {
 
 // ------------------------------------------------------------------ 4. freeze the object
 
+type Lin = ReturnType<typeof linear>;
+
+/** The steady-state velocity field as colored cells. */
+function paintField(ctx: CanvasRenderingContext2D, theme: Theme, field: VelocityField, x: Lin, y: Lin) {
+  // Cells meet halfway between neighboring grid points, so no seams show between them
+  const nx = field.xs.length, ny = field.ys.length, dx = (field.xs[1] - field.xs[0]) / 2, dy = (field.ys[1] - field.ys[0]) / 2;
+  const ex = (i: number) => Math.round(x(field.xs[0] + (2 * i - 1) * dx)), ey = (j: number) => Math.round(y(field.ys[0] + (2 * j - 1) * dy));
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const k = j * nx + i;
+    const xa = ex(i), xb = ex(i + 1), ya = ey(j + 1), yb = ey(j);
+    if (!field.visible[k]) continue;
+    const v0 = field.vx[k], toward = Math.sign(v0) === Math.sign(field.xs[i]);
+    // Toward the object (centering) on the blue side of the diverging scale, away on the red side
+    ctx.fillStyle = field.multi[k] ? withAlpha(theme.series[2], 0.7) : divergingColor(theme, (toward ? -1 : 1) * Math.min(1, Math.abs(v0) / 4));
+    ctx.fillRect(xa, ya, xb - xa, yb - ya);
+  }
+}
+
+function fieldAxes(ctx: CanvasRenderingContext2D, theme: Theme, w: number, h: number, x: Lin, y: Lin) {
+  ctx.fillStyle = theme.surface2; ctx.fillRect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b);
+  drawYTicks(ctx, y, PAD.l - 4, niceTicks(0, START_Y, 5), theme.grid, theme.muted, PAD.l, w - PAD.r);
+  drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(-70, 70, 6), theme.axis, theme.muted, 'object position relative to the agent');
+}
+
 export function FreezeFigure() {
   const theme = useTheme();
   const box = useRef<HTMLDivElement>(null);
@@ -202,18 +226,8 @@ export function FreezeFigure() {
     ctx.fillStyle = theme.surface2; ctx.fillRect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b);
     drawYTicks(ctx, y, PAD.l - 4, niceTicks(0, START_Y, 5), theme.grid, theme.muted, PAD.l, w - PAD.r);
     drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(-70, 70, 6), theme.axis, theme.muted, 'object position relative to the agent');
-    if (field) {
-      const nx = field.xs.length, ny = field.ys.length, cw = (x(70) - x(-70)) / nx, ch = (y(0 + 15) - y(START_Y)) / ny;
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-        const k = j * nx + i;
-        const xa = Math.round(x(field.xs[i]) - cw / 2), xb = Math.round(x(field.xs[i]) + cw / 2), ya = Math.round(y(field.ys[j]) - ch / 2), yb = Math.round(y(field.ys[j]) + ch / 2);
-        if (!field.visible[k]) continue;
-        const v0 = field.vx[k], toward = Math.sign(v0) === Math.sign(field.xs[i]);
-        // Toward the object (centering) on the blue side of the diverging scale, away on the red side
-        ctx.fillStyle = field.multi[k] ? withAlpha(theme.series[2], 0.7) : divergingColor(theme, (toward ? -1 : 1) * Math.min(1, Math.abs(v0) / 4));
-        ctx.fillRect(xa, ya, xb - xa, yb - ya);
-      }
-    } else { ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('computing…', PAD.l + 8, PAD.t + 16); }
+    if (field) paintField(ctx, theme, field, x, y);
+    else { ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('computing…', PAD.l + 8, PAD.t + 16); }
     });
     // The frozen object's current position relative to the agent
     const ctx = canvasCtx, ox = v.object.x - v.agentX, oy = v.object.y;
@@ -241,6 +255,196 @@ export function FreezeFigure() {
         </div>
       </div>
     </Figure>
+  );
+}
+
+// ------------------------------------------------------------------ 5. one field, two outcomes
+
+function FieldPanel({ shape }: { shape: ObjectShape }) {
+  const theme = useTheme();
+  const job = useJob('visual.field', useMemo(() => ({ circuit: categorizer, shape }), [shape]));
+  const d = job.value;
+  const { boxRef, canvasRef } = useCanvas(300, (ctx, w, h) => {
+    const x = linear(-70, 70, PAD.l, w - PAD.r), y = linear(0, START_Y, h - PAD.b, PAD.t);
+    fieldAxes(ctx, theme, w, h, x, y);
+    if (!d) { ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('computing…', PAD.l + 8, PAD.t + 16); return; }
+    paintField(ctx, theme, d.field, x, y);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b); ctx.clip();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const p of d.paths) {
+      const pts = p.map(([ox, oy]): [number, number] => [x(ox), y(oy)]);
+      ctx.strokeStyle = theme.surface; ctx.lineWidth = 5.5; polyline(ctx, pts); ctx.stroke();
+      // Each stretch in the color of what the agent is doing there: closing in on the object, or moving away from it
+      let from = 0;
+      // 1 closing in, -1 moving away, 0 standing still (before the object comes into view)
+      const closing = (k: number) => { const d = Math.abs(p[k - 1][0]) - Math.abs(p[k][0]); return Math.abs(d) < 1e-3 ? 0 : Math.sign(d); };
+      for (let k = 2; k <= p.length; k++) {
+        if (k < p.length && closing(k) === closing(k - 1)) continue;
+        const what = closing(k - 1);
+        ctx.strokeStyle = what ? divergingColor(theme, -what) : theme.text2; ctx.lineWidth = 2.5;
+        polyline(ctx, pts.slice(from, k)); ctx.stroke();
+        from = k - 1;
+      }
+    }
+    ctx.restore();
+  }, [d, theme]);
+  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label={`Steady-state velocity field for a ${shape}, with the paths of six trials drawn over it`} /></div>;
+}
+
+export function FieldsFigure() {
+  const circle = useJob('visual.field', useMemo(() => ({ circuit: categorizer, shape: 'circle' as ObjectShape }), [])).value;
+  const line = useJob('visual.field', useMemo(() => ({ circuit: categorizer, shape: 'line' as ObjectShape }), [])).value;
+  const differ = useMemo(() => (circle && line ? fieldDisagreement(circle.field, line.field) : NaN), [circle, line]);
+  return (
+    <Figure wide caption={<div className="xf-cap">
+      <span>
+        The ground of each panel is the steady-state velocity field from the last figure: blue where the agent would end up moving toward a held
+        object, red where it would move away, green where either could happen. The curves are six real trials, each showing where the object is relative to the agent as it
+        falls, colored the same way by what the agent is doing at that moment: blue while it closes in, red while it moves away, gray while it stands still.
+      </span>
+      {!Number.isNaN(differ) && <span className="xp-readout">Where both shapes are in view, the two fields point opposite ways at <b>{(100 * differ).toFixed(1)}%</b> of positions.</span>}
+    </div>}>
+      <div className="xp-fig-grid">
+        <div><h3 className="xp-panel-title">Circles</h3><FieldPanel shape="circle" /></div>
+        <div><h3 className="xp-panel-title">Lines</h3><FieldPanel shape="line" /></div>
+      </div>
+    </Figure>
+  );
+}
+
+// ------------------------------------------------------------------ 6. a switch that needs a push
+
+const CAUGHT = (theme: Theme) => withAlpha(theme.series[2], 0.75), AVOIDED = (theme: Theme) => withAlpha(theme.series[4], 0.6);
+
+/** Over one trial: how fast the agent is closing in, what it is heading for, and which way it would drift with the object gone. */
+function CommitChart({ run, time, hiddenAt }: { run: CommitRun | undefined; time: number; hiddenAt: number | null }) {
+  const theme = useTheme();
+  const layer = useStaticLayer();
+  const { boxRef, canvasRef } = useCanvas(260, (canvasCtx, w, h) => {
+    const T = 88, x = linear(0, T, PAD.l, w - PAD.r), top = PAD.t + 14, bot = h - PAD.b - 18, y = linear(-5, 5, bot, top);
+    layer(canvasCtx, w, h, [run, theme], (ctx) => {
+      ctx.fillStyle = theme.surface2; ctx.fillRect(PAD.l, top, w - PAD.l - PAD.r, bot - top);
+      drawYTicks(ctx, y, PAD.l - 4, [-4, -2, 0, 2, 4], theme.grid, theme.muted, PAD.l, w - PAD.r);
+      drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, [0, 20, 40, 60, 80], theme.axis, theme.muted, 'time');
+      ctx.save(); ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.translate(11, (top + bot) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('speed toward the object', 0, 0); ctx.restore();
+      if (!run) { ctx.fillStyle = theme.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('computing…', PAD.l + 8, top + 16); return; }
+      const s = run.samples, half = (s[1].t - s[0].t) / 2, side = (q: { x: number }) => (q.x >= 0 ? 1 : -1);
+      for (const q of s) {
+        if (q.seen) { ctx.fillStyle = withAlpha(theme.accent, 0.4); fillCell(ctx, x(q.t - half), PAD.t, x(q.t + half), PAD.t + 9); }
+        ctx.fillStyle = q.drift * side(q) > 0 ? CAUGHT(theme) : AVOIDED(theme);
+        fillCell(ctx, x(q.t - half), bot + 6, x(q.t + half), bot + 16);
+      }
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = theme.text2; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+      polyline(ctx, s.map((q): [number, number] => [x(q.t), y(q.heading * side(q))])); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = theme.accent; ctx.lineWidth = 2.5;
+      polyline(ctx, s.map((q): [number, number] => [x(q.t), y(q.v * side(q))])); ctx.stroke();
+    });
+    const ctx = canvasCtx, mark = (t: number, dash: number[]) => { ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x(t), PAD.t); ctx.lineTo(x(t), bot + 16); ctx.stroke(); ctx.setLineDash([]); };
+    if (hiddenAt !== null) mark(Math.min(T, hiddenAt), []);
+    else mark(Math.min(T, time), [3, 3]);
+  }, [run, time, hiddenAt, theme]);
+  return <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} role="img" aria-label="Over the trial: the agent’s speed toward the object, the speed it is heading for, when the object is in view, and which way the agent would drift if the object vanished" /></div>;
+}
+
+/** One trial with the switch made visible. With `hide`, the reader can take the object away and see the drift the agent is left with. */
+export function CommitFigure({ hide = false }: { hide?: boolean }) {
+  const theme = useTheme();
+  const box = useRef<HTMLDivElement>(null);
+  const [trial, setTrial] = useState<VisualTrial>({ shape: 'circle', offset: 26 });
+  const [hid, setHid] = useState<{ t: number; y: number; right: boolean; back: boolean } | null>(null);
+  const [drifts, setDrifts] = useState({ left: false, right: false });
+  const v = useLiveVisual(categorizer, trial, { box, speed: 10 });
+  const run = useJob('visual.commit', useMemo(() => ({ circuit: categorizer, shape: trial.shape, offset: trial.offset }), [trial])).value;
+  const change = (tr: VisualTrial) => { setTrial(tr); setHid(null); };
+  const hideNow = () => {
+    const r = v.hide(), right = r.drift > 0;
+    setHid({ t: r.t, y: r.y, right, back: Math.sign(r.drift) === Math.sign(r.x) });
+    setDrifts((d) => (right ? { ...d, right: true } : { ...d, left: true }));
+  };
+  const name = trial.shape;
+  return (
+    <>
+      <Figure wide caption={<div className="xf-cap">
+        <span>
+          Object: <button className="btn small" aria-pressed={name === 'circle'} onClick={() => change({ ...trial, shape: 'circle' })}>circle</button>{' '}
+          <button className="btn small" aria-pressed={name === 'line'} onClick={() => change({ ...trial, shape: 'line' })}>line</button>
+          {' '}starting at x = <input type="range" min={-50} max={50} step={2} value={trial.offset} onChange={(e) => change({ ...trial, offset: Number(e.target.value) })} style={{ width: 140, verticalAlign: 'middle', accentColor: theme.accent }} aria-label="start offset" /> <b className="num">{trial.offset}</b>
+        </span>
+        {run && <span className="xp-readout" aria-live="polite">
+          {run.backAtFirstExit === null ? <>This {name} never passes out of view.</> : <>When this {name} first passes out of view, the agent is set to drift <b>{run.backAtFirstExit ? 'back toward it' : 'away from it'}</b>.</>}
+          {' '}It is <b>{run.caught ? 'caught' : 'avoided'}</b>.
+        </span>}
+      </div>}>
+        <div ref={box} className="xp-fig-grid">
+          <div>
+            <h3 className="xp-panel-title">The trial</h3>
+            <Arena v={v} />
+            <VisualControls v={v}>{hide && <button className="btn small" disabled={v.hidden || v.done} onClick={hideNow}>Hide the object now</button>}</VisualControls>
+            {hide && <div className="xp-panel-caption"><span className="xp-readout" aria-live="polite">
+              {v.hidden && hid ? <>Hidden at height {hid.y.toFixed(0)}: the agent drifts <b>{hid.right ? 'right' : 'left'}</b>, {hid.back ? 'back toward' : 'away from'} where the {name} is.</> : <>Hiding takes the {name} out of every ray for the rest of the trial; it goes on falling, drawn faintly.</>}
+            </span></div>}
+          </div>
+          <div>
+            <h3 className="xp-panel-title">Closing in, and committed or not</h3>
+            <CommitChart run={run} time={v.time} hiddenAt={v.hidden && hid ? hid.t : null} />
+            <div className="xp-panel-caption"><span>
+              Solid: how fast the agent is closing in on the {name} (below zero, moving away; the sudden drop is the agent passing under it). Dashed: the speed it would settle to if the {name} stayed
+              where it is. The bar along the top marks when the {name} is in view. The bar along the bottom answers: if the {name} vanished at this moment,
+              would the agent drift back toward it (green) or away (pink)?{hide ? ' The plot is of the trial with nothing hidden.' : ''}
+            </span></div>
+          </div>
+        </div>
+      </Figure>
+      {hide && <Goal done={drifts.left && drifts.right} hint="Hide the circle early, before the agent has passed under it. Then run it again and hide it just after the agent has turned back.">
+        By choosing when to hide a circle, send the agent drifting off to the right on one run and to the left on another.
+      </Goal>}
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ 7. change the push
+
+export function TweakFigure() {
+  const theme = useTheme();
+  const [gain, setGain] = useState(1);
+  const [speed, setSpeed] = useState(1);
+  const [met, setMet] = useState({ line: false, none: false });
+  const args = useMemo(() => ({ circuit: categorizer, tweak: { gain, tauScale: 1 / speed } }), [gain, speed]);
+  const job = useJob('visual.outcomes', args, {
+    onResult: (r) => {
+      const line = r.line.some(Boolean), none = !r.circle.some(Boolean);
+      if (line || none) setMet((m) => ({ line: m.line || line, none: m.none || none }));
+    },
+  });
+  const d = job.value, count = (b: boolean[]) => b.filter(Boolean).length;
+  const strip = (label: string, b: boolean[] | undefined) => (
+    <div>
+      <h3 className="xp-panel-title">{label}</h3>
+      <div className="xp-strip" role="img" aria-label={b ? `${label}: ${count(b)} of ${b.length} caught` : `${label}: computing`}>
+        {OUTCOME_OFFSETS.map((off, i) => <span key={off} title={`start ${off}: ${b ? (b[i] ? 'caught' : 'avoided') : '…'}`} style={{ background: b ? (b[i] ? CAUGHT(theme) : AVOIDED(theme)) : theme.surface2 }} />)}
+      </div>
+      <div className="xp-panel-caption"><span className="xp-readout" aria-live="polite">{b ? <><b>{count(b)}</b> of {b.length} caught</> : 'computing…'}</span></div>
+    </div>
+  );
+  return (
+    <>
+      <Figure caption={<div className="xf-cap">
+        <span>
+          Every ray reads <Scrub value={gain} min={0.8} max={1.5} step={0.02} digits={2} label="how strongly the rays respond" onChange={setGain} /> times
+          as strongly as in the evolved agent, and the interneurons respond{' '}
+          <Scrub value={speed} min={0.5} max={2} step={0.05} digits={2} label="how fast the interneurons respond" onChange={setSpeed} /> times as fast.{' '}
+          <button className="btn small" onClick={() => { setGain(1); setSpeed(1); }}>Reset</button>
+        </span>
+        <span>Each cell is one trial, by where the object starts: from 50 to one side of the agent, through directly overhead, to 50 to the other side. Green: caught; pink: avoided.</span>
+      </div>}>
+        <div className="xp-strips">{strip('Circles', d?.circle)}{strip('Lines', d?.line)}</div>
+      </Figure>
+      <Goal done={met.line} hint="A line’s push is only just too weak. Make the rays respond a little more strongly.">Get the agent to catch a line.</Goal>
+      <Goal done={met.none} hint="Weaken the rays by about a tenth.">Get it to miss every circle.</Goal>
+    </>
   );
 }
 

@@ -21,6 +21,22 @@ export interface Work {
 const doi = (d: string) => `https://doi.org/${d}`;
 
 const LIST = {
+  ashwin2017: {
+    authors: 'P. Ashwin, C. Perryman and S. Wieczorek', year: '2017', title: 'Parameter shifts for nonautonomous systems in low dimension: bifurcation- and rate-induced tipping',
+    venue: '*Nonlinearity* 30(6): 2185–2210', url: doi('10.1088/1361-6544/aa675b'),
+  },
+  ceni2020: {
+    authors: 'A. Ceni, P. Ashwin, L. Livi and C. Postlethwaite', year: '2020', title: 'The echo index and multistability in input-driven recurrent neural networks',
+    venue: '*Physica D: Nonlinear Phenomena* 412: 132609', url: doi('10.1016/j.physd.2020.132609'),
+  },
+  galgali2023: {
+    authors: 'A. R. Galgali, M. Sahani and V. Mante', year: '2023', title: 'Residual dynamics resolves recurrent contributions to neural computation',
+    venue: '*Nature Neuroscience* 26(2): 326–338', url: doi('10.1038/s41593-022-01230-2'),
+  },
+  koch2024: {
+    authors: 'D. Koch, A. Nandan, G. Ramesan, I. Tyukin, A. Gorban and A. Koseska', year: '2024', title: 'Ghost channels and ghost cycles guiding long transients in dynamical systems',
+    venue: '*Physical Review Letters* 133(4): 047202', url: doi('10.1103/PhysRevLett.133.047202'),
+  },
   ashby1960: {
     authors: 'W. Ross Ashby', year: '1960', title: '*Design for a Brain: The Origin of Adaptive Behaviour*',
     venue: '2nd edition, Chapman & Hall', url: BOOK.scan, linkNote: 'the MBLWHOI Library’s scan at the Internet Archive',
@@ -98,6 +114,10 @@ const LIST = {
   beer2014: {
     authors: 'R. D. Beer', year: '2014', title: 'The cognitive domain of a glider in the game of Life',
     venue: '*Artificial Life* 20(2): 183–206', url: doi('10.1162/ARTL_a_00125'),
+  },
+  beer2014b: {
+    authors: 'R. D. Beer', year: '2014', title: 'Dynamical systems and embedded cognition',
+    venue: 'In K. Frankish and W. M. Ramsey (eds), *The Cambridge Handbook of Artificial Intelligence*, pp. 128–148, Cambridge University Press', url: doi('10.1017/CBO9781139046855.009'),
   },
   beer2015: {
     authors: 'R. D. Beer', year: '2015', title: 'Characterizing autopoiesis in the game of Life',

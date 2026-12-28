@@ -186,9 +186,11 @@ export function MinimalExplorable() {
           Are these representations, then? They play the role Clark had in mind: internal states standing in for things that
           are absent. But look at what they are: a motor neuron’s lingering activity, a delay before setting off, a pattern of
           sweeps. None looks like a stored description of the object, and each only works in the loop with the body and the
-          falling object, with the right speeds and the right geometry. Beer’s suggestion, developed in{' '}
-          <a href="#/explore/visual">Active categorical perception</a>, is that the useful question is not whether an agent “has
-          representations” but how its dynamics, coupled to its world, make behavior depend on things that aren’t there.
+          falling object, with the right speeds and the right geometry. Whether that counts depends on what the word is taken to
+          mean. Beer (2014) treats it as an empirical question, to be settled for each agent and each stated definition, and
+          calls himself a skeptic about representation, not an opponent of it (see{' '}
+          <a href="#/explore/visual">Active categorical perception</a>). Either way, the work of explaining is the same: showing
+          how the agent’s dynamics, coupled to its world, make its behavior depend on things that aren’t there.
         </p>
       </Section>
 
@@ -215,7 +217,7 @@ export function MinimalExplorable() {
             <li>The internal states that do this work are timings, momentum and scanning, meaningful only in the loop with body and world.</li>
           </ul>
         </div>
-        <Sources ids={['beer1996', 'slocum2000', 'goldenberg2004']} more={['clark1997']} />
+        <Sources ids={['beer1996', 'slocum2000', 'goldenberg2004']} more={['beer2014b', 'clark1997']} />
       </Section>
     </Article>
   );

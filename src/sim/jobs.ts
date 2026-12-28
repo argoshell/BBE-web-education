@@ -25,7 +25,7 @@ import { PlaneSlice, type PlaneSpec } from './analysis/phasePlane';
 import { centerCrossingBiases, circuitAt, classifyTwoNeuron, lineDiagram, mapCurves, mapRows, sampleCircuits, type BiasPlaneSpec } from './analysis/biasMap';
 import { evolveWalkerDemo } from './agents/legged/evolveDemo';
 import { lesionScores, phaseCurves } from './agents/chemotaxis/explore';
-import { catchCurve, switchGrid, trialPath, velocityField } from './agents/visual/explore';
+import { catchCurve, commitTrial, outcomes, switchGrid, trialPath, velocityField, type Tweak } from './agents/visual/explore';
 import type { ObjectShape } from './agents/visual/body';
 import type { WormParams } from './agents/chemotaxis/body';
 import { orientEvalTrials, orientPerformance, randomOrientTrials, runOrientTrials, type OrientState } from './agents/minimal/orientation';
@@ -188,6 +188,8 @@ export const jobs = {
     field: velocityField(a.circuit, a.shape),
     paths: [-40, -25, -12, 12, 25, 40].map((off) => trialPath(a.circuit, a.shape, off)),
   }),
+  'visual.commit': (a: { circuit: CTRNNParams; shape: ObjectShape; offset: number; tweak?: Tweak }) => commitTrial(a.circuit, a.shape, a.offset, a.tweak),
+  'visual.outcomes': (a: { circuit: CTRNNParams; tweak?: Tweak }) => outcomes(a.circuit, a.tweak),
   'visual.switch': (a: { circuit: CTRNNParams; start: ObjectShape }) => {
     const offsets = Array.from({ length: 21 }, (_, k) => -40 + 4 * k), times = Array.from({ length: 45 }, (_, k) => k * 2);
     return { offsets, times, caught: switchGrid(a.circuit, a.start, offsets, times) };

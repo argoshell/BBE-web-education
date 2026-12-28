@@ -1,17 +1,18 @@
 // "What the method can't do yet": the three standing criticisms of evolving and analysing brain-body-environment models
 // that Beer (2023, section 5) names, the critics' positions as their papers state them, Beer's replies where the site has
-// them, and one scaling problem made concrete (after Beer 2006). Numbers checked in tests/limits.test.ts.
+// them, one scaling problem made concrete (after Beer 2006), and the open problem of transients in driven systems (Beer 2014). Numbers checked in tests/limits.test.ts.
 
 import { Article, Section, type SectionInfo } from '../Article';
 import { Sources } from '../Sources';
 import { Predict, WhenNear } from '../widgets';
-import { CircuitFigure, ScalingFigure } from './figures';
+import { CircuitFigure, PushFigure, ScalingFigure } from './figures';
 
 const sections: SectionInfo[] = [
   { id: 'hook', title: 'Research in progress' },
   { id: 'questions', title: 'The questions it asks' },
   { id: 'scale', title: 'Does it scale?' },
   { id: 'understand', title: 'Can bigger circuits be understood?' },
+  { id: 'transients', title: 'Systems that never settle' },
   { id: 'experiment', title: 'Contact with experiment' },
   { id: 'others', title: 'Other methods too' },
   { id: 'summary', title: 'What you built' },
@@ -29,7 +30,7 @@ export function LimitsExplorable() {
         </p>
         <p>
           This page sets out those criticisms, what the critics argued, how Beer answered where his answers are on hand, and
-          one of the problems in a form you can try. It is a page about open questions, so it settles none of them.
+          two of the problems in a form you can try. It is a page about open questions, so it settles none of them.
         </p>
       </Section>
 
@@ -109,7 +110,52 @@ export function LimitsExplorable() {
         </p>
       </Section>
 
-      <Section id="experiment" n={4} title="Contact with experiment">
+      <Section id="transients" n={4} title="Systems that never settle">
+        <p>
+          There is a gap in the tools as well, one that Beer (2014) raised himself. Dynamical systems theory is at its best
+          with systems left alone: find where they settle, and how that changes as a parameter does. An agent’s nervous
+          system is never left alone. To ask what it contributes to behavior, you cut the loop and study it as a system
+          driven by a changing input. By the time it would have settled, the input has moved on. What matters then
+          is the <i>transient</i>, the path it takes on the way, and Beer wrote that the mathematics for analyzing transients
+          still needed a good deal of work.
+        </p>
+        <p>
+          One neuron is enough to see the difficulty. This one excites itself strongly enough to have two resting states, off
+          and on. A push of extra input takes the off state away, so that for as long as the push lasts there is only one place
+          to go: on.
+        </p>
+        <Predict question="The neuron starts off. The push lasts 2 time units, then stops. Where does the neuron end up?"
+          options={[{ label: 'on, since the off state was gone' }, { label: 'off again', correct: true }, { label: 'halfway, where the push left it' }]}>
+          Off again. The push removed the off state, but the neuron needs time to climb, and when the push ended it had not
+          yet passed the unstable equilibrium that divides the two basins. The off state came back, and so did the neuron.
+        </Predict>
+        <PushFigure />
+        <p>
+          The equilibria are the same for a short push and a long one. They say where the neuron is heading at each
+          moment, and nothing about whether it gets there. That takes the time constant, the length of the push and the
+          place of the dividing point together. An agent can put this to use, by telling things apart by how long
+          they last. <a href="#/explore/visual">Active categorical perception</a> is such a case: its agent’s circuit is a two-way switch, and an object is caught only if it
+          stays in view long enough to tip it.
+        </p>
+        <p>The tools have improved since Beer wrote. Four lines of work bear on the gap:</p>
+        <ul>
+          <li><b>Chasing a moving equilibrium.</b> When an input shifts from one value to another, the equilibria at fixed
+            inputs still tell you a good deal: a system follows its resting state if the shift is slow enough, and can lose it
+            if the shift is too fast, even where no bifurcation is crossed (Ashwin, Perryman and Wieczorek 2017).</li>
+          <li><b>Counting responses.</b> For a network driven by a given input, the <i>echo index</i> counts how many different stable
+            responses it has, and so whether its past can still make a difference (Ceni and colleagues 2020).</li>
+          <li><b>Ghosts.</b> A system can linger where an equilibrium has just disappeared. Chains of such “ghosts” can guide long,
+            reliable transients, and stand up to noise better than chains of saddle points do (Koch and colleagues 2024).</li>
+          <li><b>Telling input from circuit.</b> In recordings from a real brain area, the way small trial-to-trial differences grow or
+            fade can separate the area’s own dynamics from what drives it (Galgali, Sahani and Mante 2023).</li>
+        </ul>
+        <p>
+          These start from an input that is given. An agent’s input depends on what the agent has just done, so carrying them
+          over to a whole brain, body and environment is still work to do.
+        </p>
+      </Section>
+
+      <Section id="experiment" n={5} title="Contact with experiment">
         <p>
           The third criticism is about evidence. Barbara Webb (2009) took Beer’s categorizing agent as her main example of
           an animat, an invented animal, choosing it because it was some of the most thorough work of that kind. Insofar as
@@ -134,7 +180,7 @@ export function LimitsExplorable() {
         </p>
       </Section>
 
-      <Section id="others" n={5} title="Other methods too">
+      <Section id="others" n={6} title="Other methods too">
         <p>
           Beer does not claim the method is the only one. The framework, he argues, can take in further layers of
           explanation, information processing, representation, prediction, inference, wherever they help with a particular
@@ -143,22 +189,24 @@ export function LimitsExplorable() {
         </p>
       </Section>
 
-      <Section id="summary" n={6} title="What you built">
+      <Section id="summary" n={7} title="What you built">
         <div className="xp-summary">
           <ul>
             <li>The method of evolving and analyzing model agents faces three standing criticisms: scaling, understanding larger systems, and contact with experiment.</li>
             <li>Critics argued that the tasks such models solved were not representation-hungry, so they could not show that cognition does without representations; Beer answered with an incremental program of minimally cognitive behavior.</li>
             <li>As random circuits grow, almost all of them have neurons pinned on or off; center-crossing circuits resist this and oscillate far more often.</li>
             <li>Drawing a circuit’s structure works only for a few neurons; active subcircuits, overall structure and information theory are ways forward.</li>
+            <li>A driven circuit chases equilibria that move before it arrives, so where it ends depends on timing as well as on where the equilibria are; the tools for such transients are improving, mostly for systems whose input is given.</li>
             <li>Webb argued that animats meant to tell us about biology must be judged against real animals, and that simplified models of real animals would serve better; later work in the program has connectomes and experiments with people behind it.</li>
           </ul>
         </div>
-        <Sources ids={['beer2023', 'beer2006', 'beer1996']} more={['beer2021', 'clarkToribio1994', 'beer2003', 'edelman2003', 'beer2003b', 'webb2009', 'beerWilliams2009', 'izquierdo2013', 'kadihasanoglu2015']}>
+        <Sources ids={['beer2023', 'beer2006', 'beer2014b', 'beer1996']} more={['ashwin2017', 'beer2021', 'ceni2020', 'clarkToribio1994', 'beer2003', 'edelman2003', 'beer2003b', 'webb2009', 'beerWilliams2009', 'galgali2023', 'izquierdo2013', 'kadihasanoglu2015', 'koch2024']}>
           <p>
             The circuit sampling and its criteria for “active” and “changing” are this site’s own, after Beer (2006). Webb’s
             position is taken from her paper (the author’s preprint), and Clark and Toribio’s from theirs (an authors’
             manuscript of it). Edelman’s commentary was not on hand: his view is the one his title states. Beer’s replies (“Arches and stones”, 2003, and Beer and Williams, 2009) were not on
-            hand either and are cited by title only.
+            hand either and are cited by title only. The neuron given a push is this site’s own example. The four recent works on
+            transients are described from their abstracts.
           </p>
         </Sources>
       </Section>

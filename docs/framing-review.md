@@ -171,7 +171,7 @@ Next in citation order: Beer & Gallagher (1992), 877; Beer (2003), 762. The site
   particular features of a dynamical agent in particular circumstances, which the framework accommodates without requiring
   (2023, section 5). So: keep section 1's grouping, add a sentence on how Beer differs from van Gelder and on that position, and
   soften the Minimally cognitive behaviour page's line as before.
-- **Review:** _pending_
+- **Review:** accepted 2026-12-28 with H1; built there.
 
 ### A7. Whose site this is
 - **Where:** `src/App.tsx:94` (tagline "Web port of Randall Beer's EvolutionaryAgents"); `src/ui/AboutPage.tsx:10–20`.
@@ -610,6 +610,72 @@ For intros, asides and `Sources`; the bracketed number is the chapter that would
   iguanas?", *Adaptive Behavior* 17:296–302.
 - **Dynamics in language-like tasks** [2, optional]: Elman (1990), "Finding structure in time", *Cognitive Science* 14:179–211;
   Pollack (1991), *Machine Learning* 7:227–252.
+- **Review:** _pending_
+
+## H. Beer's handbook chapter (2014), read 2026-12-28
+
+Beer, "Dynamical systems and embedded cognition", chapter 6 of *The Cambridge Handbook of Artificial Intelligence* (pp. 129-149),
+supplied by the user and read in full. It gives the history of three separate threads (situated activity, embodiment,
+dynamics), then joins them in his "situated, embodied, dynamical" (SED) framework of three postulates: brain, body and
+environment are dynamical systems; they are coupled; and the agent has to stay viable. Nothing here is built.
+
+**Agrees with the site:** behavior as a property of the whole coupled system (home page, Evolved locomotion, What the body
+contributes); reactive agents as functions of what they sense, against agents with internal state (Reactive and dynamical
+agents); dynamics as a framework rather than a claim about what minds are, and no mathematical divide between computation and
+dynamics (chapter 2, Is the brain a computer?); viability before cognition (chapter 3); evolution as a way to assume less, with
+the analysis as the point (Evolved, not designed; What the method can't do yet).
+
+### H1. Representation: a skeptic, not an opponent
+- **Where:** Categorization, sections 1 and 7; Minimally cognitive behavior, the closing paragraph on representation.
+- **Issue:** the chapter calls his position representational skepticism and says outright that it is not
+  anti-representationalism: whether an internal state represents is an empirical question, to be settled for a stated
+  definition. The pages quote only his negative findings, so a reader would take him for an opponent.
+- **Proposal:** build A6 as it stands, with this chapter as the clearest source for it.
+- **Review:** accepted 2026-12-28. Built: Categorization sections 1 and 9 and the closing of Minimally cognitive behavior now give the skeptic’s position and the empirical framing, citing Beer (2014).
+
+### H2. Transients: the missing open problem
+- **Where:** What the method can't do yet, section 3.
+- **Issue:** the chapter ends on a technical gap the page leaves out. To ask what one component contributes, you cut the loop
+  and study that component driven by changing inputs, but the mathematics is best developed for systems left alone.
+- **Proposal:** a short section there, pointing to pages that already follow transients (Categorization) and to the
+  timescale page now being built, which draws a driven circuit's path over the equilibria of the undriven one.
+- **Review:** accepted 2026-12-28. Built: section 4 of What the method can’t do yet (“Systems that never settle”), with a pushed neuron and four lines of work since (Ashwin et al. 2017; Ceni et al. 2020; Koch et al. 2024; Galgali et al. 2023).
+
+### H3. Three frameworks, not two
+- **Where:** Is the brain a computer?; What the method can't do yet, section 5.
+- **Issue:** the chapter sets computationalism, connectionism and SED side by side as frameworks (vocabularies and styles of
+  explanation, not falsifiable theories) and expects all three to be needed. Connectionism is hardly mentioned on the site.
+- **Proposal:** a paragraph on the first page. The neural reuse page (Benson et al. 2020), whose network is feed-forward,
+  is a natural place to show the difference.
+- **Review:** _pending_
+
+### H4. Earlier machines, and the situated thread
+- **Issue:** the home page names situated cognition but no page shows where it came from. Missing: Grey Walter's tortoises
+  (1953), Braitenberg's vehicles (1984), Agre and Chapman's Pengi, and most of Brooks. Phenomenology (Heidegger,
+  Merleau-Ponty) is absent too.
+- **Proposal:** one page on Braitenberg's vehicles in *Where the ideas come from*: simple wiring, rich behavior, and the
+  temptation to explain it by what is inside. It would lead into *Reactive and dynamical agents*.
+- **Review:** _pending_
+
+### H5. The extended mind and stigmergy
+- **Issue:** agents that reorganize their world to make their own task easier are absent. The site's worlds act on agents,
+  and other agents do, but no agent leaves a lasting mark.
+- **Proposal:** optional. It lies outside Beer's own models and he calls the extended mind controversial; a page would need
+  its own sources.
+- **Review:** _pending_
+
+### H6. Studies it cites that would suit the site
+Judged from abstracts, or from the title where marked; none has been read.
+- **Di Paolo (2000)**, "Behavioral coordination, structural congruence and entrainment in a simulation of acoustically coupled
+  agents", *Adaptive Behavior* 8 (doi 10.1177/105971230000800103, closed). Two agents find each other by sound and fall into
+  something like turn-taking. *Other agents*, beside the timescale page. **First choice.**
+- **Vickerstaff & Di Paolo (2005)**, "Evolving neural models of path integration", *Journal of Experimental Biology* 208
+  (doi 10.1242/jeb.01772, free to read). An evolved network that finds its way home as desert ants do, errors included.
+  *Internal state*. **Second choice.**
+- **Ward & Ward (2006)**, "Cognitive conflict without explicit conflict monitoring in a dynamical agent", *Neural Networks* 19
+  (doi 10.1016/j.neunet.2006.08.003, closed; title only). *Internal state*, after Minimally cognitive behavior.
+- **Di Paolo & Harvey (2003)**, "Decisions and noise", *Adaptive Behavior* 11 (doi 10.1177/1059712303114007, closed; title only).
+  Perhaps a section on Categorization: the site's agents run without noise.
 - **Review:** _pending_
 
 ## Drafts audit (2026-12-17)

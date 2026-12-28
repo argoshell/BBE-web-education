@@ -76,6 +76,8 @@ const cases: [JobName, unknown][] = [
   ['self.accuracy', { n: 2, cond: 'intact' }],
   ['visual.field', { circuit: p('visual').circuit, shape: 'circle' }],
   ['visual.switch', { circuit: p('visual').circuit, start: 'circle' }],
+  ['visual.commit', { circuit: p('visual').circuit, shape: 'circle', offset: 25 }],
+  ['visual.outcomes', { circuit: p('visual').circuit, tweak: { gain: 1.1 } }],
   ['visual.catchCurve', { circuit: p('visual').circuit }],
   ['guided.curves', { agent: 'size', task: 'size', sizes: [30, 60] }],
   ['guided.correct', { agents: ['both'], tasks: ['size'] }],

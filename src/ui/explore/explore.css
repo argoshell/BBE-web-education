@@ -482,3 +482,8 @@
 .xmb-swatch { display: inline-block; width: 14px; height: 11px; flex: none; opacity: 0.62; }
 .xmb-cell { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.2px solid var(--text-primary); margin: 0 3px 0 4px; }
 .xmb-cell.on { background: var(--text-primary); }
+
+/* Categorization: one row of outcomes per shape, a cell for each starting position */
+.xp-strips { display: flex; flex-direction: column; gap: 12px; }
+.xp-strip { display: grid; grid-template-columns: repeat(51, minmax(0, 1fr)); gap: 1px; height: 22px; }
+.xp-strip span { border-radius: 1px; }

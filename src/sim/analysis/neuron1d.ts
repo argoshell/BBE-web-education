@@ -123,3 +123,43 @@ export function steppedOutputs(p: Pick<SelfNeuron, 'w' | 'theta' | 'I'>, h: numb
 export function flipStep(w: number): number {
   return w < 4 ? 2 / (1 - w / 4) : Infinity;
 }
+
+export interface PushedRun {
+  t: number[];
+  /** State, and the input at each moment. */
+  y: number[];
+  I: number[];
+  /** Where the neuron would end if the input stayed as it is now. */
+  target: number[];
+}
+
+/**
+ * The neuron starts at its lowest resting state for the input `p.I`, gets `push` more input from time `on` for a time
+ * `length`, then goes back to `p.I`. `target` is the stable equilibrium it is heading for at each moment.
+ */
+export function pushedNeuron(p: SelfNeuron, push: number, length: number, on = 2, T = 24, dt = 0.02): PushedRun {
+  const rest = equilibria1D(p), held = { ...p, I: p.I + push }, pushed = equilibria1D(held);
+  const heading = (eq: Equilibrium1D[], q: SelfNeuron, y: number) => {
+    const up = drive(q, y) > 0, stable = eq.filter((e) => e.stable);
+    const ahead = stable.filter((e) => (up ? e.y >= y : e.y <= y));
+    return ahead.length ? (up ? ahead[0] : ahead[ahead.length - 1]).y : stable.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a)).y;
+  };
+  const out: PushedRun = { t: [], y: [], I: [], target: [] };
+  let y = rest[0].y;
+  for (let k = 0; k <= Math.round(T / dt); k++) {
+    const t = k * dt, isOn = t >= on - 1e-9 && t < on + length - 1e-9, q = isOn ? held : p;
+    out.t.push(t); out.y.push(y); out.I.push(q.I); out.target.push(heading(isOn ? pushed : rest, q, y));
+    y += (dt / p.tau) * drive(q, y);
+  }
+  return out;
+}
+
+/** The shortest push of this strength after which the neuron stays switched on, or Infinity. */
+export function shortestPush(p: SelfNeuron, push: number, longest = 100, dt = 0.02): number {
+  const eq = equilibria1D(p);
+  if (eq.length < 3) return Infinity;
+  const held = { ...p, I: p.I + push };
+  let y = eq[0].y;
+  for (let k = 1; k * dt <= longest; k++) { y += (dt / p.tau) * drive(held, y); if (y > eq[1].y) return k * dt; }
+  return Infinity;
+}

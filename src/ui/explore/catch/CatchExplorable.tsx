@@ -1,9 +1,10 @@
 // "Active categorical perception": visually guided categorization (Beer 1996, 2003), the minimally cognitive behavior program,
-// idealized "frictionless" models, and the debate over representation.
+// idealized "frictionless" models, and the debate over representation. Sections 6, 7 and 10 take this site's agent apart: its
+// two fields nearly coincide, and a trial is decided by a two-way switch (the site's own analysis, tests/categorizer.test.ts).
 
 import { Article, Section, type SectionInfo } from '../Article';
 import { Aside, Predict, WhenNear } from '../widgets';
-import { DecideFigure, FreezeFigure, HookFigure, SeeFigure, SizeFigure, SwitchFigure } from './figures';
+import { CommitFigure, DecideFigure, FieldsFigure, FreezeFigure, HookFigure, SeeFigure, SizeFigure, SwitchFigure, TweakFigure } from './figures';
 import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
@@ -13,8 +14,11 @@ const sections: SectionInfo[] = [
   { id: 'see', title: 'What the agent sees' },
   { id: 'decide', title: 'Watch it decide' },
   { id: 'freeze', title: 'Hold the object still' },
+  { id: 'fields', title: 'One field, two outcomes' },
+  { id: 'push', title: 'A switch that needs a push' },
   { id: 'switch', title: 'Made, then fixed' },
   { id: 'represent', title: 'Is there a representation?' },
+  { id: 'apart', title: 'Take it apart' },
   { id: 'sandbox', title: 'Your turn' },
 ];
 
@@ -44,6 +48,12 @@ export function CatchExplorable() {
           for granted. The philosophers Andy Clark and Josefa Toribio pushed back: the examples these researchers relied on,
           like insect walking, were “just not sufficiently ‘representation-hungry’” to say anything about real cognition.
           Of course a leg needs no inner model; minds are a different matter.
+        </p>
+        <p>
+          Beer’s own position was more open than that dispute makes it sound. He has called himself a skeptic about
+          representation, and not, as some took him to be, an opponent of it (Beer 2014). Any physical system has internal
+          states, and they can covary with things outside it in complicated ways, so having such states can’t be enough to
+          make them representations. Something more is needed, and there is little agreement about what.
         </p>
         <p>
           Beer’s response, as he tells it, was to build examples that would be “much harder to brush aside”: model agents
@@ -144,14 +154,77 @@ export function CatchExplorable() {
         </p>
         <p>
           The inertia is not a flaw. Make the interneurons respond twice as fast (halve their time constants) and this agent’s
-          performance falls from 0.87 to 0.54; Beer found the same sharp drop in his agent. And because the steady
-          state is the same for both shapes, the difference between catching and avoiding can only arise during the fall, in
-          how the scans unfold. In Beer’s words, the discrimination “takes place on an extended transient of the coupled
-          system”.
+          performance falls from 0.87 to 0.54; Beer found the same sharp drop in his agent.
         </p>
       </Section>
 
-      <Section id="switch" n={6} title="Made, then fixed">
+      <Section id="fields" n={6} title="One field, two outcomes">
+        <p>
+          Beer explained his agent’s choices with this field. For a diamond, the regions that push the agent away were larger
+          than for a circle and reached higher, and they pushed the agent off before it could come to rest under the object.
+          If this site’s agent works the same way, its field for lines should show it.
+        </p>
+        <Predict question="How different are this agent’s fields for a circle and for a line?"
+          options={[{ label: 'very: the line’s has large regions of “away”' }, { label: 'hardly at all', correct: true }]}>
+          Hardly at all. A circle and a line in the same place almost always pull this agent the same way, and that way is
+          toward the object. Whatever tells the shapes apart here, it is not where the agent is pulled.
+        </Predict>
+        <WhenNear minHeight={420}><FieldsFigure /></WhenNear>
+        <p>
+          Follow a circle that starts well to one side. The agent closes in, passes under the circle and carries on, now
+          moving away over ground that says “toward”: that mismatch between a curve and the ground under it is the inertia.
+          Then it turns back, and from there it swings in smaller and smaller scans until the circle lands on it. A line
+          from the same place starts the same way. The agent closes in, passes under it and carries on, and never turns
+          back, though the ground says “toward” for as long as the line is in view. The two kinds of path part at the
+          first turn. (Every trial begins with the agent setting off to the right. A circle on its other side turns it
+          around almost at once; a line there never does.)
+        </p>
+        <p>
+          So the field alone can’t be the explanation, and the question becomes sharper: what makes this agent turn back for
+          a circle and not for a line? In Beer’s words, the discrimination “takes place on an extended transient of the
+          coupled system”. The next section follows that transient.
+        </p>
+      </Section>
+
+      <Section id="push" n={7} title="A switch that needs a push">
+        <p>
+          Take the object away altogether and the answer begins to show. With nothing in view, this circuit has two resting
+          states, and in neither is the agent still: in one it drifts steadily to one side, in the other to the other side.
+          The circuit works as a two-way switch, like the neuron with two resting states on the{' '}
+          <a href="#/explore/ctrnn">Continuous-time recurrent neural networks</a> page, and the switch holds which way the
+          agent is going.
+        </p>
+        <p>
+          An object in view pulls the agent toward itself. Once the agent has passed under the object and is moving away,
+          that pull is a push on the switch, toward its other side. A push takes time to work (the neuron given a push on
+          the <a href="#/explore/limits">What the method can’t do yet</a> page is the simplest case). If the object stays
+          in view long enough, the switch tips, and the agent will now come back even if the object disappears. If the
+          object passes out of view first, the switch falls back and the agent drifts away for good. (At the start of
+          every trial the switch already leans to the right, because the circuit always starts from the same state.)
+        </p>
+        <Predict question="A circle starts 26 to one side. The agent passes under it and overshoots until the circle is out of view. How long before that did the switch tip?"
+          options={[{ label: 'long before: 10 time units or more' }, { label: 'only just: less than 1 time unit', correct: true }, { label: 'it never tipped' }]}>
+          Only just: less than one time unit, in a fall that lasts 87. A line from the same place comes into view a little
+          later and reads as a little farther away. Its push falls just short, and the agent leaves.
+        </Predict>
+        <WhenNear minHeight={460}><CommitFigure /></WhenNear>
+        <p>
+          The bar along the bottom of the plot is the switch. At each moment it takes the circuit’s state and runs it on
+          with nothing in view, to see which way the agent would drift. One reading of that bar decides the trial. In every
+          one of 202 trials checked (both shapes, from 101 starting positions each), the object is caught if the agent is set
+          to drift back toward it at the moment it first passes out of view, and avoided if it is not. The few circles that
+          never leave view are caught too.
+        </p>
+        <p>
+          Where, then, is the difference between the shapes? In two small things, both in the circle’s favor. A circle’s
+          curved underside is nearer than a flat line at the same height, so the rays read a little more strongly. And a
+          circle comes into view sooner: at a height of 247 on average, against 233 for a line. The evolved circuit is
+          balanced so that a circle’s push is just enough and a line’s is just not. Nothing in it has to stand for “circle”.
+          You can test this account yourself in the section “Take it apart”.
+        </p>
+      </Section>
+
+      <Section id="switch" n={8} title="Made, then fixed">
         <p>
           If the decision unfolds over time, when is it made? Beer tested this by switching the object’s identity partway
           through its fall: a circle that turns into a diamond, or the reverse. Try it here with circles and lines.
@@ -163,6 +236,10 @@ export function CatchExplorable() {
         </Predict>
         <WhenNear minHeight={380}><SwitchFigure /></WhenNear>
         <p>
+          The switch accounts for the timing. Its first chance to tip comes when the agent first overshoots, a little past
+          halfway down, and what the object is before then matters only through how far it has pushed.
+        </p>
+        <p>
           In this agent the decision stays open for roughly the first half of the fall and then sets, at a time that depends on
           where the object started. (The band through the middle of the map is a different story: circles that start almost directly overhead are
           avoided whatever happens. With nothing to break the left-right symmetry of body, circuit and object, objects near
@@ -173,7 +250,7 @@ export function CatchExplorable() {
         </p>
       </Section>
 
-      <Section id="represent" n={7} title="Is there a representation?">
+      <Section id="represent" n={9} title="Is there a representation?">
         <p>
           First, a classic test of categorical perception: vary the stimulus smoothly and see whether the response changes
           smoothly or switches.
@@ -203,17 +280,61 @@ export function CatchExplorable() {
           cognitive behavior “look nothing like re-presentations, and they act nothing like re-presentations, then they are not
           representations”.
         </p>
+        <p>
+          That is an “if”, answered here for one agent. For Beer, whether an internal state represents anything is an
+          empirical question, to be asked of each agent once someone has said exactly what they mean by the word. A dynamical
+          analysis might show what representations are and how they come about, or it might find states whose work isn’t
+          usefully described that way (Beer 2014).
+        </p>
         <Aside title="A careful note about this agent">
           <p>
             The quotations in this section describe Beer’s analysis of his own evolved agent (circles and diamonds). The agent
             on this page was evolved by this site’s port of his genetic algorithm, with lines in place of diamonds, and its
-            interneurons have not been analyzed the same way. Its behavior agrees with his on scanning, neuronal inertia and a
+            interneurons have not been analyzed the same way. The account of it as a two-way switch is this site’s own
+            analysis, not Beer’s. Its behavior agrees with his on scanning, neuronal inertia and a
             temporally extended decision, and differs in details such as when it commits and which features it uses.
           </p>
         </Aside>
       </Section>
 
-      <Section id="sandbox" n={8} title="Your turn">
+      <Section id="apart" n={10} title="Take it apart">
+        <p>
+          The account above came from three moves, and they work on any agent of this kind. Hold the input still and find
+          where the circuit settles. Follow the real path over what you found. Then change something, after first saying what
+          the account predicts. Sections 5 and 6 made the first two. Here are the rest for you to make.
+        </p>
+        <h3>Find the switch</h3>
+        <p>
+          If the circuit is a two-way switch, then hiding the object should leave the agent drifting one way or the other
+          for good, and which way should depend only on when you hide it.
+        </p>
+        <WhenNear minHeight={460}><CommitFigure hide /></WhenNear>
+        <h3>Change the push</h3>
+        <p>
+          If a line fails only because its push is a little too weak, then nothing about being a line should protect it.
+        </p>
+        <Predict question="Make every ray read one tenth more strongly. What happens to the lines?"
+          options={[{ label: 'nothing: they are still lines' }, { label: 'some of them are caught', correct: true }, { label: 'all of them are caught' }]}>
+          Some of them are caught: about a third, all of them starting on the side the agent first drifts toward. The
+          circuit has no way of knowing that they are lines.
+        </Predict>
+        <WhenNear minHeight={260}><TweakFigure /></WhenNear>
+        <p>
+          The interneurons’ speed matters as much as the rays’ strength, and in both directions: faster or slower, the agent
+          loses most of its circles and starts to catch lines. A push that arrives sooner or later than the circuit was
+          evolved for tips the switch at the wrong times. The rule from “A switch that needs a push”{' '}
+          survives all of these changes: caught, if set to drift back when the object first passes out of view.
+        </p>
+        <h3>What this leaves unexplained</h3>
+        <ul>
+          <li>Which neurons make up the switch, and how the rays push it. The interneurons have not been opened.</li>
+          <li>Why the circles that start almost overhead are missed. The rule holds for them, but why their push falls short has not been worked out.</li>
+          <li>Why the scans shrink onto a circle after the first turn, when each pass could tip the switch too late.</li>
+          <li>How this agent’s solution relates to Beer’s. His agent’s fields differ between shapes and this one’s do not, so two circuits evolved for much the same task may work in different ways.</li>
+        </ul>
+      </Section>
+
+      <Section id="sandbox" n={11} title="Your turn">
         <p>
           The lab page holds the full agent: every trial, the neurons’ traces, the phase portrait, information analyses of
           what each neuron “knows” about the object over time, and evolution. <a href="#/visual">Open the visual categorizer
@@ -233,10 +354,12 @@ export function CatchExplorable() {
             <li>Idealized model agents are to the study of brain, body and environment what frictionless planes were to physics: tools for conceptual clarification.</li>
             <li>The agent categorizes by acting: it scans, and the difference between shapes builds up over the fall.</li>
             <li>Scanning comes from a pull toward the object combined with neuronal inertia; the decision lives in the transient, not the steady state.</li>
-            <li>Beer’s analysis found no representation-like units, raising the question of what “representation” should mean in cognitive science.</li>
+            <li>In this agent the pull is nearly the same for both shapes. What differs is whether it tips a two-way switch before the object passes out of view, which a circle manages by a small margin and a line just misses.</li>
+            <li>An explanation is tested by changing something it says should matter: make the rays read a little more strongly and lines are caught.</li>
+            <li>Beer’s analysis found no representation-like units, raising the question of what “representation” should mean in cognitive science. He treats it as a question to settle agent by agent, for a stated definition.</li>
           </ul>
         </div>
-        <Sources ids={['beer1996', 'beer2003']} more={['beer2021', 'clarkToribio1994', 'beerWilliams2015']} />
+        <Sources ids={['beer1996', 'beer2003']} more={['beer2014b', 'beer2021', 'clarkToribio1994', 'beerWilliams2015']} />
       </Section>
     </Article>
   );
