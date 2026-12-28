@@ -313,6 +313,15 @@ export const ICONS: Record<string, () => JSX.Element> = {
       </g>
     </>
   ),
+  reuse: () => (
+    // Three inputs, one shared unit that pulses for each in turn, three outputs
+    <>
+      <path className="mu" d="M9 11L24 24M9 24L24 24M9 37L24 24M24 24L39 11M24 24L39 24M24 24L39 37" />
+      <circle className="st" cx="9" cy="11" r="3" /><circle className="st" cx="9" cy="24" r="3" /><circle className="st" cx="9" cy="37" r="3" />
+      <circle className="st" cx="39" cy="11" r="3" /><circle className="st" cx="39" cy="24" r="3" /><circle className="st" cx="39" cy="37" r="3" />
+      <circle className="ag xt-reuse" cx="24" cy="24" r="5.5" />
+    </>
+  ),
   timescale: () => (
     <>
       <circle className="mu" cx="24" cy="24" r="15" />

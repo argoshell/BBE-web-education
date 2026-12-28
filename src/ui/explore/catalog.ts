@@ -81,7 +81,7 @@ export const chapters: Chapter[] = [
     claim: 'Each agent is part of the others’ world.',
   },
   {
-    id: 'explain', title: 'Explaining what evolved', essay: '§5', members: ['infodyn', 'pid', 'limits'], planned: [],
+    id: 'explain', title: 'Explaining what evolved', essay: '§5', members: ['infodyn', 'reuse', 'pid', 'limits'], planned: [],
     claim: 'Take the models apart with dynamics and, where it helps, information.',
   },
 ];
@@ -218,6 +218,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Information theory and dynamical systems theory explain the same relational decision, each in its own terms',
     source: 'Beer and Williams (2015)',
     question: 'Where is the first circle kept, and how does the decision get made? Answer twice: by following information about the sizes through the agent, and by following its state through a changing dynamical landscape.',
+  },
+  {
+    id: 'reuse', title: 'One network, three jobs', short: 'Neural reuse', requires: ['infodyn'], draft: true,
+    subtitle: 'Silencing the units of a network that does three tasks shows which ones the tasks share, and that the answer depends on how a unit is silenced',
+    source: 'Benson, Candadai and Izquierdo (2020)',
+    question: 'One small network swings up a pendulum, balances a pole and walks on one leg. If one network does three jobs, does each of its neurons have a job of its own?',
   },
   {
     id: 'pid', title: 'Partial information', short: 'Partial information', requires: ['infodyn'], draft: true,

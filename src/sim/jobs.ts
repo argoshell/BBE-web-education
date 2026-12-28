@@ -54,6 +54,8 @@ import { crowd as anotbCrowd, recordInfant, type Setting as AnotbSetting } from 
 import { newtonMap } from './analysis/computer';
 import { rangeCurves } from './analysis/body';
 import { scaling } from './analysis/limits';
+import { reuseNet, reuseTrial, SHOW_START } from './analysis/reuse';
+import type { ReuseTask } from './agents/minimal/reuse';
 import { pairTrace, soloRun, tsEquilibria, tsFastRest, tsPair, worldTrace } from './analysis/timescale';
 import { catchTable } from './analysis/reactive';
 import { distanceErrors, sweep as pointSweep } from './analysis/pointing';
@@ -189,6 +191,7 @@ export const jobs = {
     field: velocityField(a.circuit, a.shape),
     paths: [-40, -25, -12, 12, 25, 40].map((off) => trialPath(a.circuit, a.shape, off)),
   }),
+  'reuse.trial': (a: { net: number; task: ReuseTask; unit: number }) => reuseTrial(reuseNet(a.net), a.task, SHOW_START[a.task], a.unit < 0 ? null : { unit: a.unit, value: 0 }),
   'timescale.rest': (_a: { pair: 0 }) => ({ whole: tsEquilibria(tsPair, 61), fast: tsFastRest(tsPair) }),
   'timescale.world': (a: { rate: number }) => worldTrace(tsPair, a.rate),
   'timescale.pair': (a: { brain: number; body: number }) => pairTrace(tsPair, { brain: a.brain, body: a.body }),

@@ -178,6 +178,10 @@ export function OneCircuitExplorable() {
             <li>It copes with most changes of body mid-fall: the behaviors come from the circuit, body and world together.</li>
           </ul>
         </div>
+        <p>
+          For the same question asked of a network with no state of its own, whose units can be silenced one at a
+          time to see which tasks share them, see <a href="#/explore/reuse">One network, three jobs</a>.
+        </p>
         <Aside title="This site’s choices">
           There is no published code for this experiment; the model follows the paper’s description, with its
           assumptions listed in

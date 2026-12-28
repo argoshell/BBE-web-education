@@ -41,6 +41,10 @@ const LIST = {
     authors: 'W. Ross Ashby', year: '1960', title: '*Design for a Brain: The Origin of Adaptive Behaviour*',
     venue: '2nd edition, Chapman & Hall', url: BOOK.scan, linkNote: 'the MBLWHOI Library’s scan at the Internet Archive',
   },
+  anderson2010: {
+    authors: 'M. L. Anderson', year: '2010', title: 'Neural reuse: a fundamental organizational principle of the brain',
+    venue: '*Behavioral and Brain Sciences* 33(4): 245–266', url: doi('10.1017/S0140525X10000853'),
+  },
   auvray2009: {
     authors: 'M. Auvray, C. Lenay and J. Stewart', year: '2009', title: 'Perceptual interactions in a minimalist virtual environment',
     venue: '*New Ideas in Psychology* 27(1): 32–47', url: doi('10.1016/j.newideapsych.2007.12.002'),
@@ -340,6 +344,10 @@ const LIST = {
     authors: 'F. Sangati and R. Fukushima', year: '2023', title: 'PCE simulation toolkit: a platform for perceptual crossing experiment research',
     venue: '*Frontiers in Neurorobotics* 17: 1048817', url: doi('10.3389/fnbot.2023.1048817'),
     also: [{ label: 'code', url: 'https://github.com/oist/ecsu-cnru-pce-simulation' }],
+  },
+  benson2020: {
+    authors: 'L. V. Benson, M. Candadai and E. J. Izquierdo', year: '2020', title: 'Neural reuse in multifunctional neural networks for control tasks',
+    venue: '*ALIFE 2020: The 2020 Conference on Artificial Life*, pp. 210–218, MIT Press', url: doi('10.1162/isal_a_00319'),
   },
   severino2025: {
     authors: 'G. J. Severino, S. L. Winkler and A.-S. Barwich', year: '2025', title: 'The effect of timescale dependence on dyadic interactions',

@@ -269,6 +269,8 @@
 
 .xt-pce-a { transform-origin: 24px 24px; animation: xt-spin 7s linear infinite; }
 .xt-pce-b { transform-origin: 24px 24px; animation: xt-spin 9s linear infinite reverse; }
+.xt-reuse { transform-origin: 24px 24px; animation: xt-reuse 3s ease-in-out infinite; }
+@keyframes xt-reuse { 0%, 22%, 44%, 66%, 100% { transform: scale(1); } 11%, 33%, 55% { transform: scale(1.3); } }
 .xt-ts-a { transform-origin: 24px 24px; animation: xt-spin 12s linear infinite; }
 .xt-ts-b { transform-origin: 24px 24px; animation: xt-spin 3s linear infinite reverse; }
 .xt-ref-s { transform-origin: 24px 24px; animation: xt-ref-s 5s ease-in-out infinite; }

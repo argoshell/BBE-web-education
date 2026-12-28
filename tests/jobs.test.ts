@@ -76,6 +76,7 @@ const cases: [JobName, unknown][] = [
   ['self.accuracy', { n: 2, cond: 'intact' }],
   ['visual.field', { circuit: p('visual').circuit, shape: 'circle' }],
   ['visual.switch', { circuit: p('visual').circuit, start: 'circle' }],
+  ['reuse.trial', { net: 0, task: 'leg', unit: 3 }],
   ['timescale.rest', { pair: 0 }],
   ['timescale.world', { rate: 2 }],
   ['timescale.pair', { brain: 0.5, body: 0.5 }],

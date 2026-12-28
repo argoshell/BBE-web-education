@@ -489,3 +489,19 @@
 .xp-strip span { border-radius: 1px; }
 .xp-strip-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 2px; }
 .xp-strip span { position: relative; }
+
+/* One network, three jobs: units across, tasks down */
+.xr-matrix { display: grid; grid-template-columns: auto repeat(10, minmax(0, 1fr)); gap: 2px; align-items: center; font-size: 12px; }
+.xr-unit { text-align: center; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+button.xr-unit { background: none; border: 1px solid var(--border); border-radius: 4px; padding: 3px 0; cursor: pointer; color: var(--text-primary); font: inherit; }
+button.xr-unit[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.xr-task { padding-right: 8px; white-space: nowrap; font-weight: 600; }
+.xr-cell { height: 24px; border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: var(--text-primary); }
+.xr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.xr-table th, .xr-table td { padding: 4px 8px; text-align: center; border-bottom: 1px solid var(--border); }
+.xr-table th { font-weight: 500; color: var(--text-secondary); font-size: 12px; }
+.xr-table th:first-child, .xr-table td:first-child { text-align: left; }
+.xr-bars { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.xr-bar { display: flex; height: 20px; gap: 1px; width: 100%; }
+.xr-bar span { flex-basis: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-primary); min-width: 0; border-radius: 2px; }
+@media (max-width: 640px) { .xr-task { font-size: 10px; padding-right: 4px; } .xr-table { font-size: 11px; } .xr-table th, .xr-table td { padding: 3px 3px; } }
