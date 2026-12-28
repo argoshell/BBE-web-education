@@ -60,47 +60,59 @@ function DynamicsPanel({ circuit, inputs, state, neuronName, neuronColor, famili
   const eps = point.value?.eps ?? [];
   const lc = point.value?.lc ?? null;
 
+  const count = (k: string) => eps.filter((e) => e.stability === k).length;
+  const stable = count('stable'), others = eps.length - stable;
   return (
     <div>
       {note && <p className="small muted" style={{ marginBottom: 6 }}>{note}</p>}
-      <h3 style={{ marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8 }}>Equilibrium points <Busy pending={point.pending} ms={point.ms} /></h3>
-      {!point.value && <p className="small muted">Computing…</p>}
+      <h3 style={{ marginBottom: 4, display: 'flex', alignItems: 'center', gap: 8, minHeight: 24 }}>Equilibrium points <Busy pending={point.pending} ms={point.ms} /></h3>
+      {/* Everything here keeps its height while the results change with the time cursor, so the page below does not jump */}
+      <p className="small" style={{ minHeight: '2.9em' }} aria-live="polite">
+        {point.value
+          ? <><b className="num">{eps.length}</b> found: <b className="num">{stable}</b> stable, <b className="num">{others}</b> not stable · {lc ? <><b>{lc.stable ? 'stable' : 'unstable'} limit cycle</b>, period <b className="num">{fmt(lc.period, 2)}</b></> : 'no limit cycle from the current state'}</>
+          : <span className="muted">Computing…</span>}
+      </p>
       <Stale pending={point.pending}>
-      <div style={{ overflowX: 'auto' }}>
-        <table className="data">
-          <thead>
-            <tr>
-              <th>#</th>
-              {Array.from({ length: n }, (_, i) => <th key={i} className="num"><span className="swatch" style={{ background: neuronColor(i), marginRight: 4 }} />{neuronName(i)}</th>)}
-              <th>stability</th><th>type</th><th>eigenvalues</th>
-            </tr>
-          </thead>
-          <tbody>
-            {eps.map((e, k) => (
-              <tr key={k}>
-                <td className="num">{k + 1}</td>
-                {Array.from(e.outputs, (o, i) => <td key={i} className="num">{fmt(o, 3)}</td>)}
-                <td>{e.stability}</td>
-                <td>{e.type}</td>
-                <td className="num small">{e.eigenvalues.map((v) => fmtC(v)).join(',  ')}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="small muted" style={{ marginTop: 2 }}>Neuron outputs at each equilibrium. Classification as in Dynamica: stable / unstable / saddle / nonhyperbolic from the real parts of the eigenvalues; node / spiral / mixed from their imaginary parts.</p>
-
-      <h3 style={{ margin: '10px 0 4px' }}>Limit cycle from the current state</h3>
-      {lc ? (
-        <p className="small">
-          <b>{lc.stable ? 'Stable' : 'Unstable'} limit cycle</b>, period <b className="num">{fmt(lc.period, 4)}</b>.
-          Floquet multipliers: <span className="num">{lc.multipliers.map((m) => fmtC(m, 4)).join(',  ')}</span>
-          <span className="muted"> (one is always ≈ 1, along the cycle; the cycle is stable when the others lie inside the unit circle).</span>
-        </p>
-      ) : point.value ? (
-        <p className="small muted">No limit cycle: from the current state the flow settles to an equilibrium (or the search did not converge).</p>
-      ) : null}
+        <EquilibriumStrip eps={eps} circuit={circuit} state={state} neuronName={neuronName} neuronColor={neuronColor} />
       </Stale>
+      <div className="legend" style={{ margin: '4px 0' }}>
+        <span className="chip"><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="currentColor" strokeWidth="2.2" /><circle cx="11" cy="4" r="3" fill="currentColor" /></svg>stable equilibrium</span>
+        <span className="chip"><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="currentColor" strokeWidth="1.4" strokeDasharray="4 3" opacity="0.6" /><circle cx="11" cy="4" r="2.6" fill="none" stroke="currentColor" opacity="0.6" /></svg>saddle or unstable</span>
+        <span className="chip"><svg width="18" height="8"><line x1="2" y1="4" x2="16" y2="4" stroke="currentColor" strokeWidth="3" /></svg>the circuit now (in each neuron’s color)</span>
+      </div>
+      <p className="small muted">Each line is one equilibrium: the output every neuron would hold there, read across the neurons. Where the circuit sits now is marked on each neuron.</p>
+      <details style={{ marginTop: 4 }}>
+        <summary className="small">Numbers: outputs, eigenvalues and Floquet multipliers</summary>
+        <div style={{ overflow: 'auto', height: 220 }}>
+          <table className="data">
+            <thead>
+              <tr>
+                <th>#</th>
+                {Array.from({ length: n }, (_, i) => <th key={i} className="num"><span className="swatch" style={{ background: neuronColor(i), marginRight: 4 }} />{neuronName(i)}</th>)}
+                <th>stability</th><th>type</th><th>eigenvalues</th>
+              </tr>
+            </thead>
+            <tbody>
+              {eps.map((e, k) => (
+                <tr key={k}>
+                  <td className="num">{k + 1}</td>
+                  {Array.from(e.outputs, (o, i) => <td key={i} className="num">{fmt(o, 3)}</td>)}
+                  <td>{e.stability}</td>
+                  <td>{e.type}</td>
+                  <td className="num small">{e.eigenvalues.map((v) => fmtC(v)).join(',  ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="small muted" style={{ marginTop: 4 }}>Neuron outputs at each equilibrium. Classification as in Dynamica: stable / unstable / saddle / nonhyperbolic from the real parts of the eigenvalues; node / spiral / mixed from their imaginary parts.</p>
+          {lc && (
+            <p className="small" style={{ marginTop: 4 }}>
+              Limit cycle from the current state: period <b className="num">{fmt(lc.period, 4)}</b>. Floquet multipliers: <span className="num">{lc.multipliers.map((m) => fmtC(m, 4)).join(',  ')}</span>
+              <span className="muted"> (one is always ≈ 1, along the cycle; the cycle is stable when the others lie inside the unit circle).</span>
+            </p>
+          )}
+        </div>
+      </details>
 
       <h3 style={{ margin: '10px 0 4px' }}>Bifurcation diagram</h3>
       {families.length > 0 ? <BifurcationDiagram families={families} neuronName={neuronName} neuronColor={neuronColor} state={state} n={n} key={families.map((f) => f.key).join()} /> : <p className="small muted">No parameters to vary.</p>}
@@ -108,6 +120,51 @@ function DynamicsPanel({ circuit, inputs, state, neuronName, neuronColor, famili
         Analyses reimplemented after the capabilities of Beer&apos;s Dynamica package for Mathematica: Newton&apos;s method for equilibria, Newton shooting
         for limit cycles, pseudo-arclength continuation for branches. Inputs to the circuit are held at their current values.
       </p>
+    </div>
+  );
+}
+
+/**
+ * Every equilibrium as one line across the neurons (its output in each), with where the circuit is now marked on each
+ * neuron. A fixed height: the picture changes as the time cursor moves, the layout does not.
+ */
+function EquilibriumStrip({ eps, circuit, state, neuronName, neuronColor }: {
+  eps: { outputs: ArrayLike<number>; stability: string }[]; circuit: CTRNNParams; state: ArrayLike<number>; neuronName: (i: number) => string; neuronColor: (i: number) => string;
+}) {
+  const theme = useTheme();
+  const n = circuit.size;
+  const { boxRef, canvasRef } = useCanvas(190, (ctx, w, h) => {
+    const l = 34, r = 8, t = 8, b = 22;
+    const col = (w - l - r) / n, X = (i: number) => l + (i + 0.5) * col, y = linear(0, 1, h - b, t);
+    ctx.fillStyle = theme.surface2; ctx.fillRect(l, t, w - l - r, h - t - b);
+    drawYTicks(ctx, y, l - 5, [0, 0.5, 1], theme.grid, theme.muted, l, w - r);
+    ctx.font = `${col < 26 ? 9 : 11}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = theme.muted;
+    for (let i = 0; i < n; i++) ctx.fillText(neuronName(i), X(i), h - b + 5);
+    // Unstable ones first, so that the stable ones are drawn over them
+    const order = [...eps].sort((a, c) => Number(a.stability === 'stable') - Number(c.stability === 'stable'));
+    for (const e of order) {
+      const stable = e.stability === 'stable';
+      ctx.strokeStyle = stable ? theme.text : theme.muted; ctx.lineWidth = stable ? 2 : 1.3; ctx.setLineDash(stable ? [] : [4, 3]);
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(i), y(e.outputs[i]));
+      ctx.stroke(); ctx.setLineDash([]);
+      for (let i = 0; i < n; i++) {
+        ctx.beginPath(); ctx.arc(X(i), y(e.outputs[i]), stable ? 3.2 : 2.8, 0, 2 * Math.PI);
+        ctx.fillStyle = stable ? theme.text : theme.surface2; ctx.fill();
+        if (!stable) { ctx.lineWidth = 1.3; ctx.stroke(); }
+      }
+    }
+    // The circuit now
+    for (let i = 0; i < n; i++) {
+      const o = 1 / (1 + Math.exp(-circuit.gains[i] * (state[i] + circuit.biases[i])));
+      ctx.strokeStyle = neuronColor(i); ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(X(i) - col * 0.32, y(o)); ctx.lineTo(X(i) + col * 0.32, y(o)); ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+  }, [eps, circuit, state, theme, neuronName, neuronColor, n]);
+  return (
+    <div ref={boxRef} className="canvas-box">
+      <canvas ref={canvasRef} role="img" aria-label={`Outputs of the ${n} neurons at each of ${eps.length} equilibrium points, and at the current state`} />
     </div>
   );
 }
@@ -285,7 +342,6 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
         <span className="muted">show</span>
         <select aria-label="Neuron output shown" value={k} onChange={(e) => setNeuron(Number(e.target.value))}>{Array.from({ length: n }, (_, i) => <option key={i} value={i}>{neuronName(i)} output</option>)}</select>
         <label className="chip"><input type="checkbox" checked={showCycles} onChange={(e) => setShowCycles(e.target.checked)} />follow limit-cycle branches (slower)</label>
-        <Busy pending={diagramPending} />
       </div>
       <div className="legend" style={{ marginBottom: 4 }}>
         <span className="chip"><svg width="18" height="8"><line x1="1" y1="4" x2="17" y2="4" stroke={theme.text} strokeWidth="2.2" /></svg>stable equilibria</span>
@@ -301,14 +357,17 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
           aria-label={`Bifurcation diagram: ${neuronName(k)} output against ${fam.label}`}
           onMouseMove={(e) => setHover(valueAt(e))} onMouseLeave={() => setHover(null)}
           onClick={(e) => { const v = valueAt(e); if (v) fam.apply?.(Number(v.l.toFixed(3))); }} />
+        {/* Over the plot's corner, so that it takes no room of its own when it comes and goes */}
+        <span style={{ position: 'absolute', top: 2, right: 6, pointerEvents: 'none' }}><Busy pending={diagramPending} /></span>
         {hover && (
           <div className="tooltip num" style={{ left: Math.min(hover.px + 12, width - 160), top: 8 }}>
             {fam.label} = {fmt(hover.l, 3)}{fam.apply ? <><br /><span className="muted">click to set</span></> : null}
           </div>
         )}
       </div>
-      {(bifs.length > 0 || cycleBifs.length > 0) && (
-        <p className="small" style={{ marginTop: 4 }}>
+      {(
+        <p className="small" style={{ marginTop: 4, minHeight: '2.9em' }}>
+          {!diagramPending && bifs.length + cycleBifs.length === 0 && <span className="muted">No bifurcations in this range.</span>}
           {bifs.map((b, i) => <span key={i} className="num" style={{ marginRight: 12 }}>{b.kind === 'fold' ? '□ fold' : '◇ Hopf'} at {fmt(b.lambda, 3)}</span>)}
           {cycleBifs.map((b, i) => <span key={'c' + i} className="num" style={{ marginRight: 12 }}>△ {cycleName[b.kind]} at {fmt(b.lambda, 3)} (period {fmt(b.period, 2)})</span>)}
         </p>

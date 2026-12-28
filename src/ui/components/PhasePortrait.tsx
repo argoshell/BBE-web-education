@@ -1,4 +1,4 @@
-// Phase portrait of any two recorded channels. When both axes are neurons (both outputs
+// Phase portrait of any two recorded channels (or three, drawn in a box that turns: PhasePortrait3D). When both axes are neurons (both outputs
 // or both states) it also draws the vector field, nullclines and fixed points of that
 // 2-neuron slice, with the other neurons and inputs frozen at the current time.
 
@@ -10,6 +10,7 @@ import { useCanvas } from '../hooks/useCanvas';
 import { useJob } from '../hooks/useJob';
 import { drawXAxis, drawYTicks, extent, fmt, linear, niceTicks, padExtent } from '../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../theme';
+import { PhasePortrait3D } from './PhasePortrait3D';
 
 export interface PhaseOverlay {
   rec: Recording;
@@ -63,10 +64,14 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
   const [showManifolds, setShowManifolds] = useState(true);
   const [byStance, setByStance] = useState(true);
   const [hover, setHover] = useState<{ x: number; y: number; px: number; py: number } | null>(null);
+  // A third axis turns the portrait into a box; kept only while that channel exists (another agent may not have it)
+  const [zChoice, setZKey] = useState('');
+  const zKey = zChoice && rec.channels[zChoice] && zChoice !== xKey && zChoice !== yKey ? zChoice : '';
+  const keys3 = useMemo((): [string, string, string] => [xKey, yKey, zKey], [xKey, yKey, zKey]);
 
   const nx = neuronOf(circuitView, xKey), ny = neuronOf(circuitView, yKey);
   // Flow and nullclines describe the current individual only, so they are hidden while comparing.
-  const plane = overlays.length === 0 && nx && ny && nx.space === ny.space && nx.i !== ny.i ? { i: nx.i, j: ny.i, space: nx.space } : null;
+  const plane = !zKey && overlays.length === 0 && nx && ny && nx.space === ny.space && nx.i !== ny.i ? { i: nx.i, j: ny.i, space: nx.space } : null;
   const xs = rec.channels[xKey], ys = rec.channels[yKey];
   const end = Math.min(i1, rec.t.length - 1);
   const specOf = (key: string) => channels.find((c) => c.key === key);
@@ -278,7 +283,17 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
       <div className="inline small" style={{ marginBottom: 6 }}>
         <span className="muted">x</span>{select('Horizontal axis', xKey, (v) => onAxes(v, yKey))}
         <span className="muted">y</span>{select('Vertical axis', yKey, (v) => onAxes(xKey, v))}
+        <span className="muted">z</span>
+        <select aria-label="Third axis (3D)" value={zKey} onChange={(e) => setZKey(e.target.value)}>
+          <option value="">none (flat)</option>
+          {groups.map((g) => (
+            <optgroup key={g} label={g}>
+              {channels.filter((c) => c.group === g && c.key !== xKey && c.key !== yKey).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+            </optgroup>
+          ))}
+        </select>
       </div>
+      {zKey ? <PhasePortrait3D rec={rec} channels={channels} circuitView={circuitView} idx={idx} window={[i0, i1]} keys={keys3} overlays={overlays} /> : <>
       <div ref={boxRef} className="canvas-box">
         <canvas
           ref={canvasRef}
@@ -329,6 +344,7 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
           ? <span className="muted">Comparing pinned individuals. Untick “show pinned” to see flow and nullclines.</span>
           : <span className="muted">Choose two neuron outputs (or two states) for flow and nullclines.</span>}
       </div>
+      </>}
     </div>
   );
 }
