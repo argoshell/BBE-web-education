@@ -53,7 +53,15 @@ em++ "${CE_FLAGS[@]}" "$CE/CTRNN.cpp" "$CE/WormAgent.cpp" "$CE/TSearch.cpp" "$CE
   "$ROOT/native/harness/chemotaxis_fixtures.cpp" -o "$OUT/chemotaxis_fixtures.cjs"
 node "$OUT/chemotaxis_fixtures.cjs" > "$ROOT/tests/fixtures/chemotaxis.json"
 
-for f in reference visual visual-tasks chemotaxis; do
+# Perceptual crossing at different timescales: Gabriel Severino's Evolving_Interaction
+SEV="$ROOT/reference/evolving-interaction"
+[ -f "$SEV/main.cpp" ] || node "$ROOT/scripts/fetch-severino.mjs"
+em++ -O2 -std=c++17 -w -Wno-register -I"$SEV" -sENVIRONMENT=node -sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=4MB \
+  "$SEV/CTRNN.cpp" "$SEV/PerceptualCrosser.cpp" "$SEV/TSearch.cpp" "$SEV/random.cpp" \
+  "$ROOT/native/harness/timescale_fixtures.cpp" -o "$OUT/timescale_fixtures.cjs"
+node "$OUT/timescale_fixtures.cjs" > "$ROOT/tests/fixtures/timescale.json"
+
+for f in reference visual visual-tasks chemotaxis timescale; do
   node -e "const j=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(process.argv[2]+':', Object.keys(j).join(', '))" \
     "$ROOT/tests/fixtures/$f.json" "$f"
 done

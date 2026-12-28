@@ -54,6 +54,7 @@ import { crowd as anotbCrowd, recordInfant, type Setting as AnotbSetting } from 
 import { newtonMap } from './analysis/computer';
 import { rangeCurves } from './analysis/body';
 import { scaling } from './analysis/limits';
+import { pairTrace, soloRun, tsEquilibria, tsFastRest, tsPair, worldTrace } from './analysis/timescale';
 import { catchTable } from './analysis/reactive';
 import { distanceErrors, sweep as pointSweep } from './analysis/pointing';
 import { accuracy as selfAccuracy, conditionTable, type SelfCondition } from './analysis/selfnonself';
@@ -188,6 +189,10 @@ export const jobs = {
     field: velocityField(a.circuit, a.shape),
     paths: [-40, -25, -12, 12, 25, 40].map((off) => trialPath(a.circuit, a.shape, off)),
   }),
+  'timescale.rest': (_a: { pair: 0 }) => ({ whole: tsEquilibria(tsPair, 61), fast: tsFastRest(tsPair) }),
+  'timescale.world': (a: { rate: number }) => worldTrace(tsPair, a.rate),
+  'timescale.pair': (a: { brain: number; body: number }) => pairTrace(tsPair, { brain: a.brain, body: a.body }),
+  'timescale.solo': (a: { answer: number; drift: number }) => soloRun(tsPair, a.answer, a.drift),
   'visual.commit': (a: { circuit: CTRNNParams; shape: ObjectShape; offset: number; tweak?: Tweak }) => commitTrial(a.circuit, a.shape, a.offset, a.tweak),
   'visual.outcomes': (a: { circuit: CTRNNParams; tweak?: Tweak }) => outcomes(a.circuit, a.tweak),
   'visual.switch': (a: { circuit: CTRNNParams; start: ObjectShape }) => {

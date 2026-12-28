@@ -60,6 +60,7 @@ const routes: Record<string, Page> = {
   'explore/selfnonself': page(() => import('./ui/explore/selfnonself/SelfNonselfExplorable'), (m) => m.SelfNonselfExplorable),
   'explore/sequence': page(() => import('./ui/explore/sequence/SequenceExplorable'), (m) => m.SequenceExplorable),
   'explore/onecircuit': page(() => import('./ui/explore/onecircuit/OneCircuitExplorable'), (m) => m.OneCircuitExplorable),
+  'explore/timescale': page(() => import('./ui/explore/timescale/TimescaleExplorable'), (m) => m.TimescaleExplorable),
   'explore/referential': page(() => import('./ui/explore/referential/ReferentialExplorable'), (m) => m.ReferentialExplorable),
   'explore/extended': page(() => import('./ui/explore/extended/ExtendedExplorable'), (m) => m.ExtendedExplorable),
   oscillator: labPage('oscillator', () => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),

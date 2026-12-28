@@ -77,7 +77,7 @@ export const chapters: Chapter[] = [
     claim: 'An agent needs dynamics as slow and as fast as its world’s; switching and learning live there.',
   },
   {
-    id: 'others', title: 'Other agents', essay: '§4.7', members: ['pce', 'referential'], planned: [],
+    id: 'others', title: 'Other agents', essay: '§4.7', members: ['pce', 'timescale', 'referential'], planned: [],
     claim: 'Each agent is part of the others’ world.',
   },
   {
@@ -284,6 +284,12 @@ export const explorables: ExplorableEntry[] = [
     subtitle: 'Two agents with one touch sensor each tell a partner from a shadow that moves just like it',
     source: 'Auvray, Lenay and Stewart (2009); Sangati and Fukushima (2023)',
     question: 'Two agents on a line, each with a single touch sensor, must find each other among decoys that move exactly like them. Is recognizing another mind something either of them does?',
+  },
+  {
+    id: 'timescale', title: 'Meeting at different speeds', short: 'Different speeds', requires: ['ctrnn', 'pce'], draft: true,
+    subtitle: 'Two agents keep together by a shared rhythm, and lose each other when one lives much faster or slower',
+    source: 'Severino, Winkler and Barwich (2025); Severino, Winkler, Beer and Barwich (2026)',
+    question: 'Two agents that find each other by touch are copies of one circuit. Can they still recognize each other if one of them lives ten times faster?',
   },
   {
     id: 'referential', title: 'Referential communication', short: 'Telling where', requires: ['pce'], draft: true,

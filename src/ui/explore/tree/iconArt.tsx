@@ -313,6 +313,13 @@ export const ICONS: Record<string, () => JSX.Element> = {
       </g>
     </>
   ),
+  timescale: () => (
+    <>
+      <circle className="mu" cx="24" cy="24" r="15" />
+      <g className="xt-ts-a"><circle className="ag" cx="24" cy="9" r="3.2" /></g>
+      <g className="xt-ts-b"><circle className="ink" cx="31" cy="11" r="3.2" /></g>
+    </>
+  ),
   referential: () => (
     // A sender rocks near its home at the bottom of a ring; the receiver goes round to the target (diamond) at the top
     <>

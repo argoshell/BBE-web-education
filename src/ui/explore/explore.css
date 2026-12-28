@@ -487,3 +487,5 @@
 .xp-strips { display: flex; flex-direction: column; gap: 12px; }
 .xp-strip { display: grid; grid-template-columns: repeat(51, minmax(0, 1fr)); gap: 1px; height: 22px; }
 .xp-strip span { border-radius: 1px; }
+.xp-strip-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 2px; }
+.xp-strip span { position: relative; }

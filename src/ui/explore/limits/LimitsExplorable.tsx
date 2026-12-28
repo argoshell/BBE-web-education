@@ -135,7 +135,7 @@ export function LimitsExplorable() {
           moment, and nothing about whether it gets there. That takes the time constant, the length of the push and the
           place of the dividing point together. An agent can put this to use, by telling things apart by how long
           they last. <a href="#/explore/visual">Active categorical perception</a> is such a case: its agent’s circuit is a two-way switch, and an object is caught only if it
-          stays in view long enough to tip it.
+          stays in view long enough to tip it. In <a href="#/explore/timescale">Meeting at different speeds</a> two agents keep together by a rhythm that never rests on any equilibrium.
         </p>
         <p>The tools have improved since Beer wrote. Four lines of work bear on the gap:</p>
         <ul>

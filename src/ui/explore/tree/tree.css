@@ -269,6 +269,8 @@
 
 .xt-pce-a { transform-origin: 24px 24px; animation: xt-spin 7s linear infinite; }
 .xt-pce-b { transform-origin: 24px 24px; animation: xt-spin 9s linear infinite reverse; }
+.xt-ts-a { transform-origin: 24px 24px; animation: xt-spin 12s linear infinite; }
+.xt-ts-b { transform-origin: 24px 24px; animation: xt-spin 3s linear infinite reverse; }
 .xt-ref-s { transform-origin: 24px 24px; animation: xt-ref-s 5s ease-in-out infinite; }
 @keyframes xt-ref-s { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(28deg); } 40% { transform: rotate(-20deg); } 60% { transform: rotate(10deg); } 75% { transform: rotate(0deg); } }
 .xt-ref-r { transform-origin: 24px 24px; animation: xt-ref-r 5s ease-in-out infinite; }

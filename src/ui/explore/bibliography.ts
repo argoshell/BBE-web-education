@@ -341,6 +341,15 @@ const LIST = {
     venue: '*Frontiers in Neurorobotics* 17: 1048817', url: doi('10.3389/fnbot.2023.1048817'),
     also: [{ label: 'code', url: 'https://github.com/oist/ecsu-cnru-pce-simulation' }],
   },
+  severino2025: {
+    authors: 'G. J. Severino, S. L. Winkler and A.-S. Barwich', year: '2025', title: 'The effect of timescale dependence on dyadic interactions',
+    venue: '*Proceedings of the Annual Meeting of the Cognitive Science Society* 47, pp. 2100–2106', url: 'https://escholarship.org/uc/item/8h10z1w6',
+  },
+  severino2026: {
+    authors: 'G. J. Severino, S. L. Winkler, R. D. Beer and A.-S. Barwich', year: '2026', title: 'Social contingency in embodied neural networks relies on co-constructed dynamical mechanisms',
+    venue: '*Philosophical Transactions of the Royal Society B* 381(1943): 20250098', url: doi('10.1098/rstb.2025.0098'),
+    also: [{ label: 'code', url: 'https://github.com/GJSeverino/Evolving_Interaction' }],
+  },
   seys2004: {
     authors: 'C. W. Seys and R. D. Beer', year: '2004', title: 'Evolving walking: the anatomy of an evolutionary search',
     venue: '*From Animals to Animats 8*, pp. 357–363, MIT Press', url: doi('10.7551/mitpress/3122.003.0045'),
