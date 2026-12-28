@@ -79,8 +79,12 @@ export const labs: LabEntry[] = [
     id: 'visual', name: 'Active categorical perception', papers: ['beer2003', 'beer1996'], year: 2003,
     basis: "A port of *VisualAgent.cpp* (M. Setzler's implementation of Beer 2003 in EvolutionaryAgents), checked against the C++.",
     reproduces: 'The agent of Beer (2003): seven rays, five interneurons and two motor neurons, evolved to catch falling '
-      + 'circles and avoid lines. Evolution, every trial, the neural traces and the dynamics behind each decision.',
-    differs: "Follows the C++ rather than the paper's text.",
+      + 'circles and avoid lines (as in the C++) or diamonds (as in the paper). Evolution, every trial, the neural traces and '
+      + 'the dynamics behind each decision.',
+    differs: "The C++ has circles and lines; the diamonds are this site's addition, and so are the circle/diamond agents among "
+      + "the presets. They were evolved here by the paper's protocol and score as its agent does (over 99.5% on the 24 "
+      + "evaluation positions a shape, 95.7% to 97.2% on 10,000 random trials against the paper's 97.08%), but they are "
+      + "not the paper's agent, whose circuit the paper shows only as a diagram.",
   },
   {
     id: 'relcat', name: 'Relational categorization', papers: ['williams2008'], year: 2008,

@@ -6,6 +6,11 @@ import { hybridRadius, MaxRayLength, VisualObject, type Ray } from '../src/sim/a
 import { CTRNN } from '../src/sim/core/ctrnn';
 import { decodeVisual, defaultVisualRanges, genes, runTrial, trialShapes, visualAgent } from '../src/sim/agents/visual';
 import { categorizer } from '../src/sim/agents/visual/explore';
+import { RandomState } from '../src/sim/core/random';
+import { trialScore } from '../src/sim/agents/visual';
+import type { CTRNNParams } from '../src/sim/core/ctrnn';
+import type { ObjectShape } from '../src/sim/agents/visual/body';
+import presets from '../src/sim/agents/visual/evolvedPresets.json';
 
 /** A ray from (x0, 0) at an angle from vertical, as the agent's rays are held. */
 function ray(x0: number, theta: number): Ray {
@@ -83,4 +88,50 @@ describe('trials with diamonds', () => {
     expect(f).toBeGreaterThanOrEqual(0);
     expect(f).toBeLessThanOrEqual(1);
   });
+});
+
+// Beer (2003) reports, for his best circle/diamond agent: 99.83% on the 24 evaluation trials and 97.08% on 10,000 random
+// ones (section 4); width as the feature that decides (section 5); performance that falls sharply when the interneurons
+// respond faster (section 7.1). His circuit is not printed, so these are checked on agents evolved here by his protocol
+// (scripts/evolve-categorizer.ts; measured in full by scripts/categorizer-report.ts).
+describe('the circle/diamond agents evolved here, against the figures of Beer (2003)', () => {
+  const agents = (presets as { name: string; fitness: number; circuit: CTRNNParams }[]).filter((p) => p.name.includes('diamond'));
+  const OFFSETS = Array.from({ length: 24 }, (_, k) => -50 + (100 * k) / 23);
+  const mean = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length;
+  const run = (c: CTRNNParams) => { const ns = CTRNN.fromParams(c); return (shape: ObjectShape, offset: number, size = 30) => runTrial(ns, { shape, offset, vy: -3, size }, 0.1); };
+  const evalScore = (c: CTRNNParams) => { const dx = run(c); return mean((['circle', 'diamond'] as const).flatMap((s) => OFFSETS.map((o) => trialScore(s, dx(s, o), 45)))); };
+
+  it('five agents, each over 99.5% on the 24 evaluation offsets a shape', () => {
+    expect(agents.length).toBe(5);
+    for (const a of agents) { const f = evalScore(a.circuit); expect(f).toBeGreaterThan(0.995); expect(Math.abs(f - a.fitness)).toBeLessThan(0.002); }
+  });
+
+  it('between 95% and 98% on random trials, the best within half a point of the paper’s 97.08%', () => {
+    const scores = agents.map((a) => {
+      const dx = run(a.circuit), rs = new RandomState(7), s: number[] = [];
+      for (let k = 0; k < 1500; k++) for (const shape of ['circle', 'diamond'] as const) s.push(trialScore(shape, dx(shape, rs.uniformRandom(-50, 50)), 45));
+      return mean(s);
+    });
+    for (const v of scores) { expect(v).toBeGreaterThan(0.945); expect(v).toBeLessThan(0.985); }
+    expect(Math.max(...scores)).toBeGreaterThan(0.9658);
+  }, 120000);
+
+  it('all go by width: a circle as wide as a diamond is avoided, a diamond as wide as a circle is caught', () => {
+    for (const a of agents) {
+      const dx = run(a.circuit);
+      expect(mean(OFFSETS.map((o) => trialScore('circle', dx('circle', o, 30 * Math.SQRT2), 45)))).toBeLessThan(0.2);
+      expect(mean(OFFSETS.map((o) => trialScore('circle', dx('diamond', o, 30 / Math.SQRT2), 45)))).toBeGreaterThan(0.8);
+    }
+  });
+
+  it('all lose performance when the interneurons respond twice as fast', () => {
+    for (const a of agents) expect(evalScore({ ...a.circuit, taus: a.circuit.taus.map((t, i) => (i >= 7 && i <= 11 ? t / 2 : t)) })).toBeLessThan(0.9);
+  });
+
+  it('the circle/line agent of the Categorization page is well short of that: under 75% on random circles', () => {
+    const dx = run(categorizer), rs = new RandomState(7), s: number[] = [];
+    for (let k = 0; k < 1500; k++) s.push(trialScore('circle', dx('circle', rs.uniformRandom(-50, 50)), 45));
+    expect(mean(s)).toBeLessThan(0.75);
+    expect(mean(s)).toBeGreaterThan(0.64);
+  }, 60000);
 });

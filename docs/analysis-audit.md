@@ -55,3 +55,45 @@ neuron), metabolism (direction of travel), rhythms (firing order), perceptual cr
 communication, klinotaxis, associative learning, self and nonself (arm sense and sight together). Elsewhere it would mostly be decoration.
 
 Also: `NeuromodExplorable.tsx` sends readers to the walker lab for lesions; the lab has no lesion control beyond editing weights.
+
+## Categorization: reproducing Beer (2003) first (2026-12-28)
+
+On reviewing the pilot the user asked why the page has lines where the paper has diamonds, noticed circles that are not
+caught, and asked for the paper's results to be reproduced before the site's own analysis is trusted. Findings:
+
+- The page's agent is a circle/line discriminator evolved here on 10 starting positions a shape (score 0.968 on them). On
+  10,000 random trials it scores 0.697 on circles and 1.000 on lines (0.849 together); the circles it misses all start
+  within 13 of the midline. With nothing in view it never stands still (it drifts at 2.74 one way or the other).
+- Beer's agent discriminates circles from diamonds and scores 99.83% on the 24 evaluation trials and 97.08% on 10,000
+  random ones. The paper shows its circuit only as a diagram, so the agent itself cannot be loaded.
+- Diamonds and Beer's circle-to-diamond hybrids were added to the visual agent (`body.ts`, checked against geometry in
+  `tests/diamond.test.ts`) and 40 searches run by the paper's protocol (`scripts/evolve-categorizer.ts`: 47 parameters,
+  bilateral symmetry, 24 starting positions a shape, population 200, 300 generations; half with the ray sensors' bias in
+  [-10, 0]). 13 passed 0.97 on the evaluation trials and 5 are kept as lab presets (agents A to E).
+
+Measured with `scripts/categorizer-report.ts` (the paper's figure in brackets):
+
+| | A (27) | B (36) | C (40) | D (4) | E (26) |
+|---|---|---|---|---|---|
+| 24 evaluation positions a shape [99.83%] | 99.72 | 99.79 | 99.76 | 99.96 | 99.89 |
+| 10,000 random trials [97.08%] | 95.67 | 97.16 | 96.38 | 95.97 | 96.99 |
+| Starting positions with a poor circle / diamond score, of 100 [narrow dips near the midline] | 6 / 2.5 | 0 / 3.5 | 2 / 4.5 | 0 / 7.5 | 2 / 4.5 |
+| Catch falls from circle to diamond; boundary at α = [about 0.3] | 0.50 | 0.13 | 0.61 | 0.55 | 0.56 |
+| Circle as wide as a diamond: catch score [avoided] | 0.00 | 0.03 | 0.02 | 0.16 | 0.05 |
+| Diamond as wide as a circle: catch score [caught] | 0.82 | 0.99 | 0.98 | 1.00 | 1.00 |
+| Interneurons twice as fast: evaluation score [drops sharply] | 0.78 | 0.36 | 0.41 | 0.88 | 0.62 |
+| Midline crossings on a circle trial [several scans] | 5.5 | 3.5 | 3.8 | 1.2 | 1.3 |
+| Velocity at rest with nothing in view, from a trial's starting state | 0 | 0 | 2.91 | 0 | 2.93 |
+| Late in a circle trial the steady-state field under the path says: still / toward / away [still: trapped] | .52 / .43 / .05 | .11 / .34 / .55 | .45 / .48 / .07 | 1.0 / 0 / 0 | 1.0 / 0 / 0 |
+
+Reproduced in every agent: the level of performance, narrow dips, a catch-to-avoid boundary between circle and diamond,
+width as the cue, and the cost of faster interneurons. Not fixed by the protocol: where the boundary falls (0.13 to 0.61),
+how much the agent scans, whether it stands still with nothing in view, and whether circles end in a region where the
+steady-state field says to stand still (Beer's account of his agent) or are caught while the field says otherwise (B).
+Agent A is closest to the paper's account overall (stands still at rest, scans, ends circles in or heading for the still
+region, needs its slow interneurons); B has the paper's score on random trials.
+
+Not yet done: the paper's figures drawn for these agents (performance against starting position, Fig. 3; catch against α,
+Fig. 6; trajectories in (x, y, interneuron), Fig. 9, now possible in the lab's 3D view; steady-state fields with paths,
+Plate 1), and the Categorization page rebuilt on one of them. Both wait for the user's choice of agent and of how the
+analysis is introduced in the lab.
