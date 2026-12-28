@@ -1,7 +1,8 @@
 // Explorer for the visual categorization agent (Beer 2003).
 
 import { useMemo, useState } from 'react';
-import { visualAgent, type VisualState } from '../../../sim/agents/visual';
+import { trialShapes, visualAgent, type VisualState } from '../../../sim/agents/visual';
+import type { ObjectShape } from '../../../sim/agents/visual/body';
 import { PhasePortrait, type PhaseOverlay } from '../../components/PhasePortrait';
 import { TraceStack, type TraceRow } from '../../components/TraceStack';
 import { Transport } from '../../components/Transport';
@@ -44,9 +45,10 @@ export function VisualPage() {
   const resultsJob = useJob('visual.trials', trialSetState);
   const results = resultsJob.value ?? EMPTY;
   // The same start with the other shape, so catch and avoid can be watched side by side
-  const pairStates = useMemo(() => (['circle', 'line'] as const).map((shape) => ({ ...state, trial: { ...state.trial, shape } })), [state]);
+  const shapes = useMemo(() => trialShapes(state.trials), [state.trials]);
+  const pairStates = useMemo(() => shapes.map((shape) => ({ ...state, trial: { ...state.trial, shape } })), [state, shapes]);
   const pairRecs = useSimulations(agent, pairStates).recs!;
-  const pair = { circle: pairRecs[0], line: pairRecs[1] };
+  const pair: Partial<Record<ObjectShape, (typeof pairRecs)[number]>> = { [shapes[0]]: pairRecs[0], [shapes[1]]: pairRecs[1] };
   const [sideBySide, setSideBySide] = useState(true);
 
   const rows: TraceRow[] = useMemo(() => {
@@ -88,15 +90,15 @@ export function VisualPage() {
           </div>
           {sideBySide ? (
             <div className="split-2">
-              {(['circle', 'line'] as const).map((shape) => {
-                const r = pair[shape], active = state.trial.shape === shape;
+              {shapes.map((shape) => {
+                const r = pair[shape]!, active = state.trial.shape === shape;
                 return (
                   <div key={shape} role="button" tabIndex={active ? -1 : 0} aria-pressed={active} onClick={() => !active && ex.setState({ ...state, trial: { ...state.trial, shape } })}
                     onKeyDown={(e) => { if (!active && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ex.setState({ ...state, trial: { ...state.trial, shape } }); } }}
                     style={{ cursor: active ? 'default' : 'pointer', outline: active ? `2px solid ${theme.text}` : 'none', outlineOffset: 2, borderRadius: 6 }}>
                     <div className="inline small" style={{ marginBottom: 4 }}>
                       <span className="swatch" style={{ background: shape === 'circle' ? theme.series[0] : theme.series[1] }} />
-                      <b>{shape === 'circle' ? 'Circle: should catch' : 'Line: should avoid'}</b>
+                      <b>{shape === 'circle' ? 'Circle: should catch' : shape === 'diamond' ? 'Diamond: should avoid' : 'Line: should avoid'}</b>
                       <span className="num secondary">final Δx {fmt(r.summary.finalDx, 1)} · score {fmt(r.summary.score, 3)}</span>
                       <span className="muted">{active ? '(traces below)' : '(click to trace)'}</span>
                     </div>

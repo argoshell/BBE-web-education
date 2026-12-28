@@ -1,7 +1,7 @@
 // Views for the visual categorization agent: the arena and an overview of all trials.
 
 import { useMemo, useRef, useState } from 'react';
-import { BodySize, MaxRayLength, NumRays, VisualAngle } from '../../../sim/agents/visual/body';
+import { BodySize, MaxRayLength, NumRays, VisualAngle, type ObjectShape } from '../../../sim/agents/visual/body';
 import type { TrialResult } from '../../../sim/agents/visual';
 import type { Recording } from '../../../sim/core/recording';
 import { useCanvas } from '../../hooks/useCanvas';
@@ -12,7 +12,7 @@ const X_RANGE: [number, number] = [-110, 110];
 const Y_RANGE: [number, number] = [-22, 292];
 
 /** Top-down arena: agent, its seven rays, and the falling object at the current time. */
-export function VisualArena({ rec, idx, shape, size }: { rec: Recording; idx: number; shape: 'circle' | 'line'; size: number }) {
+export function VisualArena({ rec, idx, shape, size }: { rec: Recording; idx: number; shape: ObjectShape; size: number }) {
   const theme = useTheme();
   const { boxRef, canvasRef } = useCanvas((w) => Math.min(380, Math.round(w * 0.55)), (ctx, w, h) => {
     const ch = rec.channels;
@@ -77,6 +77,13 @@ export function VisualArena({ rec, idx, shape, size }: { rec: Recording; idx: nu
       ctx.fillStyle = withAlpha(theme.text, 0.15);
       ctx.fill();
       ctx.stroke();
+    } else if (shape === 'diamond') {
+      const hd = size / Math.SQRT2;
+      ctx.beginPath();
+      ctx.moveTo(X(ox - hd), Y(oy)); ctx.lineTo(X(ox), Y(oy + hd)); ctx.lineTo(X(ox + hd), Y(oy)); ctx.lineTo(X(ox), Y(oy - hd)); ctx.closePath();
+      ctx.fillStyle = withAlpha(theme.text, 0.15);
+      ctx.fill();
+      ctx.stroke();
     } else {
       ctx.beginPath();
       ctx.moveTo(X(ox - size / 2), Y(oy));
@@ -105,7 +112,7 @@ function TrialPanel({ results, color, selected, onSelect, maxDistance, xr }: {
   results: TrialResult[];
   color: string;
   selected: { shape: string; offset: number };
-  onSelect: (shape: 'circle' | 'line', offset: number) => void;
+  onSelect: (shape: ObjectShape, offset: number) => void;
   maxDistance: number;
   xr: [number, number];
 }) {
@@ -177,7 +184,7 @@ function TrialPanel({ results, color, selected, onSelect, maxDistance, xr }: {
 export function TrialsOverview({ results, selected, onSelect, maxDistance }: {
   results: TrialResult[];
   selected: { shape: string; offset: number };
-  onSelect: (shape: 'circle' | 'line', offset: number) => void;
+  onSelect: (shape: ObjectShape, offset: number) => void;
   maxDistance: number;
 }) {
   const theme = useTheme();
@@ -187,14 +194,15 @@ export function TrialsOverview({ results, selected, onSelect, maxDistance }: {
     return [-m * 1.05, m * 1.05];
   }, [results]);
   const circles = useMemo(() => results.filter((r) => r.shape === 'circle'), [results]);
-  const lines = useMemo(() => results.filter((r) => r.shape === 'line'), [results]);
+  const lines = useMemo(() => results.filter((r) => r.shape !== 'circle'), [results]);
+  const other = lines[0]?.shape === 'diamond' ? 'diamond' : 'line';
   const mean = (a: TrialResult[]) => a.reduce((s, r) => s + r.score, 0) / Math.max(1, a.length);
   return (
     <div>
       <div className="stats" style={{ marginBottom: 6 }}>
         <div className="stat"><span className="v num">{fmt(mean(results), 3)}</span><span className="l">fitness (mean score)</span></div>
         <div className="stat"><span className="v num">{fmt(mean(circles), 3)}</span><span className="l">circles caught</span></div>
-        <div className="stat"><span className="v num">{fmt(mean(lines), 3)}</span><span className="l">lines avoided</span></div>
+        <div className="stat"><span className="v num">{fmt(mean(lines), 3)}</span><span className="l">{other}s avoided</span></div>
       </div>
       <p className="muted small" style={{ marginBottom: 6 }}>Shaded: within a body width of the object · vertical rules: ±{maxDistance} scoring limit · click a trial to load it.</p>
       <div className="split-2">
@@ -203,7 +211,7 @@ export function TrialsOverview({ results, selected, onSelect, maxDistance }: {
           <TrialPanel results={circles} color={theme.series[0]} selected={selected} onSelect={onSelect} maxDistance={maxDistance} xr={xr} />
         </div>
         <div>
-          <h3 className="inline" style={{ marginBottom: 4 }}><span className="swatch" style={{ background: theme.series[1] }} />Line trials: avoid ({lines.length}, score {fmt(mean(lines), 3)})</h3>
+          <h3 className="inline" style={{ marginBottom: 4 }}><span className="swatch" style={{ background: theme.series[1] }} />{other === 'diamond' ? 'Diamond' : 'Line'} trials: avoid ({lines.length}, score {fmt(mean(lines), 3)})</h3>
           <TrialPanel results={lines} color={theme.series[1]} selected={selected} onSelect={onSelect} maxDistance={maxDistance} xr={xr} />
         </div>
       </div>

@@ -26,7 +26,18 @@ export interface Ray {
   length: number;
 }
 
-export type ObjectShape = 'circle' | 'line';
+/**
+ * Circles and lines are the shapes of VisualObject.h. Diamonds (squares on a corner, `size` the length of a side) and the
+ * hybrids between a circle and a diamond are this site's additions after Beer (2003), who evolved and analyzed a
+ * circle/diamond discriminator; they are checked in tests/diamond.test.ts.
+ */
+export type ObjectShape = 'circle' | 'line' | 'diamond' | 'hybrid';
+
+/** Beer (2003)'s hybrid in polar form: R(θ; α) = (1 − α)·R_circle + α·R_diamond(θ), 0 a circle and 1 a diamond. */
+export function hybridRadius(theta: number, alpha: number, size: number): number {
+  const diamond = size / Math.SQRT2 / (Math.abs(Math.cos(theta)) + Math.abs(Math.sin(theta)));
+  return (1 - alpha) * (size / 2) + alpha * diamond;
+}
 
 export class VisualObject {
   shape: ObjectShape;
@@ -34,6 +45,8 @@ export class VisualObject {
   cy: number;
   vy: number;
   size: number;
+  /** For a hybrid: 0 a circle, 1 a diamond. */
+  alpha = 0;
 
   constructor(shape: ObjectShape, ix = 0.0, iy = 275.0, vy = -3.0, size = 30.0) {
     this.shape = shape;
@@ -50,7 +63,53 @@ export class VisualObject {
   /** Shorten the ray if it hits this object (assumes the agent looks up at it). */
   rayIntersection(ray: Ray): void {
     if (this.shape === 'line') this.lineIntersection(ray);
+    else if (this.shape === 'diamond') this.diamondIntersection(ray);
+    else if (this.shape === 'hybrid') this.hybridIntersection(ray);
     else this.circleIntersection(ray);
+  }
+
+  /** Unit direction of a ray, pointing up from its start. */
+  private static direction(ray: Ray): [number, number] {
+    if (ray.m === Infinity) return [0, 1];
+    const n = Math.sqrt(1 + ray.m * ray.m), s = ray.m > 0 ? 1 : -1;
+    return [s / n, (s * ray.m) / n];
+  }
+
+  /** The region |x − cx| + |y − cy| ≤ h, h half the diagonal: the nearest of the ray's crossings of its four edges. */
+  private diamondIntersection(ray: Ray): void {
+    const h = this.size / Math.SQRT2, [ux, uy] = VisualObject.direction(ray), px = ray.startX - this.cx, py = ray.startY - this.cy;
+    let best = Infinity;
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const along = sx * ux + sy * uy;
+      if (along === 0) continue;
+      const s = (h - sx * px - sy * py) / along;
+      if (s < 0 || s >= best) continue;
+      // On this edge only where x and y have the edge's signs
+      const x = px + s * ux, y = py + s * uy;
+      if (sx * x >= -1e-12 && sy * y >= -1e-12) best = s;
+    }
+    if (best < ray.length) ray.length = best;
+  }
+
+  /** A hybrid has no closed form: the first point along the ray inside R(θ; α), found numerically. */
+  private hybridIntersection(ray: Ray): void {
+    const [ux, uy] = VisualObject.direction(ray), px = ray.startX - this.cx, py = ray.startY - this.cy;
+    // Where the ray is inside the circle that encloses every hybrid
+    const R = this.size / Math.SQRT2, b = px * ux + py * uy, disc = b * b - (px * px + py * py - R * R);
+    if (disc < 0) return;
+    const s0 = Math.max(0, -b - Math.sqrt(disc)), s1 = -b + Math.sqrt(disc);
+    if (s1 <= s0) return;
+    // The gauge |p| / R(θ) − 1 is below zero inside the shape. Along a line it has one valley (exactly so for a convex
+    // shape), so its lowest point is found first: a ray that only clips a corner is then not stepped over.
+    const outside = (s: number) => { const x = px + s * ux, y = py + s * uy; return Math.hypot(x, y) / hybridRadius(Math.atan2(y, x), this.alpha, this.size) - 1; };
+    if (outside(s0) <= 0) { if (s0 < ray.length) ray.length = s0; return; }
+    let a = s0, c = s1;
+    for (let i = 0; i < 60; i++) { const m1 = a + (c - a) / 3, m2 = c - (c - a) / 3; if (outside(m1) < outside(m2)) c = m2; else a = m1; }
+    const low = (a + c) / 2;
+    if (outside(low) > 0) return;
+    let lo = s0, hi = low;
+    for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (outside(m) > 0) lo = m; else hi = m; }
+    if (hi < ray.length) ray.length = hi;
   }
 
   private lineIntersection(ray: Ray): void {

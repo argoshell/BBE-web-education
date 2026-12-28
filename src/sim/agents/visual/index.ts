@@ -35,6 +35,8 @@ export interface TrialSpec {
   /** Object fall velocity (negative = downward). */
   vy: number;
   size: number;
+  /** For a hybrid object: 0 a circle, 1 a diamond. */
+  alpha?: number;
 }
 
 export interface TrialSet {
@@ -43,7 +45,12 @@ export interface TrialSet {
   range: number;
   vy: number;
   size: number;
+  /** The shape to avoid: lines as in the C++ example (the default), or diamonds as in Beer (2003). */
+  other?: 'line' | 'diamond';
 }
+
+/** The two shapes of a trial set: the one to catch and the one to avoid. */
+export const trialShapes = (set: TrialSet): ObjectShape[] => ['circle', set.other ?? 'line'];
 
 export interface VisualState {
   circuit: CTRNNParams;
@@ -59,6 +66,8 @@ export interface VisualRanges {
   bias: [number, number];
   weight: [number, number];
   gain: [number, number];
+  /** The ray sensors' shared bias, when its range differs from the other neurons' (Beer 1996 used ranges from [-10, 0] to [-4, -2]). */
+  sensorBias?: [number, number];
 }
 
 export interface VisualEvoConfig {
@@ -130,7 +139,7 @@ export const defaultVisualRanges: VisualRanges = { tau: [1, 2], bias: [-5, 5], w
 export function decodeVisual(g: ArrayLike<number>, symmetric: boolean, r: VisualRanges): CTRNNParams {
   const c: CTRNNParams = { size: N, taus: new Array(N).fill(1), biases: new Array(N).fill(0), gains: new Array(N).fill(1), weights: new Array(N * N).fill(0) };
   genes(symmetric).forEach((gene, k) => {
-    const range = r[gene.kind];
+    const range = gene.kind === 'bias' && gene.targets === SENSORS && r.sensorBias ? r.sensorBias : r[gene.kind];
     const v = mapSearchParameter(g[k], range[0], range[1]);
     const arr = gene.kind === 'tau' ? c.taus : gene.kind === 'bias' ? c.biases : gene.kind === 'gain' ? c.gains : c.weights;
     for (const t of gene.targets) arr[t] = v;
@@ -155,6 +164,7 @@ export function trialScore(shape: ObjectShape, finalDx: number, maxDistance: num
 export function runTrial(ns: CTRNN, trial: TrialSpec, dt: number, onStep?: (a: VisualAgent, o: VisualObject, t: number) => void): number {
   const a = new VisualAgent(ns);
   const obj = new VisualObject(trial.shape, trial.offset, 275, trial.vy, trial.size);
+  obj.alpha = trial.alpha ?? 0;
   a.reset(new RandomState(1), 0, 0, false);
   onStep?.(a, obj, 0);
   let t = 0;
@@ -179,7 +189,7 @@ export interface TrialResult {
 /** Run every trial in the set (used for the overview figure). */
 export function runAllTrials(s: VisualState, sampleEvery = 4): TrialResult[] {
   const out: TrialResult[] = [];
-  for (const shape of ['circle', 'line'] as const)
+  for (const shape of trialShapes(s.trials))
     for (const offset of trialOffsets(s.trials)) {
       const rel: number[] = [], oy: number[] = [];
       let k = 0;
@@ -194,7 +204,7 @@ export function runAllTrials(s: VisualState, sampleEvery = 4): TrialResult[] {
 function evaluateCircuit(c: CTRNNParams, set: TrialSet, dt: number, maxDistance: number): number {
   let total = 0, n = 0;
   const ns = CTRNN.fromParams(c);
-  for (const shape of ['circle', 'line'] as const)
+  for (const shape of trialShapes(set))
     for (const offset of trialOffsets(set)) {
       const dx = runTrial(ns, { shape, offset, vy: set.vy, size: set.size }, dt);
       total += trialScore(shape, dx, maxDistance);

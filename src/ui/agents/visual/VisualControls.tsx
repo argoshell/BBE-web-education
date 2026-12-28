@@ -41,7 +41,7 @@ function VisualControlsImpl({ state, onChange, onPreset }: Props) {
           <SelectField label="preset" value="" onChange={(v) => { const p = visualAgent.presets[Number(v)]; if (p) onPreset(p.params()); }}
             options={[{ value: '', label: 'Load a preset…' }, ...visualAgent.presets.map((p, i) => ({ value: String(i), label: p.name }))]} />
           <SelectField label="object" value={state.trial.shape} onChange={(v) => setTrial({ shape: v })}
-            options={[{ value: 'circle', label: 'Circle (catch)' }, { value: 'line', label: 'Line (avoid)' }]} />
+            options={[{ value: 'circle', label: 'Circle (catch)' }, state.trials.other === 'diamond' ? { value: 'diamond', label: 'Diamond (avoid)' } : { value: 'line', label: 'Line (avoid)' }]} />
           <NumberField label="start offset" value={state.trial.offset} min={-80} max={80} step={0.5} onChange={(v) => setTrial({ offset: v })}
             title="Object's initial horizontal position relative to the agent" />
           <NumberField label="fall speed" value={-state.trial.vy} min={0.5} max={8} step={0.1} onChange={(v) => setTrial({ vy: -Math.max(0.05, v) })} />
@@ -103,7 +103,7 @@ function VisualControlsImpl({ state, onChange, onPreset }: Props) {
 
 export function VisualEvoConfigPanel({ config, onChange, current }: { config: VisualEvoConfig; onChange: (c: VisualEvoConfig) => void; current: VisualState }) {
   const r = config.ranges;
-  const rangeRow = (label: string, k: keyof VisualEvoConfig['ranges']) => (
+  const rangeRow = (label: string, k: 'tau' | 'bias' | 'weight' | 'gain') => (
     <div className="field" style={{ gridTemplateColumns: '74px 1fr 1fr' }}>
       <label>{label}</label>
       <input type="number" aria-label={`${label} minimum`} className="num" value={r[k][0]} step={0.5} onChange={(e) => onChange({ ...config, ranges: { ...r, [k]: [Number(e.target.value), r[k][1]] } })} />
