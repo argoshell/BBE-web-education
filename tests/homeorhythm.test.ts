@@ -93,7 +93,8 @@ describe('the stomach’s rhythm', () => {
     expect(back(0)).toBe(STARTS.length);
     const two = back(1); expect(two).toBeGreaterThan(0); expect(two).toBeLessThan(STARTS.length);
     expect(back(2)).toBe(0);
-  });
+    // Takes about 5 s on a CI runner: more than the default limit allows
+  }, 30000);
 
   it('has averages of its own in circuit 1, few in circuit 2; in circuit 3 raising LP’s bias lowers its average', () => {
     // Share of right-order cells whose averages (to 0.02) no other kind of cell has
