@@ -26,8 +26,10 @@ export const labs: LabEntry[] = [
     id: 'walker', name: 'Model CPGs for walking', papers: ['beer1992', 'chiel1999', 'beer1999'], year: 1992,
     basis: "A port of *LeggedAgent.cpp* from Beer's EvolutionaryAgents code, checked against the C++ to rounding.",
     reproduces: 'The one-legged body of Beer and Gallagher (1992): a CTRNN sets the foot and the two swing forces, and fitness is '
-      + "the distance walked. Evolve 1-, 2- and 5-neuron controllers, load Beer's evolved 5-neuron central pattern generator, "
-      + 'and analyse its dynamics: phase portraits, equilibria, limit cycles.',
+      + "the distance walked. Evolve 1-, 2- and 5-neuron controllers, load Beer's evolved 5-neuron central pattern generator "
+      + 'or the three-neuron CPG that Chiel, Beer and Gallagher (1999) analyze (their Table 1; its quasistable states, the fold '
+      + 'of its BS neuron and its timing come out as in the paper), and analyze the dynamics: phase portraits, equilibria, '
+      + 'limit cycles, and the paper’s dynamical modules. An exercise on the page takes a walker from evolution to explanation.',
     differs: "Everything follows Beer's C++ rather than the papers' text. The leg-angle sensor for the 5-neuron circuit is an "
       + 'extension of the code; the six-legged insect of the 1992 paper is only in the explorable.',
   },

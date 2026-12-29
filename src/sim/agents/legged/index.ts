@@ -35,6 +35,23 @@ export const beerCpg: CTRNNParams = {
   ],
 };
 
+/** The best three-neuron CPG of Chiel, Beer and Gallagher (1999), Table 1. Neurons in the order foot (FT), backward
+ *  swing (BS), forward swing (FS); weights by source neuron. */
+export const chielCpg: CTRNNParams = {
+  size: 3,
+  taus: [2.926110, 7.277699, 2.304232],
+  biases: [-7.014952, -9.573342, 12.322079],
+  gains: [1, 1, 1],
+  weights: [
+    6.167427, -3.208949, -12.919737,
+    13.606401, 15.546387, -12.697064,
+    -3.227799, 11.594109, 1.562798,
+  ],
+};
+
+/** What the first three neurons drive when the circuit sets the foot and both swings (the names of Chiel, Beer and Gallagher 1999). */
+const MOTOR_NAMES = ['FT', 'BS', 'FS'];
+
 export const controllerInfo: Record<ControllerKind, { label: string; description: string }> = {
   cpg: { label: 'CTRNN CPG (Step)', description: 'No sensory feedback. Neuron 1 sets the foot (down when > 0.5), neuron 2 swings the leg backward (with the foot down, this pushes the body forward: ForwardForce), neuron 3 swings it forward (BackwardForce).' },
   sensor: { label: 'CTRNN + angle sensor', description: 'As Step, plus leg-angle feedback to every neuron: Iᵢ = sᵢ · angle / 30°. An extension of the original code.' },
@@ -115,6 +132,14 @@ export const leggedAgent: AgentModule<WalkerState, WalkerEvoConfig> = {
         body: { ...defaultBody }, run: { ...defaultRun, duration: 200 },
       }),
     },
+    {
+      name: 'Chiel, Beer & Gallagher (1999): three-neuron CPG',
+      description: 'The best three-neuron CPG of the paper (its Table 1): foot (FT), backward swing (BS) and forward swing (FS).',
+      params: () => ({
+        controller: 'cpg', circuit: structuredClone(chielCpg), sensorWeights: new Array(3).fill(0),
+        body: { ...defaultBody }, run: { ...defaultRun, duration: 220 },
+      }),
+    },
     // Generated with scripts/evolve.ts (population 96, 250 generations, default ranges, trial length 220)
     ...(evolvedPresets as { name: string; controller: ControllerKind; seed: number; fitness: number; circuit: CTRNNParams; sensorWeights: number[] }[]).map((p) => ({
       name: `${p.name} (${p.fitness.toFixed(3)})`,
@@ -142,7 +167,11 @@ export const leggedAgent: AgentModule<WalkerState, WalkerEvoConfig> = {
   circuitView: (s) =>
     s.controller === 'perfect' || s.circuit.size === 0
       ? null
-      : { circuit: s.circuit, outputKey: (i) => `o${i + 1}`, stateKey: (i) => `y${i + 1}`, inputKey: (i) => `I${i + 1}` },
+      : {
+        circuit: s.circuit, outputKey: (i) => `o${i + 1}`, stateKey: (i) => `y${i + 1}`, inputKey: (i) => `I${i + 1}`,
+        // Neurons 1 to 3 set the foot and the two swings in these controllers; any others are interneurons
+        ...(s.controller === 'cpg' || s.controller === 'sensor' ? { name: (i: number) => MOTOR_NAMES[i] ?? `n${i + 1}` } : {}),
+      },
 
   inputSweep: (s) => {
     const lim = s.body.forwardAngleLimit, n = s.circuit.size;

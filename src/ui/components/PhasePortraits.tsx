@@ -5,11 +5,10 @@
 
 import { useMemo, useState } from 'react';
 import type { CircuitView } from '../../sim/agent';
-import { maskMembers, shareAtRest, transitionGroups, transitionMask } from '../../sim/analysis/modules';
+import { transitionGroups, transitionMask } from '../../sim/analysis/modules';
 import type { ChannelSpec, Recording } from '../../sim/core/recording';
-import { useCanvas } from '../hooks/useCanvas';
-import { fmt, linear } from '../plot';
-import { neuronColor, useTheme, withAlpha } from '../theme';
+import { fmt } from '../plot';
+import { neuronColor, useTheme } from '../theme';
 import { PhasePortrait, type PhaseOverlay } from './PhasePortrait';
 import { timeColor, type TrajectoryPaint } from './trajectoryPaint';
 
@@ -23,24 +22,24 @@ interface Props {
   xKey: string;
   yKey: string;
   onAxes: (x: string, y: string) => void;
-  onSeek?: (idx: number) => void;
   overlays?: PhaseOverlay[];
   stanceKey?: string;
   /** Extra controls for the card's heading. */
   head?: React.ReactNode;
+  /** An output is in transition while it changes faster than this share (percent) of its fastest change. */
+  percent?: number;
 }
 
 interface Panel { id: number; x: string; y: string; z: string }
 type ColorBy = 'plain' | 'time' | 'moving';
 const MAX_PANELS = 9;
 
-export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, yKey, onAxes, onSeek, overlays, stanceKey, head }: Props) {
+export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, yKey, onAxes, overlays, stanceKey, head, percent = 20 }: Props) {
   const theme = useTheme();
   const [z0, setZ0] = useState('');
   const [extra, setExtra] = useState<Panel[]>([]);
   const [nextId, setNextId] = useState(1);
   const [colorBy, setColorBy] = useState<ColorBy>('plain');
-  const [percent, setPercent] = useState(20);
   // Length of the colored trail behind the current time, as a share of the window
   const [trail, setTrail] = useState(10);
 
@@ -60,7 +59,6 @@ export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, 
     return outs.every(Boolean) ? transitionMask(outs, i0, end, percent / 100) : null;
   }, [rec, circuitView, n, i0, end, percent]);
   const groups = useMemo(() => (mask ? transitionGroups(mask, n) : []), [mask, n]);
-  const rest = mask ? shareAtRest(mask) : 0;
 
   const span = Math.max(2, Math.round(((end - i0) * trail) / 100));
   const by: ColorBy = colorBy === 'moving' && !mask ? 'plain' : colorBy;
@@ -98,10 +96,9 @@ export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, 
   const pairs = n >= 3 && n <= 4 ? Array.from({ length: n }, (_, a) => Array.from({ length: n - a - 1 }, (_, b) => ({ x: out(a), y: out(a + b + 1), z: '' }))).flat() : [];
   // A portrait for each group of two or three neurons that make their transitions together
   const groupPanels = groups.filter((g) => g.length >= 2).map((g) => ({ x: out(g[0]), y: out(g[1]), z: g.length >= 3 ? out(g[2]) : '' }));
-  const now = mask ? maskMembers(mask[Math.max(0, Math.min(mask.length - 1, idx - i0))] ?? 0) : [];
 
   return (
-    <div className={panels.length > 1 ? 'card span-all' : 'card'}>
+    <div className={panels.length > 1 ? 'card span-all' : 'card'} id="portraits-card">
       <div className="card-head">
         <h2>{panels.length > 1 ? 'Phase portraits' : 'Phase portrait'}</h2>
         <div className="spacer" />
@@ -134,27 +131,12 @@ export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, 
           <span className="muted">Play or drag the time slider to move it.</span>
         </div>
       )}
-      {by === 'moving' && mask && circuitView && (
-        <div style={{ marginBottom: 10 }}>
-          <TransitionStrip mask={mask} t={rec.t} i0={i0} idx={idx} names={Array.from({ length: n }, (_, i) => nameOf(i))} colors={colors} onSeek={onSeek} />
-          {/* The line that changes as time moves keeps to itself, so the text under it never moves */}
-          <p className="small muted" style={{ margin: '6px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            In transition now: <b>{now.length ? now.map(nameOf).join(', ') : 'none (a quasistable state)'}</b>
-          </p>
-          <p className="small muted" style={{ margin: '2px 0 0' }}>
-            Groups whose transitions overlap: <b>{groups.length ? groups.map((g) => g.map(nameOf).join(' + ')).join(' · ') : 'none'}</b>.
-            {' '}No neuron is in transition for {fmt(100 * rest, 0)}% of this window.
-          </p>
-          <div className="inline small" style={{ marginTop: 4 }}>
-            <label className="chip">in transition: changing faster than
-              <input type="range" aria-label="Share of a neuron's fastest change that counts as a transition" min={5} max={50} step={5} value={percent}
-                onChange={(e) => setPercent(Number(e.target.value))} style={{ width: 90 }} />
-              <span className="num">{percent}%</span> of its fastest
-            </label>
-            <button className="btn small" disabled={groupPanels.length === 0} onClick={() => show(groupPanels)}
-              title="One portrait for each group of two or three neurons that make their transitions together">A portrait for each group</button>
-            <span className="muted">Path: a neuron’s color while it is in transition, alternating colors when several are, gray when none is.</span>
-          </div>
+      {by === 'moving' && mask && !comparing && (
+        <div className="inline small" style={{ marginBottom: 8 }}>
+          <span className="muted">Path: a neuron’s color while its output is in transition, alternating colors when several are, gray when none is.</span>
+          <button className="btn small" disabled={groupPanels.length === 0} onClick={() => show(groupPanels)}
+            title="One portrait for each group of two or three neurons that make their transitions together">A portrait for each group</button>
+          <span className="muted">Groups: {groups.length ? groups.map((g) => g.map(nameOf).join(' + ')).join(' · ') : 'none'}.</span>
         </div>
       )}
 
@@ -166,56 +148,6 @@ export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, 
             tools={p.id !== 0 && <button className="btn small" aria-label="Remove this portrait" onClick={() => setExtra((list) => list.filter((q) => q.id !== p.id))}>Remove</button>} />
         ))}
       </div>
-    </div>
-  );
-}
-
-const ROW = 15, LABEL = 62, AXIS = 16;
-
-/** One row for each neuron, filled while its output is in transition; the cursor marks the current time. */
-function TransitionStrip({ mask, t, i0, idx, names, colors, onSeek }: { mask: Uint16Array; t: Float64Array; i0: number; idx: number; names: string[]; colors: string[]; onSeek?: (idx: number) => void }) {
-  const theme = useTheme();
-  const n = names.length, height = n * ROW + AXIS;
-  const { boxRef, canvasRef, width } = useCanvas(() => height, (ctx, w) => {
-    const x = linear(0, Math.max(1, mask.length - 1), LABEL, w - 6);
-    ctx.font = '11px system-ui, sans-serif';
-    ctx.textBaseline = 'middle';
-    for (let i = 0; i < n; i++) {
-      const y = i * ROW;
-      ctx.fillStyle = theme.surface2;
-      ctx.fillRect(LABEL, y + 2, w - 6 - LABEL, ROW - 4);
-      ctx.fillStyle = theme.text2;
-      ctx.textAlign = 'right';
-      ctx.fillText(names[i].length > 9 ? `${names[i].slice(0, 8)}…` : names[i], LABEL - 6, y + ROW / 2);
-      ctx.fillStyle = colors[i];
-      let a = -1;
-      for (let k = 0; k <= mask.length; k++) {
-        const on = k < mask.length && (mask[k] >> i) & 1;
-        if (on && a < 0) a = k;
-        if (!on && a >= 0) { ctx.fillRect(x(a), y + 2, Math.max(1.5, x(k) - x(a)), ROW - 4); a = -1; }
-      }
-    }
-    ctx.fillStyle = theme.muted;
-    ctx.textAlign = 'left';
-    ctx.fillText(`t = ${fmt(t[i0], 1)}`, LABEL, n * ROW + AXIS / 2);
-    ctx.textAlign = 'right';
-    ctx.fillText(fmt(t[Math.min(t.length - 1, i0 + mask.length - 1)], 1), w - 6, n * ROW + AXIS / 2);
-    const cx = x(Math.max(0, Math.min(mask.length - 1, idx - i0)));
-    ctx.strokeStyle = withAlpha(theme.text, 0.85);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, n * ROW); ctx.stroke();
-  }, [mask, idx, i0, names.join(), colors, theme]);
-  const seek = (clientX: number, el: HTMLCanvasElement) => {
-    if (!onSeek) return;
-    const r = el.getBoundingClientRect(), x = linear(0, Math.max(1, mask.length - 1), LABEL, width - 6);
-    onSeek(i0 + Math.max(0, Math.min(mask.length - 1, Math.round(x.invert(clientX - r.left)))));
-  };
-  return (
-    <div ref={boxRef} className="canvas-box">
-      <canvas ref={canvasRef} role="img" aria-label="When each neuron's output is in transition, over the time window"
-        style={{ cursor: onSeek ? 'pointer' : undefined, touchAction: 'pan-y' }}
-        onPointerDown={(e) => { if (onSeek) { e.currentTarget.setPointerCapture(e.pointerId); seek(e.clientX, e.currentTarget); } }}
-        onPointerMove={(e) => { if (e.buttons & 1 || e.pointerType === 'touch') { if (e.currentTarget.hasPointerCapture(e.pointerId)) seek(e.clientX, e.currentTarget); } }} />
     </div>
   );
 }

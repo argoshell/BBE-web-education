@@ -58,6 +58,7 @@ import { reuseNet, reuseTrial, SHOW_START } from './analysis/reuse';
 import type { ReuseTask } from './agents/minimal/reuse';
 import { pairTrace, soloRun, tsEquilibria, tsFastRest, tsPair, worldTrace } from './analysis/timescale';
 import { catchTable } from './analysis/reactive';
+import { readModules } from './analysis/modules';
 import { distanceErrors, sweep as pointSweep } from './analysis/pointing';
 import { accuracy as selfAccuracy, conditionTable, type SelfCondition } from './analysis/selfnonself';
 import { blinding as refBlinding, generalization as refGeneralization, pairTable as refPairTable, timeGrid as refTimes } from './analysis/referential';
@@ -127,6 +128,9 @@ export const jobs = {
   },
 
   // ---- phase portrait: nullclines, fixed points and saddle manifolds of a two-neuron slice
+  // ---- dynamical modules: groups of neurons that switch together, each one's steady states, one cycle explained
+  'modules.read': (a: { circuit: CTRNNParams; outs: Float64Array[]; ins: (Float64Array | undefined)[]; i0: number; i1: number; frac: number }) =>
+    readModules(a.circuit, a.outs, a.ins, a.i0, a.i1, a.frac),
   'phase.analysis': (spec: PlaneSpec) => {
     const slice = new PlaneSlice(spec);
     const fixed = slice.fixedPoints();

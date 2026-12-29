@@ -11,6 +11,7 @@ import { rangeAround } from '../../../sim/core/circuitParams';
 import { getParam, paramKeys, paramLabel, setParam } from '../../../sim/core/circuitParams';
 import type { PhaseOverlay } from '../../components/PhasePortrait';
 import { PhasePortraits } from '../../components/PhasePortraits';
+import { ModulesCard } from '../../components/ModulesCard';
 import { TraceStack, type TraceRow } from '../../components/TraceStack';
 import { Transport } from '../../components/Transport';
 import { EvolutionPanel } from '../../evolution/EvolutionPanel';
@@ -22,6 +23,7 @@ import { useExplorer } from '../useExplorer';
 import { useSimulations } from '../useSimulations';
 import { GaitRaster, WalkerBody } from './WalkerBody';
 import { WalkerControls, WalkerEvoConfigPanel } from './WalkerControls';
+import { WalkerExercise } from './WalkerExercise';
 
 const agent = leggedAgent;
 
@@ -43,6 +45,8 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
   const { state, rec, cur, window, setState } = ex;
   const [showStates, setShowStates] = useState(false);
   const [showInputs, setShowInputs] = useState<boolean | null>(null);
+  // What counts as a transition (percent of an output's fastest change): shared by the modules card and the portraits' coloring
+  const [percent, setPercent] = useState(20);
   const [compareInPhase, setCompareInPhase] = useState(true);
   const inputsOn = showInputs ?? (state.controller === 'sensor' || state.controller === 'one');
 
@@ -105,6 +109,8 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
       </aside>
 
       <div className="main-col">
+        <WalkerExercise state={state} onState={ex.setState} onPreset={ex.resetTo}
+          onEvolveThree={() => ex.setEvoConfig({ ...ex.evoConfig, spec: { ...ex.evoConfig.spec, controller: 'cpg', size: 3 } })} />
         <div className="card">
           <div className="card-head">
             <h2>One-legged walker</h2>
@@ -134,10 +140,12 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
             <TraceStack rec={rec} rows={rows} idx={cur} onSeek={ex.setIdx} window={window} stanceKey="footState" />
           </div>
           <PhasePortraits rec={rec} channels={ex.channels} circuitView={ex.circuitView} idx={cur} window={window}
-            xKey={ex.axes[0]} yKey={ex.axes[1]} onAxes={(x, y) => ex.setAxes([x, y])} onSeek={ex.setIdx} stanceKey="footState"
+            xKey={ex.axes[0]} yKey={ex.axes[1]} onAxes={(x, y) => ex.setAxes([x, y])} stanceKey="footState" percent={percent}
             overlays={compareInPhase ? overlays : undefined}
             head={ex.pins.length > 0 && <label className="chip"><input type="checkbox" checked={compareInPhase} onChange={(e) => setCompareInPhase(e.target.checked)} />show pinned</label>} />
         </div>
+
+        {ex.circuitView && <ModulesCard rec={rec} circuitView={ex.circuitView} idx={cur} window={window} onSeek={ex.setIdx} percent={percent} onPercent={setPercent} />}
 
         {sweep && ex.circuitView && (
           <div className="card">
@@ -168,8 +176,10 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
           <GaitRaster items={ex.pins.map((p, k) => ({ rec: p.rec, color: pinColors[k], label: p.label }))} window={window} />
         </CompareCard>
 
-        <EvolutionPanel agent={agent} evoConfig={ex.evoConfig} selectedId={ex.selectedId} onSelect={ex.selectIndividual} onPin={ex.pin}
-          agentConfig={<WalkerEvoConfigPanel config={ex.evoConfig} onChange={ex.setEvoConfig} current={state} />} />
+        <div id="evolution-card">
+          <EvolutionPanel agent={agent} evoConfig={ex.evoConfig} selectedId={ex.selectedId} onSelect={ex.selectIndividual} onPin={ex.pin}
+            agentConfig={<WalkerEvoConfigPanel config={ex.evoConfig} onChange={ex.setEvoConfig} current={state} />} />
+        </div>
       </div>
     </div>
   );
