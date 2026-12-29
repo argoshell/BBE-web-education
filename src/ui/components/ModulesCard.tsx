@@ -1,12 +1,13 @@
 // Dynamical modules, after Chiel, Beer and Gallagher (1999): when each neuron's output is in transition, which
 // neurons make their transitions together, each such group on its own (its steady states with the rest of the circuit
 // held where it is), and one cycle told as a chain: which group's switch took away the steady state another was
-// sitting on.
+// sitting on. For an agent driven by what it senses (the visual lab) the same card reads one trial: only the neurons
+// behind the sensors, all of them as one group if asked, and every transition of the trial in place of one cycle.
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { CircuitView } from '../../sim/agent';
 import {
-  maskMembers, outsideInput, shareAtRest, ssioCurve, transitionGroups, transitionMask,
+  keepNeurons, maskMembers, outsideInput, shareAtRest, ssioCurve, transitionGroups, transitionMask,
   type ModuleSteady, type StoryStep, type TransitionEvent,
 } from '../../sim/analysis/modules';
 import type { Recording } from '../../sim/core/recording';
@@ -25,9 +26,21 @@ interface Props {
   /** An output is in transition while it changes faster than this share (in percent) of its fastest change. */
   percent: number;
   onPercent: (p: number) => void;
+  /** Read only these neurons (default: all); the others, sensory neurons say, count as outside every group. */
+  neurons?: number[];
+  /** The run does not repeat (one trial): explain every transition in the window, not one cycle. */
+  once?: boolean;
+  /** Start with all the neurons taken as one group. */
+  whole?: boolean;
+  /** What changes a group's input when no other group is switching, in a few words. */
+  outside?: string;
 }
 
-export function ModulesCard({ rec, circuitView, idx, window: [i0, i1], onSeek, percent, onPercent }: Props) {
+const EVERY: number[] = [];
+const sameGroups = (a: number[][], b: number[][]) => a.length === b.length && a.every((g, k) => g.join() === b[k].join());
+
+export function ModulesCard({ rec, circuitView, idx, window: [i0, i1], onSeek, percent, onPercent, neurons = EVERY, once = false, whole: wholeFirst = false,
+  outside = 'the body through a sensor, or a neuron drifting slowly' }: Props) {
   const theme = useTheme();
   const c = circuitView.circuit, n = c.size, end = Math.min(i1, rec.t.length - 1);
   const nameOf = (i: number) => (circuitView.name ? circuitView.name(i) : `neuron ${i + 1}`);
@@ -40,16 +53,29 @@ export function ModulesCard({ rec, circuitView, idx, window: [i0, i1], onSeek, p
   const outs = useMemo(() => Array.from({ length: n }, (_, i) => rec.channels[circuitView.outputKey(i)]), [rec, circuitView, n]);
   const ins = useMemo(() => Array.from({ length: n }, (_, i) => rec.channels[circuitView.inputKey(i)]), [rec, circuitView, n]);
   const ok = n > 0 && n <= 16 && outs.every(Boolean);
-  const mask = useMemo(() => (ok ? transitionMask(outs, i0, end, percent / 100) : new Uint16Array(0)), [ok, outs, i0, end, percent]);
-  const groups = useMemo(() => transitionGroups(mask, n), [mask, n]);
-  const args = useMemo(() => (ok ? { circuit: c, outs, ins, i0, i1: end, frac: percent / 100 } : null), [ok, c, outs, ins, i0, end, percent]);
+  const [whole, setWhole] = useState(wholeFirst);
+  // The neurons read, lowest first: a row of the strip each
+  const rows = useMemo(() => (neurons.length ? [...neurons].sort((a, b) => a - b) : Array.from({ length: n }, (_, i) => i)), [neurons, n]);
+  const maskAt = (p: number) => { const m = transitionMask(outs, i0, end, p / 100); return neurons.length ? keepNeurons(m, neurons) : m; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const mask = useMemo(() => (ok ? maskAt(percent) : new Uint16Array(0)), [ok, outs, i0, end, percent, neurons]);
+  const found = useMemo(() => transitionGroups(mask, n), [mask, n]);
+  const groups = useMemo(() => (whole ? [rows] : found), [whole, rows, found]);
+  // Groups that are real should not move with the threshold: the same reading at half and at one and a half times it
+  const lo = Math.max(5, Math.round(percent / 2)), hi = Math.min(50, Math.round(percent * 1.5));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const [atLo, atHi] = useMemo(() => (ok ? [transitionGroups(maskAt(lo), n), transitionGroups(maskAt(hi), n)] : [[], []]), [ok, outs, i0, end, lo, hi, neurons, n]);
+  const args = useMemo(() => (ok ? { circuit: c, outs, ins, i0, i1: end, frac: percent / 100, neurons: neurons.length ? neurons : undefined, whole, once } : null),
+    [ok, c, outs, ins, i0, end, percent, neurons, whole, once]);
   const job = useJob('modules.read', args);
   // Drawn only for the groups it was computed for (a moment behind the slider otherwise)
-  const read = job.value && job.value.groups.length === groups.length && job.value.groups.every((g, k) => g.join() === groups[k].join()) ? job.value : null;
+  const read = job.value && sameGroups(job.value.groups, groups) ? job.value : null;
+  const listGroups = (gs: number[][]) => (gs.length ? gs.map((g) => g.map(nameOf).join(' + ')).join(' · ') : 'none');
   const now = maskMembers(mask[Math.max(0, Math.min(mask.length - 1, idx - i0))] ?? 0);
   const t = (k: number) => fmt(rec.t[k], 1);
-  const say = (e: TransitionEvent) => [...e.on.map((i) => `${names[i]} turns on`), ...e.off.map((i) => `${names[i]} turns off`)].join(', ');
-  const said = (e: TransitionEvent) => [...e.on.map((i) => `${names[i]} turned on`), ...e.off.map((i) => `${names[i]} turned off`)].join(' and ');
+  const list = (who: number[]) => who.map(nameOf).join(who.length === 2 ? ' and ' : ', ');
+  const say = (e: TransitionEvent) => [e.on.length ? `${list(e.on)} ${e.on.length > 1 ? 'turn' : 'turns'} on` : '', e.off.length ? `${list(e.off)} ${e.off.length > 1 ? 'turn' : 'turns'} off` : ''].filter(Boolean).join('; ');
+  const said = (e: TransitionEvent) => [e.on.length ? `${list(e.on)} turned on` : '', e.off.length ? `${list(e.off)} turned off` : ''].filter(Boolean).join(' and ');
 
   if (!ok) return null;
   return (
@@ -62,13 +88,16 @@ export function ModulesCard({ rec, circuitView, idx, window: [i0, i1], onSeek, p
       </div>
 
       <h3 style={{ marginBottom: 4 }}>When each neuron is in transition</h3>
-      <TransitionStrip mask={mask} t={rec.t} i0={i0} idx={idx} names={names} colors={colors} onSeek={onSeek} />
+      <TransitionStrip mask={mask} rows={rows} t={rec.t} i0={i0} idx={idx} names={names} colors={colors} onSeek={onSeek} />
       {/* The line that changes as time moves keeps to itself, so the text under it never moves */}
       <p className="small muted" style={{ margin: '6px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         In transition now: <b>{now.length ? now.map(nameOf).join(', ') : 'none (a quasistable state)'}</b>
       </p>
       <p className="small muted" style={{ margin: '2px 0 0' }}>
-        Groups whose transitions overlap: <b>{groups.length ? groups.map((g) => g.map(nameOf).join(' + ')).join(' · ') : 'none'}</b>.
+        Groups whose transitions overlap: <b>{listGroups(found)}</b>.
+        {' '}{sameGroups(atLo, found) && sameGroups(atHi, found)
+          ? <>The same at {lo}% and at {hi}%: they do not hang on the threshold.</>
+          : <>They move with the threshold (at {lo}%: {listGroups(atLo)}; at {hi}%: {listGroups(atHi)}), so read them with care.</>}
         {' '}No neuron is in transition for {fmt(100 * shareAtRest(mask), 0)}% of this window.
       </p>
       <div className="inline small" style={{ marginTop: 4 }}>
@@ -80,12 +109,16 @@ export function ModulesCard({ rec, circuitView, idx, window: [i0, i1], onSeek, p
         <span className="muted">Click the strip to go to a moment.</span>
       </div>
 
-      <h3 style={{ margin: '14px 0 2px' }}>Each group on its own</h3>
-      <p className="small muted" style={{ margin: '0 0 8px' }}>
-        Hold the rest of the circuit (and the body) where it is at one moment, and a group has steady states it could rest in.
+      <h3 style={{ margin: '14px 0 2px' }}>{whole ? 'All of them as one group' : 'Each group on its own'}</h3>
+      <p className="small muted" style={{ margin: '0 0 6px' }}>
+        Hold everything outside a group (the rest of the circuit, what is sensed, the body) where it is at one moment, and the group has steady states it could rest in.
         Dark dots are the stable ones through time, pale dots the unstable ones; the colored line is what the neuron does.
         A switch begins when the steady state under the line is gone.
       </p>
+      <div className="inline small" style={{ marginBottom: 8 }}>
+        <label className="chip"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} />take all of them as one group</label>
+        {whole && <span className="muted">The line runs behind the dots wherever the circuit has not caught up with where its input is sending it.</span>}
+      </div>
       <Stale pending={job.pending}>
         <div className="pp-grid">
           {groups.map((g, k) => (
@@ -104,8 +137,13 @@ export function ModulesCard({ rec, circuitView, idx, window: [i0, i1], onSeek, p
 
       {/* Closed until asked for: working the chain out from the pictures first is the exercise */}
       <details style={{ marginTop: 14 }}>
-      <summary><h3 style={{ display: 'inline' }}>One cycle, step by step</h3> <span className="muted small">which switch took away whose steady state</span></summary>
+      <summary><h3 style={{ display: 'inline' }}>{once ? 'This trial, step by step' : 'One cycle, step by step'}</h3> <span className="muted small">{once ? 'what switched when, and what took its steady state away' : 'which switch took away whose steady state'}</span></summary>
       <Stale pending={job.pending}>
+        {read && read.story.length > 0 && groups.length === 1 && (
+          <p className="small muted" style={{ margin: '4px 0 0' }}>
+            Taken as one group, nothing inside it sets a step off. Each begins when the steady state the group was resting in is taken away from outside: {outside}.
+          </p>
+        )}
         {read && read.story.length > 0 ? (
           <ol className="small" style={{ margin: '4px 0 0', paddingLeft: 22 }}>
             {read.story.map((e: StoryStep) => (
@@ -114,17 +152,20 @@ export function ModulesCard({ rec, circuitView, idx, window: [i0, i1], onSeek, p
                 <b>{say(e)}</b>.{' '}
                 {e.lost === null
                   ? 'It followed its steady state as that moved: a graded change, not a switch.'
-                  : <>The steady state it was resting in was gone by t = {t(e.lost)}
-                    {e.cause !== null
-                      ? <>, as {said(read.story[e.cause])} (step {e.cause + 1})</>
-                      : <>; no neuron was switching then, so its input changed some other way: the body through a sensor, or a neuron drifting slowly</>}
-                    . It began to move {fmt(rec.t[e.start] - rec.t[e.lost], 1)} later and arrived at t = {t(e.end)}.</>}
+                  : groups.length === 1
+                    ? <>Its steady state was gone by t = {t(e.lost)}{e.start > e.lost ? <>, {fmt(rec.t[e.start] - rec.t[e.lost], 1)} before it began to move</> : null}; it reached the new one at t = {t(e.end)}.</>
+                    : <>The steady state it was resting in was gone by t = {t(e.lost)}
+                      {e.cause !== null && read.story[e.cause]
+                        ? <>, as {said(read.story[e.cause])} (step {e.cause + 1})</>
+                        : <>; no other group was switching then, so its input changed some other way: {outside}</>}
+                      . It began to move {fmt(rec.t[e.start] - rec.t[e.lost], 1)} later and arrived at t = {t(e.end)}.</>}
               </li>
             ))}
           </ol>
         ) : (
           <p className="small muted" style={{ margin: '4px 0 0' }}>
-            {read ? 'No repeating chain of transitions in this window. Widen the time window to hold two full cycles, or try a circuit that settles into a rhythm.' : 'Working it out…'}
+            {!read ? 'Working it out…' : once ? 'No neuron makes a transition in this window.'
+              : 'No repeating chain of transitions in this window. Widen the time window to hold two full cycles, or try a circuit that settles into a rhythm.'}
           </p>
         )}
       </Stale>
@@ -136,15 +177,15 @@ export function ModulesCard({ rec, circuitView, idx, window: [i0, i1], onSeek, p
 const ROW = 15, LABEL = 62, AXIS = 16;
 
 /** One row for each neuron, filled while its output is in transition; the cursor marks the current time. */
-function TransitionStrip({ mask, t, i0, idx, names, colors, onSeek }: { mask: Uint16Array; t: Float64Array; i0: number; idx: number; names: string[]; colors: string[]; onSeek: (idx: number) => void }) {
+function TransitionStrip({ mask, rows, t, i0, idx, names, colors, onSeek }: { mask: Uint16Array; rows: number[]; t: Float64Array; i0: number; idx: number; names: string[]; colors: string[]; onSeek: (idx: number) => void }) {
   const theme = useTheme();
-  const n = names.length, height = n * ROW + AXIS;
+  const n = rows.length, height = n * ROW + AXIS;
   const { boxRef, canvasRef, width } = useCanvas(() => height, (ctx, w) => {
     const x = linear(0, Math.max(1, mask.length - 1), LABEL, w - 6);
     ctx.font = '11px system-ui, sans-serif';
     ctx.textBaseline = 'middle';
-    for (let i = 0; i < n; i++) {
-      const y = i * ROW;
+    for (let r = 0; r < n; r++) {
+      const i = rows[r], y = r * ROW;
       ctx.fillStyle = theme.surface2;
       ctx.fillRect(LABEL, y + 2, w - 6 - LABEL, ROW - 4);
       ctx.fillStyle = theme.text2;
@@ -167,7 +208,7 @@ function TransitionStrip({ mask, t, i0, idx, names, colors, onSeek }: { mask: Ui
     ctx.strokeStyle = withAlpha(theme.text, 0.85);
     ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, n * ROW); ctx.stroke();
-  }, [mask, idx, i0, names.join(), colors, theme]);
+  }, [mask, rows, idx, i0, names.join(), colors, theme]);
   const seek = (clientX: number, el: HTMLCanvasElement) => {
     const r = el.getBoundingClientRect(), x = linear(0, Math.max(1, mask.length - 1), LABEL, width - 6);
     onSeek(i0 + Math.max(0, Math.min(mask.length - 1, Math.round(x.invert(clientX - r.left)))));

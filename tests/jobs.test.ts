@@ -27,6 +27,7 @@ const cases: [JobName, unknown][] = [
   ['map.sample', { n: 20, mode: 'uniform', range: 16, seed: 1 }],
   ['map.center', { c: 5, ws: [3, 6, 12] }],
   ['modules.read', { circuit, outs: Array.from({ length: n }, (_, i) => Float64Array.from({ length: 200 }, (_, k) => 0.5 + 0.5 * Math.sin(k / 10 + i))), ins: [], i0: 0, i1: 199, frac: 0.2 }],
+  ['modules.read', { circuit, outs: Array.from({ length: n }, (_, i) => Float64Array.from({ length: 200 }, (_, k) => 0.5 + 0.5 * Math.sin(k / 10 + i))), ins: [], i0: 0, i1: 199, frac: 0.2, neurons: [0, 1], whole: true, once: true }],
   ['phase.analysis', { circuit, i: 0, j: 1, space: 'output', outputs: new Array(n).fill(0.5), inputs: new Array(n).fill(0), xRange: [0, 1], yRange: [0, 1] }],
   ['phase.basins', { circuit: { size: 2, taus: [1, 1], biases: [-3, -3], gains: [1, 1], weights: [6, 0, 0, 6] }, attractors: [[0.07, 0.07], [0.93, 0.93]], res: 8 }],
   ['dynamics.point', { circuit, inputs: new Array(n).fill(0), state: new Array(n).fill(0) }],

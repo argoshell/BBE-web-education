@@ -5,7 +5,7 @@
 
 import { useMemo, useState } from 'react';
 import type { CircuitView } from '../../sim/agent';
-import { transitionGroups, transitionMask } from '../../sim/analysis/modules';
+import { keepNeurons, transitionGroups, transitionMask } from '../../sim/analysis/modules';
 import type { ChannelSpec, Recording } from '../../sim/core/recording';
 import { fmt } from '../plot';
 import { neuronColor, useTheme } from '../theme';
@@ -28,13 +28,17 @@ interface Props {
   head?: React.ReactNode;
   /** An output is in transition while it changes faster than this share (percent) of its fastest change. */
   percent?: number;
+  /** Read transitions (and offer new portraits) only for these neurons; default all. */
+  neurons?: number[];
 }
+
+const EVERY: number[] = [];
 
 interface Panel { id: number; x: string; y: string; z: string }
 type ColorBy = 'plain' | 'time' | 'moving';
 const MAX_PANELS = 9;
 
-export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, yKey, onAxes, overlays, stanceKey, head, percent = 20 }: Props) {
+export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, yKey, onAxes, overlays, stanceKey, head, percent = 20, neurons = EVERY }: Props) {
   const theme = useTheme();
   const [z0, setZ0] = useState('');
   const [extra, setExtra] = useState<Panel[]>([]);
@@ -56,8 +60,10 @@ export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, 
   const mask = useMemo(() => {
     if (!circuitView || n === 0 || n > 16) return null;
     const outs = Array.from({ length: n }, (_, i) => rec.channels[circuitView.outputKey(i)]);
-    return outs.every(Boolean) ? transitionMask(outs, i0, end, percent / 100) : null;
-  }, [rec, circuitView, n, i0, end, percent]);
+    if (!outs.every(Boolean)) return null;
+    const m = transitionMask(outs, i0, end, percent / 100);
+    return neurons.length ? keepNeurons(m, neurons) : m;
+  }, [rec, circuitView, n, i0, end, percent, neurons]);
   const groups = useMemo(() => (mask ? transitionGroups(mask, n) : []), [mask, n]);
 
   const span = Math.max(2, Math.round(((end - i0) * trail) / 100));
@@ -83,7 +89,7 @@ export function PhasePortraits({ rec, channels, circuitView, idx, window, xKey, 
   };
   const add = () => {
     // The next pair of outputs not yet on show, or a copy of the first portrait
-    const outs = circuitView ? Array.from({ length: n }, (_, i) => circuitView.outputKey(i)) : [];
+    const outs = circuitView ? (neurons.length ? neurons : Array.from({ length: n }, (_, i) => i)).map((i) => circuitView.outputKey(i)) : [];
     const shown = new Set(panels.filter((p) => !p.z).map((p) => [p.x, p.y].sort().join()));
     let pick = { x: xKey, y: yKey };
     search: for (let a = 0; a < outs.length; a++)

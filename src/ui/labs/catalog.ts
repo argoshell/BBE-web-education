@@ -82,7 +82,8 @@ export const labs: LabEntry[] = [
     basis: "A port of *VisualAgent.cpp* (M. Setzler's implementation of Beer 2003 in EvolutionaryAgents), checked against the C++.",
     reproduces: 'The agent of Beer (2003): seven rays, five interneurons and two motor neurons, evolved to catch falling '
       + 'circles and avoid lines (as in the C++) or diamonds (as in the paper). Evolution, every trial, the neural traces and '
-      + 'the dynamics behind each decision.',
+      + 'the dynamics behind each decision. An exercise takes one agent through the paper’s questions: what it does, what '
+      + 'it goes by, its circuit against the steady state the circuit is heading for, and whether the timing matters.',
     differs: "The C++ has circles and lines; the diamonds are this site's addition, and so are the circle/diamond agents among "
       + "the presets. They were evolved here by the paper's protocol and score as its agent does (over 99.5% on the 24 "
       + "evaluation positions a shape, 95.7% to 97.2% on 10,000 random trials against the paper's 97.08%), but they are "

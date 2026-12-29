@@ -1,9 +1,11 @@
 // Explorer for the visual categorization agent (Beer 2003).
 
 import { useMemo, useState } from 'react';
-import { trialShapes, visualAgent, type VisualState } from '../../../sim/agents/visual';
+import { INTER, MOTORS, trialShapes, visualAgent, type VisualState } from '../../../sim/agents/visual';
 import type { ObjectShape } from '../../../sim/agents/visual/body';
-import { PhasePortrait, type PhaseOverlay } from '../../components/PhasePortrait';
+import type { PhaseOverlay } from '../../components/PhasePortrait';
+import { PhasePortraits } from '../../components/PhasePortraits';
+import { ModulesCard } from '../../components/ModulesCard';
 import { TraceStack, type TraceRow } from '../../components/TraceStack';
 import { Transport } from '../../components/Transport';
 import { EvolutionPanel } from '../../evolution/EvolutionPanel';
@@ -17,6 +19,7 @@ import { useExplorer } from '../useExplorer';
 import { useJob } from '../../hooks/useJob';
 import { Busy, Stale } from '../../components/Busy';
 import { VisualControls, VisualEvoConfigPanel } from './VisualControls';
+import { VisualExercise } from './VisualExercise';
 import { VisualInfoCard } from './VisualInfo';
 import { TrialsOverview, VisualArena } from './VisualViews';
 
@@ -31,6 +34,9 @@ function fromUrl(s: unknown): VisualState | null {
 
 const defaultAxes = (): [string, string] => ['o13', 'o14'];
 
+// The neurons behind the sensors: the ones read for transitions. The sensory neurons only pass on what the rays see.
+const BEHIND = [...INTER, ...MOTORS];
+
 // The trial set and the information ensemble do not depend on the trial shown
 const anyTrial = { trial: agent.defaultParams().trial };
 
@@ -41,6 +47,8 @@ export function VisualPage() {
   const [showSensors, setShowSensors] = useState(true);
   const [showStates, setShowStates] = useState(false);
   const [compareInPhase, setCompareInPhase] = useState(true);
+  // What counts as a transition (percent of an output's fastest change): shared by the modules card and the portraits' coloring
+  const [percent, setPercent] = useState(20);
   const trialSetState = useStateWith(state, anyTrial);
   const resultsJob = useJob('visual.trials', trialSetState);
   const results = resultsJob.value ?? EMPTY;
@@ -78,6 +86,9 @@ export function VisualPage() {
       </aside>
 
       <div className="main-col">
+        <VisualExercise state={state} onState={ex.setState} onPreset={ex.resetTo}
+          onEvolveDiamonds={(trials) => ex.setEvoConfig({ ...ex.evoConfig, symmetric: true, trials })}
+          onShowPath={() => ex.setAxes(['relX', 'objectY'])} />
         <div className="card">
           <div className="card-head">
             <h2>Visual categorization</h2>
@@ -132,15 +143,10 @@ export function VisualPage() {
             </div>
             <TraceStack rec={rec} rows={rows} idx={cur} onSeek={ex.setIdx} window={window} rowHeight={32} />
           </div>
-          <div className="card">
-            <div className="card-head">
-              <h2>Phase portrait</h2>
-              <div className="spacer" />
-              {ex.pins.length > 0 && <label className="chip"><input type="checkbox" checked={compareInPhase} onChange={(e) => setCompareInPhase(e.target.checked)} />show pinned</label>}
-            </div>
-            <PhasePortrait rec={rec} channels={ex.channels} circuitView={ex.circuitView} idx={cur} window={window}
-              xKey={ex.axes[0]} yKey={ex.axes[1]} onAxes={(x, y) => ex.setAxes([x, y])} overlays={compareInPhase ? overlays : []} />
-          </div>
+          <PhasePortraits rec={rec} channels={ex.channels} circuitView={ex.circuitView} idx={cur} window={window}
+            xKey={ex.axes[0]} yKey={ex.axes[1]} onAxes={(x, y) => ex.setAxes([x, y])} percent={percent} neurons={BEHIND}
+            overlays={compareInPhase ? overlays : undefined}
+            head={ex.pins.length > 0 && <label className="chip"><input type="checkbox" checked={compareInPhase} onChange={(e) => setCompareInPhase(e.target.checked)} />show pinned</label>} />
         </div>
 
         <div className="card">
@@ -155,6 +161,9 @@ export function VisualPage() {
           </p>
         </div>
 
+        {ex.circuitView && <ModulesCard rec={rec} circuitView={ex.circuitView} idx={cur} window={window} onSeek={ex.setIdx} percent={percent} onPercent={setPercent}
+          neurons={BEHIND} once whole outside="what the sensors see changed as the object fell and the agent moved" />}
+
         <VisualInfoCard state={trialSetState} time={rec.t[cur]} onSeekTime={(t) => ex.setIdx(Math.max(0, Math.round(t / state.dt)))} />
 
         {ex.circuitView && <AgentDynamicsCard view={ex.circuitView} rec={rec} idx={cur} onCircuit={(circuit) => ex.setState({ ...state, circuit })} />}
@@ -168,8 +177,10 @@ export function VisualPage() {
             { label: 'final Δx (this trial)', value: (p) => fmt(pinRecs[ex.pins.indexOf(p)]?.summary.finalDx ?? NaN, 1) },
           ]} />
 
-        <EvolutionPanel agent={agent} evoConfig={ex.evoConfig} selectedId={ex.selectedId} onSelect={ex.selectIndividual} onPin={ex.pin}
-          agentConfig={<VisualEvoConfigPanel config={ex.evoConfig} onChange={ex.setEvoConfig} current={state} />} />
+        <div id="evolution-card">
+          <EvolutionPanel agent={agent} evoConfig={ex.evoConfig} selectedId={ex.selectedId} onSelect={ex.selectIndividual} onPin={ex.pin}
+            agentConfig={<VisualEvoConfigPanel config={ex.evoConfig} onChange={ex.setEvoConfig} current={state} />} />
+        </div>
       </div>
     </div>
   );

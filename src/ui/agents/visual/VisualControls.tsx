@@ -120,7 +120,7 @@ export function VisualEvoConfigPanel({ config, onChange, current }: { config: Vi
       {rangeRow('sensor gain', 'gain')}
       <IntField label="trials/shape" value={config.trials.count} min={1} max={40} onChange={(v) => onChange({ ...config, trials: { ...config.trials, count: v } })} />
       <NumberField label="offset range" value={config.trials.range} min={5} max={100} step={1} onChange={(v) => onChange({ ...config, trials: { ...config.trials, range: v } })} />
-      <p className="small muted">Fitness = mean over trials of 1 − d (circles) or d (lines), where d is the final horizontal distance clipped to {config.maxDistance} and normalized.</p>
+      <p className="small muted">Fitness = mean over trials of 1 − d (circles) or d ({config.trials.other === 'diamond' ? 'diamonds' : 'lines'}), where d is the final horizontal distance clipped to {config.maxDistance} and normalized.</p>
       <button className="btn small" onClick={() => onChange(visualAgent.defaultEvoConfig(current))}>Use explorer's trial set</button>
     </>
   );

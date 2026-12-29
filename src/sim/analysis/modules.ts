@@ -206,24 +206,17 @@ export interface StoryStep extends TransitionEvent {
 
 const NEAR = 0.25;
 
-/** One full cycle of transitions, each with when its group lost the steady state it sat on and which other group's
- *  transition came just before. Empty when the pattern does not repeat within the window. */
-export function cycleStory(events: TransitionEvent[], steady: ModuleSteady[], outs: ArrayLike<number>[]): StoryStep[] {
-  if (events.length < 2) return [];
-  const sig = (e: TransitionEvent) => `${e.group}|${e.on.join()}|${e.off.join()}`;
-  const lastIdx = events.length - 1;
-  let first = -1;
-  for (let k = lastIdx - 1; k >= 0; k--) if (sig(events[k]) === sig(events[lastIdx])) { first = k; break; }
-  if (first < 0) return [];
+/** The events from `from` on, each with when its group lost the steady state it sat on and which other group's
+ *  transition was under way then. Causes are indices into the result (negative: an event before `from`). */
+function explain(events: TransitionEvent[], from: number, steady: ModuleSteady[], outs: ArrayLike<number>[]): StoryStep[] {
   const near = (st: ModuleSteady, s: number) => st.points[s].some((p) => p.stable && st.members.every((i, q) => Math.abs(p.outputs[q] - outs[i][st.samples[s]]) < NEAR));
-  const cycle = events.slice(first + 1, lastIdx + 1);
-  const story: StoryStep[] = cycle.map((e) => ({ ...e, lost: null, cause: null }));
+  const story: StoryStep[] = events.slice(from).map((e) => ({ ...e, lost: null, cause: null }));
   story.forEach((e, k) => {
     const st = steady[e.group];
     if (!st) return;
     // This group's previous transition (earlier in the window) bounds the search
     let prevEnd = st.samples[0];
-    for (let j = first + k; j >= 0; j--) if (events[j].group === e.group) { prevEnd = events[j].end; break; }
+    for (let j = from + k - 1; j >= 0; j--) if (events[j].group === e.group) { prevEnd = events[j].end; break; }
     // Back from the end of the transition: past the arrival at the new steady state, then through the stretch with no
     // steady state near the output, to where one last was
     let s = st.samples.length - 1;
@@ -235,15 +228,40 @@ export function cycleStory(events: TransitionEvent[], steady: ModuleSteady[], ou
     // Another group's transition under way, or only just over, when the steady state went. With none, the group's
     // input changed by itself: a sensor's reading as the body moved, or a neuron drifting too slowly to count.
     const step = st.samples[1] - st.samples[0];
-    for (let j = first + k; j >= 0; j--) {
+    for (let j = from + k - 1; j >= 0; j--) {
       const c = events[j];
       if (c.group === e.group || c.end + 3 * step < e.lost) break;
-      if (c.start <= e.lost + step) { e.cause = j - first - 1; break; }
+      if (c.start <= e.lost + step) { e.cause = j - from; break; }
     }
   });
+  return story;
+}
+
+/** One full cycle of transitions, each with when its group lost the steady state it sat on and which other group's
+ *  transition came just before. Empty when the pattern does not repeat within the window. */
+export function cycleStory(events: TransitionEvent[], steady: ModuleSteady[], outs: ArrayLike<number>[]): StoryStep[] {
+  if (events.length < 2) return [];
+  const sig = (e: TransitionEvent) => `${e.group}|${e.on.join()}|${e.off.join()}`;
+  const lastIdx = events.length - 1;
+  let first = -1;
+  for (let k = lastIdx - 1; k >= 0; k--) if (sig(events[k]) === sig(events[lastIdx])) { first = k; break; }
+  if (first < 0) return [];
+  const story = explain(events, first + 1, steady, outs);
   // A cause before the cycle shown is the same transition one cycle on
   for (const e of story) if (e.cause !== null && e.cause < 0) e.cause += story.length;
   return story;
+}
+
+/** Every transition in the window in order, explained the same way: for a run that does not repeat, such as one
+ *  trial of an agent that is driven by what it senses. */
+export function trialStory(events: TransitionEvent[], steady: ModuleSteady[], outs: ArrayLike<number>[]): StoryStep[] {
+  return explain(events, 0, steady, outs);
+}
+
+/** The mask with only the listed neurons' bits kept: the others are then no part of any group. */
+export function keepNeurons(mask: Uint16Array, neurons: number[]): Uint16Array {
+  const bits = neurons.reduce((b, i) => b | (1 << i), 0);
+  return mask.map((m) => m & bits);
 }
 
 export interface ModuleReading {
@@ -253,11 +271,22 @@ export interface ModuleReading {
   story: StoryStep[];
 }
 
+export interface ModuleOptions {
+  /** Read only these neurons; the rest of the circuit (sensory neurons, say) counts as outside every group. */
+  neurons?: number[];
+  /** Take them all as one group, whichever make their transitions together. */
+  whole?: boolean;
+  /** Explain every transition of a run that does not repeat, in place of one cycle. */
+  once?: boolean;
+}
+
 /** Everything the lab draws about modules, for one recording: groups, each group's steady states through time, the
- *  transitions and one cycle of them explained. */
-export function readModules(c: CTRNNParams, outs: ArrayLike<number>[], ins: (ArrayLike<number> | undefined)[], i0: number, i1: number, frac = 0.2): ModuleReading {
-  const mask = transitionMask(outs, i0, i1, frac), groups = transitionGroups(mask, c.size);
+ *  transitions, and one cycle of them (or, with `once`, all of them) explained. */
+export function readModules(c: CTRNNParams, outs: ArrayLike<number>[], ins: (ArrayLike<number> | undefined)[], i0: number, i1: number, frac = 0.2,
+  { neurons, whole = false, once = false }: ModuleOptions = {}): ModuleReading {
+  const all = transitionMask(outs, i0, i1, frac), mask = neurons ? keepNeurons(all, neurons) : all;
+  const groups = whole ? [neurons ?? Array.from({ length: c.size }, (_, i) => i)] : transitionGroups(mask, c.size);
   const steady = groups.map((g) => moduleSteady(c, g, outs, ins, i0, i1));
   const events = transitionEvents(mask, i0, groups, outs);
-  return { groups, steady, events, story: cycleStory(events, steady, outs) };
+  return { groups, steady, events, story: (once ? trialStory : cycleStory)(events, steady, outs) };
 }
