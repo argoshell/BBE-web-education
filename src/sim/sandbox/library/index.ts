@@ -11,6 +11,7 @@ export const libraryGroups: { id: LibraryGroup; label: string; about: string }[]
   { id: 'classics', label: 'Classic systems', about: 'Textbook systems whose answers are known.' },
   { id: 'circuits', label: 'Neural circuits of this site', about: 'The circuits of the labs and explorables, written out as equations.' },
   { id: 'explorables', label: 'Models from the explorables', about: 'The other systems this site explains.' },
+  { id: 'ashby', label: 'Ashby’s machines', about: 'The systems of the Adaptivity chapter: stability, feedback, and the homeostat.' },
   { id: 'control', label: 'Control tasks', about: 'A body, a controller, and what the two do together.' },
 ];
 

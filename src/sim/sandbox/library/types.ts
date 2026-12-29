@@ -5,7 +5,7 @@
 /** The sandbox's views, by the question each answers. */
 export type ViewId = 'series' | 'portrait' | 'equilibria' | 'rhythm' | 'bifurcation' | 'basins' | 'chaos';
 
-export type LibraryGroup = 'circuits' | 'explorables' | 'classics' | 'control';
+export type LibraryGroup = 'circuits' | 'explorables' | 'ashby' | 'classics' | 'control';
 
 export interface LibraryEntry {
   /** Unique, lowercase with hyphens; part of the address. */

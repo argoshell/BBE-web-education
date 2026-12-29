@@ -27,8 +27,10 @@ export interface SeriesStats {
 export interface RunResult extends Run { stats: SeriesStats }
 
 /** The swing and period of each recorded series over the second half of a run. The period is the mean time between
- *  upward crossings of the middle of the swing (over the last five at most); a swing too small to tell from rounding
- *  is not a rhythm. */
+ *  upward crossings of the middle of the swing, where those times repeat (singly, or in groups of up to four for a
+ *  rhythm with several swings to its turn; an irregular run has no period); a swing too small to tell from rounding
+ *  is not a rhythm, and neither is one that is dying away (a spiral into a resting state: its swing over the last
+ *  quarter of the run is under half of that over the quarter before). */
 export function statsOf(run: Run): SeriesStats {
   const from = Math.floor(run.t.length / 2), out: SeriesStats = { period: [], amplitude: [], min: [], max: [] }, t = run.t;
   for (const x of [...run.states, ...run.aux]) {
@@ -40,9 +42,21 @@ export function statsOf(run: Run): SeriesStats {
       const mid = (min + max) / 2, crossings: number[] = [];
       for (let i = Math.max(from, 1); i < x.length; i++)
         if (x[i - 1] < mid && x[i] >= mid) crossings.push(t[i - 1] + ((mid - x[i - 1]) / (x[i] - x[i - 1])) * (t[i] - t[i - 1]));
-      if (crossings.length >= 3) {
-        const k = Math.min(5, crossings.length - 1);
-        period = (crossings[crossings.length - 1] - crossings[crossings.length - 1 - k]) / k;
+      // The swing over the third quarter of the run and over the last
+      const q3 = Math.floor((from + x.length) / 2);
+      let lo3 = Infinity, hi3 = -Infinity, lo4 = Infinity, hi4 = -Infinity;
+      for (let i = from; i < q3; i++) { if (x[i] < lo3) lo3 = x[i]; if (x[i] > hi3) hi3 = x[i]; }
+      for (let i = q3; i < x.length; i++) { if (x[i] < lo4) lo4 = x[i]; if (x[i] > hi4) hi4 = x[i]; }
+      if (crossings.length >= 3 && hi4 - lo4 >= 0.5 * (hi3 - lo3)) {
+        // The times between crossings repeat: every one the same, or (a rhythm with two, three or four swings of
+        // different lengths to its turn) in groups of that many. Where they do not repeat, there is no period.
+        const gaps = crossings.slice(1).map((c, i) => c - crossings[i]).slice(-24), spacing = (t[x.length - 1] - t[from]) / Math.max(1, x.length - 1 - from);
+        for (let k = 1; k <= 4 && !Number.isFinite(period); k++) {
+          if (gaps.length < 2 * k) break;
+          let lo = Infinity, hi = -Infinity, sum = 0, count = 0;
+          for (let i = 0; i + k <= gaps.length; i++) { let sk = 0; for (let j = 0; j < k; j++) sk += gaps[i + j]; if (sk < lo) lo = sk; if (sk > hi) hi = sk; sum += sk; count++; }
+          if (hi - lo <= Math.max(0.02 * (sum / count), 2 * spacing)) period = sum / count;
+        }
       }
     }
     out.period.push(period); out.amplitude.push(Number.isFinite(amplitude) ? amplitude : NaN); out.min.push(min); out.max.push(max);

@@ -68,7 +68,14 @@ export function SandboxPage() {
     if (r.model) setGood({ text: s.text, model: r.model });
     if (view) layout.prepare(view, view === 'portrait' ? 'series' : 'portrait');
   };
-  const loadEntry = (id: string) => { const e = entryById(id); if (e) open(entryState(e), e.open?.view ?? 'series'); };
+  /** Open a library entry on the view it names, or on the views an address asks for (`view.beside`). */
+  const loadEntry = (id: string, at?: string) => {
+    const e = entryById(id), [v, b] = (at ?? '').split('.'), known = (x: string | undefined): x is ViewId => VIEW_IDS.includes(x as ViewId);
+    if (!e) return;
+    if (!known(v)) { open(entryState(e), e.open?.view ?? 'series'); return; }
+    open(entryState(e));
+    layout.prepare(v, known(b) && b !== v ? b : null);
+  };
   useEffect(() => () => clearTimeout(timer.current), []);
 
   // The address: a library entry untouched is named by its id, anything else carries its text
@@ -89,7 +96,7 @@ export function SandboxPage() {
   const loadRef = useRef(loadEntry);
   useEffect(() => { loadRef.current = loadEntry; });
   useEffect(() => {
-    const onHash = () => { const m = hashParam('m'); if (parseHash().page === PAGE && m && m !== libNow.current && entryById(m)) loadRef.current(m); };
+    const onHash = () => { const m = hashParam('m'); if (parseHash().page === PAGE && m && m !== libNow.current && entryById(m)) loadRef.current(m, hashParam('v') ?? undefined); };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);

@@ -159,6 +159,37 @@ describe('sandbox searches: rhythms where the equations jump', () => {
   });
 });
 
+describe('sandbox searches: rhythms with several loops to a turn', () => {
+  const text = "x' = -y - z\ny' = x + 0.2*y\nz' = 0.2 + z*(x - c)\nc = 2.5\nx(0) = 1\ny(0) = 1\nduration 400\nstep 0.02";
+  const settled = (c: number) => { const m = compileModel(text), run = runModel(m, { p: [c], maxSamples: 1e9 }); return { m, end: Float64Array.from(run.states, (st) => st[st.length - 1]) }; };
+
+  it('the rhythm the run is on is found, not the unstable one-loop cycle beside it', () => {
+    // The Rossler system: one loop at c = 2.5, two at 3.5, four at 4. The one-loop cycle is still there past the
+    // first doubling, unstable, and the first return to the section lies close to it.
+    const one = settled(2.5), two = settled(3.5), four = settled(4);
+    const c1 = findLimitCycle(one.m, [2.5], one.end)!, c2 = findLimitCycle(two.m, [3.5], two.end)!, c4 = findLimitCycle(four.m, [4], four.end)!;
+    for (const c of [c1, c2, c4]) { expect(c.stable).toBe(true); expect(c.approximate).toBeUndefined(); }
+    expect(c2.period / c1.period).toBeGreaterThan(1.9);
+    expect(c2.period / c1.period).toBeLessThan(2.2);
+    expect(c4.period / c2.period).toBeGreaterThan(1.9);
+    expect(c4.period / c2.period).toBeLessThan(2.2);
+    // The unstable one-loop cycle at c = 3.5 is still there to be found, from a period given
+    const u = findLimitCycle(two.m, [3.5], two.end, { period: c2.period / 2 })!;
+    expect(u.stable).toBe(false);
+    expect(u.period).toBeCloseTo(c2.period / 2, 0);
+    expect(Math.max(...u.multipliers.map((v) => Math.hypot(v.re, v.im)))).toBeGreaterThan(1.05);
+  });
+
+  it('a loop closed after several turns is given its shortest period', () => {
+    // van der Pol, with Newton started from five times the period
+    const m = compileModel("x' = y\ny' = (1 - x^2)*y - x");
+    const c = findLimitCycle(m, [], [2, 0], { period: 5 * 6.663287 })!;
+    expect(c.period).toBeCloseTo(6.663287, 5);
+    expect(c.multipliers).toHaveLength(2);
+    expect(Math.min(...c.multipliers.map((v) => Math.hypot(v.re, v.im)))).toBeCloseTo(8.6e-4, 4);
+  });
+});
+
 describe('sandbox searches: basins', () => {
   it('a state that is not plotted and settles slowly does not split one ending into many', () => {
     // z trails x; over (x, y) every start ends at the origin. z's long-run values differ from start to start by

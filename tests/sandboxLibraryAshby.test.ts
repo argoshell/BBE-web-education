@@ -67,7 +67,7 @@ describe('sandbox library: the Ashby entries as a set', () => {
     const views = ['series', 'portrait', 'equilibria', 'rhythm', 'bifurcation', 'basins', 'chaos'];
     for (const e of ashbyEntries) {
       expect(e.id).toMatch(/^ashby-[a-z-]+$/);
-      expect(e.group).toBe('explorables');
+      expect(e.group).toBe('ashby');
       expect(explorableById.has(e.from!.id), e.id).toBe(true);
       const m = compileModel(e.text);
       expect(m.kind).toBe('flow');

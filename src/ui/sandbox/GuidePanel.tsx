@@ -73,7 +73,7 @@ export function GuidePanel({ entry, edited, step, onStep, onShow, onPrepare, onL
       <Answer>One, at the origin, with eigenvalues mu/2 ± i·√(1 − mu²/4): an unstable spiral for mu above 0, a stable one below. The sign of mu decides whether the origin sheds trajectories or collects them.</Answer>
     </> },
     { title: 'See the whole flow at once', view: 'portrait', body: <>
-      <p>The <b>Portrait</b> plots one state against another. The dashed curves are nullclines: along each, one of the two states is not changing, so a resting state is wherever they cross. The arrows show which way every other point moves. Click to add runs from other starts.</p>
+      <p>The <b>Portrait</b> plots one state against another. The colored curves are nullclines: along each, one of the two states is not changing, so a resting state is wherever they cross. The arrows show which way every other point moves. Click to add runs from other starts.</p>
       <p>Add a run from inside the loop and one from far outside.</p>
       <Answer>Both wind onto the same closed curve: the limit cycle. The portrait is the explanation of the time series in step 2: the rhythm is not a property of one run but an object in the state space that draws runs in.</Answer>
     </> },

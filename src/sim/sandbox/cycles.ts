@@ -198,17 +198,32 @@ export function findLimitCycle(m: Model, p: ArrayLike<number>, x0: ArrayLike<num
     const maxT = o.maxPeriod ?? 500, q: Float64Array = ref.slice();
     const dist = (a: Float64Array) => { let d = 0; for (let i = 0; i < n; i++) d += (a[i] - ref[i]) ** 2; return Math.sqrt(d); };
     let t = 0, prev = 0, far = 0;
-    while (t < maxT) {
+    // An orbit can cross the section elsewhere too: a return is a crossing close to where it started. A rhythm with
+    // several loops to its turn comes back close after each loop and closest after the whole turn, so several
+    // returns are watched and the first of the closest is taken. (Taking the first return of all would hand Newton
+    // the unstable one-loop cycle that lies beside a doubled rhythm.)
+    const returns: { T: number; d: number }[] = [], before = new Float64Array(n), cross = new Float64Array(n);
+    while (t < maxT && returns.length < 8 && (!returns.length || t < 8.5 * returns[0].T)) {
+      before.set(q);
       flow.run(q, null, h, hf);
       t += hf;
-      if (!ok(q)) return null;
+      if (!ok(q)) { if (returns.length) break; return null; }
       const s = side(q), dq = dist(q);
       if (dq > far) far = dq;
-      // An orbit can cross the section elsewhere too: a return is a crossing close to where it started
-      if (t > 5 * hf && prev < 0 && s >= 0 && dq < 0.25 * far) { T0 = t - hf + (hf * -prev) / (s - prev); break; }
+      if (t > 5 * hf && prev < 0 && s >= 0 && dq < 0.25 * far) {
+        // How close it comes is measured on the section itself (the step after the crossing overshoots it by a
+        // different amount each time round)
+        const w = -prev / (s - prev);
+        for (let i = 0; i < n; i++) cross[i] = before[i] + w * (q[i] - before[i]);
+        const dc = dist(cross);
+        returns.push({ T: t - hf + hf * w, d: dc });
+        if (dc < 1e-6 * far) break;
+      }
       prev = s;
     }
-    if (!Number.isFinite(T0)) return null;
+    if (!returns.length) return null;
+    const least = Math.min(...returns.map((r) => r.d));
+    T0 = returns.find((r) => r.d <= Math.max(3 * least, 1e-9 * far))!.T;
   }
   // Newton on (x, T), in forward time: the orbit closes, and x stays on the section
   if (o.reverse) for (let i = 0; i < n; i++) normal[i] = -normal[i];
@@ -241,6 +256,12 @@ export function findLimitCycle(m: Model, p: ArrayLike<number>, x0: ArrayLike<num
   }
   let closure = Infinity, size = 0, M: Float64Array = new Float64Array(n * n);
   if (!failed) {
+    // The loop may have been closed after several turns (the run was still closing in when its returns were
+    // watched): its period is the shortest time after which it is back
+    const back = new Float64Array(n), scale = 1 + Math.hypot(...z);
+    const offAfter = (time: number) => { back.set(z); flow.t0 = 0; flow.run(back, null, time, hf); let off = 0; for (let i = 0; i < n; i++) off = Math.max(off, Math.abs(back[i] - z[i])); return off; };
+    const whole = offAfter(T);
+    for (let k = 8; k >= 2; k--) if (offAfter(T / k) < 1e-6 * scale + 100 * whole) { T /= k; break; }
     const end = flow.withMonodromy(z, T, hf);
     M = end.M; closure = 0;
     for (let i = 0; i < n; i++) { closure = Math.max(closure, Math.abs(end.x[i] - z[i])); size = Math.max(size, Math.abs(z[i])); }

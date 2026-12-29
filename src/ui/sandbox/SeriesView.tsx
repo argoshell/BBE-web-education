@@ -109,7 +109,7 @@ export function SeriesView({ sb }: { sb: Sb }) {
               ))}
             </tbody>
           </table>
-          <p className="small muted" style={{ margin: '4px 0 0' }}>Lowest, highest and period are over the second half of the run, once it has had time to settle. A period is reported only where the quantity keeps crossing the middle of its swing.</p>
+          <p className="small muted" style={{ margin: '4px 0 0' }}>Lowest, highest and period are over the second half of the run, once it has had time to settle. A period is reported only where the quantity keeps crossing the middle of its swing at regular intervals and the swing is not dying away.</p>
         </div>
       )}
     </div>

@@ -45,7 +45,7 @@ export function writeValues(text: string, values: Record<string, number>): Rewri
   const want = (name: string, was: number) => (name in values && Number.isFinite(values[name]) ? values[name] : was);
   const bases = new Set<string>();
   // Later lines first, so that a list that grows or shrinks does not move the lines still to be changed
-  const changed = model.params.filter((q) => q.name in values && values[q.name] !== q.value).sort((a, b) => b.line - a.line);
+  const changed = model.params.filter((q) => q.name in values && Number.isFinite(values[q.name]) && values[q.name] !== q.value).sort((a, b) => b.line - a.line);
   for (const q of changed) {
     const li = q.line - 1;
     if (li < 0 || li >= lines.length) { left.push(q.name); continue; }

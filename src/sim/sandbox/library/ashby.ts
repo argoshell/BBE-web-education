@@ -278,7 +278,7 @@ duration 30
 
 export const ashbyEntries: LibraryEntry[] = [
   {
-    id: 'ashby-pendulum', group: 'explorables', from: { kind: 'explorable', id: 'ashby1' },
+    id: 'ashby-pendulum', group: 'ashby', from: { kind: 'explorable', id: 'ashby1' },
     title: 'A pendulum’s field: angle and angular velocity',
     about: 'Ashby’s 40 cm pendulum. Its state is two numbers, the angle and the angular velocity, and from each state exactly one line of behavior leaves. Without friction every line is a closed loop; with friction they all wind in to the pendulum hanging still.',
     text: pendulum,
@@ -291,7 +291,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'portrait', x: 'x', y: 'y', xr: [-4, 4], yr: [-12, 12] },
   },
   {
-    id: 'ashby-bicycle', group: 'explorables', from: { kind: 'explorable', id: 'ashby1' },
+    id: 'ashby-bicycle', group: 'ashby', from: { kind: 'explorable', id: 'ashby1' },
     title: 'Balancing a bicycle by steering into the lean',
     about: 'A bicycle on a moving band and a rider who turns the handlebar toward the side the bicycle is falling to. Whether it stays up depends on the numbers of the loop: how hard the rider steers, how much the rider attends to the rate of leaning, and how quickly the hands follow.',
     text: bicycle(false),
@@ -305,7 +305,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'series', series: ['lean', 'bar'] },
   },
   {
-    id: 'ashby-bicycle-wind', group: 'explorables', from: { kind: 'explorable', id: 'ashby1' },
+    id: 'ashby-bicycle-wind', group: 'ashby', from: { kind: 'explorable', id: 'ashby1' },
     title: 'A bicycle held upright against gusts',
     about: 'The same bicycle and rider with a slow, uneven torque from the wind. With the loop between rider and bicycle closed the lean stays tiny; with either action cut the wind alone brings the bicycle down.',
     text: bicycle(true),
@@ -318,7 +318,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'series', series: ['lean', 'bar'] },
   },
   {
-    id: 'ashby-ball', group: 'explorables', from: { kind: 'explorable', id: 'ashby2' },
+    id: 'ashby-ball', group: 'ashby', from: { kind: 'explorable', id: 'ashby2' },
     title: 'Troughs and ridges: a ball on a corrugated surface',
     about: 'One variable, the ball’s distance along a wavy surface, moving downhill. Troughs and ridges are both states of equilibrium; which trough the ball ends in depends on which side of a ridge it starts.',
     text: ball,
@@ -329,7 +329,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'series', series: ['x'] },
   },
   {
-    id: 'ashby-governor', group: 'explorables', from: { kind: 'explorable', id: 'ashby2' },
+    id: 'ashby-governor', group: 'ashby', from: { kind: 'explorable', id: 'ashby2' },
     title: 'Feedback round a ring: Watt’s governor',
     about: 'Engine speed, the governor’s weights and the flow of steam, each following the one before it round a ring. A change passed once round comes back multiplied by “loop”; the ring returns to rest only while that number lies between −8 and 1.',
     text: governor,
@@ -343,7 +343,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'bifurcation', param: 'strength', range: [0.5, 12], of: 'speed' },
   },
   {
-    id: 'ashby-thermostat', group: 'explorables', from: { kind: 'explorable', id: 'ashby2' },
+    id: 'ashby-thermostat', group: 'ashby', from: { kind: 'explorable', id: 'ashby2' },
     title: 'Holding a temperature with an on-off switch',
     about: 'A water bath, a heating element and the capsule that switches the heater on when it is below the setting. The right-hand side jumps when the switch moves, and because element and capsule each lag, the bath ends in a small steady swing about the setting and not at a point.',
     text: thermostat,
@@ -355,7 +355,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'series', series: ['T', 'K'] },
   },
   {
-    id: 'ashby-joined', group: 'explorables', from: { kind: 'explorable', id: 'ashby2' },
+    id: 'ashby-joined', group: 'ashby', from: { kind: 'explorable', id: 'ashby2' },
     title: 'Two stable parts, joined',
     about: 'Two systems of one variable each, both stable when left alone, joined so that each acts on the other. The whole is stable only while the product of the two strengths is below 1: the stability of the parts does not settle the stability of the whole.',
     text: joined,
@@ -368,7 +368,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'portrait', x: 'x', y: 'y', xr: [-2.6, 2.6], yr: [-2.6, 2.6] },
   },
   {
-    id: 'ashby-body-temperature', group: 'explorables', from: { kind: 'explorable', id: 'ashby2' },
+    id: 'ashby-body-temperature', group: 'ashby', from: { kind: 'explorable', id: 'ashby2' },
     title: 'Shivering and sweating: a body that holds its temperature',
     about: 'The body’s core makes heat at a basal rate and loses it to the air. Shivering adds heat when the core is below normal and sweating removes it when above, each up to a limit, so the core stays in a narrow range while the air ranges widely.',
     text: body,
@@ -381,7 +381,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'bifurcation', param: 'air', range: [-10, 55], of: 'T' },
   },
   {
-    id: 'ashby-cat-and-fire', group: 'explorables', from: { kind: 'explorable', id: 'ashby2' },
+    id: 'ashby-cat-and-fire', group: 'ashby', from: { kind: 'explorable', id: 'ashby2' },
     title: 'The cat by the fire: behavior that holds a variable',
     about: 'An animal moves away from the fire when its skin is too warm and nearer when too cool, between the hearth and the far wall. The cat comes to rest at the distance where its skin is at the temperature it seeks, √(fire / (comfort − room)), whatever the fire’s size.',
     text: cat,
@@ -395,7 +395,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'series', series: ['x', 'skin'] },
   },
   {
-    id: 'ashby-part-and-whole', group: 'explorables', from: { kind: 'explorable', id: 'ashby3' },
+    id: 'ashby-part-and-whole', group: 'ashby', from: { kind: 'explorable', id: 'ashby3' },
     title: 'A whole rests only where every part rests',
     about: 'Two parts of one variable each, joined both ways. Each part, given the other’s state, has a state at which it rests; the whole is at equilibrium only where both rest at once. Here that happens at three states, and the middle one is unstable.',
     text: partAndWhole,
@@ -409,7 +409,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'portrait', x: 'x', y: 'y', xr: [-3, 3], yr: [-3, 3] },
   },
   {
-    id: 'ashby-homeostat-field', group: 'explorables', from: { kind: 'explorable', id: 'ashby3' },
+    id: 'ashby-homeostat-field', group: 'ashby', from: { kind: 'explorable', id: 'ashby3' },
     source: 'W. Ross Ashby, Design for a Brain, 2nd edition (1960)',
     title: 'The Homeostat’s field at one setting: two units',
     about: 'Two units of Ashby’s Homeostat joined in a loop. With its switches held at one setting the machine is a linear system, and the needles either return to the center or run to the ends of their troughs. Its uniselectors do nothing but replace one such field by another.',
@@ -424,7 +424,7 @@ export const ashbyEntries: LibraryEntry[] = [
     open: { view: 'series', series: ['x[1]', 'x[2]'] },
   },
   {
-    id: 'ashby-homeostat-four', group: 'explorables', from: { kind: 'explorable', id: 'ashby3' },
+    id: 'ashby-homeostat-four', group: 'ashby', from: { kind: 'explorable', id: 'ashby3' },
     source: 'W. Ross Ashby, Design for a Brain, 2nd edition (1960)',
     title: 'The Homeostat’s field before and after its search',
     about: 'All four units of the Homeostat at two settings of its uniselectors: the one the page’s machine is switched on with, and the one its search ends at two tests later. The first field is unstable and the last is stable. That is all the search found.',
