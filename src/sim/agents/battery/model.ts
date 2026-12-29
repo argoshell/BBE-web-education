@@ -248,8 +248,9 @@ export const APPROACH = 25;
 
 export interface BatteryRunOptions {
   sources: number;
-  /** Swap the sensors when this light appears (0-based), or swap at every light from it on. */
+  /** Swap the sensors when this light appears (0-based). */
   swapAt?: number;
+  /** Swap the sensors at every light after this one (0-based): the first exchange is at the next light. */
   alternateFrom?: number;
   /** Record one sample per this many time units (0: none). */
   recordEvery?: number;

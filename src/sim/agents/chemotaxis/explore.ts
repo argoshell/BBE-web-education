@@ -44,7 +44,10 @@ export function phaseResponse(w: WormParams, phase: number, step: number, settle
   const run = (withStep: boolean) => {
     const a = placeWorm(w, 0, 0, 0, settle + 3 * HST + 20, 0);
     const rs = new RandomState(1);
-    const tStep = settle + (((phase % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) / HSP;
+    // The first moment after settling at which the oscillator's own phase, HSP t, is `phase` (settle need not be a
+    // whole number of sweeps)
+    const two = 2 * Math.PI, wrap = (v: number) => ((v % two) + two) % two;
+    const tStep = settle + wrap(phase - HSP * settle) / HSP;
     let o0 = 0;
     for (let t = StepSize; t <= tStep + 2 * HST + 1e-9; t += StepSize) {
       a.updateSensors();

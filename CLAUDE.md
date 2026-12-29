@@ -69,6 +69,22 @@ Explorable rules (permanent):
   visible title (`xp-panel-title`) and refer to it by name. Positions inside a single plot ("to the right of a
   crossing") are fine.
 
+## The sandbox
+
+`#/sandbox` (`src/ui/sandbox/`, design and choices in `docs/PLAN.md` item 68) analyzes any model written in its small
+language: `src/sim/sandbox/lang.ts` (grammar), `model.ts` (compiled closures with exact derivatives), `run.ts`,
+`equilibria.ts`, `cycles.ts`, `portrait.ts`, and `jobs.ts` (every analysis is a `sandbox.*` job).
+
+To add a model to its library, add a `LibraryEntry` to the file of its group in `src/sim/sandbox/library/` (fields in
+`types.ts`): the text, where it comes from, what differs from the page or paper it restates, and `tryIt` steps. Rules:
+- An entry that restates a model of this site is checked in `tests/sandboxLibrary<Group>.test.ts` against the site's
+  own code (bit-identical where the stepping scheme allows), and one from a textbook against a closed form or a
+  published value.
+- Every `tryIt` statement with a number in it is a test: a reader will do the step and compare.
+- `tests/sandboxLibrary.test.ts` opens every entry as the page does (its run, resting states, opening view); a new
+  entry must pass it without changes to the test.
+- A search that gets a new model wrong is fixed in the search, with the case kept in `tests/sandboxSearch.test.ts`.
+
 ## Charts
 
 Colors come from CSS tokens in `src/index.css` (validated categorical palette, light/dark).

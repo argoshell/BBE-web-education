@@ -123,7 +123,7 @@ export function RunEnd({ sb }: { sb: Sb }) {
   const unit = sb.model.kind === 'map' ? 'step' : 't';
   return (
     <p className="note" style={{ margin: '0 0 8px' }}>
-      {run.end === 'diverged' ? <>A state grew without bound: the run was cut off at {unit} = {fmt(run.tFinal, 4)}.</>
+      {run.end === 'diverged' ? <>A state grew without bound or stopped being a number: the run was cut off at {unit} = {fmt(run.tFinal, 4)}.{sb.model.kind === 'flow' && <> That can be the system itself, or the step: if a smaller <code>step</code> changes where this happens, it was the step.</>}</>
         : <>The run stopped at {unit} = {fmt(run.tFinal, 4)}: the <code>stop when</code> condition on line {run.stopLine} held.</>}
     </p>
   );

@@ -45,6 +45,9 @@ export function phaseLag(a: CycleStats, b: CycleStats): number {
 /** Average absolute change per unit time after the transient (Beer's oscillation measure). */
 export function totalVariation(t: ArrayLike<number>, x: ArrayLike<number>, from = 0): number {
   let s = 0;
+  // With a transient, the change into sample `from` is counted too, though the span starts at that sample: one
+  // sample's change too many (about one part in the number of samples). Kept, because the recorded fitness of the
+  // oscillator presets was measured this way.
   for (let i = Math.max(from, 1); i < x.length; i++) s += Math.abs(x[i] - x[i - 1]);
   const span = t[t.length - 1] - t[Math.max(from, 0)];
   return span > 0 ? s / span : 0;
