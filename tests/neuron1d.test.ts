@@ -1,8 +1,13 @@
 // The single self-connected neuron behind the CTRNN explorable, and the two-neuron oscillator's period.
 
 import { describe, expect, it } from 'vitest';
-import { circuitPeriod, drive, equilibria1D, equilibriumCurve, foldInputs, leakyResponse } from '../src/sim/analysis/neuron1d';
+import { readFileSync } from 'node:fs';
+import { circuitPeriod, drive, driveSlope, equilibria1D, equilibriumCurve, flipStep, foldInputs, leakyResponse } from '../src/sim/analysis/neuron1d';
 import { simpleOscillator } from '../src/sim/agents/oscillator';
+
+// Dynamica's folds of the neuron with w = 8, theta = -4 over its input (tests/fixtures/dynamica.json)
+const dynamicaFolds = (JSON.parse(readFileSync(new URL('./fixtures/dynamica.json', import.meta.url), 'utf8')).selfExcitingBranches.bifurcations as { type: string; point: number[]; parameters: number[] }[])
+  .map((b) => ({ I: b.parameters[0], y: b.point[0] })).sort((a, b) => a.I - b.I);
 
 describe('self-connected neuron', () => {
   it('without a self-connection rests at y = I', () => {
@@ -39,8 +44,47 @@ describe('self-connected neuron', () => {
     expect(foldInputs({ w: 3.9, theta: 0 })).toBeNull();
   });
 
-  it('leaky response reaches 63% of the way in one time constant', () => {
+  it('has its folds where Dynamica finds them: I = -1.0656799507 (at y = 5.7627) and +1.0656799507 (at y = 2.2373) for w = 8, theta = -4', () => {
+    expect(dynamicaFolds.map((f) => f.I)).toEqual([-1.065679950707104, 1.0656799507071042]);
+    const [lo, hi] = foldInputs({ w: 8, theta: -4 })!;
+    expect(Math.abs(lo - dynamicaFolds[0].I)).toBeLessThan(1e-13);
+    expect(Math.abs(hi - dynamicaFolds[1].I)).toBeLessThan(1e-13);
+    // With another bias the folds move by the same amount the other way: I + theta is what the neuron sees
+    const [lo2, hi2] = foldInputs({ w: 8, theta: -1.5 })!;
+    expect(lo2).toBeCloseTo(lo - 2.5, 12);
+    expect(hi2).toBeCloseTo(hi - 2.5, 12);
+  });
+
+  it('marks the curve of equilibria as unstable between the folds and stable outside them', () => {
+    // The middle branch runs from the fold at y = 2.2373 to the one at y = 5.7627 (Dynamica's fold points)
+    const p = { w: 8, theta: -4 }, yLo = dynamicaFolds[1].y, yHi = dynamicaFolds[0].y;
+    expect(yLo).toBeCloseTo(2.2372528, 6);
+    expect(yHi).toBeCloseTo(5.7627472, 6);
+    const curve = equilibriumCurve(p, [-3, 11], 700);
+    expect(curve.length).toBe(701);
+    for (const q of curve) expect(q.stable, `y = ${q.y}`).toBe(q.y < yLo || q.y > yHi);
+    expect(curve.filter((q) => !q.stable).length).toBe(177); // the points y = 2.24, 2.26, ..., 5.76
+    // The same answer as the slope of the drive at that equilibrium, and as the equilibria found by scanning
+    for (const q of curve.filter((_, k) => k % 50 === 7)) {
+      expect(q.stable).toBe(driveSlope({ tau: 1, ...p, I: q.I }, q.y) < 0);
+      const m = equilibria1D({ tau: 1, ...p, I: q.I }).find((e) => Math.abs(e.y - q.y) < 1e-8);
+      expect(m, `equilibrium at y = ${q.y}`).toBeTruthy();
+      expect(m!.stable).toBe(q.stable);
+    }
+    // Without self-excitation above 4 every equilibrium is stable
+    expect(equilibriumCurve({ w: 3.9, theta: -2 }, [-3, 8], 200).every((q) => q.stable)).toBe(true);
+    expect(equilibriumCurve({ w: -6, theta: 3 }, [-8, 3], 200).every((q) => q.stable)).toBe(true);
+  });
+
+  it('leaky response is y(t) = I + (y0 - I) e^(-t / tau): 63% of the way in one time constant, from any start', () => {
     expect(leakyResponse(2, 1, 0, 2)).toBeCloseTo(1 - Math.exp(-1), 12);
+    expect(leakyResponse(2, 1, 0.4, 0)).toBe(0.4);
+    expect(leakyResponse(2, 1, 0.4, 3)).toBeCloseTo(1 - 0.6 * Math.exp(-1.5), 12);
+    expect(leakyResponse(0.5, -3, 2, 1)).toBeCloseTo(-3 + 5 * Math.exp(-2), 12);
+    expect(leakyResponse(2, 1, 0.4, 200)).toBeCloseTo(1, 12);
+    // It solves tau dy/dt = I - y
+    const e = 1e-5, dydt = (leakyResponse(2, 1, 0.4, 3 + e) - leakyResponse(2, 1, 0.4, 3 - e)) / (2 * e);
+    expect(dydt).toBeCloseTo((1 - leakyResponse(2, 1, 0.4, 3)) / 2, 9);
   });
 });
 
@@ -100,6 +144,16 @@ describe('continuous vs discrete time for one neuron', () => {
     const o = steppedOutputs(p, 1, 1.2, 20);
     let y = 1.2;
     for (let k = 1; k <= 20; k++) { y = p.w * sigmoid(y + p.theta) + p.I; expect(o[k]).toBeCloseTo(sigmoid(y + p.theta), 12); }
+  });
+
+  it('the flip step size is where the Euler map\'s slope 1 + h (w/4 - 1) reaches -1, and there is none from w = 4 up', () => {
+    // A neuron with no self-connection flips at h = 2 (y <- y - 2y = -y); w = -4 halves that
+    expect(flipStep(0)).toBe(2);
+    expect(flipStep(-4)).toBe(1);
+    expect(flipStep(-12)).toBe(0.5);
+    for (const w of [-10, -3, 1, 3.9]) expect(1 + flipStep(w) * (w / 4 - 1)).toBeCloseTo(-1, 12);
+    // From w = 4 the slope is at least 1 for every step size
+    for (const w of [4, 4.5, 5, 8]) expect(flipStep(w)).toBe(Infinity);
   });
 
   it('a self-inhibiting neuron flips every step only above the flip step size', async () => {

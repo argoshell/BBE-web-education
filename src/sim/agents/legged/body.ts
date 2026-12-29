@@ -21,6 +21,12 @@ export interface LegBodyParams {
   instabilityDistance: number;
 }
 
+/** The angles the leg can be at. Swinging, it stays within its two limits; planted, it is carried back past the
+ *  backward limit as the body moves on, until the foot is `instabilityDistance` behind the joint and the body stops. */
+export function angleReach(b: LegBodyParams): [number, number] {
+  return [Math.min(b.backwardAngleLimit, -Math.atan(b.instabilityDistance / b.jointHeight)), b.forwardAngleLimit];
+}
+
 export const defaultBody: LegBodyParams = {
   legLength: 15,
   maxLegForce: 0.05,

@@ -1,10 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { leggedAgent } from '../src/sim/agents/legged';
+import { leggedAgent, type WalkerEvoConfig } from '../src/sim/agents/legged';
 import evolvedPresets from '../src/sim/agents/legged/evolvedPresets.json';
 import { decodeGenome, defaultRanges, defaultRun, encodeGenome, evaluateWalker, genomeSize, type WalkerParams } from '../src/sim/agents/legged/walker';
 import { defaultBody, type LegBodyParams } from '../src/sim/agents/legged/body';
 import { changedBody, NORMAL_BODY, WALKER_IDS, WALKERS, type BodyChange } from '../src/ui/explore/walker/walkers';
 import { RandomState } from '../src/sim/core/random';
+
+// Traces from Beer's C++ (see reference.test.ts)
+const ref = JSON.parse(readFileSync(new URL('./fixtures/reference.json', import.meta.url), 'utf8')) as { walkerCpg: { steps: number; avgVelocity: number } };
 
 describe('walker module', () => {
   it('evolved presets reproduce their recorded fitness', () => {
@@ -28,14 +32,37 @@ describe('walker module', () => {
   it('simulate records the initial state plus one sample per step', () => {
     const s = leggedAgent.defaultParams();
     const rec = leggedAgent.simulate(s);
+    // the default walker is Beer's cpg.ns over 200 time units, the run of the C++ fixture walkerCpg: 2001 steps
+    expect(ref.walkerCpg.steps).toBe(2001);
     expect(rec.t.length).toBe(2002);
     expect(rec.channels.o1.length).toBe(2002);
-    expect(rec.summary.avgVelocity).toBeCloseTo(0.6148865077875117, 15);
+    // its average velocity is the C++ program's, to rounding (Math.exp may differ from libm by 1 ulp per step)
+    expect(Math.abs(rec.summary.avgVelocity / ref.walkerCpg.avgVelocity - 1)).toBeLessThan(1e-9);
   });
 
-  it('genome labels match genome size', () => {
-    const e = leggedAgent.defaultEvoConfig({ ...leggedAgent.defaultParams(), controller: 'sensor' });
-    expect(leggedAgent.genomeLabels(e).length).toBe(leggedAgent.genomeSize(e));
+  it('every gene has a label, and the label names the parameter that gene sets', () => {
+    const evo = (controller: 'cpg' | 'sensor' | 'two' | 'one', size: number, gain?: [number, number]): WalkerEvoConfig =>
+      ({ spec: { controller, size, ranges: { ...defaultRanges, gain } }, run: defaultRun, body: defaultBody });
+    for (const e of [evo('sensor', 3, [0.5, 2]), evo('sensor', 5), evo('cpg', 3), evo('two', 2, [1, 3]), evo('one', 1)]) {
+      const labels = leggedAgent.genomeLabels(e), n = e.spec.size, size = leggedAgent.genomeSize(e);
+      expect(labels).toHaveLength(size);
+      expect(new Set(labels).size).toBe(size);
+      // the names of a walker's parameters, in the labels' notation (weights from neuron i to neuron j)
+      const named = (g: Float64Array) => {
+        const s = leggedAgent.decode(g, e), out: Record<string, number> = {};
+        for (let i = 0; i < n; i++) {
+          out[`τ${i + 1}`] = s.circuit.taus[i]; out[`θ${i + 1}`] = s.circuit.biases[i]; out[`g${i + 1}`] = s.circuit.gains[i]; out[`s${i + 1}`] = s.sensorWeights[i];
+          for (let j = 0; j < n; j++) out[`w${i + 1}→${j + 1}`] = s.circuit.weights[i * n + j];
+        }
+        return out;
+      };
+      const base = named(new Float64Array(size));
+      for (let k = 0; k < size; k++) {
+        const g = new Float64Array(size); g[k] = 0.5;
+        const changed = Object.entries(named(g)).filter(([name, v]) => v !== base[name]).map(([name]) => name);
+        expect(changed, `gene ${k} of a ${n}-neuron '${e.spec.controller}' walker`).toEqual([labels[k]]);
+      }
+    }
   });
 });
 
@@ -51,8 +78,24 @@ describe('the mixed walker (walking explorable, "Two ways to walk" and "Change t
     expect(speed(cpg, false)).toBeCloseTo(0.618, 3);
   });
 
-  it('is faster with its sensor at every muscle strength from 50% to 150% (within 0.001 at 110%)', () => {
-    for (let f = 0.5; f <= 1.501; f += 0.1) expect(speed(mixed, false, force(f))).toBeGreaterThan(speed(mixed, true, force(f)) - 0.0015);
+  it('is faster with its sensor at muscle strengths from 50% to 150% in steps of 10%, except at 110%, where the two are within 0.001', () => {
+    // Speed with the sensor minus speed with it cut, as measured: 0.090, 0.057, 0.027, 0.017, 0.023, 0.017 from 50%
+    // to 100%; -0.0004 at 110% (the sensor then costs a little); 0.018, 0.055, 0.101, 0.124 from 120% to 150%.
+    // The bound 0.015 is just under the smallest of the positive ones (0.0166 at 80% and at 100%).
+    for (let k = 5; k <= 15; k++) {
+      const f = k / 10, gain = speed(mixed, false, force(f)) - speed(mixed, true, force(f));
+      if (k === 11) { expect(Math.abs(gain)).toBeLessThan(0.001); expect(gain).toBeLessThan(0); }
+      else expect(gain, `at ${k * 10}%`).toBeGreaterThan(0.015);
+    }
+  });
+
+  it('at every 1% of muscle strength: the sensor costs it only from 104% to 110%, and never more than 0.002 (the page says so)', () => {
+    const costs: number[] = [];
+    for (let k = 50; k <= 150; k++) {
+      const gain = speed(mixed, false, force(k / 100)) - speed(mixed, true, force(k / 100));
+      if (gain < 0) { costs.push(k); expect(gain, `at ${k}%`).toBeGreaterThan(-0.002); }
+    }
+    expect(costs).toEqual([104, 105, 106, 107, 108, 109, 110]);
   });
 
   it('is faster with its sensor from every one of 50 random starts', () => {

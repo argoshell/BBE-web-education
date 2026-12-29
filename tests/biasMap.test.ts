@@ -3,7 +3,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { bifurcationCurves } from '../src/sim/analysis/bifurcation2';
-import { activeBiasRange, centerCrossingBiases, circuitAt, classifyTwoNeuron, defaultBox, lineDiagram, mapRows, sampleCircuits } from '../src/sim/analysis/biasMap';
+import { activeBiasRange, centerCrossingBiases, centerEigenvalues, circuitAt, classCode, classifyTwoNeuron, defaultBox, lineDiagram, mapRows, sampleCircuits } from '../src/sim/analysis/biasMap';
+import { equilibriumPoints } from '../src/sim/analysis/dynamics';
 
 const spec = (w: number[]) => ({ weights: w, taus: [1, 1] });
 
@@ -27,6 +28,27 @@ describe('classifying two-neuron circuits', () => {
     const w = [6.5, 1, 1, 6.5], box = defaultBox(w);
     const codes = mapRows({ ...spec(w), box }, 24, 0, 24);
     for (const c of codes) expect([1, 3, 5, 7, 9]).toContain(c >> 1);
+  });
+
+  it('a map cell holds the class of the circuit at the cell\'s center: columns along theta1, rows along theta2 from the bottom', () => {
+    // A box that is not square and not centered, so that swapping the axes, a wrong cell size or a wrong origin shows.
+    // Cell (row b, column k) of a 4 x 4 grid is the circuit at theta1 = -9 + 1.5 (k + 0.5), theta2 = -6 + 1 (b + 0.5).
+    const w = [7, -5, 5, 7], box = { t1: [-9, -3] as [number, number], t2: [-6, -2] as [number, number] };
+    const at = (k: number, b: number) => classCode(classifyTwoNeuron(circuitAt(spec(w), -9 + 1.5 * (k + 0.5), -6 + b + 0.5)));
+    const all = mapRows({ ...spec(w), box }, 4, 0, 4);
+    expect(all.length).toBe(16);
+    const expected = Array.from({ length: 16 }, (_, i) => at(i % 4, Math.floor(i / 4)));
+    expect(Array.from(all)).toEqual(expected);
+    // The box crosses the rhythm's region and its surroundings: several classes, differently along the two axes
+    expect(new Set(expected).size).toBeGreaterThanOrEqual(3);
+    expect(expected).not.toEqual(Array.from({ length: 16 }, (_, i) => at(Math.floor(i / 4), i % 4)));
+    // Rows can be computed in pieces (as the page's workers do)
+    expect(Array.from(mapRows({ ...spec(w), box }, 4, 1, 3))).toEqual(expected.slice(4, 12));
+    // Beer 1995 Fig. 7A: the middle cell of an odd grid over the default box is the center-crossing circuit, with nine
+    // equilibria and no rhythm (code 18); the box's corners lie outside both active ranges, with one (code 2)
+    const w7 = [6.5, 1, 1, 6.5], m = mapRows({ ...spec(w7), box: defaultBox(w7) }, 5, 0, 5);
+    expect(m[12]).toBe(18);
+    expect([m[0], m[4], m[20], m[24]]).toEqual([2, 2, 2, 2]);
   });
 
   it('in the corners outside both active ranges, both neurons are saturated: one stable equilibrium near a corner of output space', () => {
@@ -68,13 +90,42 @@ describe('random circuits', () => {
   it('are mostly simple; centering the biases makes rhythms far more common', () => {
     const uni = sampleCircuits(400, 'uniform', 16, 1), cen = sampleCircuits(400, 'centered', 16, 1);
     expect((uni['1'] ?? 0) / 400).toBeGreaterThan(0.8);
-    expect((cen['1lc'] ?? 0)).toBeGreaterThan((uni['1lc'] ?? 0) * 3);
+    // Rhythms: 1 in 400 with uniform biases, 35 in 400 with centered ones in this sample (15 to 35 with other seeds,
+    // 0 or 1). Bounds on each, since "three times as many" says nothing when the first count is 0.
+    expect(uni['1lc'] ?? 0).toBeLessThanOrEqual(4);
+    expect(cen['1lc'] ?? 0).toBeGreaterThanOrEqual(20);
+    expect(Object.values(uni).reduce((a, b) => a + b, 0)).toBe(400);
+    expect(Object.values(cen).reduce((a, b) => a + b, 0)).toBe(400);
   });
 });
 
 describe('analysis behind the maps (Beer 1995, section 3)', () => {
+  it('the center equilibrium\'s eigenvalues follow Beer\'s formula also with unequal self-weights, real or complex', () => {
+    // At the center every sigma' = 1/4, so the Jacobian (tau = 1) is [[w11/4 - 1, w21/4], [w12/4, w22/4 - 1]].
+    // w = [6, 1, 1, 2]: [[0.5, 0.25], [0.25, -0.5]], eigenvalues +-sqrt(0.25 + 0.0625) = +-0.5590
+    const real = centerEigenvalues([6, 1, 1, 2]);
+    expect(real.re[0]).toBeCloseTo(Math.sqrt(0.3125), 12);
+    expect(real.re[1]).toBeCloseTo(-Math.sqrt(0.3125), 12);
+    expect(real.im).toEqual([0, 0]);
+    // w = [5, -4, 4, 3]: [[0.25, 1], [-1, -0.25]], trace 0, determinant 0.9375: eigenvalues +-i sqrt(0.9375)
+    const cplx = centerEigenvalues([5, -4, 4, 3]);
+    expect(cplx.re).toEqual([0, 0]);
+    expect(cplx.im[0]).toBeCloseTo(Math.sqrt(0.9375), 12);
+    expect(cplx.im[1]).toBeCloseTo(-Math.sqrt(0.9375), 12);
+    // and they are the eigenvalues the general analysis finds at that equilibrium of the center-crossing circuit
+    for (const w of [[6, 1, 1, 2], [5, -4, 4, 3], [3, 2, -1, 7.5]]) {
+      const [t1, t2] = centerCrossingBiases(w);
+      const c = circuitAt(spec(w), t1, t2);
+      const center = equilibriumPoints(c, [0, 0]).find((e) => e.outputs.every((o) => Math.abs(o - 0.5) < 1e-9));
+      expect(center, `center equilibrium of ${w}`).toBeTruthy();
+      const ours = centerEigenvalues(w);
+      const pairs = [0, 1].map((k) => [ours.re[k], ours.im[k]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const theirs = center!.eigenvalues.map((e) => [e.re, e.im]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      pairs.forEach((p, k) => { expect(p[0]).toBeCloseTo(theirs[k][0], 9); expect(p[1]).toBeCloseTo(theirs[k][1], 9); });
+    }
+  });
+
   it('the center equilibrium of an antisymmetric center-crossing circuit loses stability at self-weights 4 (Hopf), whatever the cross-weights', async () => {
-    const { centerEigenvalues } = await import('../src/sim/analysis/biasMap');
     for (const c of [1, 3, 5]) {
       expect(centerEigenvalues([4, -c, c, 4]).re[0]).toBeCloseTo(0, 12);
       expect(centerEigenvalues([4, -c, c, 4]).im[0]).toBeCloseTo(c / 4, 12);

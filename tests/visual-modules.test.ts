@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { INTER, MOTORS, neuronName, runAllTrials, trialOffsets, visualAgent, type VisualState } from '../src/sim/agents/visual';
-import { keepNeurons, readModules, transitionGroups, transitionMask, type ModuleSteady } from '../src/sim/analysis/modules';
+import { cycleStory, keepNeurons, readModules, transitionEvents, transitionGroups, transitionMask, trialStory, type ModuleSteady } from '../src/sim/analysis/modules';
 import type { ObjectShape } from '../src/sim/agents/visual/body';
 
 const BEHIND = [...INTER, ...MOTORS];
@@ -50,9 +50,26 @@ describe('reading only some neurons, as one group, over one trial', () => {
     // One group, so no step has another group's switch as its cause
     expect(r.story.every((e) => e.cause === null)).toBe(true);
   });
-  it('without the options it reads the whole circuit and one cycle, as in the walker lab', () => {
-    const r = readModules(A.circuit, outs, insOf(rec), 0, rec.t.length - 1);
+  it('without the options it reads the whole circuit, groups by which neurons switch together, and tells one cycle, as in the walker lab', () => {
+    const ins = insOf(rec), i1 = rec.t.length - 1, r = readModules(A.circuit, outs, ins, 0, i1);
+    // The whole circuit: sensor neurons are among the groups, which are the groups of the unfiltered mask
     expect(r.groups.flat().some((i) => i < 7)).toBe(true);
+    const mask = transitionMask(outs, 0, i1);
+    expect(r.groups).toEqual(transitionGroups(mask, 14));
+    expect(r.groups.length).toBeGreaterThan(1);
+    expect(r.steady.map((s) => s.members)).toEqual(r.groups);
+    const events = transitionEvents(mask, 0, r.groups, outs);
+    expect(r.events).toEqual(events);
+    // One cycle, not the whole trial: the story is what cycleStory makes of the events. This trial does not repeat, so
+    // that differs from telling every transition in order, which is what `once` asks for
+    expect(r.story).toEqual(cycleStory(events, r.steady, outs));
+    const once = readModules(A.circuit, outs, ins, 0, i1, 0.2, { once: true });
+    expect(once.events).toEqual(events);
+    expect(once.story).toEqual(trialStory(events, once.steady, outs));
+    expect(once.story.length).toBe(events.length);
+    expect(r.story.length).toBeLessThan(once.story.length);
+    // `whole` alone: every neuron in one group
+    expect(readModules(A.circuit, outs, ins, 0, i1, 0.2, { whole: true }).groups).toEqual([Array.from({ length: 14 }, (_, i) => i)]);
   });
 });
 

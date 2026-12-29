@@ -79,14 +79,33 @@ describe('trials with diamonds', () => {
     expect(c.biases[7]).toBeCloseTo(2.5, 12);
   });
 
-  it('a hybrid at 0 and at 1 gives the same trial as a circle and a diamond, and fitness with diamonds is a mean of trial scores', () => {
+  it('a hybrid at 0 and at 1 gives the same trial as a circle and a diamond', () => {
     const ns = CTRNN.fromParams(categorizer), t = { offset: 20, vy: -3, size: 30 };
     expect(runTrial(ns, { ...t, shape: 'hybrid', alpha: 0 }, 0.1)).toBeCloseTo(runTrial(ns, { ...t, shape: 'circle' }, 0.1), 3);
     expect(runTrial(ns, { ...t, shape: 'hybrid', alpha: 1 }, 0.1)).toBeCloseTo(runTrial(ns, { ...t, shape: 'diamond' }, 0.1), 3);
-    const evo = { symmetric: true, ranges: defaultVisualRanges, trials: { count: 4, range: 50, vy: -3, size: 30, other: 'diamond' as const }, dt: 0.1, maxDistance: 45 };
-    const f = visualAgent.evaluate(new Float64Array(47).fill(0.1), evo, null as never);
-    expect(f).toBeGreaterThanOrEqual(0);
-    expect(f).toBeLessThanOrEqual(1);
+  });
+
+  it('fitness with diamonds is the mean score over circles to catch and diamonds to avoid, not lines', () => {
+    const trials = { count: 4, range: 50, vy: -3, size: 30 };
+    const evo = (other: 'line' | 'diamond') => ({ symmetric: true, ranges: defaultVisualRanges, trials: { ...trials, other }, dt: 0.1, maxDistance: 45 });
+    // A genome whose agent moves (a different value for every gene)
+    const g = Float64Array.from({ length: 47 }, (_, k) => -0.9 + (1.7 * (k + 0.37)) / 47);
+    const ns = CTRNN.fromParams(decodeVisual(g, true, defaultVisualRanges));
+    // By hand: 1 - d for each circle and d for each object to avoid, d = min(|final offset|, 45) / 45, at offsets -50, -16.7, 16.7, 50
+    const mean = (other: ObjectShape) => {
+      let total = 0;
+      for (const offset of [-50, -50 / 3, 50 / 3, 50]) for (const shape of ['circle', other] as const)
+        total += trialScore(shape, runTrial(ns, { shape, offset, vy: -3, size: 30 }, 0.1), 45);
+      return total / 8;
+    };
+    const withDiamonds = visualAgent.evaluate(g, evo('diamond'), null as never), withLines = visualAgent.evaluate(g, evo('line'), null as never);
+    expect(withDiamonds).toBeCloseTo(mean('diamond'), 12);
+    expect(withLines).toBeCloseTo(mean('line'), 12);
+    // The two differ for this agent (by 1.4e-4, against the 1e-12 of the comparisons above), so the shape to avoid is not ignored
+    expect(Math.abs(withDiamonds - withLines)).toBeGreaterThan(1e-5);
+    expect(trialScore('diamond', 9, 45)).toBeCloseTo(0.2, 12);
+    expect(trialScore('circle', 9, 45)).toBeCloseTo(0.8, 12);
+    expect(trialScore('line', -60, 45)).toBe(1);
   });
 });
 

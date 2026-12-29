@@ -17,6 +17,46 @@ describe('mutual and specific information', () => {
     expect(mutual(joint1(stim, nx, spread, r, { bins: 40, shifts: 1 }))).toBeCloseTo(Math.log2(nx), 10);
   });
 
+  it('a value is spread over the fine cells around it with the triangular weights of an averaged shifted histogram (Scott 1985)', () => {
+    // 5 coarse bins, 4 shifts: 20 fine cells. Averaging 4 histograms of width-4 bins, each shifted by one fine cell,
+    // puts weight (4 - |d|) / 16 on the cell d away from the value's own: 1, 2, 3, 4, 3, 2, 1 sixteenths.
+    const o = { bins: 5, shifts: 4 };
+    const cellsOf = (v: number, range: [number, number] = [0, 1]) => { const j = joint1([0], 1, [v], range, o); return [...j.cells.entries()].sort((a, b) => a[0] - b[0]).map(([k, c]) => [k, c[0]]); };
+    // 0.52 lies in fine cell 10 (0.50 to 0.55)
+    expect(cellsOf(0.52)).toEqual([7, 8, 9, 10, 11, 12, 13].map((k, i) => [k, expect.closeTo([1, 2, 3, 4, 3, 2, 1][i] / 16, 14)]));
+    // At the edge the cells that would fall outside are dropped and the rest scaled to sum to 1: 4, 3, 2, 1 tenths
+    expect(cellsOf(0.01)).toEqual([0, 1, 2, 3].map((k, i) => [k, expect.closeTo([4, 3, 2, 1][i] / 10, 14)]));
+    expect(cellsOf(0.96)).toEqual([16, 17, 18, 19].map((k, i) => [k, expect.closeTo([1, 2, 3, 4][i] / 10, 14)]));
+    // One cell in from the edge: 3, 4, 3, 2, 1 thirteenths
+    expect(cellsOf(0.07)).toEqual([0, 1, 2, 3, 4].map((k, i) => [k, expect.closeTo([3, 4, 3, 2, 1][i] / 13, 14)]));
+    // Values outside the range go to the edge cell; the range's own ends are cells 0 and 19
+    expect(cellsOf(-3)).toEqual(cellsOf(0.01));
+    expect(cellsOf(7)).toEqual(cellsOf(0.96));
+    expect(cellsOf(1)).toEqual(cellsOf(0.96));
+    // The range is used: 2.6 in [2, 4] is 0.3 of the way, fine cell 6
+    expect(cellsOf(2.6, [2, 4]).map((c) => c[0])).toEqual([3, 4, 5, 6, 7, 8, 9]);
+    // A range of no width: every value goes to the middle cell
+    expect(cellsOf(3, [3, 3])).toEqual(cellsOf(0.52));
+    expect(cellsOf(8, [3, 3])).toEqual(cellsOf(0.52));
+    // One shift is a plain histogram: all the weight in the value's own bin
+    expect([...joint1([0], 1, [0.52], [0, 1], { bins: 5, shifts: 1 }).cells.entries()]).toEqual([[2, Float64Array.of(1)]]);
+    // Members weigh the same, and the stimulus keeps its own column: two members, stimulus 0 at 0.52 and 1 at 0.57
+    const j = joint1([0, 1], 2, [0.52, 0.57], [0, 1], o);
+    expect(Array.from(j.px)).toEqual([0.5, 0.5]);
+    expect(Array.from(j.cells.get(10)!)).toEqual([expect.closeTo(4 / 32, 14), expect.closeTo(3 / 32, 14)]);
+    expect(Array.from(j.cells.get(14)!)).toEqual([0, expect.closeTo(1 / 32, 14)]);
+    // Two observables: the product of the two kernels, 7 x 7 cells whose weights sum to 1, the largest (4/16)^2
+    const j2 = joint2([0], 1, [0.52], [0, 1], [0.32], [0, 1], o), w2 = [...j2.cells.values()].map((c) => c[0]);
+    expect(w2).toHaveLength(49);
+    expect(w2.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 14);
+    expect(Math.max(...w2)).toBeCloseTo(1 / 16, 14);
+    expect(Math.min(...w2)).toBeCloseTo(1 / 256, 14);
+    // and the first observable's marginal is its own kernel (cell = its fine cell * 20 + the other's)
+    const margin = new Map<number, number>();
+    for (const [k, c] of j2.cells) margin.set(Math.floor(k / 20), (margin.get(Math.floor(k / 20)) ?? 0) + c[0]);
+    expect([...margin.entries()].sort((a, b) => a[0] - b[0])).toEqual([7, 8, 9, 10, 11, 12, 13].map((k, i) => [k, expect.closeTo([1, 2, 3, 4, 3, 2, 1][i] / 16, 14)]));
+  });
+
   it('specific information averages to the mutual information, and H(Y) - H(Y|X) gives it too', () => {
     const y = Float64Array.from(stim, (x, i) => Math.sin(x * 0.3) * 0.4 + 0.5 + 0.01 * (i % 3));
     const j = joint1(stim, nx, y, r);

@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { classOf, findGliders, frameLattice, perturb, stepLattice } from '../src/sim/analysis/glider';
-import { equilibria, limits, portrait, PROTO_DEFAULTS as P, survivalMap, survivalTime } from '../src/sim/analysis/protocell';
+import { deriv, equilibria, limits, portrait, PROTO_DEFAULTS as P, rk4, survivalMap, survivalTime, trajectory, viable } from '../src/sim/analysis/protocell';
 import { FRAGILE, INTRINSIC } from '../src/sim/analysis/precarious';
 
 describe('the protocell', () => {
@@ -80,7 +80,108 @@ describe('the protocell', () => {
   });
 });
 
+describe('the protocell\'s integrator', () => {
+  it('is exact RK4 where the equations are linear: without production, a step multiplies each metabolite by 1 + z + z^2/2 + z^3/6 + z^4/24', () => {
+    // vmax = 0 leaves dM/dt = -kd M, whose solution is M0 e^(-kd t). A classical RK4 step of dt multiplies by R(-kd dt)
+    // exactly, forward or backward in time; any other stage point or weight gives another polynomial.
+    const R = (z: number) => 1 + z + (z * z) / 2 + z ** 3 / 6 + z ** 4 / 24;
+    const q = { ...P, vmax: 0, kd: 0.3 };
+    for (const dt of [0.5, -0.5, 2]) {
+      const [a, b] = rk4(q, 7, 3, dt);
+      expect(Math.abs(a - 7 * R(-0.3 * dt))).toBeLessThan(1e-14);
+      expect(Math.abs(b - 3 * R(-0.3 * dt))).toBeLessThan(1e-14);
+    }
+    // Ten steps of 0.5 against the exponential: R(-0.15)^10 and e^-1.5 differ by 1.5e-6
+    let m1 = 7, m2 = 3;
+    for (let k = 0; k < 10; k++) [m1, m2] = rk4(q, m1, m2, 0.5);
+    expect(Math.abs(m1 - 7 * Math.exp(-1.5))).toBeLessThan(2e-5);
+    expect(Math.abs(m1 - 7 * Math.exp(-1.5))).toBeGreaterThan(1e-7);
+    expect(m2 / m1).toBeCloseTo(3 / 7, 14);
+  });
+
+  it('is fourth-order on the paper\'s equations: half the step, a sixteenth of the error, from starts in each basin', () => {
+    const run = (m1: number, m2: number, n: number) => { for (let k = 0; k < n; k++) [m1, m2] = rk4(P, m1, m2, 20 / n); return [m1, m2]; };
+    for (const [a, b] of [[6, 3], [2, 1], [10, 6]]) {
+      const fine = run(a, b, 4096);
+      const err = (n: number) => { const r = run(a, b, n); return Math.hypot(r[0] - fine[0], r[1] - fine[1]); };
+      // Steps of 1 and 0.5 over 20 time units: errors of 5e-8 to 5e-7, ratio 16.4 to 16.6 (2 for a first-order
+      // scheme, 4 for a second-order one, which is what a wrong stage point for either metabolite leaves)
+      const e1 = err(20), e2 = err(40);
+      expect(e1).toBeGreaterThan(1e-8);
+      expect(e1 / e2).toBeGreaterThan(14);
+      expect(e1 / e2).toBeLessThan(18);
+    }
+  });
+
+  it('dies at the first step outside the viability limits, by either route', () => {
+    const tr = trajectory(P, 2, 1, 200);
+    const n = tr.pts.length / 2;
+    expect(tr.died).toBeCloseTo((n - 1) * 0.1, 9);
+    expect(viable(P, tr.pts[2 * n - 2], tr.pts[2 * n - 1])).toBe(false);
+    expect(viable(P, tr.pts[2 * n - 4], tr.pts[2 * n - 3])).toBe(true);
+    expect(survivalTime(P, 2, 1, 200)).toBe(tr.died);
+    // The points are steps of rk4 from the start
+    expect([tr.pts[2], tr.pts[3]]).toEqual(rk4(P, 2, 1, 0.1));
+    // In the basin of the viable equilibrium nothing dies, and the run goes the whole time
+    const live = trajectory(P, 14, 4, 50);
+    expect(live.died).toBeNull();
+    expect(live.pts.length).toBe(2 * 501);
+  });
+});
+
+describe('the protocell\'s portrait', () => {
+  const pt = portrait(P);
+  const saddle = pt.eq.find((e) => e.kind === 'saddle')!;
+  // Jacobian of the flow at the saddle by central differences of `deriv`: [[-kd, a], [b, -kd]]
+  const e = 1e-6, col = (dx: number, dy: number) => { const u = deriv(P, saddle.m1 + dx, saddle.m2 + dy), v = deriv(P, saddle.m1 - dx, saddle.m2 - dy); return [(u[0] - v[0]) / (2 * e), (u[1] - v[1]) / (2 * e)]; };
+  const [j11, j21] = col(e, 0), [j12, j22] = col(0, e);
+
+  it('starts the saddle\'s manifolds 1e-4 along the eigenvectors of the Jacobian there: the separatrix on the contracting one', () => {
+    expect(j11).toBeCloseTo(-P.kd, 8);
+    expect(j22).toBeCloseTo(-P.kd, 8);
+    expect(pt.separatrix.length).toBe(2);
+    expect(pt.unstable.length).toBe(2);
+    for (const [branches, sign] of [[pt.separatrix, -1], [pt.unstable, 1]] as const)
+      for (const b of branches) {
+        const dx = b[0] - saddle.m1, dy = b[1] - saddle.m2;
+        expect(Math.hypot(dx, dy)).toBeCloseTo(1e-4, 12);
+        const jx = j11 * dx + j12 * dy, jy = j21 * dx + j22 * dy;
+        // J d is parallel to d (observed 2e-11) with eigenvalue -kd -+ sqrt(a b): -0.1460 and +0.0460
+        expect(Math.abs(jx * dy - jy * dx) / (dx * dx + dy * dy)).toBeLessThan(1e-8);
+        expect((jx * dx + jy * dy) / (dx * dx + dy * dy)).toBeCloseTo(-P.kd + sign * Math.sqrt(j12 * j21), 8);
+      }
+    expect(Math.sqrt(j12 * j21)).toBeGreaterThan(P.kd);
+    // The two branches of each leave in opposite directions
+    expect(pt.separatrix[0][0] - saddle.m1).toBeCloseTo(-(pt.separatrix[1][0] - saddle.m1), 12);
+    expect(pt.unstable[0][0] - saddle.m1).toBeCloseTo(-(pt.unstable[1][0] - saddle.m1), 12);
+  });
+
+  it('runs the unstable manifold into the two stable equilibria and the separatrix out of the square', () => {
+    const stable = pt.eq.filter((x) => x.kind === 'stable');
+    const ends = pt.unstable.map((b) => [b[b.length - 2], b[b.length - 1]]);
+    // After 400 time units, along the slow direction (rate kd - sqrt(ab) at the far equilibrium), within 0.05
+    for (const s of stable) expect(ends.some(([a, b]) => Math.hypot(a - s.m1, b - s.m2) < 0.05), `reaches (${s.m1}, ${s.m2})`).toBe(true);
+    for (const b of pt.separatrix) {
+      const a = b[b.length - 2], c = b[b.length - 1];
+      expect(a < -1 || c < -1 || a > 30 || c > 30).toBe(true);
+      // and it is a trajectory: forward in time from a point well along it, the state comes back to the saddle
+      let m1 = b[2 * 600], m2 = b[2 * 600 + 1], closest = Infinity;
+      for (let k = 0; k < 4000; k++) { [m1, m2] = rk4(P, m1, m2, 0.01); closest = Math.min(closest, Math.hypot(m1 - saddle.m1, m2 - saddle.m2)); }
+      expect(closest).toBeLessThan(1e-3);
+    }
+  });
+});
+
 describe('precariousness', () => {
+  it('the two patterns are the four cells e6, e15, e17, e18 of the glider\'s environment, and the same with e13', () => {
+    // Bit i of a pattern is cell e(i+1)
+    const cells = (p: number) => Array.from({ length: 24 }, (_, i) => i + 1).filter((e) => (p >> (e - 1)) & 1);
+    expect(cells(FRAGILE.survives)).toEqual([6, 15, 17, 18]);
+    expect(cells(FRAGILE.dies)).toEqual([6, 13, 15, 17, 18]);
+    expect(FRAGILE.dies).toBe(FRAGILE.survives | (1 << 12));
+  });
+
+
   it('shows systemic fragility: a glider survives one pattern, and one more cell destroys it', () => {
     const ok = perturb('W', FRAGILE.survives);
     expect(ok.map((c) => classOf('W', c))).toEqual(['BROWN']);

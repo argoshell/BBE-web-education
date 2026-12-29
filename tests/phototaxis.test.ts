@@ -31,10 +31,15 @@ describe('plastic facilitation p (Figure 2)', () => {
     expect(facilitation(-3.9)).toBeCloseTo(-0.95, 12);
   });
 
-  it('the bounds are firing rates 0.119 and 0.881, as the paper says', () => {
-    const z = (x: number) => 1 / (1 + Math.exp(-x));
-    expect(z(-2)).toBeCloseTo(0.119, 3);
-    expect(z(2)).toBeCloseTo(0.881, 3);
+  it('the bounds are firing rates 0.119 and 0.881, as the paper says: a neuron firing at either is still in bounds, one just beyond is not', () => {
+    // Cell potentials y + b of -2, 2, -2.01 and 2.01 (y = 0, so the bias sets them)
+    const n = new PlasticNetwork(net({ bias: (i) => [-2, 2, -2.01, 2.01][i] ?? 0 }));
+    expect(n.z[0]).toBeCloseTo(0.119, 3);
+    expect(n.z[1]).toBeCloseTo(0.881, 3);
+    expect([n.p[0], n.p[1]]).toEqual([0, 0]);
+    expect(n.p[2]).toBeCloseTo(-0.005, 12);
+    expect(n.p[3]).toBeCloseTo(0.005, 12);
+    expect(n.homeostaticCount()).toBe(6);
   });
 
   it('the network keeps z and p in step with y + b', () => {
@@ -154,6 +159,9 @@ describe('body', () => {
     expect(p.heading).toBe(Math.PI / 2);
     // angular speed = (difference of tangential velocities) / body diameter
     expect(bodyVelocity(-1, 1)).toEqual({ v: 0, omega: 2 / (2 * BODY_RADIUS) });
+    // the centre moves at the mean of the motor velocities: 1 and 2 give 1.5, turning at 1/8 (and 1/4 for a body of radius 2)
+    expect(bodyVelocity(1, 2)).toEqual({ v: 1.5, omega: 0.125 });
+    expect(bodyVelocity(1, 2, 2)).toEqual({ v: 1.5, omega: 0.25 });
     for (let k = 0; k < 10; k++) moveBody(p, -1, 1, DT);
     expect(p.x).toBeCloseTo(0, 12);
     expect(p.y).toBeCloseTo(4, 12);
@@ -242,6 +250,28 @@ describe('robot in the world', () => {
     expect(go.vR).toBeCloseTo(v, 12);
     expect(go.x).toBeCloseTo(DT * v, 12);
     expect(go.y).toBe(0);
+  });
+
+  it('the robot moves as the body does (moveBody): unequal motors turn it towards the slower side', () => {
+    // Motor neurons with no incoming weights fire steadily: left sigma(1), right sigma(-0.5); gain 3
+    const s = simWith(robot(net({ bias: (i) => (i === ML ? 1 : i === MR ? -0.5 : 0) }), 3), 50, 0);
+    s.heading = 0.3;
+    const vL = 3 * (2 / (1 + Math.exp(-1)) - 1), vR = 3 * (2 / (1 + Math.exp(0.5)) - 1);
+    const pose: Pose = { x: 0, y: 0, heading: 0.3 };
+    for (let k = 0; k < 200; k++) {
+      s.step();
+      expect(s.vL).toBeCloseTo(vL, 12); expect(s.vR).toBeCloseTo(vR, 12);
+      moveBody(pose, vL, vR, DT);
+      expect(s.x).toBeCloseTo(pose.x, 10); expect(s.y).toBeCloseTo(pose.y, 10); expect(s.heading).toBeCloseTo(pose.heading, 10);
+    }
+    // By hand: forward at (vL + vR) / 2 along the heading, turning at (vR - vL) / 8, here to the right (clockwise)
+    expect(vR).toBeLessThan(0); expect(vL).toBeGreaterThan(1);
+    expect(s.heading).toBeCloseTo(0.3 + (200 * DT * (vR - vL)) / 8, 10);
+    const first = simWith(robot(net({ bias: (i) => (i === ML ? 1 : i === MR ? -0.5 : 0) }), 3), 50, 0);
+    first.heading = 0.3;
+    first.step();
+    expect(first.x).toBeCloseTo(DT * ((vL + vR) / 2) * Math.cos(0.3), 12);
+    expect(first.y).toBeCloseTo(DT * ((vL + vR) / 2) * Math.sin(0.3), 12);
   });
 
   it('gain disruptions scale one motor or one sensory neuron', () => {
@@ -438,16 +468,40 @@ describe('genetic algorithm', () => {
   });
 
   it('vector mutation adds one random vector and leaves a component alone if it would leave [0, 1]', () => {
-    const rs = new RandomState(8), real = new Array(146).fill(0.5);
-    real[0] = 0; real[1] = 1; real[2] = 0.0001; real[3] = 0.9999;
-    const before = real.slice();
-    vectorMutate(real, 0.5, rs);
-    const d = real.map((x, k) => x - before[k]);
-    for (const x of real) { expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(1); }
-    // at least one of each pair of edge genes was pushed outward and kept its value
-    expect(d.slice(0, 4).filter((x) => x === 0).length).toBeGreaterThanOrEqual(1);
-    expect(d.filter((x) => x !== 0).length).toBeGreaterThan(140);
-    expect(Math.hypot(...d)).toBeLessThan(2);
+    // Forty genes just inside an edge (twenty at 0.0001, twenty at 0.9999), the rest in the middle. A component
+    // pushed past its edge must keep its value exactly (not be moved onto the edge); one pushed inward moves (and
+    // so does one pushed outward by less than the 0.0001 it has left).
+    const rs = new RandomState(8);
+    let kept = 0, moved = 0;
+    for (let trial = 0; trial < 50; trial++) {
+      const real = Array.from({ length: 146 }, (_, k) => (k < 20 ? 0.0001 : k < 40 ? 0.9999 : 0.5));
+      const before = real.slice();
+      vectorMutate(real, 0.5, rs);
+      for (let k = 0; k < 146; k++) {
+        expect(real[k]).toBeGreaterThan(0); expect(real[k]).toBeLessThan(1);
+        if (k >= 40) continue;
+        if (real[k] === before[k]) kept++;
+        else { moved++; expect((k < 20 ? 1 : -1) * (real[k] - before[k])).toBeGreaterThan(-0.0001); }
+      }
+    }
+    // A random direction pushes about half of the edge genes outward
+    expect(kept).toBeGreaterThan(700); expect(moved).toBeGreaterThan(700);
+    expect(kept + moved).toBe(2000);
+  });
+
+  it('vector mutation: the length of the added vector is Gaussian with standard deviation sigma', () => {
+    // From the middle of the range no component can leave [0, 1], so the change is the whole vector: its length is
+    // |N(0, sigma)|, with mean sigma sqrt(2 / pi) and root mean square sigma (the documented choice in ga.ts).
+    const rs = new RandomState(11), n = 4000, sigma = 0.5;
+    let sum = 0, sum2 = 0;
+    for (let k = 0; k < n; k++) {
+      const real = new Array(146).fill(0.5);
+      vectorMutate(real, sigma, rs);
+      const len = Math.hypot(...real.map((x) => x - 0.5));
+      sum += len; sum2 += len * len;
+    }
+    expect(Math.sqrt(sum2 / n)).toBeGreaterThan(0.48); expect(Math.sqrt(sum2 / n)).toBeLessThan(0.52);
+    expect(sum / n).toBeGreaterThan(0.38); expect(sum / n).toBeLessThan(0.42);
   });
 
   it('point mutation moves a rule to one of the other alleles; the default rates leave 70% of children unmutated', () => {
@@ -471,10 +525,19 @@ describe('genetic algorithm', () => {
   it('is steady state with elitism, deterministic, and resumes exactly from a snapshot', async () => {
     // A stand-in fitness: the mean of the first ten genes
     const evaluator: GAEvaluator = async (jobs) => jobs.map((j) => { const f = j.real.slice(0, 10).reduce((a, b) => a + b) / 10; return { fitness: f, mean: f, std: 0, fd: 0, fp: 0, fh: 0 }; });
-    const cfg = { ...defaultGA, populationSize: 20, batch: 4, seed: 5 };
+    // Selection bias 1.5, so that replacement by inverse rank would pick the best 1 time in 40 without elitism
+    // (with the default bias of 2 the best is never drawn, and elitism has nothing to do)
+    const cfg = { ...defaultGA, populationSize: 20, batch: 4, seed: 5, selectionBias: 1.5 };
     const a = await PhotoGA.create(cfg, evaluator);
     const first = a.ranked()[0].fit.fitness;
-    for (let g = 0; g < 5; g++) await a.runGeneration();
+    // A generation returns its record: the generation number, the best and the mean fitness of the population
+    const rec = await a.runGeneration();
+    expect(rec).toBe(a.history[1]);
+    expect(rec.gen).toBe(1);
+    expect(rec.best).toBe(a.ranked()[0].fit.fitness);
+    expect(rec.mean).toBeCloseTo(a.population.reduce((s, x) => s + x.fit.fitness, 0) / 20, 12);
+    expect(a.history[0].gen).toBe(0);
+    for (let g = 1; g < 5; g++) await a.runGeneration();
     expect(a.births).toBe(100);
     expect(a.population).toHaveLength(20);
     const snap = structuredClone(a.snapshot());
@@ -488,21 +551,73 @@ describe('genetic algorithm', () => {
     const c = await PhotoGA.create(cfg, evaluator);
     for (let g = 0; g < 10; g++) await c.runGeneration();
     expect(c.snapshot()).toEqual(a.snapshot());
+    // Without elitism the same run loses its best individual at some point
+    const d = await PhotoGA.create({ ...cfg, elite: 0 }, evaluator);
+    for (let g = 0; g < 10; g++) await d.runGeneration();
+    expect(d.history.some((h, k) => k > 0 && h.best < d.history[k - 1].best)).toBe(true);
+  });
+
+  it('replacement: a child takes the place of an individual drawn by inverse linear ranking (the worse, the more likely), never one of the elite', async () => {
+    // One birth per call of the evaluator (batch 1), so the population seen at one call and at the next differ by
+    // one replacement: the rank of the individual that went is counted over 4,000 births. Bias 1.5, ten individuals:
+    // by inverse rank r (0 = best) is drawn with probability (0.5 + r / 9) / 10, redrawn while r is in the elite.
+    const tally = async (elite: number) => {
+      const counts = new Array(10).fill(0);
+      let prev: number[] | null = null;
+      const state: { ga?: PhotoGA } = {};
+      const note = () => {
+        if (!state.ga) return;
+        const now = state.ga.ranked().map((x) => x.id);
+        if (prev) { const gone = prev.filter((id) => !now.includes(id)); expect(gone).toHaveLength(1); counts[prev.indexOf(gone[0])]++; }
+        prev = now;
+      };
+      const evaluator: GAEvaluator = async (jobs) => { note(); return jobs.map((j) => { const f = j.real.slice(0, 10).reduce((a, b) => a + b) / 10; return { fitness: f, mean: f, std: 0, fd: 0, fp: 0, fh: 0 }; }); };
+      state.ga = await PhotoGA.create({ ...defaultGA, populationSize: 10, batch: 1, seed: 3, selectionBias: 1.5, elite }, evaluator);
+      for (let g = 0; g < 400; g++) await state.ga.runGeneration();
+      note();
+      return counts;
+    };
+    const raw = (r: number) => (0.5 + r / 9) / 10;
+    for (const elite of [0, 2]) {
+      const counts = await tally(elite), births = counts.reduce((a, b) => a + b, 0);
+      expect(births).toBe(4000);
+      const open = 1 - Array.from({ length: elite }, (_, r) => raw(r)).reduce((a, b) => a + b, 0);
+      for (let r = 0; r < 10; r++) {
+        if (r < elite) { expect(counts[r]).toBe(0); continue; }
+        // binomial standard deviation at 4,000 births is under 0.006: within 0.025 is four of them
+        expect(Math.abs(counts[r] / births - raw(r) / open), `rank ${r}, elite ${elite}`).toBeLessThan(0.025);
+      }
+      // the worst is replaced most often: 3 times as often as the best open rank without an elite, twice with two
+      expect(counts[9]).toBeGreaterThan(1.5 * counts[elite]);
+      expect(counts[8] + counts[9]).toBeGreaterThan(1.5 * (counts[elite] + counts[elite + 1]));
+      if (elite === 0) expect(counts[0]).toBeGreaterThan(100);
+    }
   });
 
   it('optional re-evaluation: picked individuals keep the running mean of all their evaluations', async () => {
     // A noisy stand-in fitness: the mean of the first ten genes plus a term from the evaluation seed
     const noise = (seed: number) => (seed % 1000) / 1000 - 0.5;
-    const evaluator: GAEvaluator = async (jobs) => jobs.map((j) => { const f = j.real.slice(0, 10).reduce((a, b) => a + b) / 10 + noise(j.seed); return { fitness: f, mean: f, std: 0, fd: f, fp: 0, fh: 0 }; });
+    // Every result the evaluator gives is kept here by genotype (a job carries the individual's own gene array)
+    const given = new Map<number[], number[]>();
+    const evaluator: GAEvaluator = async (jobs) => jobs.map((j) => {
+      const f = j.real.slice(0, 10).reduce((a, b) => a + b) / 10 + noise(j.seed);
+      given.set(j.real, [...(given.get(j.real) ?? []), f]);
+      return { fitness: f, mean: f, std: 0, fd: 2 * f, fp: -f, fh: f + 1 };
+    });
     const ga = await PhotoGA.create({ ...defaultGA, populationSize: 20, batch: 4, seed: 7, reevaluate: 3 }, evaluator);
     for (let g = 0; g < 10; g++) await ga.runGeneration();
     const again = ga.population.filter((x) => (x.evals ?? 1) > 1);
-    expect(again.length).toBeGreaterThan(0);
-    for (const x of again) {
-      // the mean over n evaluations stays within the noise of the true score, and fd follows fitness
-      const truth = x.real.slice(0, 10).reduce((a, b) => a + b) / 10;
-      expect(Math.abs(x.fit.fitness - truth)).toBeLessThanOrEqual(0.5);
-      expect(x.fit.fd).toBeCloseTo(x.fit.fitness, 12);
+    expect(again.length).toBeGreaterThan(5);
+    expect(Math.max(...again.map((x) => x.evals!))).toBeGreaterThan(2);
+    for (const x of ga.population) {
+      // fitness and each term are the mean of all the individual's own evaluations (which differ: the noise is 0.5 wide)
+      const all = given.get(x.real)!, mean = all.reduce((a, b) => a + b, 0) / all.length;
+      expect(all).toHaveLength(x.evals ?? 1);
+      if (all.length > 1) expect(Math.max(...all) - Math.min(...all)).toBeGreaterThan(1e-3);
+      expect(x.fit.fitness).toBeCloseTo(mean, 12);
+      expect(x.fit.fd).toBeCloseTo(2 * mean, 12);
+      expect(x.fit.fp).toBeCloseTo(-mean, 12);
+      expect(x.fit.fh).toBeCloseTo(mean + 1, 12);
     }
   });
 });
@@ -597,10 +712,24 @@ describe('agent module', () => {
     expect(phototaxisAgent.genomeSize(e)).toBe(210);
     expect(phototaxisAgent.genomeLabels(e)).toHaveLength(210);
     const g = Float64Array.from(searchFromGenotype(randomGenotype(new RandomState(31), 4)));
-    const small = { ...e, eval: { ...e.eval, sources: 2, evaluations: 2 } };
+    const small = { ...e, eval: { ...e.eval, sources: 2, evaluations: 3 } };
     expect(phototaxisAgent.evaluate(g, small, new RandomState(5))).toBe(phototaxisAgent.evaluate(g, small, new RandomState(5)));
+    // decode: the robot of the genotype the vector stands for, in the world and with the weights of the configuration
     const p = phototaxisAgent.decode(g, e);
+    expect(p.robot).toEqual(decodeGenotype(genotypeFromSearch(g), e.gainMode));
     expect(p.robot.net.rules).toEqual(genotypeFromSearch(g).rules);
+    expect(p.world).toEqual(e.eval.world);
+    expect(p.weights).toEqual(e.eval.weights);
     expect(phototaxisAgent.circuitView(p)!.circuit.weights).toEqual(p.robot.net.weights);
+    const three = phototaxisAgent.decode(g, { ...e, alleles: 3, gainMode: 'regulated' });
+    expect(three.robot.net.rules).toEqual(genotypeFromSearch(g, 3).rules);
+    expect(Math.max(...three.robot.net.rules)).toBe(2);
+    expect(three.robot.gainMode).toBe('regulated');
+    // evaluate: the paper's fitness of that robot, the mean over the evaluations minus 20% of their standard
+    // deviation (the evaluations differ, so this is not the mean)
+    const f = robotFitness(p.robot, small.eval, new RandomState(5));
+    expect(f.std).toBeGreaterThan(1e-4);
+    expect(f.fitness).toBeCloseTo(f.mean - 0.2 * f.std, 12);
+    expect(phototaxisAgent.evaluate(g, small, new RandomState(5))).toBe(f.fitness);
   });
 });

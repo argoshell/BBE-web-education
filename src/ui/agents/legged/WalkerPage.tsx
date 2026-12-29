@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from 'react';
 import { leggedAgent, type WalkerState } from '../../../sim/agents/legged';
-import { defaultBody } from '../../../sim/agents/legged/body';
+import { angleReach, defaultBody } from '../../../sim/agents/legged/body';
 import type { Recording } from '../../../sim/core/recording';
 import { EquilibriumSweep } from '../../components/EquilibriumSweep';
 import { DynamicsCard, type FamilyOption } from '../../components/DynamicsPanel';
@@ -58,7 +58,7 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
     for (let i = 1; i <= neurons; i++) out.push({ key: `o${i}`, label: `o${i}`, color: neuronColor(theme, i), range: [0, 1] });
     if (showStates) for (let i = 1; i <= neurons; i++) out.push({ key: `y${i}`, label: `y${i}`, color: neuronColor(theme, i) });
     if (inputsOn) for (let i = 1; i <= neurons; i++) out.push({ key: `I${i}`, label: `I${i}`, color: neuronColor(theme, i) });
-    out.push({ key: 'angle', label: 'angle', color: theme.text2, range: [state.body.backwardAngleLimit * 1.15, state.body.forwardAngleLimit * 1.15] });
+    out.push({ key: 'angle', label: 'angle', color: theme.text2, range: [angleReach(state.body)[0] * 1.05, state.body.forwardAngleLimit * 1.15] });
     out.push({ key: 'vx', label: 'velocity', color: theme.text2 });
     return out;
   }, [state, theme, showStates, inputsOn]);

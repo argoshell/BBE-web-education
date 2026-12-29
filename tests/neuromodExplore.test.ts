@@ -1,7 +1,8 @@
 // Claims made on the neuromodulation explorable (src/ui/explore/neuromod), checked numerically. The model is the
 // paper's equation (1) (form 'state', the default) unless a test names a form.
 import { describe, expect, it } from 'vitest';
-import { constantCurve, modulationAt, nmSpeed, NM_WALKERS, robustness, runModulated, switchWindow, type NmKind } from '../src/sim/agents/legged/neuromod';
+import { applyModulation, constantCurve, modulationAt, nmBase, nmSpeed, NM_DT, NM_WALKERS, robustness, runModulated, switchWindow, type NmKind } from '../src/sim/agents/legged/neuromod';
+import { CTRNN } from '../src/sim/core/ctrnn';
 import { WALKERS } from '../src/ui/explore/walker/walkers';
 
 const p = (id: keyof typeof WALKERS) => WALKERS[id].params();
@@ -14,6 +15,29 @@ describe('the model of modulation', () => {
     expect(modulationAt({ kind: 'sine', amplitude: 0.5 }, 1650)).toBeCloseTo(0.5, 12);
     const a = runModulated(p('beer'), { kind: 'constant', m: 1 }).speed, b = runModulated(p('beer'), { kind: 'sine', amplitude: 0 }).speed;
     expect(a).toBe(b);
+  });
+
+  it('a recorded run holds the time, M, the position, the foot and every neuron output of each sampled step', () => {
+    // every = 1 samples each step, at the time and M the step was taken with
+    const mod = { kind: 'sine', amplitude: 0.3 } as const;
+    const r = runModulated(p('cpg2'), mod, { every: 1 });
+    expect(r.t.length).toBe(22001);
+    for (const series of [r.m, r.x, r.foot, ...r.outputs]) expect(series.length).toBe(r.t.length);
+    expect(r.outputs).toHaveLength(2);
+    let down = 0;
+    for (let k = 0; k < r.t.length; k += 5) {
+      expect(Math.abs(r.t[k] - k * NM_DT)).toBeLessThan(1e-6);
+      expect(r.m[k]).toBe(modulationAt(mod, r.t[k]));
+      // Step2: the foot is down exactly when neuron 1's output is above 0.5
+      expect(r.foot[k]).toBe(r.outputs[0][k] > 0.5 ? 1 : 0);
+      down += r.foot[k];
+    }
+    expect(down).toBeGreaterThan(200);
+    expect(r.speed).toBe(r.x[r.x.length - 1] / 2200);
+    // sampling every 10th step keeps every 10th of those samples
+    const coarse = runModulated(p('cpg2'), mod, { every: 10 });
+    expect(coarse.t.length).toBe(2201);
+    for (const k of [0, 1, 700, 2200]) { expect(coarse.x[k]).toBe(r.x[10 * k]); expect(coarse.outputs[1][k]).toBe(r.outputs[1][10 * k]); }
   });
 });
 
@@ -47,6 +71,20 @@ describe('why the 2-neuron CPG breaks', () => {
   const c = p('cpg2').circuit;
   it('neuron 1 drives neuron 2 (at most 8.13), which excites itself and has a strongly negative bias (threshold 11.24 / M)', () => {
     expect(c.weights[1]).toBeGreaterThan(8); expect(c.weights[3]).toBeGreaterThan(12); expect(c.biases[1]).toBeLessThan(-11); expect(c.weights[2]).toBeLessThan(-13);
+    // In a walk the drive neuron 2 gets from neuron 1, w12 o1, sweeps nearly all of 0 to 8.13 and never passes it
+    const drive = runModulated(p('cpg2'), { kind: 'constant', m: 1 }, { every: 1 }).outputs[0].map((o) => c.weights[1] * o);
+    expect(Math.max(...drive)).toBeGreaterThan(8.1);
+    expect(Math.max(...drive)).toBeLessThan(8.13);
+    expect(Math.min(...drive)).toBeLessThan(0.01);
+    // The threshold: at modulation M, neuron 2's output is one half where its state is 11.24 / M
+    const ns = CTRNN.fromParams(c), base = nmBase(ns);
+    for (const m of [0.8, 1, 1.25]) {
+      applyModulation(ns, base, m);
+      ns.setNeuronState(1, 11.24 / m);
+      expect(ns.outputs[1]).toBeCloseTo(0.5, 2);
+      ns.setNeuronState(1, -c.biases[1] / m);
+      expect(ns.outputs[1]).toBeCloseTo(0.5, 12);
+    }
   });
   it('below M ≈ 0.97 neuron 1 cannot push neuron 2 past its upper fold; above M ≈ 1.24 the lower fold falls below 0', () => {
     const w = (m: number) => switchWindow(c, m)!;
@@ -76,7 +114,19 @@ describe('the sensor as a stabilizer', () => {
 });
 
 describe('evolving with and without modulation', () => {
-  it('group sizes, robustness and biases', () => {
+  it('group sizes, robustness and biases, from stored speeds and robustness that the model reproduces', () => {
+    // neuromodWalkers.json keeps each walker's unmodulated speed (to 6 decimals for some) and its robustness, the
+    // share of 50 sine modulations under which it keeps 90% of that speed. The group statistics below rest on them,
+    // so first: every stored speed, and the robustness of a third of the walkers (some from every group), recomputed.
+    for (const w of NM_WALKERS) expect(Math.abs(nmSpeed(w.params, { kind: 'constant', m: 1 }) - w.speed), `${w.kind} ${w.withMod} seed ${w.seed}`).toBeLessThan(1e-6);
+    const groups = new Set<string>();
+    NM_WALKERS.forEach((w, k) => {
+      if (k % 3 !== 0) return;
+      groups.add(`${w.kind} ${w.withMod}`);
+      expect(robustness(w.params), `${w.kind} ${w.withMod} seed ${w.seed}`).toBe(w.robustness);
+    });
+    expect(groups.size).toBe(6);
+
     expect(group('cpg', false)).toHaveLength(7); expect(group('cpg', true)).toHaveLength(5);
     for (const k of ['rpg', 'mpg'] as const) for (const m of [false, true]) expect(group(k, m)).toHaveLength(12);
     const rob = (k: NmKind, m: boolean) => mean(group(k, m).map((w) => w.robustness));
@@ -92,11 +142,18 @@ describe('evolving with and without modulation', () => {
     expect(posBS).toBe(2);
     const speed = (k: NmKind, m: boolean) => mean(group(k, m).map((w) => w.speed));
     expect(speed('cpg', true)).toBeLessThan(speed('cpg', false) - 0.08);
-  });
-  it('every RPG has an excitatory sensor connection to BS (neuron 2) and an inhibitory one to FS (neuron 3)', () => {
+  }, 60000);
+  it('every RPG has an excitatory sensor connection to BS (neuron 2) and an inhibitory one to FS (neuron 3), and all but stops with its sensor cut', () => {
     const rpgs = NM_WALKERS.filter((w) => w.kind === 'rpg');
     expect(rpgs).toHaveLength(24);
     for (const w of rpgs) { expect(w.params.sensorWeights[1]).toBeGreaterThan(0); expect(w.params.sensorWeights[2]).toBeLessThan(0); }
+    // reflexive in what they do, not only in name: cut the sensor and the fastest still moving manages 0.013 (from
+    // about 0.6); a CPG has no sensor, so cutting it changes nothing
+    for (const w of NM_WALKERS) {
+      const cut = nmSpeed(w.params, { kind: 'constant', m: 1 }, true);
+      if (w.kind === 'rpg') expect(cut, `rpg seed ${w.seed}`).toBeLessThan(0.02);
+      if (w.kind === 'cpg') { expect(w.params.controller).toBe('cpg'); expect(cut).toBe(nmSpeed(w.params, { kind: 'constant', m: 1 })); }
+    }
   });
 });
 

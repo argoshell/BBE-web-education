@@ -48,9 +48,11 @@ describe('the evolved networks', () => {
     for (const t of tables) for (const s of t.base) expect(s).toBeGreaterThan(0.9);
   });
 
-  it('the first scores as recorded from 100 starts a task (400 for the pole)', () => {
-    const net = decodeReuse(REUSE_PRESETS[0].genes);
-    REUSE_TASKS.forEach((t, i) => expect(taskScore(net, t, reuseStarts(t, 10, true))).toBeCloseTo(REUSE_PRESETS[0].scores[i], 4));
+  it('each of the nine scores as recorded from 100 starts a task (400 for the pole)', () => {
+    for (const preset of REUSE_PRESETS) {
+      const net = decodeReuse(preset.genes);
+      REUSE_TASKS.forEach((t, i) => expect(taskScore(net, t, reuseStarts(t, 10, true)), `seed ${preset.seed}, ${t}`).toBeCloseTo(preset.scores[i], 4));
+    }
   }, 120000);
 
   it('the kept tables match a fresh calculation', () => {
@@ -131,11 +133,63 @@ describe('which units each task needs', () => {
     expect(fell).toBeGreaterThan(0);
     expect(Math.abs(tr.x[tr.x.length - 1])).toBe(Math.abs(tr.x[fell]));
     expect(Math.abs(tr.x[fell])).toBeLessThan(3);
+    // Up to the fall the picture is the body's own, stepped here by hand; from the fall on, every sample is the one
+    // at the fall (the body itself goes on moving)
+    const body = new PoleBody(SHOW_START.pole[0], SHOW_START.pole[1]), brain = new ReuseBrain(reuseNet(0), { unit: 0, value: 0 });
+    expect(fell).toBeLessThan(body.steps - 10);
+    let moved = false;
+    for (let k = 0; k < body.steps; k++) {
+      body.sense(brain.input); brain.step(); body.act(brain.out);
+      if (k <= fell) { expect(tr.angle[k]).toBe(body.angle); expect(tr.x[k]).toBe(body.x); expect(body.fallen()).toBe(k === fell); }
+      else { expect(tr.angle[k]).toBe(tr.angle[fell]); expect(tr.x[k]).toBe(tr.x[fell]); if (body.angle !== tr.angle[fell]) moved = true; }
+      expect(tr.foot[k]).toBe(k >= fell ? 1 : 0);
+    }
+    expect(moved).toBe(true);
   });
 
   it('a trial played back scores as the table says, with and without a unit silenced', () => {
     const net = reuseNet(0);
     for (const task of REUSE_TASKS) expect(reuseTrial(net, task, SHOW_START[task]).score).toBe(runReuse(net, task, SHOW_START[task]));
     expect(reuseTrial(net, 'pendulum', SHOW_START.pendulum, { unit: 0, value: 0 }).score).toBeLessThan(NEEDED * reuseTrial(net, 'pendulum', SHOW_START.pendulum).score);
+  });
+
+  it('a trial played back shows the body and the hidden units step by step, as stepping the body and the network by hand gives them', () => {
+    const net = reuseNet(0);
+    // The pendulum, every step of 0.05: its angle after each step, and the hidden units' activity in that step
+    const pend = reuseTrial(net, 'pendulum', SHOW_START.pendulum), body = new PendulumBody(SHOW_START.pendulum[0], SHOW_START.pendulum[1]), brain = new ReuseBrain(net);
+    expect(pend.dt).toBe(0.05);
+    expect(pend.angle.length).toBe(body.steps);
+    expect(pend.hidden.length).toBe(body.steps);
+    for (let k = 0; k < body.steps; k++) {
+      body.sense(brain.input); brain.step(); body.act(brain.out);
+      expect(pend.angle[k]).toBe(body.angle);
+      expect(pend.hidden[k]).toEqual(Array.from(brain.hidden));
+    }
+    expect(pend.hidden[0].length).toBe(N_HIDDEN);
+    expect(pend.score).toBe(body.score());
+    expect(pend.x.every((v) => v === 0) && pend.foot.every((v) => v === 0)).toBe(true);
+    // From hanging down it ends upright: the angle changes by about pi
+    expect(Math.abs(Math.cos(pend.angle[pend.angle.length - 1]) - Math.cos(pend.angle[0]))).toBeGreaterThan(1.5);
+    // The leg, every fourth step of 0.1: where the body is, whether the foot is down, and how far the foot is from the hip
+    const leg = reuseTrial(net, 'leg', SHOW_START.leg), lb = new LegBody(SHOW_START.leg[0], SHOW_START.leg[1]), b2 = new ReuseBrain(net);
+    expect(leg.dt).toBeCloseTo(0.4, 12);
+    expect(leg.x.length).toBe(lb.steps / 4);
+    let down = 0;
+    for (let k = 0; k < lb.steps; k++) {
+      lb.sense(b2.input); b2.step(); lb.act(b2.out);
+      if (k % 4) continue;
+      const i = k / 4;
+      expect(leg.x[i]).toBe(lb.x);
+      expect(leg.angle[i]).toBe(lb.angle);
+      expect(leg.foot[i]).toBe(lb.foot);
+      expect(leg.reach[i]).toBe(lb.foot ? Math.hypot(lb.footX - lb.x, lb.footY - 12.5) : 15);
+      if (lb.foot) { down++; expect(leg.reach[i]).toBeGreaterThan(10); expect(leg.reach[i]).toBeLessThan(25); }
+    }
+    expect(down).toBeGreaterThan(50);
+    expect(leg.x[leg.x.length - 1]).toBeGreaterThan(50);
+    // With a unit silenced the playback is of the silenced network
+    const cut = reuseTrial(net, 'pendulum', SHOW_START.pendulum, { unit: 0, value: 0 });
+    expect(cut.hidden.every((h) => h[0] === 0)).toBe(true);
+    expect(pend.hidden.some((h) => h[0] !== 0)).toBe(true);
   });
 });

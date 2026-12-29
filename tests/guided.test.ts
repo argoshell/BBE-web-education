@@ -67,13 +67,72 @@ describe('guided presets', () => {
     }
   });
 
-  it('module evaluate agrees with the overview', () => {
+  it('the overview of all trials has the task fitness as its mean score', () => {
     const s = guidedAgent.defaultParams();
     for (const task of ['size', 'aperture'] as const) {
       const r = runAllGuidedTrials({ ...s, task });
       const mean = r.reduce((t, x) => t + x.score, 0) / r.length;
       expect(mean).toBeCloseTo(guidedTaskFitness(s, task, defaultGrid, 0.1, 75), 12);
     }
+  });
+});
+
+describe('the guided module, against the C++', () => {
+  const evo = (task: 'size' | 'aperture' | 'both') => ({ ...guidedAgent.defaultEvoConfig(guidedAgent.defaultParams()), task });
+  type Trial = { task: GuidedTask; pos: number; size: number; steps: number; agentX: number[]; objectY: number[]; inputs: number[]; outputs: number[][]; finalDistance: number };
+
+  it('evaluate gives a genome the fitness main.cpp gives it, on each task and on both', () => {
+    // The default configuration is main.cpp's: its ranges, its trial grid, step 0.1 and MAXDISTANCE 75
+    expect(evo('both').grid).toEqual(defaultGrid);
+    ref.genomes.forEach((g: { genome: number[]; fitness: Record<string, number> }) => {
+      for (const task of ['size', 'aperture', 'both'] as const)
+        expect(guidedAgent.evaluate(Float64Array.from(g.genome), evo(task), null as never)).toBeCloseTo(g.fitness[task], 10);
+    });
+    expect(guidedAgent.defaultEvoConfig(guidedAgent.defaultParams()).task).toBe('both');
+  });
+
+  it('decode gives the controller of the C++ for the configuration’s task (the first task when evolving on both)', () => {
+    const g = ref.genomes[0];
+    for (const [task, shown] of [['size', 'size'], ['aperture', 'aperture'], ['both', 'size']] as const) {
+      const s = guidedAgent.decode(Float64Array.from(g.genome), evo(task));
+      expect(s.circuit.weights).toEqual(g.circuit.weights);
+      expect(s.sensorWeights).toEqual(g.sensorWeights);
+      expect(s.task).toBe(shown);
+    }
+  });
+
+  it('a recorded trial follows the C++ sample by sample: agent, object, every ray input and every neuron output', () => {
+    ref.genomes.forEach((g: { genome: number[]; trials: Trial[] }, k: number) => {
+      const base = { ...guidedAgent.defaultParams(), ...decodeGuided(g.genome) };
+      for (const f of g.trials) {
+        const what = `genome ${k} ${f.task} pos ${f.pos} size ${f.size}`;
+        const rec = guidedAgent.simulate({ ...base, task: f.task, trial: { pos: f.pos, size: f.size } }), ch = rec.channels;
+        // Sample 0 is the start; sample j + 1 follows step j of the fixture
+        expect(rec.t.length, what).toBe(f.steps + 1);
+        expect(ch.agentX[0]).toBe(0);
+        expect(ch.objectY[0]).toBe(240);
+        expect(maxRelErr(ch.agentX.subarray(1), f.agentX), what).toBeLessThan(1e-9);
+        expect(Array.from(ch.objectY.subarray(1))).toEqual(f.objectY);
+        for (let i = 0; i < NUMRAYS; i++) {
+          const want = Array.from({ length: f.steps }, (_, j) => f.inputs[j * NUMRAYS + i]);
+          expect(maxRelErr(ch[`in${i + 1}`].subarray(1), want), `${what} in${i + 1}`).toBeLessThan(1e-12);
+        }
+        for (let i = 0; i < CIRCUITSIZE; i++) expect(maxRelErr(ch[`o${i + 1}`].subarray(1), f.outputs[i]), `${what} o${i + 1}`).toBeLessThan(1e-9);
+        expect(rec.summary.finalDistance).toBeCloseTo(f.finalDistance, 9);
+        // What follows from those: the offset, the ray lengths behind the next step's inputs (input = (220 - length) / 220),
+        // the output as the sigmoid of the recorded state, and the velocity 8 (o8 - o9)
+        const c = base.circuit;
+        for (let j = 0; j < rec.t.length; j++) {
+          expect(ch.objectX[j]).toBe(f.pos);
+          expect(ch.relX[j]).toBe(ch.agentX[j] - f.pos);
+          expect(Math.abs(rec.t[j] - 0.1 * j)).toBeLessThan(1e-9);
+          if (j === 0) continue;
+          for (let i = 0; i < NUMRAYS; i++) expect(Math.abs(ch[`in${i + 1}`][j] - (220 - ch[`ray${i + 1}`][j - 1]) / 220)).toBeLessThan(1e-12);
+          for (let i = 0; i < CIRCUITSIZE; i++) expect(Math.abs(ch[`o${i + 1}`][j] - 1 / (1 + Math.exp(-c.gains[i] * (ch[`y${i + 1}`][j] + c.biases[i]))))).toBeLessThan(1e-12);
+          expect(Math.abs(ch.vx[j] - 8 * (ch.o8[j] - ch.o9[j]))).toBeLessThan(1e-12);
+        }
+      }
+    });
   });
 });
 
@@ -116,5 +175,23 @@ describe('guided information ensemble', () => {
       expect(mi[0][0]).toBeLessThan(0.05 * hS);
       expect(mi[0][mi[0].length - 1]).toBeGreaterThan(0.6 * hS);
     }
+  });
+
+  it('groups the trials by the required response, by quarter of the size range and by quarter of the offsets used', () => {
+    const p = guidedPresetList.find((q) => q.task === 'size')!;
+    const s = { ...guidedAgent.defaultParams(), ...decodeGuided(p.genome), task: 'size' as const };
+    const e = guidedEnsemble(s, defaultGrid), trials = gridTrials(defaultGrid);
+    const stim = (key: string) => Array.from(e.stimuli.find((q) => q.key === key)!.values);
+    // main.cpp's grid: offsets 2, 4, ..., 24 and sizes 20, 22, ..., 40 without the body's own 30
+    expect(trials.length).toBe(12 * 10);
+    expect(stim('category')).toEqual(trials.map((t) => (t.size < 30 ? 0 : 1)));
+    // Quarters of the sizes [20, 40]: under 25, under 30, under 35, the rest (40 itself in the last)
+    const sizeGroup: Record<number, number> = { 20: 0, 22: 0, 24: 0, 26: 1, 28: 1, 32: 2, 34: 2, 36: 3, 38: 3, 40: 3 };
+    expect(stim('size')).toEqual(trials.map((t) => sizeGroup[t.size]));
+    // Quarters of the offsets used, [2, 24], each 5.5 wide: 2-6, 8-12, 14-18, 20-24
+    expect(stim('pos')).toEqual(trials.map((t) => (t.pos <= 6 ? 0 : t.pos <= 12 ? 1 : t.pos <= 18 ? 2 : 3)));
+    // Each trial's Δx starts at minus its offset (the agent starts at 0)
+    const relX = e.channels.find((c) => c.key === 'relX')!;
+    trials.forEach((t, k) => expect(relX.data[k][0]).toBe(-t.pos));
   });
 });

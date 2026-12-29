@@ -4,7 +4,7 @@ import type { AgentModule } from '../../agent';
 import type { CTRNNParams } from '../../core/ctrnn';
 import type { ChannelSpec } from '../../core/recording';
 import evolvedPresets from './evolvedPresets.json';
-import { defaultBody, type ControllerKind } from './body';
+import { angleReach, defaultBody, type ControllerKind } from './body';
 import {
   decodeGenome, defaultRanges, defaultRun, evaluateWalker, genomeSize, minNeurons, simulateWalker,
   type GenomeRanges, type RunOptions, type WalkerGenomeSpec, type WalkerParams,
@@ -154,7 +154,7 @@ export const leggedAgent: AgentModule<WalkerState, WalkerEvoConfig> = {
   simulate: (s) => simulateWalker(s, s.run),
 
   channels: (s) => [
-    { key: 'angle', label: 'Leg angle (rad)', group: 'Body', range: [s.body.backwardAngleLimit, s.body.forwardAngleLimit] },
+    { key: 'angle', label: 'Leg angle (rad)', group: 'Body', range: angleReach(s.body) },
     { key: 'omega', label: 'Leg angular velocity', group: 'Body' },
     { key: 'footState', label: 'Foot state (1 = down)', group: 'Body', range: [0, 1] },
     { key: 'vx', label: 'Body velocity', group: 'Body' },
@@ -175,7 +175,8 @@ export const leggedAgent: AgentModule<WalkerState, WalkerEvoConfig> = {
 
   inputSweep: (s) => {
     const lim = s.body.forwardAngleLimit, n = s.circuit.size;
-    const range: [number, number] = [s.body.backwardAngleLimit * 1.5, lim * 1.5];
+    // Every angle the sensor can report (a planted leg goes well past the backward swing limit), and a little beyond
+    const [back] = angleReach(s.body), range: [number, number] = [Math.min(s.body.backwardAngleLimit * 1.5, back * 1.05), lim * 1.5];
     if (s.controller === 'sensor')
       return { label: 'leg angle (rad)', channel: 'angle', range, inputs: (a) => Array.from({ length: n }, (_, i) => s.sensorWeights[i] * (a / lim)) };
     if (s.controller === 'one')

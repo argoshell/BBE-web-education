@@ -52,9 +52,9 @@ describe('a circuit file brought into the sandbox', () => {
   it('a weight table is read row by sending neuron: w[from, to]', () => {
     const m = compileModel(importText('c.ns', formatNs(C)));
     const w = (from: number, to: number) => m.p0[m.indexOfParam(`w[${from}, ${to}]`)];
-    expect(w(1, 2)).toBe(C.weights[0 * 3 + 1]);
-    expect(w(3, 1)).toBe(C.weights[2 * 3 + 0]);
-    expect(w(2, 3)).toBe(C.weights[1 * 3 + 2]);
+    expect(w(1, 2)).toBe(C.weights[1]);
+    expect(w(3, 1)).toBe(C.weights[6]);
+    expect(w(2, 3)).toBe(C.weights[5]);
   });
 
   it('what is not a circuit is taken as the text of a model, unchanged', () => {

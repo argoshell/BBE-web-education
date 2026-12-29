@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import presets from '../src/sim/agents/minimal/multiPresets.json';
 import { decodeMulti, MULTI_CONDITIONS, multiScore, runMulti } from '../src/sim/agents/minimal/multieffector';
 import {
-  BEST_MULTI, generalization, multiAgent, playback, playbackMeans, removal, switching, timeGrid,
+  BEST_MULTI, generalization, multiAgent, offsetGrid, playback, playbackMeans, removal, switching, timeGrid,
 } from '../src/sim/analysis/onecircuit';
 
 describe('several behaviours, one circuit', () => {
@@ -83,4 +83,32 @@ describe('several behaviours, one circuit', () => {
     const own = generalization(21).mean.walking;
     for (const v of Object.values(fromWalk.perf)) expect(Math.min(...v!)).toBeGreaterThanOrEqual(own - 1e-9);
   }, 60000);
+});
+
+describe('the grids the figures are drawn over', () => {
+  it('times run from 0 to the end of the fall (220 time units), ends included', () => {
+    expect(timeGrid(55)).toEqual([0, 55, 110, 165, 220]);
+    const fine = timeGrid(5);
+    expect(fine.length).toBe(45);
+    expect(fine[0]).toBe(0);
+    expect(fine[1]).toBe(5);
+    expect(fine[44]).toBe(220);
+    // A step that does not divide the fall stops short of its end
+    expect(timeGrid(100)).toEqual([0, 100, 200]);
+  });
+
+  it('offsets run evenly from -150 to 150, ends included', () => {
+    expect(offsetGrid(7)).toEqual([-150, -100, -50, 0, 50, 100, 150]);
+    expect(offsetGrid(2)).toEqual([-150, 150]);
+  });
+
+  it('a removal or a switch at each time is the trial itself with that event, averaged over the offsets', () => {
+    const c = multiAgent(), offsets = offsetGrid(5);
+    const r = removal('wheels', [100, 200], 5);
+    expect(r.times).toEqual([100, 200]);
+    [100, 200].forEach((t, k) => expect(r.perf[k]).toBeCloseTo(offsets.reduce((a, o) => a + runMulti(c, o, 'wheels', { removeAt: t }).perf, 0) / 5, 12));
+    expect(r.normal).toBeCloseTo(offsets.reduce((a, o) => a + runMulti(c, o, 'wheels').perf, 0) / 5, 12);
+    // Taking the circle away early costs more than taking it away late
+    expect(r.perf[0]).toBeLessThan(r.perf[1]);
+  });
 });

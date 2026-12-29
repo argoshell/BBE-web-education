@@ -184,11 +184,8 @@ describe('ultrastability: trials and eq. 2', () => {
     expect(segs.map((s) => s.unadaptedCount)).toEqual([0, 1, 0]);
     expect(segs.map((s) => s.readaptTime)).toEqual([0, NaN, 0]);
     expect(trialFitness(segs)).toBe(0.5);
-    // Late unadaptedness weighs more than early: unadapted for the first quarter costs 1/64, for the last 37/64
+    // (That late unadaptedness weighs more than early is checked on trials in ultrastableGaps.test.ts.)
     const late = one({ proxy: 0, bias: -10 });
-    const w = (from: number, to: number) => { let s = 0, d = 0; for (let k = 1; k <= 200; k++) { const t = k * 0.1; d += t * t; if (t > from && t <= to) s += t * t; } return s / d; };
-    expect(w(0, 5)).toBeCloseTo(1 / 64, 2);
-    expect(w(15, 20)).toBeCloseTo(37 / 64, 2);
     expect(stage1Fitness({ ...late, constrained: 1 }, { envDuration: 20, dt: 0.1, method: 'euler' })).toBe(0.5);   // cycle 1-2-1
   });
 
@@ -205,9 +202,7 @@ describe('ultrastability: trials and eq. 2', () => {
       }
     }
     expect(pairs.size).toBe(12);
-    expect(drawSequence(new RandomState(5), 3, 30)).toEqual(drawSequence(new RandomState(5), 3, 30));
-    // Stage 2 is the mean over such sequences, and is deterministic given the seed
-    expect(stage2Fitness(paperFigure10, new RandomState(2), 2, 6)).toBe(stage2Fitness(paperFigure10, new RandomState(2), 2, 6));
+    // (The draws themselves, and stage 2 as the mean over such sequences, are checked in ultrastableGaps.test.ts.)
   });
 
   it('a circuit with an attractor in every corner but no way to move between them adapts to its first environment only', () => {

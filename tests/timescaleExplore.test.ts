@@ -60,6 +60,30 @@ describe('the evolved pair', () => {
     expect(lockedCount(tsPair, { brain: 1, body: 0.5 }, GAPS)).toBe(0);
   }, 120000);
 
+  it('meets its thing 30 ahead once it has settled: the recording starts there, at time 0', () => {
+    // The agent cruises at 0.59 while it settles; at time 0 it is put at 0 and the thing appears at 30
+    const r = soloRun(tsPair, 0);
+    expect(r.t[0]).toBe(0);
+    expect(r.t[1]).toBeCloseTo(0.25, 12);
+    expect(r.t.length).toBe(1600);
+    expect(Math.abs(r.x[0])).toBeLessThan(0.01);
+    expect(r.thing[0]).toBe(30);
+    // A fixed thing stays where it is; the agent gets to it (its reach is 2) at its cruising speed, after about 28 / 0.59
+    expect(r.thing.every((v) => v === 30)).toBe(true);
+    expect(r.v[0]).toBeCloseTo(0.59, 2);
+    expect(r.s[0]).toBeLessThan(1e-9); // 30 away, the sensor reads nothing
+    expect(r.met).toBeGreaterThan(40);
+    expect(r.met).toBeLessThan(55);
+    // A thing that drifts toward the agent at 0.5 has come 0.5 * 0.25 nearer by the second sample (and one step's worth
+    // by the first)
+    const d = soloRun(tsPair, 0, 0.5);
+    expect(d.thing[0]).toBeCloseTo(30 - 0.5 * 0.01, 12);
+    expect(d.thing[1]).toBeCloseTo(30 - 0.5 * 0.26, 9);
+    // A mirror takes one step toward the agent for each step the agent takes: the gap closes twice as fast
+    const m = soloRun(tsPair, 1);
+    for (const k of [1, 8, 40]) expect(30 - m.thing[k]).toBeCloseTo(m.x[k], 9);
+  });
+
   it('stays with a thing only if the thing answers its moves by about as much as a partner would', () => {
     const object = soloRun(tsPair, 0), mirror = soloRun(tsPair, 1), shadow = soloRun(tsPair, 0, 0.59);
     expect(object.stays).toBe(false);
@@ -97,6 +121,8 @@ describe('the evolved pair', () => {
     const fast = tsFastRest(tsPair, SLOW_HELD, 101);
     // One state for each reading, except in a narrow band where either holds
     const twice = fast.filter((e, k) => k > 0 && fast[k - 1].s === e.s).map((e) => e.s);
+    // There is such a band (without one the two bounds below would hold of nothing)
+    expect(twice.length).toBeGreaterThan(0);
     expect(Math.min(...twice)).toBeGreaterThan(0.7);
     expect(Math.max(...twice)).toBeLessThan(0.78);
     for (const e of fast) {

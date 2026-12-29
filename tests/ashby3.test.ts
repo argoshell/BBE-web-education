@@ -306,9 +306,14 @@ describe('Ashby chapter 8: the Homeostat', () => {
     const m = new Homeostat({ ...fourUnits(3), noise: 0 });
     m.x.set([0.3, -0.2, 0.1, 0.25]);
     let marks = 0;
+    expect(Array.from(m.pos)).toEqual([0, 0, 0, 0]);
     for (let k = 0; k < 20000; k++) {
-      const x0 = Array.from(m.x), wasOutside = x0.map((v) => Math.abs(v) > CRITICAL * 0.98);
+      const x0 = Array.from(m.x), wasOutside = x0.map((v) => Math.abs(v) > CRITICAL * 0.98), pos0 = Array.from(m.pos);
       m.step(0.01);
+      // A uniselector moves on by one position (of its 25) for each mark of its unit, and not otherwise
+      const moved = [0, 0, 0, 0];
+      for (const k2 of m.marks.slice(marks)) moved[k2.unit]++;
+      for (let i = 0; i < 4; i++) { expect(moved[i]).toBeLessThanOrEqual(1); expect(m.pos[i]).toBe((pos0[i] + moved[i]) % 25); }
       if (m.marks.length > marks) {
         // At a multiple of the test interval
         expect(Math.abs(m.t / 3 - Math.round(m.t / 3))).toBeLessThan(1e-6);

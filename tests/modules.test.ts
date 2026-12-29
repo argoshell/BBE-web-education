@@ -4,7 +4,8 @@ import { chielCpg } from '../src/sim/agents/legged';
 import { foldInputs } from '../src/sim/analysis/neuron1d';
 import { equilibriumPoints } from '../src/sim/analysis/dynamics';
 import {
-  maskMembers, readModules, shareAtRest, ssioCurve, steadyOutputs1, subCircuit, transitionGroups, transitionMask, transitionOverlap,
+  cycleStory, maskMembers, moduleSteady, outsideInput, readModules, shareAtRest, ssioCurve, steadyOutputs1, subCircuit, transitionEvents, transitionGroups,
+  transitionMask, transitionOverlap, trialStory, type TransitionEvent,
 } from '../src/sim/analysis/modules';
 
 describe('neurons in transition', () => {
@@ -181,5 +182,109 @@ describe('the chain in this site’s own walkers', () => {
   it('the two-neuron CPG also has one long wait at a fold: over 20 time units before neuron 2 turns on', () => {
     const r = reading('2-neuron'), e = r.story.find((x) => x.on.includes(1))!;
     expect(r.rec.t[e.start] - r.rec.t[e.lost!]).toBeGreaterThan(20);
+  });
+});
+
+describe('a module on its own, by hand', () => {
+  // Neuron 0 excites itself (w = 8, bias -4: bistable for inputs between -1.0657 and 1.0657, the folds Dynamica finds
+  // for this neuron) and gets 6 times neuron 1's output; neuron 1 gets nothing. Weights are by source: w[from * 2 + to].
+  const c = { size: 2, taus: [1, 1], biases: [-4, 0], gains: [1, 1], weights: [8, 0, 6, 0] };
+  // A recording of 20 samples in which neuron 1's output ramps from 0 by 0.05 a sample, and neuron 0 has an outside input of -1
+  const outs = [new Array(20).fill(0), Array.from({ length: 20 }, (_, k) => k / 20)], ins = [new Array(20).fill(-1), undefined];
+
+  it('gets its input from the neurons outside it and from outside the circuit', () => {
+    expect(outsideInput(c, [0], [0.3, 0.5], [-1, 0], 0)).toBeCloseTo(-1 + 6 * 0.5, 12);
+    // With both neurons in the module only the outside input is left
+    expect(outsideInput(c, [0, 1], [0.3, 0.5], [-1, 0], 0)).toBe(-1);
+    expect(outsideInput(c, [1], [0.3, 0.5], [-1, 0.25], 1)).toBe(0.25);
+  });
+
+  it('is sampled evenly over the window, at every sample when the window is shorter than the count asked for', () => {
+    const st = moduleSteady(c, [0], outs, ins, 5, 9);
+    expect(st.samples).toEqual([5, 6, 7, 8, 9]);
+    // Its input at those samples: -1 + 6 * k / 20
+    expect(st.net).toEqual([[0.5, 0.8, 1.1, 1.4, 1.7].map((v) => expect.closeTo(v, 12))]);
+    // Below the fold at 1.0657 three steady states (the middle one unstable), above it only the high one
+    expect(st.points.map((p) => p.length)).toEqual([3, 3, 1, 1, 1]);
+    expect(st.points[1].map((p) => p.stable)).toEqual([true, false, true]);
+    expect(st.points[2][0].stable).toBe(true);
+    expect(st.points[2][0].outputs[0]).toBeGreaterThan(0.99);
+    // Each is a steady state of the neuron with that input: y = 8 o + I, o = sigma(y - 4)
+    st.points.forEach((pts, s) => pts.forEach((p) => {
+      const o = p.outputs[0];
+      expect(1 / (1 + Math.exp(-(8 * o + st.net[0][s] - 4)))).toBeCloseTo(o, 9);
+    }));
+    expect(moduleSteady(c, [0], outs, ins, 5, 9, 3).samples).toEqual([5, 7, 9]);
+    expect(moduleSteady(c, [0], outs, ins, 0, 19, 4).samples).toEqual([0, 6, 13, 19]);
+    expect(moduleSteady(c, [0], outs, ins, 0, 19).samples).toEqual(Array.from({ length: 20 }, (_, k) => k));
+  });
+
+  it('with two neurons has the steady states of the pair as a circuit', () => {
+    const st = moduleSteady(c, [0, 1], outs, ins, 0, 19, 2);
+    expect(st.samples).toEqual([0, 19]);
+    expect(st.net).toEqual([[-1, -1], [0, 0]]);
+    // Neuron 1 rests at output 1/2 and gives neuron 0 an input of 3, in all 2: above the fold, so one steady state
+    expect(st.points[0].length).toBe(1);
+    expect(st.points[0][0].stable).toBe(true);
+    expect(st.points[0][0].outputs[1]).toBeCloseTo(0.5, 9);
+    const o = st.points[0][0].outputs[0];
+    expect(1 / (1 + Math.exp(-(8 * o + 2 - 4)))).toBeCloseTo(o, 9);
+  });
+});
+
+describe('transitions as events, by hand', () => {
+  // A window of 40 samples that starts at sample 100 of the recording. Neuron 0 (group 0) is in transition in samples
+  // 8-11 and 14-16 of the window (a pause of two samples between), neuron 1 (group 1) in 25-27; neuron 0 also at the
+  // very start and neuron 1 at the very end of the window (cut off, so left out).
+  const mask = new Uint16Array(40);
+  for (const k of [0, 1, 8, 9, 10, 11, 14, 15, 16]) mask[k] |= 1;
+  for (const k of [25, 26, 27, 38, 39]) mask[k] |= 2;
+  // Neuron 0's output goes from 0.1 to 0.4 at sample 109 and on to 0.7 at 115; neuron 1's from 0.9 to 0.6 at 126
+  const out0 = Array.from({ length: 140 }, (_, k) => (k < 109 ? 0.1 : k < 115 ? 0.4 : 0.7)), out1 = Array.from({ length: 140 }, (_, k) => (k < 126 ? 0.9 : 0.6));
+
+  it('joins stretches less than the gap apart, says which neurons went on or off, and leaves out what the window cuts', () => {
+    const events = transitionEvents(mask, 100, [[0], [1]], [out0, out1]);
+    expect(events).toEqual([
+      { group: 0, start: 108, end: 116, on: [0], off: [] },
+      { group: 1, start: 125, end: 127, on: [], off: [1] },
+    ]);
+    // With a gap of 2 the pause of two samples (12 and 13 of the window) separates two events of group 0
+    const split = transitionEvents(mask, 100, [[0], [1]], [out0, out1], 2);
+    expect(split.map((e) => [e.group, e.start, e.end, e.on])).toEqual([[0, 108, 111, [0]], [0, 114, 116, [0]], [1, 125, 127, []]]);
+    // A stretch over which no output of the group ends more than 0.25 from where it started is no event
+    const still = new Array(140).fill(0.5);
+    expect(transitionEvents(mask, 100, [[0], [1]], [still, out1]).map((e) => e.group)).toEqual([1]);
+    // nor one whose outputs end 0.2 from where they started (0.3, as above, is enough)
+    const slight = Array.from({ length: 140 }, (_, k) => (k < 126 ? 0.9 : 0.7));
+    expect(transitionEvents(mask, 100, [[0], [1]], [out0, slight]).map((e) => e.group)).toEqual([0]);
+    // A stretch within the gap of the window's start counts as cut off with it
+    const early = mask.slice();
+    early[4] |= 1;
+    expect(transitionEvents(early, 100, [[0], [1]], [out0, out1]).map((e) => e.group)).toEqual([1]);
+    // Cut off means in transition in the window's first or last sample: from the second sample, or to the last but
+    // one, is a whole transition
+    const edge = (ks: number[]) => { const m = new Uint16Array(12); for (const k of ks) m[k] = 1; return transitionEvents(m, 0, [[0]], [[0.1, 0.1, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.5, 0.2, 0.1, 0.1]]).map((e) => [e.start, e.end]); };
+    expect(edge([1, 2, 3])).toEqual([[1, 3]]);
+    expect(edge([0, 1, 2, 3])).toEqual([]);
+    expect(edge([8, 9, 10])).toEqual([[8, 10]]);
+    expect(edge([8, 9, 10, 11])).toEqual([]);
+  });
+
+  it('a window holding exactly one cycle gives that cycle; one whose last transition has no earlier like gives none', () => {
+    const ev = (group: number, start: number, on: number[], off: number[]): TransitionEvent => ({ group, start, end: start + 3, on, off });
+    // on, off, on: the last event repeats the first, so the cycle is the two events after the first
+    const events = [ev(0, 10, [0], []), ev(0, 30, [], [0]), ev(0, 50, [0], [])];
+    const story = cycleStory(events, [], []);
+    expect(story.map((e) => [e.start, e.on, e.off])).toEqual([[30, [], [0]], [50, [0], []]]);
+    expect(story.every((e) => e.lost === null && e.cause === null)).toBe(true);
+    // Two cycles in the window: still one cycle, the last
+    const two = [...events, ev(0, 70, [], [0]), ev(0, 90, [0], [])];
+    expect(cycleStory(two, [], []).map((e) => e.start)).toEqual([70, 90]);
+    expect(cycleStory(events.slice(0, 2), [], [])).toEqual([]);
+    // The same transition twice running is a cycle of one
+    expect(cycleStory([events[0], events[2]], [], []).map((e) => e.start)).toEqual([50]);
+    expect(cycleStory(events.slice(0, 1), [], [])).toEqual([]);
+    // A run that need not repeat: every transition in the window
+    expect(trialStory(events.slice(0, 2), [], []).map((e) => e.start)).toEqual([10, 30]);
   });
 });

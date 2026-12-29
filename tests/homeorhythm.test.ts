@@ -1,15 +1,24 @@
 // The claims of the explorable "Rhythms that homeostasis makes and mends" (src/ui/explore/rhythm).
 import { describe, expect, it } from 'vitest';
 import {
-  heldRhythms, loneNeuron, ONE_NEURON_THRESHOLD, PAIRS, PAIR_HP, periodAt, PlasticCircuit, push, PYLORIC, recoverAll, restBias, restCurve,
-  rhythmOf, sampleRoles, STARTS, timingError, withBiases, cellAt,
+  FULL_HP, heldRhythms, LB, loneNeuron, ONE_NEURON_THRESHOLD, packPlane, PAIRS, PAIR_HP, periodAt, PlasticCircuit, push, PYLORIC, randomCircuit, recover,
+  recoverAll, restBias, restCurve, rhythmOf, sampleRoles, STARTS, timingError, UB, unpackPlane, withBiases, cellAt,
 } from '../src/sim/analysis/homeorhythm';
 import data from '../src/sim/analysis/homeorhythmData.json';
+import { RandomState } from '../src/sim/core/random';
 import { TRIOS } from '../src/sim/analysis/homeorhythmTrios';
 
 const pair = (id: string) => PAIRS.find((p) => p.id === id)!.circuit;
 
 describe('a neuron that regulates its own bias', () => {
+  it('uses the settings of Stolting, Beer & Izquierdo (2023): a target range of 0.25 to 0.75, time constants 20 for biases and 40 for weights', () => {
+    // Their Methods: "the upper and lower bounds of the target range will be set to 0.25 and 0.75 and the time constants
+    // for the homeostatic equations will be set to tau_w = 40 and tau_b = 20" (after Williams 2005)
+    expect([LB, UB]).toEqual([0.25, 0.75]);
+    expect(PAIR_HP).toEqual({ tauBias: 20, tauWeight: 40, regulates: [0] });
+    expect(FULL_HP).toEqual({ tauBias: 20, tauWeight: 40, regulates: 'all' });
+  });
+
   it('is pushed up when quiet, down when active, and left alone in range', () => {
     expect(push(0)).toBe(1); expect(push(1)).toBe(-1); expect(push(0.25)).toBeCloseTo(0); expect(push(0.5)).toBe(0); expect(push(0.125)).toBeCloseTo(0.5);
   });
@@ -68,6 +77,33 @@ describe('random circuits', () => {
     expect(rhythms / 300).toBeGreaterThan(0.35); expect(rhythms / 300).toBeLessThan(0.55); expect(r.needs / rhythms).toBeGreaterThan(0.85);
   });
 
+  it('are counted for the stored survey as this recount of its 2000 two-neuron circuits counts them', () => {
+    // The survey as scripts/homeorhythm-search.ts runs it: circuit k of size n from seed 1 + k + 100000 n; five tries
+    // from random states, each without plasticity (500 time units, then 50 watched for a rhythm), with it, and with
+    // it switched off again. A circuit counts if any try shows a rhythm, and as "always" if all five do.
+    const n = 2, dt = 0.1, out = { n, never: 0, off: 0, offAlways: 0, on: 0, onAlways: 0 };
+    for (let k = 0; k < data.circuits; k++) {
+      const rs = new RandomState(1 + k + n * 100000), c = randomCircuit(n, rs);
+      let never = 0, on = 0, off = 0;
+      for (let q = 0; q < data.tries; q++) {
+        const y = Array.from({ length: n }, () => rs.uniformRandom(-16, 16));
+        const a = new PlasticCircuit(c, FULL_HP); a.setStates(y); a.run(500, dt, false); if (a.oscillates(50, dt, false)) never++;
+        const b = new PlasticCircuit(c, FULL_HP); b.setStates(y); b.run(500, dt, true); if (b.oscillates(50, dt, true)) on++;
+        b.run(500, dt, false); if (b.oscillates(50, dt, false)) off++;
+      }
+      if (never) out.never++;
+      if (on) out.on++;
+      if (on === data.tries) out.onAlways++;
+      if (off) out.off++;
+      if (off === data.tries) out.offAlways++;
+    }
+    // Stored: 7 never regulated, 902 with plasticity (880 on every try), 44 with it switched off (20 on every try).
+    // The recount gives the same numbers where this test was written; 3 either way allowed for another JS engine's rounding.
+    const stored = data.sizes.find((q) => q.n === n)!;
+    expect([data.circuits, data.tries]).toEqual([2000, 5]);
+    for (const key of ['never', 'off', 'offAlways', 'on', 'onAlways'] as const) expect(Math.abs(out[key] - stored[key]), key).toBeLessThanOrEqual(3);
+  }, 120000);
+
   it('give the survey’s shares, near the paper’s 48% for two neurons with plasticity and 5% for eight without', () => {
     const s = (n: number) => data.sizes.find((q) => q.n === n)!, share = (v: number) => v / data.circuits;
     expect(share(s(2).on)).toBeCloseTo(0.45, 2); expect(share(s(8).never)).toBeCloseTo(0.04, 2); expect(share(s(8).on)).toBeGreaterThan(0.99); expect(share(s(8).off)).toBeCloseTo(0.3, 2);
@@ -109,5 +145,31 @@ describe('the stomach’s rhythm', () => {
   it('can be brought back from all 25 knocks in most circuits', () => {
     const n = data.trios.filter((t) => t.back === 25).length;
     expect(n).toBeGreaterThan(50); expect(n).toBeLessThan(94);
+  });
+
+  it('the stored count of knocks a circuit comes back from is what the model gives: all 25 for circuit 1, 7 for the circuit of seed 11', () => {
+    // As scripts/homeorhythm-search.ts counts: LP's and PD's biases knocked to each of 25 places (-10, -5, 0, 5, 10
+    // each), regulated toward the stored targets for 20000 time units; back if the rhythm at the end is pyloric
+    for (const seed of [TRIOS[0].seed, 11]) {
+      const t = data.trios.find((q) => q.seed === seed)!;
+      let ok = 0;
+      for (const a of [-10, -5, 0, 5, 10]) for (const b of [-10, -5, 0, 5, 10]) if (recover(t, [a, b], { lp: t.targets[0], pd: t.targets[1] }, 20000, 20000).end.kind === PYLORIC) ok++;
+      expect(ok, `seed ${seed}`).toBe(t.back);
+    }
+    expect(data.trios.find((q) => q.seed === TRIOS[0].seed)!.back).toBe(25);
+    expect(data.trios.find((q) => q.seed === 11)!.back).toBe(7);
+  }, 120000);
+
+  it('stores a plane as digits: kinds one each, averages rounded to hundredths (at most 99) as two each, and reads it back', () => {
+    const plane = { n: 2, kind: Uint8Array.from([0, 1, 2, 3]), lp: Float32Array.from([0, 0.254, 0.5, 1]), pd: Float32Array.from([0.999, 0.012, 0.996, 0.337]) };
+    const stored = packPlane(plane);
+    expect(stored).toEqual({ n: 2, kind: '0123', lp: '00255099', pd: '99019934' });
+    const back = unpackPlane(stored);
+    expect(back.n).toBe(2);
+    expect(Array.from(back.kind)).toEqual([0, 1, 2, 3]);
+    expect(Array.from(back.lp)).toEqual([0, 0.25, 0.5, 0.99].map((v) => expect.closeTo(v, 6)));
+    expect(Array.from(back.pd)).toEqual([0.99, 0.01, 0.99, 0.34].map((v) => expect.closeTo(v, 6)));
+    // The planes stored for the page are in that form: 81 x 81 cells
+    for (const { plane: p } of TRIOS) { expect(p.n).toBe(81); expect(p.kind.length).toBe(81 * 81); expect(p.lp.length).toBe(81 * 81); expect(Math.max(...p.lp)).toBeLessThanOrEqual(0.99 + 1e-6); }
   });
 });

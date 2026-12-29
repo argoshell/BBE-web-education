@@ -43,19 +43,81 @@ describe('perceptual crossing port', () => {
       const scores = F.positions.map((p, t) => runPce(params, p as [number, number], F.objects[t] as [number, number]).score);
       scores.forEach((s, t) => expect(s).toBeCloseTo(c.performances[t], 8));
       expect(Math.min(...scores)).toBeCloseTo(c.performance, 8);
-      // Without shadows, 3 of the 90 trials (all for the 4-neuron pair) drift apart by less than 0.001: a sensor right at
-      // its overlap threshold, where Math.exp and numpy's expit can differ by one ulp, flips one step earlier or later
-      F.positions.forEach((p, t) => expect(runPce(params, p as [number, number], F.objects[t] as [number, number], { noShadow: true }).score).toBeCloseTo(c.perf_no_shadow[t], 3));
+      // Without shadows, 3 of the 90 trials (trials 1, 2 and 21 of the 4-neuron pair) drift apart, by 2.8e-4, 5.7e-5 and
+      // 9.1e-5: a sensor right at its overlap threshold, where Math.exp and numpy's expit can differ by one ulp, flips
+      // one step earlier or later. They are held to 1e-3; the other 87 agree to 5e-11 and are held to 5e-10.
+      const drifting = key === 'cs1_4n' ? [0, 1, 20] : [];
+      F.positions.forEach((p, t) => {
+        const d = Math.abs(runPce(params, p as [number, number], F.objects[t] as [number, number], { noShadow: true }).score - c.perf_no_shadow[t]);
+        expect(d, `trial ${t + 1}`).toBeLessThan(drifting.includes(t) ? 1e-3 : 5e-10);
+      });
     });
   }
 });
 
 describe('Finding each other (explorable claims)', () => {
+  it('the pairs of the explorable are the published agents of the fixture, on the toolkit\'s 30 trial setups', async () => {
+    const { pair, trialAt } = await import('../src/sim/agents/pce/explore');
+    for (const [key, c] of Object.entries(F.cases)) expect(pair(key as 'cs1_3n')).toEqual(c.genotypes.map((g) => decodePce(g, c.neurons)));
+    for (let t = 0; t < 30; t++) expect(trialAt(t)).toEqual({ pos: F.positions[t], obj: F.objects[t] });
+  });
+
+  it('scores: every trial\'s score, their mean and their minimum are the original toolkit\'s', async () => {
+    const { pair, scores } = await import('../src/sim/agents/pce/explore');
+    const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    for (const [key, c] of Object.entries(F.cases)) {
+      const s = scores(pair(key as 'cs1_3n'));
+      expect(s.all).toHaveLength(30);
+      s.all.forEach((v, t) => expect(v).toBeCloseTo(c.performances[t], 8));
+      expect(s.mean).toBeCloseTo(mean(c.performances), 8);
+      expect(s.min).toBeCloseTo(c.performance, 8);
+    }
+    // ...and without shadows (the 3-neuron clones and the 1-neuron pair agree with the original on every such trial)
+    for (const key of ['cs1_3n', 'cs2_1n'] as const) {
+      const s = scores(pair(key), { noShadow: true }), c = F.cases[key];
+      expect(s.mean).toBeCloseTo(mean(c.perf_no_shadow), 8);
+      expect(s.min).toBeCloseTo(Math.min(...c.perf_no_shadow), 8);
+    }
+  });
+
+  it('touches: the shares are a direct count of what each sensor overlaps, step by step', async () => {
+    const { pair, touchShares } = await import('../src/sim/agents/pce/explore');
+    // Counted again here from the positions alone (the partner first, then its shadow 75 behind it, then the agent's
+    // own object; an overlap is a ring distance of at most the width, 4), over both agents and all 30 trials.
+    const ring = (a: number, b: number) => { const d = Math.abs(a - b) % 300; return d > 150 ? 300 - d : d; };
+    const recount = (params: [PceAgentParams, PceAgentParams], noShadow: boolean) => {
+      const n = { agent: 0, shadow: 0, object: 0, none: 0 };
+      F.positions.forEach((start, t) => {
+        const obj = F.objects[t], w = new PceWorld(params, start as [number, number], obj as [number, number], { noShadow });
+        for (let s = 0; s < 2000; s++) {
+          const x = w.step();
+          for (const a of [0, 1]) {
+            const o = 1 - a;
+            if (ring(x[a], x[o]) <= 4) n.agent++; else if (!noShadow && ring(x[a], x[o] - 75) <= 4) n.shadow++; else if (ring(x[a], obj[a]) <= 4) n.object++; else n.none++;
+          }
+        }
+      });
+      const total = n.agent + n.shadow + n.object;
+      return { agent: n.agent / total, shadow: n.shadow / total, object: n.object / total, touching: total / (total + n.none), total };
+    };
+    for (const [key, c] of Object.entries(F.cases)) for (const noShadow of [false, true]) {
+      const params = pair(key as 'cs1_3n'), got = touchShares(params, { noShadow }), want = recount(params, noShadow);
+      // Tens of thousands of touching steps: one count off in any class moves a share by over 1e-5
+      expect(want.total).toBeGreaterThan(20000); expect(want.total).toBeLessThan(120000);
+      for (const k of ['agent', 'shadow', 'object', 'touching'] as const) expect(got[k], `${key} ${k}`).toBeCloseTo(want[k], 12);
+      expect(got.agent + got.shadow + got.object).toBeCloseTo(1, 12);
+      if (noShadow) expect(got.shadow).toBe(0);
+      else expect(got.meanScore).toBeCloseTo(c.performances.reduce((a, b) => a + b, 0) / 30, 8);
+    }
+  });
+
   it('touches: with a live partner, nearly all touching time is on the partner; the shadow hardly ever', async () => {
     const { pair, touchShares } = await import('../src/sim/agents/pce/explore');
     const s3 = touchShares(pair('cs1_3n')), s4 = touchShares(pair('cs1_4n')), s1 = touchShares(pair('cs2_1n'));
     expect(s3.agent).toBeGreaterThan(0.96); expect(s1.agent).toBeGreaterThan(0.98);
+    // The 4-neuron clones spend a seventh of their touching time on the fixed objects, and still most on each other
     expect(s4.object).toBeCloseTo(0.143, 2);
+    expect(s4.agent).toBeGreaterThan(0.8);
     for (const s of [s1, s3, s4]) expect(s.shadow).toBeLessThan(0.02);
   });
 

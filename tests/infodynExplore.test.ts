@@ -1,11 +1,11 @@
 // The claims of "Two lenses on one agent" and of the infodyn lab about the two presets, checked numerically.
 import { describe, expect, it } from 'vitest';
-import { infoPresets, presetNet } from '../src/sim/agents/infodyn';
-import { cueAnalysis, probeAnalysis } from '../src/sim/agents/infodyn/analysis';
-import { frozenEquilibria, restingVelocity } from '../src/sim/agents/infodyn/dynamics';
-import { chO, cueEnsemble } from '../src/sim/agents/infodyn/ensemble';
-import { infoCurve } from '../src/sim/agents/infodyn/flow';
-import { DT, EVAL_SIZES, InfoAgent, makeObject, runCue, STAGE_STEPS, STAGE_TIME } from '../src/sim/agents/infodyn/model';
+import { infoPresets, NEURON_NAMES, presetNet } from '../src/sim/agents/infodyn';
+import { cueAnalysis, PAIRS, probeAnalysis } from '../src/sim/agents/infodyn/analysis';
+import { frozenEquilibria, probeRace, restingVelocity } from '../src/sim/agents/infodyn/dynamics';
+import { chO, chS, chX, chY, cueEnsemble, sizesBetween } from '../src/sim/agents/infodyn/ensemble';
+import { gainMap, infoCurve, specificMap, transferMap } from '../src/sim/agents/infodyn/flow';
+import { DT, EVAL_SIZES, generalization, InfoAgent, makeObject, randomPairs, runCue, STAGE_STEPS, STAGE_TIME } from '../src/sim/agents/infodyn/model';
 
 const passive = presetNet('passive'), active = presetNet('active');
 const a = cueAnalysis(passive), end = a.t.length - 1;
@@ -13,7 +13,16 @@ const first = (t: number[], c: number[], v: number) => t[c.findIndex((x) => x > 
 
 describe('the presets', () => {
   it('both get every one of 1,000 random pairs right; the passive one hardly moves during the cue, the active one does', () => {
-    for (const p of infoPresets) expect(p.random.correct).toBe(1);
+    // the 1,000 pairs of scripts/evolve-infodyn.ts (sizes uniform in [20, 50], at least 5 apart), run again here;
+    // presets.json keeps the share right and the mean score it found
+    const pairs = randomPairs();
+    expect(pairs).toHaveLength(1000);
+    for (const p of infoPresets) {
+      const r = generalization(presetNet(p.id), pairs);
+      expect(r.correct).toBe(1);
+      expect(p.random.correct).toBe(1);
+      expect(r.mean).toBeCloseTo(p.random.mean, 9);
+    }
     expect(Math.max(...EVAL_SIZES.map((z) => runCue(passive, z).maxDx))).toBeLessThan(0.1);
     expect(Math.max(...EVAL_SIZES.map((z) => runCue(active, z).maxDx))).toBeGreaterThan(100);
   });
@@ -68,6 +77,59 @@ describe('the passive agent in the cue stage', () => {
     expect(Math.max(...col(1, 'states')) - Math.min(...col(1, 'states'))).toBeGreaterThan(0.5);
     expect(Math.max(...col(0, 'outputs'))).toBeLessThan(0.05);
     expect(Math.max(...col(2, 'outputs')) - Math.min(...col(2, 'outputs'))).toBeGreaterThan(0.5);
+  });
+
+  it('what the lab is handed is what it is labelled: each curve, map and transfer is the measure of the neuron or rays it names', () => {
+    const e = cueEnsemble(passive), T = e.t.length;
+    expect(a.t).toEqual(Array.from(e.t));
+    expect(a.sizes).toEqual(sizesBetween(61));
+    // ray pairs from the center out; a pair is named for its two rays, counted from 1 (rays 0 to 6 in the model)
+    expect(PAIRS.map((p) => p.label)).toEqual(['S4', 'S3/S5', 'S2/S6', 'S1/S7']);
+    PAIRS.forEach((p, q) => {
+      if (q > 0) expect(p.label).toBe(`S${p.ray + 1}/S${7 - p.ray}`);
+      expect(a.sensors[q]).toEqual(Array.from(infoCurve(e, 'cue', chS(p.ray))));
+    });
+    expect(a.x).toEqual(Array.from(infoCurve(e, 'cue', chX)));
+    for (let i = 0; i < 3; i++) {
+      expect(a.inter[i]).toEqual(Array.from(infoCurve(e, 'cue', chO(i))));
+      expect(a.specific[i]).toEqual(specificMap(e, 'cue', chO(i)).map);
+      expect(a.gain[i]).toEqual(gainMap(e, 'cue', chO(i)));
+      // the gain is what the specific information adds to what the neuron held one sample before (equation 7)
+      expect(Math.max(...a.gain[i][0])).toBe(0);
+      for (let k = 1; k < T; k++) for (let x = 0; x < a.sizes.length; x += 6) {
+        const now = a.specific[i][k][x];
+        expect(a.gain[i][k][x]).toBeCloseTo(now - Math.min(a.specific[i][k - 1][x], now), 12);
+      }
+      // H(O) - H(O | Zcue) is the same information as the curve
+      for (let k = 0; k < T; k++) {
+        expect(a.entropy[i].mi[k]).toBeCloseTo(a.inter[i][k], 9);
+        expect(a.entropy[i].hY[k] - a.entropy[i].hYgivenX[k]).toBeCloseTo(a.inter[i][k], 9);
+      }
+    }
+    // into each interneuron: from the three pairs of rays that carry size, and from the two other interneurons
+    const channel = (from: string) => (from.startsWith('S') ? chS(PAIRS.find((p) => p.label === from)!.ray) : chO(NEURON_NAMES.indexOf(from)));
+    expect(a.transfer).toHaveLength(15);
+    for (let to = 0; to < 3; to++) {
+      const into = a.transfer.filter((x) => x.to === to);
+      expect(into.map((x) => x.from).sort()).toEqual(['S3/S5', 'S2/S6', 'S1/S7', ...NEURON_NAMES.slice(0, 3).filter((_, j) => j !== to)].sort());
+      for (const x of into) expect(x.map, `${x.from} to ${NEURON_NAMES[to]}`).toEqual(transferMap(e, 'cue', channel(x.from), chO(to)));
+    }
+  });
+
+  it('the trajectories it is handed: one row per sample for every size, and the largest movement over all of them', () => {
+    const e = cueEnsemble(passive), T = e.t.length;
+    for (const rows of [a.states, a.outputs, a.xs]) { expect(rows).toHaveLength(61); for (const r of rows) expect(r).toHaveLength(T); }
+    for (const m of [0, 17, 60]) for (let k = 0; k < T; k++) {
+      expect(a.states[m][k]).toEqual([0, 1, 2].map((i) => e.data[chY(i)][m * T + k]));
+      expect(a.outputs[m][k]).toEqual([0, 1, 2].map((i) => e.data[chO(i)][m * T + k]));
+      expect(a.xs[m][k]).toBe(e.data[chX][m * T + k]);
+    }
+    // sampled every 5 steps, so it lies between the largest distance at the end of a cue and the largest at any step
+    const ends = a.sizes.map((z) => runCue(passive, z));
+    expect(a.maxMove).toBe(Math.max(...a.xs.flat().map(Math.abs)));
+    expect(a.maxMove).toBeGreaterThanOrEqual(Math.max(...ends.map((c) => Math.abs(c.x))));
+    expect(a.maxMove).toBeLessThanOrEqual(Math.max(...ends.map((c) => c.maxDx)));
+    expect(a.maxMove).toBeLessThan(0.1);
   });
 
   it('finer bins give larger values but the same shape: the peak stays put from 20 to 200 bins', () => {
@@ -147,6 +209,32 @@ describe('the passive agent deciding', () => {
         expect(Math.max(...tr.x.map(Math.abs))).toBeLessThan(25);
       }
     }
+  });
+
+  it('probeRace, which the lab runs for its figure, traces these same trials and has a heading at every sample', () => {
+    const cue = 35, probes = [20, 25, 30, 40, 45, 50], r = probeRace(passive, cue, probes);
+    expect(r.probes).toEqual(probes);
+    expect(r.t).toHaveLength(147);
+    r.t.forEach((t, k) => expect(t).toBeCloseTo(STAGE_TIME + 5 * k * DT, 9));
+    probes.forEach((probe, q) => {
+      const tr = trials.find((x) => x.cue === cue && x.probe === probe)!;
+      expect(r.finalDx[q]).toBe(tr.final);
+      let single = 0;
+      for (let k = 0; k < r.t.length; k++) {
+        // one stable state or two, the heading is that of the one the frozen system settles to: never missing
+        expect(r.nStable[q][k]).toBeGreaterThanOrEqual(1);
+        expect(Number.isFinite(r.heading[q][k])).toBe(true);
+        expect(Math.abs(r.heading[q][k])).toBeLessThanOrEqual(5);
+        expect(r.states[q][k]).toHaveLength(3);
+        if (k % 2) continue; // the trials above are sampled every 2 steps, the race every 5: every 10th step is in both
+        const j = (5 * k) / 2;
+        expect(tr.t[j]).toBeCloseTo(r.t[k], 9);
+        expect(r.xs[q][k]).toBe(tr.x[j]);
+        expect(r.nStable[q][k]).toBe(tr.nStable[j]);
+        if (tr.nStable[j] === 1) { expect(r.heading[q][k]).toBeCloseTo(tr.h[j], 6); single++; }
+      }
+      expect(single).toBeGreaterThan(60);
+    });
   });
 
   it('the cue acts through the body: after a larger cue the agent creeps left more slowly, so S7 sees the same probe later', () => {

@@ -3,8 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import fx from './fixtures/rlctrnn.json';
 import { NpRandom } from '../src/sim/core/npRandom';
-import { outputChange, RlCtrnn, type Circuit } from '../src/sim/agents/rlctrnn/model';
-import { OscillatorTask } from '../src/sim/agents/rlctrnn/task';
+import { circuitTrace, outputChange, RlCtrnn, type Circuit } from '../src/sim/agents/rlctrnn/model';
+import { OscillatorTask, runTask } from '../src/sim/agents/rlctrnn/task';
+import { SCRATCH_NET, SCRATCH_TASK } from '../src/sim/agents/rlctrnn/explore';
 import solutions from '../src/sim/agents/rlctrnn/solutions.json';
 
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.max(1e-12, Math.abs(b));
@@ -28,6 +29,25 @@ describe('fitness (average output change)', () => {
       expect(rel(outputChange(c, { transient: 250, duration: 50 }), row.fitNoTransient)).toBeLessThan(1e-8);
     }
   });
+  it('the plotted trace of a circuit is the trajectory the fitness measures', () => {
+    // The fitness is the summed change of the outputs over 1000 steps of 0.01 from rest (outputs σ(θ)), per neuron and
+    // time unit; the trace of the same 10 s, kept every step, must add up to the original's number
+    for (const row of fx.fitness.filter((r) => r.n <= 3)) {
+      const c = fromNormalized(row.n, row.params), tr = circuitTrace(c, 10, 1);
+      expect(tr.t.slice(0, 3)).toEqual([0, 0.01, 0.02]);
+      let change = 0;
+      for (let i = 0; i < c.n; i++) {
+        let past = 1 / (1 + Math.exp(-c.biases[i]));
+        for (let k = 0; k < 1000; k++) { change += Math.abs(tr.o[i][k] - past); past = tr.o[i][k]; }
+      }
+      expect(rel(change / c.n / 10, row.fit)).toBeLessThan(1e-9);
+      // Kept every fifth step, it holds every fifth of those rows
+      const coarse = circuitTrace(c, 10);
+      expect(coarse.o[0].slice(0, 200)).toEqual(tr.o[0].filter((_, k) => k % 5 === 0).slice(0, 200));
+      expect(coarse.t[1]).toBeCloseTo(0.05, 12);
+    }
+  });
+
   it('the solutions file holds the same circuits', () => {
     const s = solutions.start2;
     const f = fx.fitness.find((r) => r.n === 2 && r.seed === 0)!;
@@ -78,6 +98,36 @@ describe('learning: the perturb-and-recover experiment', () => {
   it('and with uniform periods', () => {
     expect(compareTrace(fx.recoverUniform, fx.recoverUniform.steps)).toBeLessThan(1e-9);
   });
+  it('runTask keeps the run as the original logs it: every step of the 10 s recovery', () => {
+    const rec = fx.recoverShort, { net, task } = recover(rec);
+    const run = runTask(task, 1);
+    expect(run.steps).toBe(rec.steps);
+    expect(run.t).toHaveLength(rec.steps);
+    let worst = 0;
+    for (let r = 0; r < rec.steps; r++) {
+      // The original logs the time before each step; the run's rows carry the time after it
+      worst = Math.max(worst, Math.abs(run.t[r] - (rec.t[r] + 0.01)), Math.abs(run.avg[r] - rec.avg[r]), Math.abs(run.amp[r] - rec.amp[r]), Math.abs(run.perf[r] - rec.perf[r]),
+        ...run.w[r].map((w, i) => Math.abs(w - rec.w[r][i])), ...run.b[r].map((b, i) => Math.abs(b - rec.b[r][i])), ...run.o.map((o, i) => Math.abs(o[r] - rec.o[r][i])));
+      // The weights the neurons feel swing around the centers by no more than the fluctuation amplitude
+      for (let k = 0; k < 4; k++) expect(Math.abs(run.wf[r][k] - run.w[r][k])).toBeLessThanOrEqual(run.amp[r] + 1e-12);
+    }
+    expect(worst).toBeLessThan(1e-9);
+    expect(run.wf.some((wf, r) => Math.abs(wf[0] - run.w[r][0]) > 0.5)).toBe(true);
+    expect(Array.from(net.weights)).toEqual(run.w[rec.steps - 1]);
+  });
+
+  it('runTask, kept every 100 steps, has one row per 100 steps and ends where the original does', () => {
+    const rec = fx.recoverLong, { task } = recover(rec);
+    const run = runTask(task, 100);
+    expect(run.steps).toBe(rec.steps);
+    expect(run.t).toHaveLength(rec.steps / 100);
+    expect(run.t[0]).toBeCloseTo(1, 9);
+    expect(run.t[run.t.length - 1]).toBeCloseTo(rec.duration, 6);
+    expect(Math.max(...run.w[run.w.length - 1].map((w, i) => Math.abs(w - rec.finalW[i])))).toBeLessThan(1e-6);
+    expect(Math.max(...run.b[run.b.length - 1].map((b, i) => Math.abs(b - rec.finalB[i])))).toBeLessThan(1e-6);
+    expect(Math.abs(run.amp[run.amp.length - 1] - rec.finalAmp)).toBeLessThan(1e-6);
+  });
+
   it('a 500 s run ends where the original does', () => {
     const rec = fx.recoverLong, { net, task } = recover(rec);
     while (!task.done) task.step();
@@ -103,5 +153,39 @@ describe('learning from a random start (weights and biases fluctuate)', () => {
       worst = Math.max(worst, ...Array.from(net.outputs, (o, i) => Math.abs(o - rec.o[k][i])), ...Array.from(net.weights, (w, i) => Math.abs(w - rec.w[k][i])), ...Array.from(net.biases, (b, i) => Math.abs(b - rec.b[k][i])));
     }
     expect(worst).toBeLessThan(1e-9);
+  });
+
+  it('the explorable’s from-scratch settings (SCRATCH_NET, SCRATCH_TASK) are the original script’s: the same run, running average and reward included', () => {
+    const rec = fx.discoverShort, rng = new NpRandom(0);
+    // The fixture names the network's settings, for the weights and (the same) for the biases
+    expect(SCRATCH_NET).toEqual({
+      initAmp: rec.init_flux_amp, maxAmp: rec.max_flux_amp, periodMin: rec.flux_period_min, periodMax: rec.flux_period_max, convRate: rec.flux_conv_rate, learnRate: rec.learn_rate,
+      gaussian: false, biasInitAmp: rec.init_flux_amp, biasMaxAmp: rec.max_flux_amp, biasPeriodMin: rec.flux_period_min, biasPeriodMax: rec.flux_period_max, biasConvRate: rec.flux_conv_rate,
+    });
+    // The task's are read off the original's log. The running average starts at 0, so after the first step it is
+    // rate × performance, and the first reward is that performance: the rate is their ratio, 0.001 (a 1000-step average).
+    // The performance is the mean output change less the performance bias: 0.005.
+    expect(rec.reward[0]).toBe(rec.perf[0]);
+    expect(SCRATCH_TASK.updateRate).toBeCloseTo(rec.avg[0] / rec.perf[0], 12);
+    expect(SCRATCH_TASK.updateRate).toBe(0.001);
+    const net = new RlCtrnn(rec.n, SCRATCH_NET, rng);
+    rng.seed(rec.seed); net.randomize();
+    const task = new OscillatorTask(net, { ...SCRATCH_TASK, duration: rec.duration });
+    const atRest = Array.from(net.outputs);
+    expect(task.totalSteps).toBe(rec.steps);
+    let worst = 0;
+    for (let k = 0; k < rec.steps; k++) {
+      task.step();
+      if (k === 0) {
+        const change = Array.from(net.outputs, (o, i) => Math.abs(o - atRest[i])).reduce((a, b) => a + b, 0) / rec.n;
+        expect(SCRATCH_TASK.perfBias).toBeCloseTo(change - rec.perf[0], 12);
+      }
+      worst = Math.max(worst, ...Array.from(net.outputs, (o, i) => Math.abs(o - rec.o[k][i])), ...Array.from(net.weights, (w, i) => Math.abs(w - rec.w[k][i])), ...Array.from(net.biases, (b, i) => Math.abs(b - rec.b[k][i])),
+        Math.abs(task.avg - rec.avg[k]) / Math.abs(rec.avg[k]), Math.abs(task.rewardNow - rec.reward[k]), Math.abs(task.perf - rec.perf[k]), Math.abs(net.amp - rec.amp[k]), Math.abs(net.biasAmp - rec.bamp[k]));
+    }
+    expect(worst).toBeLessThan(1e-9);
+    // It never stops early: learning from scratch runs for the whole duration
+    expect(task.done).toBe(true);
+    expect(SCRATCH_TASK.stopAtConvergence).toBe(false);
   });
 });

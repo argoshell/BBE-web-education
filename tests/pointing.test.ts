@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import presets from '../src/sim/agents/minimal/pointingPresets.json';
-import { NEAR_OPTIMAL, pointAccuracy, pointTrial } from '../src/sim/agents/minimal/pointing';
+import { NEAR_OPTIMAL, OBJECT_MAX, pointAccuracy, pointTrial } from '../src/sim/agents/minimal/pointing';
 import { angleGrid, deg, distanceErrors, HIT_RANGE, pointer, rayResponse, restAngles, sweep, tuning } from '../src/sim/analysis/pointing';
 
 const B = pointer('binary'), G = pointer('fixed');
@@ -62,9 +62,29 @@ describe('pointing', () => {
   });
 });
 
+describe('the object angles tried', () => {
+  it('run evenly from one end of the range to the other, ends included', () => {
+    expect(angleGrid(5, 0.8)).toEqual([-0.8, -0.4, 0, 0.4, 0.8].map((v) => expect.closeTo(v, 12)));
+    const g = angleGrid(31);
+    expect(g.length).toBe(31);
+    expect(g[0]).toBe(-OBJECT_MAX);
+    expect(g[30]).toBeCloseTo(OBJECT_MAX, 12);
+    expect(g[15]).toBeCloseTo(0, 12);
+  });
+});
+
 describe('objects away from arm’s length', () => {
   it('break the graded code but hardly the binary one', () => {
     const e = distanceErrors(['binary', 'fixed'], [40, 45, 50]);
+    // In degrees: at arm's length (45) these are the mean |object angle - final arm angle| of the trials themselves
+    for (const [key, p] of [['binary', B], ['fixed', G]] as const) {
+      const angles = angleGrid(31);
+      const direct = angles.reduce((s, a) => s + Math.abs(deg(a - pointTrial(p, a).final)), 0) / 31;
+      expect(e[key][1]).toBeCloseTo(direct, 9);
+    }
+    // about 2 degrees for binary rays (they point at a handful of angles), 0.2 for graded ones
+    expect(e.binary[1]).toBeGreaterThan(1.5);
+    expect(e.fixed[1]).toBeGreaterThan(0.1);
     expect(e.fixed[1]).toBeLessThan(0.3);
     expect(e.fixed[0]).toBeGreaterThan(4 * e.fixed[1]);
     expect(e.fixed[2]).toBeGreaterThan(4 * e.fixed[1]);

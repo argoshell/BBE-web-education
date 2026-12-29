@@ -1,7 +1,9 @@
 // Claims of the "Comparing two things" explorable, checked on the ported relational categorization agent.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { defaultRelcatParams, runTrial, SensorAgent } from '../src/sim/agents/relcat/body';
+import { decodeNet, defaultRelcatParams, runTrial, SensorAgent } from '../src/sim/agents/relcat/body';
 import { relAccuracy, relcatAgents, relTrial } from '../src/sim/agents/relcat/explore';
+import { maxRelErr } from './helpers';
 
 const { A, B } = relcatAgents();
 const SIZES = [20, 25, 30, 35, 40, 45, 50];
@@ -10,6 +12,34 @@ describe('Comparing two things', () => {
   it('the steppable trial matches the ported trial exactly', () => {
     const p = defaultRelcatParams, ag = new SensorAgent(p, A, 200, p.worldBottom - p.agentRadius);
     for (const [f, s] of [[35, 30], [35, 40], [22, 47]]) expect(relTrial(A, f, s).finalDx).toBe(runTrial(p, ag, f, s).finalDx);
+  });
+
+  it('the steppable trial, sampled every step, follows the original Python trace: time, positions, neurons', () => {
+    // tests/fixtures/relcat.json (native/relcat/run.sh): every step of traced trials of random networks. The harness logs
+    // the agent's x before it is kept inside the walls (15 .. 385).
+    interface Trace { first: number; second: number; agentX: number[]; ballY: number[]; phase: number[]; outputs: number[][]; states: number[][] }
+    const ref = JSON.parse(readFileSync(new URL('./fixtures/relcat.json', import.meta.url), 'utf8')) as { cases: { x: number[]; symmetric: boolean; trials: Trace[] }[] };
+    for (const c of [ref.cases[0], ref.cases[4]])
+      for (const tr of c.trials) {
+        const steps = tr.agentX.length, r = relTrial(decodeNet(c.x, defaultRelcatParams, c.symmetric), tr.first, tr.second, { every: 1 });
+        // One sample after each step, and one more when the trial is found to be over (nothing moves on that call)
+        expect(r.samples).toHaveLength(steps + 1);
+        const s = r.samples.slice(0, steps);
+        // Time runs forward by 0.1 a step through both phases: 0.1 after the first step, steps / 10 at the end
+        expect(maxRelErr(s.map((q) => q.t), tr.agentX.map((_, j) => (j + 1) * 0.1))).toBeLessThan(1e-9);
+        expect(r.samples[steps].t).toBe(s[steps - 1].t);
+        expect(s.map((q) => q.phase)).toEqual(tr.phase);
+        expect(maxRelErr(s.map((q) => q.x), tr.agentX.map((v) => Math.min(Math.max(v, 15), 385)))).toBeLessThan(1e-9);
+        expect(maxRelErr(s.map((q) => q.ballY), tr.ballY)).toBeLessThan(1e-12);
+        expect(maxRelErr(s.flatMap((q) => q.outputs), tr.outputs.flat())).toBeLessThan(1e-9);
+        expect(maxRelErr(s.flatMap((q) => q.states), tr.states.flat())).toBeLessThan(1e-9);
+        // The circle is above the agent's start (x = 200), with the first radius in phase 1 and the second in phase 2;
+        // the gap to the agent's top (y = 270, y running downward) closes on the last step of each phase
+        expect(s.map((q) => q.ballX)).toEqual(tr.phase.map(() => 200));
+        expect(s.map((q) => q.ballR)).toEqual(tr.phase.map((ph) => (ph === 1 ? tr.first : tr.second) / 2));
+        expect(maxRelErr(s.map((q) => q.gap), tr.ballY.map((y, j) => 270 - (y + s[j].ballR)))).toBeLessThan(1e-9);
+        expect(r.finalDx).toBe(s[steps - 1].x - 200);
+      }
   });
 
   it('agent A is right on all 400 random pairs (and on pairs 2 to 5 apart); agent B on 97.5%', () => {
