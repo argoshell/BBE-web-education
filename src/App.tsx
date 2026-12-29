@@ -14,10 +14,10 @@ function page<M>(load: () => Promise<M>, pick: (m: M) => ComponentType): Page {
 }
 
 /** A lab page, loaded with the head that names the work it reproduces (`src/ui/labs/catalog.ts`). */
-function labPage<M>(id: string, load: () => Promise<M>, pick: (m: M) => ComponentType): Page {
+function labPage<M>(id: string, load: () => Promise<M>, pick: (m: M) => ComponentType, compact = false): Page {
   return lazy(() => loadFresh(() => Promise.all([load(), import('./ui/labs/LabHeader')])).then(([m, h]) => {
     const Body = pick(m), Head = h.LabHeader, lab = labs.find((l) => l.id === id)!;
-    return { default: () => <><Head lab={lab} /><Body /></> };
+    return { default: () => <><Head lab={lab} compact={compact} /><Body /></> };
   }));
 }
 
@@ -65,7 +65,8 @@ const routes: Record<string, Page> = {
   'explore/referential': page(() => import('./ui/explore/referential/ReferentialExplorable'), (m) => m.ReferentialExplorable),
   'explore/extended': page(() => import('./ui/explore/extended/ExtendedExplorable'), (m) => m.ExtendedExplorable),
   oscillator: labPage('oscillator', () => import('./ui/agents/oscillator/OscillatorPage'), (m) => m.OscillatorPage),
-  walker: labPage('walker', () => import('./ui/agents/legged/WalkerPage'), (m) => m.WalkerPage),
+  // (the walker lab is the pilot of the stage-and-workbench frame, with its head folded to one line)
+  walker: labPage('walker', () => import('./ui/agents/legged/WalkerPage'), (m) => m.WalkerPage, true),
   visual: labPage('visual', () => import('./ui/agents/visual/VisualPage'), (m) => m.VisualPage),
   guided: labPage('guided', () => import('./ui/agents/visual/GuidedPage'), (m) => m.GuidedPage),
   relcat: labPage('relcat', () => import('./ui/agents/relcat/RelcatPage'), (m) => m.RelcatPage),

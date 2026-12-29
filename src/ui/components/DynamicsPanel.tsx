@@ -377,8 +377,8 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
 }
 
 /** Collapsible card that runs the analysis only when opened. */
-export function DynamicsCard(props: Props) {
-  const [open, setOpen] = useState(false);
+export function DynamicsCard({ startOpen = false, ...props }: Props & { /** Open from the start (a lab view of its own). */ startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   return (
     <div className="card">
       <div className="card-head">

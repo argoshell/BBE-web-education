@@ -6,12 +6,10 @@ import { Rich } from '../explore/Rich';
 import { explorablesOf, type LabEntry } from './catalog';
 import './labs.css';
 
-export function LabHeader({ lab }: { lab: LabEntry }) {
+export function LabHeader({ lab, compact = false }: { lab: LabEntry; /** One line, with the works and the notes behind "About this lab". */ compact?: boolean }) {
   const xs = explorablesOf(lab.id);
-  return (
-    <header className="lab-head">
-      <p className="lab-kicker"><a href="#/labs">Labs</a></p>
-      <h2 className="lab-title"><Rich text={lab.name} /></h2>
+  const about = (
+    <>
       <ul className="lab-cites">{lab.papers.map((id) => <li key={id}><Cite id={id} /></li>)}</ul>
       <div className="lab-notes">
         <p><b>Model.</b> <Rich text={lab.basis} /></p>
@@ -23,6 +21,13 @@ export function LabHeader({ lab }: { lab: LabEntry }) {
           </p>
         )}
       </div>
+    </>
+  );
+  return (
+    <header className={compact ? 'lab-head compact' : 'lab-head'}>
+      <p className="lab-kicker"><a href="#/labs">Labs</a></p>
+      <h2 className="lab-title"><Rich text={lab.name} /></h2>
+      {compact ? <details className="lab-about"><summary>About this lab: what it reproduces and where it differs</summary>{about}</details> : about}
     </header>
   );
 }

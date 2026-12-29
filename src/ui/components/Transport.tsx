@@ -14,9 +14,11 @@ interface Props {
   onSpeed: (s: number) => void;
   window: [number, number];
   onWindow: (w: [number, number]) => void;
+  /** Only play, the scrubber and the time (a stage pinned to the top of a phone screen); speed and the view window are left out. */
+  compact?: boolean;
 }
 
-export function Transport({ t, idx, onSeek, playing, onPlaying, speed, onSpeed, window: [i0, i1], onWindow }: Props) {
+export function Transport({ t, idx, onSeek, playing, onPlaying, speed, onSpeed, window: [i0, i1], onWindow, compact = false }: Props) {
   const n = t.length;
   const end = Math.min(i1, n - 1);
   const idxRef = useRef(idx);
@@ -52,6 +54,7 @@ export function Transport({ t, idx, onSeek, playing, onPlaying, speed, onSpeed, 
       <input type="range" min={0} max={n - 1} value={idx} onChange={(e) => onSeek(Number(e.target.value))}
         style={{ flex: 1, minWidth: 120, accentColor: 'var(--accent)' }} aria-label="Time" />
       <span className="num small" style={{ minWidth: 70 }}>t = {fmt(t[idx] ?? 0, 1)}</span>
+      {!compact && <>
       <label className="chip">speed
         <select value={speed} onChange={(e) => onSpeed(Number(e.target.value))}>
           {[2, 5, 10, 20, 50, 100].map((s) => <option key={s} value={s}>{s}×</option>)}
@@ -67,6 +70,7 @@ export function Transport({ t, idx, onSeek, playing, onPlaying, speed, onSpeed, 
           onChange={(v) => onWindow([i0, clampIdx(t, v, i0 + 2, n - 1)])} />
       </span>
       <button className="btn small" onClick={() => onWindow([0, n - 1])}>all</button>
+      </>}
     </div>
   );
 }

@@ -159,8 +159,8 @@ export function LaggedInfoPanel({ rec, channels, targets, fromTime }: Props) {
 }
 
 /** Collapsible card that computes the lagged-information view only when opened. */
-export function LaggedInfoCard(props: Props & { description: string }) {
-  const [open, setOpen] = useState(false);
+export function LaggedInfoCard({ startOpen = false, ...props }: Props & { description: string; /** Open from the start (a lab view of its own). */ startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   return (
     <div className="card">
       <div className="card-head">

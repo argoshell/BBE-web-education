@@ -123,6 +123,13 @@ export function EvolutionPanel({ agent, evoConfig, agentConfig, selectedId, onSe
         </div>
         <div style={{ minWidth: 0 }}>
           {run && <div className="progress" style={{ marginBottom: 8 }}><div style={{ width: `${progress * 100}%` }} /></div>}
+          {run && last && (
+            <div className="inline small" style={{ marginBottom: 8 }}>
+              <button className="btn small primary" disabled={last.bestSoFarId < 0} onClick={() => onSelect(last.bestSoFarId)}>Load the best so far into the lab</button>
+              <span className="muted">or click any point in the chart to load that individual</span>
+              {selectedId !== null && <span className="secondary">In the lab now: <b>#{selectedId}</b></span>}
+            </div>
+          )}
           <div className="tabs" role="tablist">
             {(['fitness', 'lineage', 'population', 'genomes'] as const).map((t) => (
               <button key={t} role="tab" className="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
@@ -132,7 +139,8 @@ export function EvolutionPanel({ agent, evoConfig, agentConfig, selectedId, onSe
           </div>
           {!run ? (
             <p className="muted">Configure the genome and search, then start a run. Every individual is kept, so you can
-              click any point to load it into the views above, follow its ancestry, and pin individuals to compare.</p>
+              load the best one into the lab with one button, or
+              click any point to load that individual, follow its ancestry, and pin individuals to compare.</p>
           ) : tab === 'fitness' ? (
             <FitnessChart run={run} version={version} selectedId={selectedId} onSelect={onSelect} />
           ) : tab === 'lineage' ? (

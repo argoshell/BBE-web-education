@@ -24,8 +24,13 @@ for (const pg of pages) {
   await p.waitForTimeout(3000 * throttle);
   const load = await take(p);
   const row = { load };
+  // A page on the stage-and-workbench frame (LabShell) shows one view at a time: open the one each step needs
+  const shell = (await p.locator('.lab').count()) > 0;
+  const open = async (name) => { if (shell) { await p.locator('.lab [role=tab]', { hasText: name }).first().click(); await p.waitForTimeout(500 * throttle); } };
+  const analyze = async (card) => { const b = card.locator('button', { hasText: 'Analyze' }); if (await b.count()) await b.click(); };
   // 1. Parameter slider (first range input in the sidebar)
-  const slider = p.locator('aside input[type=range]').first();
+  await open('Parameters');
+  const slider = p.locator(shell ? '.lab-side input[type=range]' : 'aside input[type=range]').first();
   if (await slider.count()) {
     await slider.focus();
     for (let k = 0; k < 10; k++) await p.keyboard.press('ArrowRight');
@@ -33,21 +38,24 @@ for (const pg of pages) {
     row.slider = await take(p);
   }
   // 2. Time scrubbing with the Dynamics card open
+  await take(p);
+  await open('Steady states');
   const dyn = p.locator('.card', { has: p.locator('h2', { hasText: 'Dynamics' }) });
   if (await dyn.count()) {
-    await dyn.locator('button', { hasText: 'Analyze' }).click();
+    await analyze(dyn);
     await p.waitForTimeout(1500 * throttle);
     row.open = await take(p);
-    const t = p.locator('.main-col input[type=range]').first();
+    const t = p.locator(shell ? '.lab-stage input[type=range]' : '.main-col input[type=range]').first();
     await t.focus();
     for (let k = 0; k < 10; k++) await p.keyboard.press('ArrowRight');
     await p.waitForTimeout(1500);
     row.dynamics = await take(p);
   }
   // 3. Information card: open, then change the stimulus and the binning
+  await open('Information');
   const info = p.locator('.card', { has: p.locator('h2', { hasText: /^Information$/ }) });
   if (await info.count()) {
-    await info.locator('button', { hasText: 'Analyze' }).click();
+    await analyze(info);
     await p.waitForTimeout(6000 * throttle);
     await take(p);
     // The stimulus and bin selectors are the panel's first two visible selects (elements can re-render, so allow retries)

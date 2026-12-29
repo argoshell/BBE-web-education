@@ -1,5 +1,5 @@
-// The walker explorer: body, neural traces, phase portrait, parameter editing,
-// evolution and lineage, and comparison of pinned individuals.
+// The walker lab: the body and the time control on a stage that stays in view, a guide and the parameters beside it,
+// and a workbench of views (traces, portraits, modules, steady states, information, evolution and comparison).
 
 import { useMemo, useState } from 'react';
 import { leggedAgent, type WalkerState } from '../../../sim/agents/legged';
@@ -19,6 +19,8 @@ import { LaggedInfoCard } from '../../info/LaggedInfoPanel';
 import { fmt } from '../../plot';
 import { neuronColor, useTheme } from '../../theme';
 import { CompareCard, LoadedBanner } from '../common';
+import { LabShell, type LabSide, type LabView } from '../../labs/LabShell';
+import { LAB_NARROW, useLabLayout, useMaxWidth } from '../../labs/useLabLayout';
 import { useExplorer } from '../useExplorer';
 import { useSimulations } from '../useSimulations';
 import { GaitRaster, WalkerBody } from './WalkerBody';
@@ -99,73 +101,103 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
     ...Array.from({ length: state.circuit.size }, (_, i) => ({ key: `o${i + 1}`, label: `neuron o${i + 1}` })),
   ], [state.circuit.size]);
 
-  return (
-    <div className={embedded ? 'page embedded' : 'page'}>
-      <aside className="card sidebar">
+  const narrow = useMaxWidth(LAB_NARROW);
+  // On a narrow screen the stage is pinned to the top, so it shows only the body and the scrubber until it is opened
+  const [stageOpen, setStageOpen] = useState(false);
+  const compact = narrow && !stageOpen;
+  const [step, setStep] = useState(0);
+  const layout = useLabLayout(agent.id, VIEW_IDS, { view: 'traces', beside: 'portraits', side: 'guide' }, !embedded);
+
+  const stage = (
+    <div className="card">
+      <div className="card-head">
+        <h2>One-legged walker</h2>
+        <div className="spacer" />
+        <select className="lab-preset" aria-label="Load a preset" value="" onChange={(e) => { const p = agent.presets[Number(e.target.value)]; if (p) ex.resetTo(p.params()); }}>
+          <option value="">Load a preset…</option>
+          {agent.presets.map((p, i) => <option key={p.name} value={i}>{p.name}</option>)}
+        </select>
+        {narrow && <button className="btn small" aria-expanded={stageOpen} onClick={() => setStageOpen(!stageOpen)}>{stageOpen ? 'Less' : 'More'}</button>}
+      </div>
+      <LoadedBanner loaded={ex.loaded} onPin={ex.pin} onRevert={ex.selectIndividual} />
+      <p className="small secondary num lab-stage-stats">
+        average velocity <b>{fmt(fitness, 4)}</b> · <b>{fmt((100 * fitness) / perfectVel, 1)}%</b> of PerfectStep
+        {!compact && <> ({fmt(perfectVel, 4)}) · distance <b>{fmt(rec.summary.distance, 1)}</b> in {fmt(state.run.duration, 0)} time units</>}
+      </p>
+      <WalkerBody rec={rec} idx={cur} body={state.body} height={compact ? 110 : 150} />
+      <div style={{ marginTop: 8 }}>
+        <Transport t={rec.t} idx={cur} onSeek={ex.setIdx} playing={ex.playing} onPlaying={ex.setPlaying}
+          speed={ex.speed} onSpeed={ex.setSpeed} window={window} onWindow={ex.setWin} compact={compact} />
+      </div>
+    </div>
+  );
+
+  const sides: LabSide[] = [
+    { id: 'guide', label: 'Guide', node: (
+      <WalkerExercise state={state} onState={ex.setState} onPreset={ex.resetTo} step={step} onStep={setStep} onShow={layout.show} onPrepare={layout.prepare}
+        onEvolveThree={() => ex.setEvoConfig({ ...ex.evoConfig, spec: { ...ex.evoConfig.spec, controller: 'cpg', size: 3 } })} />
+    ) },
+    { id: 'params', label: 'Parameters', node: (
+      <>
         <div className="card-head"><h2>Parameters</h2><div className="spacer" />
           <button className="btn small" onClick={() => ex.resetTo(agent.defaultParams())}>Reset</button>
         </div>
-        <WalkerControls state={state} onChange={ex.setState} onPreset={ex.resetTo} />
-      </aside>
+        <WalkerControls state={state} onChange={ex.setState} />
+      </>
+    ) },
+  ];
 
-      <div className="main-col">
-        <WalkerExercise state={state} onState={ex.setState} onPreset={ex.resetTo}
-          onEvolveThree={() => ex.setEvoConfig({ ...ex.evoConfig, spec: { ...ex.evoConfig.spec, controller: 'cpg', size: 3 } })} />
-        <div className="card">
-          <div className="card-head">
-            <h2>One-legged walker</h2>
-          </div>
-          <LoadedBanner loaded={ex.loaded} onPin={ex.pin} onRevert={ex.selectIndividual} />
-          <div className="stats" style={{ marginBottom: 8 }}>
-            <div className="stat"><span className="v num">{fmt(fitness, 4)}</span><span className="l">average velocity (fitness)</span></div>
-            <div className="stat"><span className="v num">{fmt(rec.summary.distance, 1)}</span><span className="l">distance in {fmt(state.run.duration, 0)} time units</span></div>
-            <div className="stat"><span className="v num">{fmt((100 * fitness) / perfectVel, 1)}%</span><span className="l">of PerfectStep ({fmt(perfectVel, 4)})</span></div>
-          </div>
-          <WalkerBody rec={rec} idx={cur} body={state.body} />
-          <div style={{ marginTop: 8 }}>
-            <Transport t={rec.t} idx={cur} onSeek={ex.setIdx} playing={ex.playing} onPlaying={ex.setPlaying}
-              speed={ex.speed} onSpeed={ex.setSpeed} window={window} onWindow={ex.setWin} />
-          </div>
+  const views: LabView[] = [
+    { id: 'traces', label: 'Traces', question: 'What does each neuron do, and when?', node: (
+      <div className="card">
+        <div className="card-head">
+          <h2>Neural &amp; body traces</h2>
+          <div className="spacer" />
+          <label className="chip"><input type="checkbox" checked={showStates} onChange={(e) => setShowStates(e.target.checked)} />neuron states</label>
+          <label className="chip"><input type="checkbox" checked={inputsOn} onChange={(e) => setShowInputs(e.target.checked)} />inputs</label>
+          <span className="chip"><span className="swatch" style={{ background: theme.stance, border: `1px solid ${theme.axis}` }} />stance</span>
         </div>
-
-        <div className="row-2">
-          <div className="card">
-            <div className="card-head">
-              <h2>Neural &amp; body traces</h2>
-              <div className="spacer" />
-              <label className="chip"><input type="checkbox" checked={showStates} onChange={(e) => setShowStates(e.target.checked)} />neuron states</label>
-              <label className="chip"><input type="checkbox" checked={inputsOn} onChange={(e) => setShowInputs(e.target.checked)} />inputs</label>
-              <span className="chip"><span className="swatch" style={{ background: theme.stance, border: `1px solid ${theme.axis}` }} />stance</span>
-            </div>
-            <TraceStack rec={rec} rows={rows} idx={cur} onSeek={ex.setIdx} window={window} stanceKey="footState" />
-          </div>
-          <PhasePortraits rec={rec} channels={ex.channels} circuitView={ex.circuitView} idx={cur} window={window}
-            xKey={ex.axes[0]} yKey={ex.axes[1]} onAxes={(x, y) => ex.setAxes([x, y])} stanceKey="footState" percent={percent}
-            overlays={compareInPhase ? overlays : undefined}
-            head={ex.pins.length > 0 && <label className="chip"><input type="checkbox" checked={compareInPhase} onChange={(e) => setCompareInPhase(e.target.checked)} />show pinned</label>} />
-        </div>
-
-        {ex.circuitView && <ModulesCard rec={rec} circuitView={ex.circuitView} idx={cur} window={window} onSeek={ex.setIdx} percent={percent} onPercent={setPercent} />}
-
+        <TraceStack rec={rec} rows={rows} idx={cur} onSeek={ex.setIdx} window={window} stanceKey="footState" />
+      </div>
+    ) },
+    { id: 'portraits', label: 'Portraits', question: 'What path does the circuit take through its states?', node: (
+      <PhasePortraits rec={rec} channels={ex.channels} circuitView={ex.circuitView} idx={cur} window={window}
+        xKey={ex.axes[0]} yKey={ex.axes[1]} onAxes={(x, y) => ex.setAxes([x, y])} stanceKey="footState" percent={percent}
+        overlays={compareInPhase ? overlays : undefined}
+        head={ex.pins.length > 0 && <label className="chip"><input type="checkbox" checked={compareInPhase} onChange={(e) => setCompareInPhase(e.target.checked)} />show pinned</label>} />
+    ) },
+    { id: 'modules', label: 'Modules', question: 'Which neurons switch together, and what sets each switch off?', node: (
+      ex.circuitView ? <ModulesCard rec={rec} circuitView={ex.circuitView} idx={cur} window={window} onSeek={ex.setIdx} percent={percent} onPercent={setPercent} />
+        : <NoCircuit />
+    ) },
+    { id: 'steady', label: 'Steady states', question: 'Where would the circuit come to rest, and how does that change with the leg and the parameters?', node: (
+      <>
         {sweep && ex.circuitView && (
           <div className="card">
             <div className="card-head"><h2>Equilibria vs. leg angle</h2><span className="muted small">how sensory feedback reshapes the circuit's dynamics</span></div>
             <EquilibriumSweep rec={rec} circuitView={ex.circuitView} sweep={sweep} idx={cur} window={window} />
           </div>
         )}
-
-        {state.controller !== 'perfect' && (
-          <LaggedInfoCard rec={rec} fromTime={Math.min(20, state.run.duration / 4)}
-            description="Lagged mutual information between each neuron and the leg (angle, foot state, velocity) or another neuron, pooled over the run. Shows which neurons encode the leg's state and which anticipate it."
-            channels={lagChannels} targets={lagTargets} />
-        )}
-
-        {nn > 0 && (
-          <DynamicsCard circuit={state.circuit} inputs={inputsNow} state={yNow} families={families}
+        {nn > 0 ? (
+          <DynamicsCard startOpen circuit={state.circuit} inputs={inputsNow} state={yNow} families={families}
             neuronName={(i) => `o${i + 1}`} neuronColor={(i) => neuronColor(theme, i + 1)}
             note={state.controller === 'sensor' || state.controller === 'one' ? 'Sensory inputs are frozen at their values at the current time; choose "leg angle" to see how the equilibria change as the leg moves.' : 'This controller gets no sensory input, so the circuit is an autonomous system: its limit cycle is the walking rhythm.'} />
-        )}
-
+        ) : <NoCircuit />}
+      </>
+    ) },
+    { id: 'info', label: 'Information', question: 'Which neurons carry information about the leg, and which anticipate it?', node: (
+      state.controller !== 'perfect' ? (
+        <LaggedInfoCard startOpen rec={rec} fromTime={Math.min(20, state.run.duration / 4)}
+          description="Lagged mutual information between each neuron and the leg (angle, foot state, velocity) or another neuron, pooled over the run. Shows which neurons encode the leg's state and which anticipate it."
+          channels={lagChannels} targets={lagTargets} />
+      ) : <NoCircuit />
+    ) },
+    { id: 'evolve', label: 'Evolve and compare', question: 'Where does a circuit like this come from, and do others that walk as well work the same way?', node: (
+      <>
+        <div id="evolution-card">
+          <EvolutionPanel agent={agent} evoConfig={ex.evoConfig} selectedId={ex.selectedId} onSelect={ex.selectIndividual} onPin={ex.pin}
+            agentConfig={<WalkerEvoConfigPanel config={ex.evoConfig} onChange={ex.setEvoConfig} current={state} />} />
+        </div>
         <CompareCard agent={agent} ctl={ex.ctl} pins={ex.pins} colors={pinColors} onSelect={ex.selectIndividual}
           onUnpin={ex.unpin} onClear={() => ex.setPins([])}
           columns={[
@@ -175,14 +207,18 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
           <h3 style={{ marginBottom: 4 }}>Gait (foot down)</h3>
           <GaitRaster items={ex.pins.map((p, k) => ({ rec: p.rec, color: pinColors[k], label: p.label }))} window={window} />
         </CompareCard>
+      </>
+    ) },
+  ];
 
-        <div id="evolution-card">
-          <EvolutionPanel agent={agent} evoConfig={ex.evoConfig} selectedId={ex.selectedId} onSelect={ex.selectIndividual} onPin={ex.pin}
-            agentConfig={<WalkerEvoConfigPanel config={ex.evoConfig} onChange={ex.setEvoConfig} current={state} />} />
-        </div>
-      </div>
-    </div>
-  );
+  return <LabShell stage={stage} sides={sides} views={views} layout={layout} embedded={embedded} />;
+}
+
+/** The views of the walker lab, by the question each answers (the order of the strip). */
+const VIEW_IDS = ['traces', 'portraits', 'modules', 'steady', 'info', 'evolve'];
+
+function NoCircuit() {
+  return <div className="card"><p className="muted small" style={{ margin: 0 }}>PerfectStep is a hand-written controller with no neurons, so there is no circuit to analyze. Choose a neural controller in Parameters, or load a preset.</p></div>;
 }
 
 function countSteps(rec: Recording): number {
