@@ -95,6 +95,10 @@ export const circuitAt = (spec: Pick<BiasPlaneSpec, 'weights' | 'taus'>, t1: num
   ({ size: 2, taus: spec.taus, biases: [t1, t2], gains: [1, 1], weights: spec.weights });
 
 /** Center-crossing biases for the given weights: theta_i = -(sum of weights into i) / 2. */
+/** The opening circuit of the CTRNN explorable: rests below a steady drive of about 1, oscillates above it, fastest
+ *  near 2.5 (see tests). weights[from * 2 + to]. */
+export const DRIVEN_OSCILLATOR: CTRNNParams = { size: 2, taus: [1, 1], biases: [-8.5, -3.5], gains: [1, 1], weights: [7, -5, 5, 7] };
+
 export const centerCrossingBiases = (w: number[]): [number, number] => [-(w[0] + w[2]) / 2, -(w[1] + w[3]) / 2];
 
 /** Default box: centered on the center-crossing circuit, wide enough to show the central structure. */

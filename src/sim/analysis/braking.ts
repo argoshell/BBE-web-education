@@ -33,11 +33,13 @@ export interface Drive {
   end: { crashed: false; gap: number } | { crashed: true; speed: number };
   /** True if the brakes reached their limit at some point. */
   saturated: boolean;
+  /** True if time ran out with the car still moving: `end.gap` is then the gap at that moment, not where it stopped. */
+  timedOut: boolean;
 }
 
 /** Drive toward the object with the deceleration given by `decel(t, z, v, d)`, limited to [0, dMax], until at rest or contact. */
 export function drive(z0: number, v0: number, decel: (t: number, z: number, v: number, prev: number) => number, dMax = Infinity, dt = 0.005, tMax = 30): Drive {
-  const out: Drive = { t: [], z: [], v: [], d: [], tauDot: [], end: { crashed: false, gap: z0 }, saturated: false };
+  const out: Drive = { t: [], z: [], v: [], d: [], tauDot: [], end: { crashed: false, gap: z0 }, saturated: false, timedOut: false };
   let z = z0, v = v0, d = 0, t = 0;
   for (let i = 0; t < tMax; i++, t += dt) {
     d = decel(t, z, v, d);
@@ -47,7 +49,7 @@ export function drive(z0: number, v0: number, decel: (t: number, z: number, v: n
     const v1 = v - d * dt;
     if (v1 <= REST) {
       // Practically at rest (holding tau-dot above -1/2 ends in an ever slower creep)
-      if (v1 > 0) { out.end = { crashed: false, gap: z - ((v + v1) / 2) * dt }; z = out.end.gap; break; }
+      if (v1 > 0) { out.end = { crashed: false, gap: Math.max(0, z - ((v + v1) / 2) * dt) }; z = out.end.gap; break; }
       // Comes to rest within this step
       z -= (v * v) / (2 * d);
       if (z <= 0) { const speed = Math.sqrt(Math.max(0, -2 * d * z)); out.end = speed > REST ? { crashed: true, speed } : { crashed: false, gap: 0 }; break; }
@@ -62,7 +64,9 @@ export function drive(z0: number, v0: number, decel: (t: number, z: number, v: n
     }
     z = z1; v = v1;
   }
-  out.t.push(t); out.z.push(Math.max(0, z)); out.v.push(out.end.crashed ? out.end.speed : 0); out.d.push(d); out.tauDot.push(NaN);
+  // Left the loop without stopping or reaching the object: still moving when time ran out
+  if (t >= tMax) { out.timedOut = true; out.end = { crashed: false, gap: Math.max(0, z) }; }
+  out.t.push(t); out.z.push(Math.max(0, z)); out.v.push(out.end.crashed ? out.end.speed : out.timedOut ? v : 0); out.d.push(d); out.tauDot.push(NaN);
   return out;
 }
 

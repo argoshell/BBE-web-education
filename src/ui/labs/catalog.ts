@@ -65,8 +65,8 @@ export const labs: LabEntry[] = [
     id: 'attention', name: 'Selective attention', papers: ['slocum2000', 'goldenberg2004'], year: 2000,
     basis: 'Built from the papers, which published no code.',
     reproduces: 'Section 6 of Slocum, Downey and Beer (2000), analysed by Goldenberg, Garcowski and Beer (2004): two circles '
-      + "fall at different speeds and the agent must catch both. Evolution is shaped as in the papers; the preset catches 92.7% "
-      + "of random trials (the paper's agent, 94.2%), compared on the page kind of trial by kind of trial.",
+      + "fall at different speeds and the agent must catch both. Evolution is shaped as in the papers; the preset scores 90.2% "
+      + "on the page's 300 random trials (the paper's agent, 94.2%), compared on the page kind of trial by kind of trial.",
     differs: "The start height (190, inside the rays' reach) is assumed. With the papers' settings the shaping stalled; the "
       + 'preset comes from continuing the best runs for 6,000 more generations.',
   },

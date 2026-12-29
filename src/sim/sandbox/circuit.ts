@@ -5,7 +5,7 @@
 //
 // Indices count from 1 in the text; w[from, to] as on the rest of the site.
 
-import type { CTRNNParams } from '../core/ctrnn';
+import { parseNs, type CTRNNParams } from '../core/ctrnn';
 
 export interface CircuitTextOptions {
   title?: string;
@@ -59,4 +59,28 @@ export function circuitText(c: CTRNNParams, o: CircuitTextOptions = {}): string 
   lines.push(`step ${num(o.step ?? 0.1)}`);
   lines.push(`duration ${num(o.duration ?? 200)}`);
   return `${lines.join('\n')}\n`;
+}
+
+/** A circuit found in parsed JSON: the circuit's own numbers, or an object that holds them as `circuit` (a lab's
+ *  saved state). Null when the numbers are missing, not finite or of the wrong count. */
+export function asCircuit(v: unknown): CTRNNParams | null {
+  const c = v && typeof v === 'object' && 'circuit' in v ? (v as { circuit: unknown }).circuit : v;
+  if (!c || typeof c !== 'object') return null;
+  const q = c as Partial<CTRNNParams>, n = q.size;
+  const nums = (a: unknown, len: number) => Array.isArray(a) && a.length === len && a.every((x) => typeof x === 'number' && Number.isFinite(x));
+  if (!(typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= 40 && nums(q.taus, n) && nums(q.biases, n) && nums(q.gains, n) && nums(q.weights, n * n))) return null;
+  if (q.taus!.some((t) => !(t > 0))) return null;
+  return { size: n, taus: Array.from(q.taus!), biases: Array.from(q.biases!), gains: Array.from(q.gains!), weights: Array.from(q.weights!) };
+}
+
+/** A file's contents as a model: a circuit (Beer's .ns format, or JSON with the circuit's numbers) written out as
+ *  equations, or the text itself. */
+export function importText(name: string, text: string): string {
+  const title = name.replace(/\.[^.]*$/, '');
+  const notes = [`Brought in from ${name}`];
+  try { const c = asCircuit(JSON.parse(text)); if (c) return circuitText(c, { title, notes }); } catch { /* not JSON */ }
+  if (/^[\s\d.eE+-]+$/.test(text)) {
+    try { const c = asCircuit(parseNs(text)); if (c) return circuitText(c, { title, notes }); } catch { /* not a circuit */ }
+  }
+  return text;
 }

@@ -121,6 +121,9 @@ export function chase(p: PageAgent, trial: OrientTrial, every = 2): Chase {
     if (n % every === 0) { speed.push(a.vx); o1.push(a.nervousSystem.outputs[N - 2]); o2.push(a.nervousSystem.outputs[N - 1]); }
     if (o.cy <= BODY_SIZE / 2) break;
   }
+  // runPath records the moment of the catch even when it falls between samples: give it its motors too, so that the
+  // three lists are as long as the path
+  while (speed.length < path.t.length) { speed.push(a.vx); o1.push(a.nervousSystem.outputs[N - 2]); o2.push(a.nervousSystem.outputs[N - 1]); }
   speed.length = o1.length = o2.length = Math.min(speed.length, path.t.length);
   // The longest stretch out of view after first sight (brief gaps between rays don't count)
   let lostAt = NaN, regainedAt = NaN, best = 0, start = -1, seenOnce = false;

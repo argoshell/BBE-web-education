@@ -9,11 +9,10 @@ import { centerCrossingBiases, simpleOscillator } from '../../agents/oscillator'
 import { TS_DT, TS_OBJECTS, TS_RING, TS_SHADOW, TS_SPEED } from '../../agents/timescale/body';
 import { ADAPT_RADIUS, DEFAULT_DT, envCorner } from '../../agents/ultrastable/model';
 import { paperFigure4 } from '../../agents/ultrastable/presets';
-import { circuitAt } from '../../analysis/biasMap';
+import { circuitAt, DRIVEN_OSCILLATOR } from '../../analysis/biasMap';
 import { LB, LIMIT, loneNeuron, PAIRS, PAIR_HP, UB } from '../../analysis/homeorhythm';
 import { seqNet, TRIGGER_LEN } from '../../analysis/sequence';
 import { tsPair, WORLD_START } from '../../analysis/timescale';
-import { DRIVEN_OSCILLATOR } from '../../../ui/explore/ctrnn/circuits';
 import { circuitText, num } from '../circuit';
 import type { LibraryEntry } from './types';
 

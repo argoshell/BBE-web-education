@@ -2,8 +2,7 @@
 // ways to bring a model in (a circuit file) and take it out (a link, a file).
 
 import { useRef, useState } from 'react';
-import { parseNs, type CTRNNParams } from '../../sim/core/ctrnn';
-import { circuitText } from '../../sim/sandbox/circuit';
+import { importText } from '../../sim/sandbox/circuit';
 import { FUNCTION_NAMES, type Model } from '../../sim/sandbox/model';
 import { hashFor } from '../urlState';
 import type { SandboxState, TextError } from './state';
@@ -18,23 +17,6 @@ interface Props {
   onText: (text: string) => void;
   /** Write the changed parameter values into the text (null when none are changed). */
   onBake: (() => string | null) | null;
-}
-
-function asCircuit(v: unknown): CTRNNParams | null {
-  const c = v && typeof v === 'object' && 'circuit' in v ? (v as { circuit: unknown }).circuit : v;
-  if (!c || typeof c !== 'object') return null;
-  const q = c as Partial<CTRNNParams>, n = q.size;
-  const nums = (a: unknown, len: number) => Array.isArray(a) && a.length === len && a.every((x) => typeof x === 'number' && Number.isFinite(x));
-  return typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= 40 && nums(q.taus, n) && nums(q.biases, n) && nums(q.gains, n) && nums(q.weights, n * n) ? (q as CTRNNParams) : null;
-}
-
-/** A file's contents as a model: a circuit (Beer's .ns format, or JSON with the circuit's numbers) written out as
- *  equations, or the text itself. */
-function importText(name: string, text: string): string {
-  const title = name.replace(/\.[^.]*$/, '');
-  try { const c = asCircuit(JSON.parse(text)); if (c) return circuitText(c, { title, notes: [`Brought in from ${name}`] }); } catch { /* not JSON */ }
-  if (/^[\s\d.eE+-]+$/.test(text)) { try { return circuitText(parseNs(text), { title, notes: [`Brought in from ${name}`] }); } catch { /* not a circuit */ } }
-  return text;
 }
 
 export function ModelPanel({ draft, onEdit, error, model, state, onText, onBake }: Props) {
@@ -68,7 +50,7 @@ export function ModelPanel({ draft, onEdit, error, model, state, onText, onBake 
       </div>
       {error ? (
         <p id="sb-error" className="note sb-error" role="alert">
-          <b>{error.line > 0 ? `Line ${error.line}${error.col > 0 ? `, column ${error.col}` : ''}: ` : ''}</b>{error.message}
+          <b>{error.line > 0 ? `Line ${error.line}${error.col > 0 ? `, column ${error.col}` : ''}: ` : ''}</b>{error.message}{/[.!?]$/.test(error.message) ? '' : '.'}
           {model && <span className="muted"> The views still show the last version that worked.</span>}
         </p>
       ) : model && (

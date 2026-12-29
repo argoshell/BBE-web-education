@@ -20,7 +20,8 @@ export function accuracy(which: 'discrete' | 'continuum', sequences = 200, seed 
   return ok / n;
 }
 
-/** Run a plan, optionally overwriting some node states at the end of the first pairing. Returns the tests. */
+/** Run a plan, optionally overwriting some node states just after the first pairing: one step (0.1) into the delay
+ *  that follows it, the first moment the run reports that the pairing is over. Returns the tests. */
 export function runEdited(ctl: LearningController, plan: EnvPlan[], setStates?: Record<number, number>) {
   let edited = false, prev = '';
   const ns = makeNetwork(ctl);
@@ -34,7 +35,8 @@ export function runEdited(ctl: LearningController, plan: EnvPlan[], setStates?: 
   }, ns);
 }
 
-/** Node states at the end of a pairing with temperature T (from rest). */
+/** Node states just after a pairing with temperature T (from rest): one step (0.1) into the delay, the same moment
+ *  runEdited writes at. The slow nodes move little in that step. */
 export function stateAfterPairing(ctl: LearningController, T: number): number[] {
   let out: number[] = [], prev = '';
   runSequence(ctl, [{ pair: T, delay: 20, tests: [] }], 0.1, (net, _t, info) => {

@@ -221,10 +221,11 @@ export function SandboxPage() {
       <p className="small muted sb-stage-note">
         {model.states.slice(0, 4).map((s, i) => <span key={s} className="chip" style={{ marginRight: 8 }}><span className="swatch" style={{ background: theme.series[i] }} />{s} <span className="num">{run ? fmt(run.states[i][cur], 3) : '—'}</span></span>)}
         {model.states.length > 4 && '… '}
-        {!narrow && 'The run, each state on its own scale; drag to move the time marker.'}
+        {/* In place of the hint, so that the card keeps its height while the text is being typed */}
+        {error ? <span className="error">The text has an error (see Model): this is the last version that worked.</span>
+          : !narrow && 'The run, each state on its own scale; drag to move the time marker.'}
       </p>
       <RunEnd sb={sb} />
-      {error && <p className="small error" style={{ margin: 0 }}>The text has an error (see Model): showing the last version that worked.</p>}
     </div>
   );
 

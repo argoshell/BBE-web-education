@@ -267,7 +267,7 @@ export function WalkerExplorable() {
             bodies (muscles at 60%, 100% and 140% of normal) and from several starting states, as well as with and without its
             sensor: no single fixed rhythm suits them all, so using the sensor pays. Of about 90 runs, a handful gave MPGs;
             the one here came from three stages of evolution, each starting from the last. It is faster with its sensor than
-            without from all 50 random starting states tried, and at every muscle strength from 50% to 150% (at 110% the two are within 0.001).
+            without from all 50 random starting states tried, and at muscle strengths from 50% to 150%, except between 104% and 110%, where the sensor costs it a little (0.002 at most).
             In Beer’s six-legged insect, where the legs must also stay coordinated, feedback had more to do from the start.
           </p>
         </Aside>

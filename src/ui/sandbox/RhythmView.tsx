@@ -54,6 +54,8 @@ export function RhythmView({ sb }: { sb: Sb }) {
     clipped(ctx, f, () => { ctx.strokeStyle = sb.color(pi); ctx.lineWidth = 1.5; polyline(ctx, f, sp.freq, sp.mag, 1); });
   }, deps: [sp, top, pi, theme] };
   const rhythmic = top && top.peak > 1e-7 * (1 + Math.abs(run?.stats.max[pi] ?? 0));
+  // Whether the run itself repeats (its crossings come at regular intervals): only then is the peak a period
+  const regular = Number.isFinite(run?.stats.period[pi] ?? NaN);
 
   return (
     <>
@@ -110,7 +112,9 @@ export function RhythmView({ sb }: { sb: Sb }) {
                 <select value={pick} onChange={(e) => setWhich(e.target.value)}>{names.map((s) => <option key={s} value={s}>{s}</option>)}</select></label>{' '}
               over the second half of the run.{' '}
               {sp && rhythmic && Number.isFinite(sp.peakFreq) && sp.peakFreq > 0
-                ? <>The tallest peak is at <b className="num">{fmt(sp.peakFreq, 4)}</b> cycles per {isMap ? 'step' : 'unit of time'}: a period of <b className="num">{fmt(1 / sp.peakFreq, 4)}</b>. One sharp peak with its multiples is a rhythm; several unrelated peaks are rhythms mixed; a broad smear is no rhythm at all.</>
+                ? regular
+                  ? <>The tallest peak is at <b className="num">{fmt(sp.peakFreq, 4)}</b> cycles per {isMap ? 'step' : 'unit of time'}: a period of <b className="num">{fmt(1 / sp.peakFreq, 4)}</b>, as closely as a run of this length can resolve it. One sharp peak with its multiples is a rhythm; several unrelated peaks are rhythms mixed.</>
+                  : <>The tallest peak is at <b className="num">{fmt(sp.peakFreq, 4)}</b> cycles per {isMap ? 'step' : 'unit of time'}, but {pick} does not repeat at regular intervals in this run, so that is a time scale (about {fmt(1 / sp.peakFreq, 3)}) and not a period. A swing that is dying away, or an irregular one, spreads over many frequencies.</>
                 : 'Nothing in it swings.'}
             </p>
           </>
