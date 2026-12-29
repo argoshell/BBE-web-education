@@ -9,7 +9,13 @@ import { useCanvas } from '../hooks/useCanvas';
 import { fmt } from '../plot';
 import { fmtComplex, type Sb } from './state';
 
-const WORDS: Record<Equilibrium['stability'], string> = { stable: 'stable', unstable: 'unstable', saddle: 'saddle', nonhyperbolic: 'on the edge' };
+/** What a resting state is, in words: a saddle is not called a “saddle node”, which names a bifurcation. */
+const wordsFor = (e: Equilibrium): string => (e.stability === 'nonhyperbolic' ? 'on the edge'
+  : e.stability === 'saddle' ? (e.type === 'node' ? 'saddle' : 'saddle with a spiral')
+    : e.type === 'mixed' ? `${e.stability}, spiraling in part` : `${e.stability} ${e.type}`);
+
+/** A coordinate that is zero but for rounding, against the size of that coordinate elsewhere, reads as 0. */
+const tidy = (v: number, scale: number) => (Math.abs(v) < 1e-9 * (1 + scale) ? 0 : v);
 
 /** For a flow stepped by Euler: stable for the equation, yet the steps overshoot and grow (|1 + h·λ| > 1). */
 const eulerUnstable = (sb: Sb, e: Equilibrium) => sb.model.kind === 'flow' && sb.model.settings.method === 'euler' && e.stability === 'stable'
@@ -22,6 +28,7 @@ export function EquilibriaView({ sb }: { sb: Sb }) {
   const wide = n <= 6;
   const J = useMemo(() => (chosen && n <= 8 ? Array.from(model.jacobian(chosen.x, sb.p, sb.tNow, new Float64Array(n * n))) : null), [chosen, model, sb.p, sb.tNow, n]);
   const noun = isMap ? 'fixed point' : 'resting state';
+  const scales = useMemo(() => model.states.map((_, i) => Math.max(0, ...(eq ?? []).map((e) => Math.abs(e.x[i])))), [model, eq]);
 
   return (
     <div className="card">
@@ -38,8 +45,8 @@ export function EquilibriaView({ sb }: { sb: Sb }) {
                 {eq.map((e, r) => (
                   <tr key={r} className={r === k ? 'clickable sel' : 'clickable'} onClick={() => setSel(r)} aria-selected={r === k}>
                     <td><button className="btn small" aria-label={`Choose ${noun} ${r + 1}`} aria-pressed={r === k} onClick={() => setSel(r)}>{r + 1}</button></td>
-                    {wide ? Array.from(e.x, (v, c) => <td key={c}>{fmt(v, 4)}</td>) : <td>{Array.from(e.x.slice(0, 4), (v) => fmt(v, 3)).join(', ')}, …</td>}
-                    <td style={{ whiteSpace: 'nowrap' }}>{WORDS[e.stability]}{e.stability !== 'nonhyperbolic' && ` ${e.type}`}{e.jumps && ' (an event fires here)'}{eulerUnstable(sb, e) && ' (but not as stepped)'}</td>
+                    {wide ? Array.from(e.x, (v, c) => <td key={c}>{fmt(tidy(v, scales[c]), 4)}</td>) : <td>{Array.from(e.x.slice(0, 4), (v, c) => fmt(tidy(v, scales[c]), 3)).join(', ')}, …</td>}
+                    <td style={{ whiteSpace: 'nowrap' }}>{wordsFor(e)}{e.jumps && ' (an event fires here)'}{eulerUnstable(sb, e) && ' (but not as stepped)'}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{eigenText(e.eigenvalues)}</td>
                   </tr>
                 ))}

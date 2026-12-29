@@ -3,10 +3,10 @@
 
 import { useMemo } from 'react';
 import { Busy, Stale } from '../components/Busy';
-import { useCanvas } from '../hooks/useCanvas';
 import { useJob } from '../hooks/useJob';
 import { fmt } from '../plot';
 import { clipped, drawFrame, frameOf, polyline } from './frame';
+import { Plot, type PlotSpec } from './Plot';
 import { spanOf, type Sb } from './state';
 import { useDebounced } from './useDebounced';
 
@@ -26,7 +26,7 @@ export function ChaosView({ sb }: { sb: Sb }) {
         : 'Every exponent is negative: nearby starts come together. The run settles to rest.';
 
   const logd = useMemo(() => (v ? Float64Array.from(v.apart.d, (d) => (d > 0 ? Math.log10(d) : NaN)) : null), [v]);
-  const { boxRef: apartBox, canvasRef: apartCanvas } = useCanvas(210, (ctx, w, h) => {
+  const apart: PlotSpec = { height: 210, draw: (ctx, w, h) => {
     if (!v || !logd) return;
     const t = v.apart.t, yr = spanOf([logd, [-8]], 0.08), f = frameOf(w, h, [t[0], t[t.length - 1] || 1], yr);
     drawFrame(ctx, f, theme, { xLabel: isMap ? 'step' : 'time', yLabel: 'distance between the two runs (powers of ten)' });
@@ -39,8 +39,8 @@ export function ChaosView({ sb }: { sb: Sb }) {
       ctx.strokeStyle = theme.accent; ctx.lineWidth = 1.5;
       polyline(ctx, f, t, logd);
     });
-  }, [v, logd, top, theme]);
-  const { boxRef: estBox, canvasRef: estCanvas } = useCanvas(170, (ctx, w, h) => {
+  }, deps: [v, logd, top, theme] };
+  const est: PlotSpec = { height: 170, draw: (ctx, w, h) => {
     if (!v || v.lyap.t.length < 2) return;
     const t = v.lyap.t, from = Math.floor(t.length / 10), f = frameOf(w, h, [t[0], t[t.length - 1]], spanOf([v.lyap.largest, [0]], 0.1, from));
     drawFrame(ctx, f, theme, { xLabel: isMap ? 'steps measured' : 'time measured', yLabel: `estimate, per ${unit}` });
@@ -48,7 +48,7 @@ export function ChaosView({ sb }: { sb: Sb }) {
       ctx.strokeStyle = theme.axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(f.left, f.y(0)); ctx.lineTo(f.right, f.y(0)); ctx.stroke();
       ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; polyline(ctx, f, t, v.lyap.largest);
     });
-  }, [v, theme]);
+  }, deps: [v, theme] };
 
   return (
     <div className="card">
@@ -64,12 +64,12 @@ export function ChaosView({ sb }: { sb: Sb }) {
             {model.events.length > 0 && <> The exponents are those of the equations between jumps: events are left out of them (the two runs compared in “Two runs, a hair apart” include them).</>}
           </p>
           <h3 className="sb-panel-title">Two runs, a hair apart</h3>
-          <div ref={apartBox} className="canvas-box" style={{ height: 210 }}><canvas ref={apartCanvas} role="img" aria-label="The distance between two runs that start a hundred-millionth apart, over time" /></div>
+          <Plot {...apart} label="The distance between two runs that start a hundred-millionth apart, over time" />
           <p className="small secondary sb-caption">
             The second run starts with {model.states[0]} moved by one part in a hundred million. The dashed line is what the largest exponent predicts. In chaos the distance climbs along it until it is as large as the attractor itself, and then can grow no more.
           </p>
           <h3 className="sb-panel-title">The largest exponent, as the measurement goes on</h3>
-          <div ref={estBox} className="canvas-box" style={{ height: 170 }}><canvas ref={estCanvas} role="img" aria-label="The running estimate of the largest exponent" /></div>
+          <Plot {...est} label="The running estimate of the largest exponent" />
           <p className="small secondary sb-caption">An exponent is a long-run average, so its estimate wanders before it settles. If this curve is still drifting at its end, the figures above are not to be trusted to their last digits.</p>
         </Stale>
       )}

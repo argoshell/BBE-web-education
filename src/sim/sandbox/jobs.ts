@@ -39,9 +39,16 @@ export function statsOf(run: Run): SeriesStats {
     const amplitude = max - min;
     let period = NaN;
     if (Number.isFinite(amplitude) && amplitude > 1e-7 * (1 + Math.abs(max) + Math.abs(min))) {
-      const mid = (min + max) / 2, crossings: number[] = [];
-      for (let i = Math.max(from, 1); i < x.length; i++)
-        if (x[i - 1] < mid && x[i] >= mid) crossings.push(t[i - 1] + ((mid - x[i - 1]) / (x[i] - x[i - 1])) * (t[i] - t[i - 1]));
+      const mid = (min + max) / 2;
+      // Crossings over the second half; a slow rhythm, with too few turns there to compare, is given the half
+      // before the last quarter as well
+      let crossings: number[] = [];
+      for (const start of [from, Math.floor(x.length / 4)]) {
+        crossings = [];
+        for (let i = Math.max(start, 1); i < x.length; i++)
+          if (x[i - 1] < mid && x[i] >= mid) crossings.push(t[i - 1] + ((mid - x[i - 1]) / (x[i] - x[i - 1])) * (t[i] - t[i - 1]));
+        if (crossings.length >= 3) break;
+      }
       // The swing over the third quarter of the run and over the last
       const q3 = Math.floor((from + x.length) / 2);
       let lo3 = Infinity, hi3 = -Infinity, lo4 = Infinity, hi4 = -Infinity;

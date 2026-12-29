@@ -14,6 +14,11 @@
 .labs-title { font-size: 26px; margin: 4px 0 8px; }
 .labs-intro { color: var(--text-secondary); line-height: 1.55; margin: 0 0 16px; }
 .labs-list { list-style: none; padding: 0; margin: 0; }
+.labs-sandbox { border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); padding: 10px 14px 8px; margin: 0 0 18px; }
+.labs-sandbox h3 { font-size: 18px; margin: 0 0 4px; }
+.labs-sandbox h3 a { text-decoration: none; }
+.labs-sandbox h3 a:hover { text-decoration: underline; }
+.labs-sandbox p { margin: 4px 0; line-height: 1.5; }
 .labs-item { border-top: 1px solid var(--border); padding: 14px 0 10px; }
 .labs-item h3 { font-size: 18px; margin: 0 0 4px; }
 .labs-item h3 a { text-decoration: none; }

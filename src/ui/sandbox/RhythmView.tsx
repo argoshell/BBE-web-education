@@ -4,10 +4,10 @@
 import { useMemo, useState } from 'react';
 import type { Complex } from '../../sim/analysis/linalg';
 import { Busy, Stale } from '../components/Busy';
-import { useCanvas } from '../hooks/useCanvas';
 import { useJob } from '../hooks/useJob';
 import { fmt } from '../plot';
 import { clipped, drawFrame, frameOf, polyline } from './frame';
+import { Plot, type PlotSpec } from './Plot';
 import { fmtComplex, seriesOf, spanOf, type Sb } from './state';
 
 const size = (c: Complex) => Math.hypot(c.re, c.im);
@@ -23,14 +23,14 @@ export function RhythmView({ sb }: { sb: Sb }) {
   const res = job.value, cycle = res?.kind === 'cycle' ? res.cycle : null, orbit = res?.kind === 'orbit' ? res.orbit : null;
   const ok = cycle ? cycle.x.length === n : orbit ? orbit.points[0].length === n : true;
 
-  const { boxRef, canvasRef } = useCanvas(220, (ctx, w, h) => {
+  const turn: PlotSpec = { height: 220, draw: (ctx, w, h) => {
     if (!cycle || !ok) return;
     const m = cycle.orbit.length, ts = Float64Array.from({ length: m }, (_, k) => (cycle.period * k) / (m - 1));
     const cols = Array.from({ length: Math.min(n, 8) }, (_, i) => Float64Array.from(cycle.orbit, (x) => x[i]));
     const f = frameOf(w, h, [0, cycle.period], spanOf(cols, 0.08));
     drawFrame(ctx, f, theme, { xLabel: 'time, over one period' });
     clipped(ctx, f, () => cols.forEach((c, i) => { ctx.strokeStyle = sb.color(i); ctx.lineWidth = 1.75; polyline(ctx, f, ts, c); }));
-  }, [cycle, ok, theme]);
+  }, deps: [cycle, ok, theme] };
 
   const pick = which && names.includes(which) ? which : names[0], pi = names.indexOf(pick);
   const specArgs = useMemo(() => {
@@ -47,12 +47,12 @@ export function RhythmView({ sb }: { sb: Sb }) {
     for (let k = 1; k < sp.mag.length; k++) if (sp.mag[k] > 0.01 * peak) last = k;
     return { peak, fmax: sp.freq[Math.min(sp.freq.length - 1, Math.max(8, Math.ceil(last * 1.3)))] };
   }, [sp]);
-  const { boxRef: specBox, canvasRef: specCanvas } = useCanvas(190, (ctx, w, h) => {
+  const spectrum: PlotSpec = { height: 190, draw: (ctx, w, h) => {
     if (!sp || !top || !(top.peak > 0)) return;
     const f = frameOf(w, h, [0, top.fmax], [0, top.peak * 1.08]);
     drawFrame(ctx, f, theme, { xLabel: isMap ? 'cycles per step' : 'cycles per unit of time', yLabel: 'size of the swing at each frequency' });
     clipped(ctx, f, () => { ctx.strokeStyle = sb.color(pi); ctx.lineWidth = 1.5; polyline(ctx, f, sp.freq, sp.mag, 1); });
-  }, [sp, top, pi, theme]);
+  }, deps: [sp, top, pi, theme] };
   const rhythmic = top && top.peak > 1e-7 * (1 + Math.abs(run?.stats.max[pi] ?? 0));
 
   return (
@@ -69,7 +69,7 @@ export function RhythmView({ sb }: { sb: Sb }) {
                   <div className="stat"><span className="v">{cycle.neutral ? 'neutral' : cycle.stable ? 'stable' : 'unstable'}</span><span className="l">{cycle.neutral ? 'one of a family of closed orbits' : cycle.stable ? 'nearby states are drawn onto it' : 'nearby states leave it'}</span></div>
                 </div>
                 <h3 className="sb-panel-title">One turn of the cycle</h3>
-                <div ref={boxRef} className="canvas-box" style={{ height: 220 }}><canvas ref={canvasRef} role="img" aria-label="Each state over one period of the cycle" /></div>
+                <Plot {...turn} label="Each state over one period of the cycle" />
                 <p className="small secondary sb-caption">
                   {model.states.slice(0, 8).map((s, i) => <span key={s} className="chip" style={{ marginRight: 8 }}><span className="swatch" style={{ background: sb.color(i) }} />{s}: {fmt(cycle.min[i], 3)} to {fmt(cycle.max[i], 3)}</span>)}
                 </p>
@@ -77,6 +77,7 @@ export function RhythmView({ sb }: { sb: Sb }) {
                   Multipliers: <span className="num">{cycle.multipliers.slice(0, 8).map((c) => `${fmtComplex(c.re, c.im, (v) => fmt(v, 4))}${Math.abs(c.im) > 1e-9 ? ` (size ${fmt(size(c), 4)})` : ''}`).join(',  ')}</span>.
                   After one turn, a small displacement from the cycle is multiplied by these. One of them is always 1 (a displacement along the cycle neither grows nor shrinks); the cycle is stable when all the others are smaller than 1 in size
                   {cycle.neutral && ', and here another one is 1 too: the orbit is one of a continuous family, like the swings of a frictionless pendulum, and no single rhythm attracts'}.
+                  {cycle.multipliers.some((c) => size(c) < 1e-9) && ' (A multiplier shown as 0 is too small to measure: that displacement is gone within one turn.)'}
                 </p>}
               </>}
               {orbit && ok && <>
@@ -103,7 +104,7 @@ export function RhythmView({ sb }: { sb: Sb }) {
         <div className="card-head"><h2>Spectrum</h2><Busy pending={spec.pending} /></div>
         {!specArgs ? <p className="small muted">The run is too short for a spectrum.</p> : (
           <>
-            <div ref={specBox} className="canvas-box" style={{ height: 190 }}><canvas ref={specCanvas} role="img" aria-label={`The spectrum of ${pick}`} /></div>
+            {rhythmic && <Plot {...spectrum} label={`The spectrum of ${pick}`} />}
             <p className="small secondary sb-caption">
               <label className="chip nowrap">of
                 <select value={pick} onChange={(e) => setWhich(e.target.value)}>{names.map((s) => <option key={s} value={s}>{s}</option>)}</select></label>{' '}

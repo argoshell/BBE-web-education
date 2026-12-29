@@ -235,7 +235,7 @@ function Plane({ sb }: { sb: Sb }) {
         </>}
       </p>
       <p className="small secondary sb-caption">
-        The dark line is the run, from the square to where it ends; the colored dot is the time marker.{' '}
+        The heavy uncolored line is the run, from the square to where it ends; the colored dot is the time marker.{' '}
         {states ? <>
           The colored curves are the nullclines: along the one in <b style={{ color: sb.color(i) }}>{pickX}</b>’s color, {pickX} is not changing; along the one in <b style={{ color: sb.color(j) }}>{pickY}</b>’s color, {pickY} is not. Where they cross, nothing changes. <Legend sb={sb} />
           {n === 2 && model.kind === 'flow' && (pd?.manifolds.length ?? 0) > 0 && ' The thin curves run through each saddle: dotted, the two that lead into it (they divide the plane between the places a run can end); solid, the two that lead out.'}

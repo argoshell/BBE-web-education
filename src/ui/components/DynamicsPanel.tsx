@@ -15,6 +15,8 @@ import type { CTRNNParams } from '../../sim/core/ctrnn';
 import { useCanvas } from '../hooks/useCanvas';
 import { DraftNumberInput } from './controls';
 import { drawXAxis, drawYTicks, fmt, linear, niceTicks } from '../plot';
+import { circuitText } from '../../sim/sandbox/circuit';
+import { hashFor } from '../urlState';
 import { useTheme } from '../theme';
 
 export interface FamilyOption {
@@ -379,12 +381,23 @@ function BifurcationDiagram({ families, neuronName, neuronColor, state, n }: {
 /** Collapsible card that runs the analysis only when opened. */
 export function DynamicsCard({ startOpen = false, ...props }: Props & { /** Open from the start (a lab view of its own). */ startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
+  // The circuit written out as a model for the sandbox: its inputs held at their present values, starting from the
+  // present state (the body and the world are left behind)
+  const toSandbox = () => {
+    const text = circuitText(props.circuit, {
+      title: `A circuit of ${props.circuit.size} neuron${props.circuit.size === 1 ? '' : 's'}, from a lab`,
+      notes: ['The circuit alone: its inputs I are held at the values they had when it was sent here,', 'and it starts from the state it was in. The body and the world are left out.'],
+      inputs: Array.from(props.inputs), start: Array.from(props.state),
+    });
+    window.location.hash = hashFor('sandbox', { text });
+  };
   return (
     <div className="card">
       <div className="card-head">
         <h2>Dynamics</h2>
         <span className="muted small">equilibria, limit cycles and bifurcations, in the spirit of Beer&apos;s Dynamica</span>
         <div className="spacer" />
+        <button className="btn small" title="The circuit alone, as equations to analyze and change, with its inputs held as they are now" onClick={toSandbox}>Open in the sandbox</button>
         <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Analyze'}</button>
       </div>
       {open ? <DynamicsPanel {...props} /> : (

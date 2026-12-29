@@ -76,6 +76,9 @@ describe('sandbox jobs', () => {
     expect(two.run.stats.period[0]).toBeCloseTo(whole, 1);
     expect(Number.isFinite(wild.run.stats.period[0])).toBe(false);
     expect(Number.isFinite(wild.run.stats.period[2])).toBe(false);
+    // A slow rhythm with only two turns in the second half of the run still gets its period
+    const slow = sandboxJobs['sandbox.run']({ ...ref("x' = y\ny' = -x\nx(0) = 1\nduration 30\nstep 0.001".replace('duration 30', 'duration 27')), x0: null, seed: 1 });
+    expect(slow.stats.period[0]).toBeCloseTo(2 * Math.PI, 3);
     // Auxiliary quantities are measured too, after the states
     const aux = sandboxJobs['sandbox.run']({ ...ref("x' = y\ny' = -x\nx(0) = 1\nE = x^2 + y^2\nduration 30\nstep 0.001"), x0: null, seed: 1 });
     expect(aux.stats.min).toHaveLength(3);

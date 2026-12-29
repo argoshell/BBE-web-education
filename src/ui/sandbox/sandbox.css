@@ -7,8 +7,8 @@
 .sb-caption select { max-width: 17em; }
 .sb-pick { gap: 4px 12px; margin-bottom: 6px; }
 .sb-panel-title { font-size: 13px; margin: 10px 0 4px; color: var(--text-primary); }
-.sb-detail { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); gap: 8px 18px; align-items: start; border-top: 1px solid var(--border); margin-top: 6px; }
-@media (max-width: 700px) { .sb-detail { grid-template-columns: minmax(0, 1fr); } }
+.sb-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px 18px; align-items: start; border-top: 1px solid var(--border); margin-top: 6px; }
+.sb-detail > * { min-width: 0; }
 .sb-matrix th { white-space: nowrap; }
 
 .sb-editor { display: flex; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); overflow: hidden; }

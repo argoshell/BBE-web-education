@@ -145,7 +145,9 @@ export function BifurcationView({ sb }: { sb: Sb }) {
     if (!q) return;
     // A click near a marked point lands on it exactly
     const near = cv?.bifurcations.map((b) => ({ b, d: Math.abs(f.x(b.lambda) - q.px) })).sort((a, b) => a.d - b.d)[0];
-    sb.setParam(info.name, near && near.d < 9 ? near.b.lambda : Math.max(range[0], Math.min(range[1], q.x)));
+    // Elsewhere, on a round value: no finer than a pixel of the plot can point
+    const unit = 10 ** Math.ceil(Math.log10((range[1] - range[0]) / Math.max(50, f.right - f.left))), round = Number((Math.round(q.x / unit) * unit).toPrecision(12));
+    sb.setParam(info.name, near && near.d < 9 ? near.b.lambda : Math.max(range[0], Math.min(range[1], round)));
   };
   const unit = isMap ? 'steps' : 'time units';
 

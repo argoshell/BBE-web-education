@@ -69,12 +69,11 @@ export function SandboxPage() {
     if (view) layout.prepare(view, view === 'portrait' ? 'series' : 'portrait');
   };
   /** Open a library entry on the view it names, or on the views an address asks for (`view.beside`). */
-  const loadEntry = (id: string, at?: string) => {
-    const e = entryById(id), [v, b] = (at ?? '').split('.'), known = (x: string | undefined): x is ViewId => VIEW_IDS.includes(x as ViewId);
-    if (!e) return;
-    if (!known(v)) { open(entryState(e), e.open?.view ?? 'series'); return; }
-    open(entryState(e));
-    layout.prepare(v, known(b) && b !== v ? b : null);
+  const loadEntry = (id: string | null, at?: string) => {
+    const e = entryById(id ?? undefined), [v, b] = (at ?? '').split('.'), known = (x: string | undefined): x is ViewId => VIEW_IDS.includes(x as ViewId);
+    if (e && !known(v)) { open(entryState(e), e.open?.view ?? 'series'); return; }
+    if (e) open(entryState(e));
+    if (known(v)) layout.show(v, known(b) && b !== v ? b : null);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -96,7 +95,12 @@ export function SandboxPage() {
   const loadRef = useRef(loadEntry);
   useEffect(() => { loadRef.current = loadEntry; });
   useEffect(() => {
-    const onHash = () => { const m = hashParam('m'); if (parseHash().page === PAGE && m && m !== libNow.current && entryById(m)) loadRef.current(m, hashParam('v') ?? undefined); };
+    // (The page stays mounted while others are visited, so a link back to it arrives here, with or without a model)
+    const onHash = () => {
+      if (parseHash().page !== PAGE) return;
+      const m = hashParam('m'), at = hashParam('v') ?? undefined;
+      if (m && m !== libNow.current && entryById(m)) loadRef.current(m, at); else if (at) loadRef.current(null, at);
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -229,7 +233,7 @@ export function SandboxPage() {
     { id: 'params', label: 'Parameters', node: <ParamsPanel sb={sb} state={state} onState={setState} /> },
     { id: 'guide', label: 'Guide', node: (
       <GuidePanel entry={entry} edited={!!entry && entry.text !== state.text} step={step} onStep={setStep} onShow={(v) => layout.show(v, layout.beside === v ? null : layout.beside)}
-        onPrepare={(v) => layout.prepare(v, layout.beside === v ? null : layout.beside)} onLoad={loadEntry} has={(id) => !!entryById(id)} />
+        onPrepare={(v) => layout.prepare(v, layout.beside === v ? null : layout.beside)} onLoad={(id) => loadEntry(id)} has={(id) => !!entryById(id)} />
     ) },
   ];
   const node = (id: ViewId) => {
