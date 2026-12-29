@@ -64,14 +64,14 @@ describe('minimal tasks: what the information ensembles hold', () => {
       for (let k = 0; k < samples; k++) {
         const row = nearestRow(k, rows, samples);
         for (let j = 0; j < n; j++) expect(e.channels[j].data[i][k]).toBe(rec.channels[`o${j + 1}`][row]);
-        // The offset to the object, while it is falling (the last row is the landing itself)
-        if (row < rows - 1) expect(channel(e, 'relX1').data[i][k]).toBe(rec.channels.relX1[row]);
+        // The offset to the object, to the landing itself (the last row)
+        expect(channel(e, 'relX1').data[i][k]).toBe(rec.channels.relX1[row]);
       }
       // Hand-checked ends: the first point is the resting circuit, σ(g θ) with all states 0; the last is the landing step
       for (let j = 0; j < n; j++) expect(e.channels[j].data[i][0]).toBeCloseTo(1 / (1 + Math.exp(-s.circuit.gains[j] * s.circuit.biases[j])), 12);
       expect(nearestRow(samples - 1, rows, samples)).toBe(rows - 1);
-      // At the end the offset is the miss, to within one step of the agent (speed up to 5) and the object (|vx|)
-      expect(Math.abs(channel(e, 'relX1').data[i][samples - 1] - rec.summary.dx)).toBeLessThanOrEqual(DT * (5 + Math.abs(trial.vx)) + 1e-9);
+      // At the end the offset is the miss
+      expect(channel(e, 'relX1').data[i][samples - 1]).toBe(rec.summary.dx);
     });
     // Stimuli: four groups for the four names of 'landing' and of 'vx', two for 'side' and 'vy', each trial in its own
     expectStimuliWellFormed(e, ['landing', 'vx', 'vy']);
@@ -105,13 +105,13 @@ describe('minimal tasks: what the information ensembles hold', () => {
         for (let k = 0; k < samples; k++) {
           const row = start[q] + nearestRow(k, length[q], samples), at = q * samples + k;
           for (let j = 0; j < n; j++) expect(e.channels[j].data[i][at]).toBe(rec.channels[`o${j + 1}`][row]);
-          if (row < land1) expect(channel(e, 'relX1').data[i][at]).toBe(rec.channels.relX1[row]);
-          if (row < rows - 1) expect(channel(e, 'relX2').data[i][at]).toBe(rec.channels.relX2[row]);
+          if (row <= land1) expect(channel(e, 'relX1').data[i][at]).toBe(rec.channels.relX1[row]);
+          expect(channel(e, 'relX2').data[i][at]).toBe(rec.channels.relX2[row]);
         }
-      // After its landing the fast object's offset is held: one value through the second segment, the miss to within a step
+      // After its landing the fast object's offset is held: one value through the second segment, the miss
       const held = channel(e, 'relX1').data[i].slice(samples);
       expect(new Set(held).size).toBe(1);
-      expect(Math.abs(held[0] - rec.summary.dx1)).toBeLessThanOrEqual(DT * (5 + Math.abs(trial.vx1)) + 1e-9);
+      expect(held[0]).toBe(rec.summary.dx1);
     });
     // Stimuli, each against its trial
     expectStimuliWellFormed(e, ['first']);

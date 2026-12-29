@@ -112,6 +112,20 @@ describe('TSearch', () => {
     for (let i = 0; i < 6; i++) { const p = mapSearchParameter(v[i], -10, 10) - (i + 1); s += p * p; }
     return 600 - s;
   };
+  // A plateau with steep sides (plateau in native/harness/fixtures.cpp): powers by repeated squaring, as there
+  const plateau = (v: Float64Array, k: number) => {
+    const m = Math.max(Math.abs(v[0]), Math.abs(v[1])), m2 = m * m, m4 = m2 * m2, m8 = m4 * m4;
+    if (k === 8) return 100 - 99 * m8;
+    const m16 = m8 * m8, m32 = m16 * m16;
+    return 100 - 99 * (m32 * m8);
+  };
+  // An evaluation that draws from the individual's own random state (EvaluateNoisy there); every draw is kept
+  let draws: number[] = [];
+  const noisy = (v: Float64Array, rs: RandomState) => {
+    const u = rs.uniformRandom(0, 20);
+    draws.push(u);
+    return quad(v) + u;
+  };
   // Must match decodeWalker in native/harness/fixtures.cpp
   const walkSpec = { controller: 'cpg' as const, size: 3, ranges: defaultRanges };
   const walkRun = { duration: 220, dt: 0.1, randomize: false, seed: 0 };
@@ -126,6 +140,14 @@ describe('TSearch', () => {
     ['searchQuadGACrossTwoPoint', quad6],
     ['searchQuadGACrossUniform', quad6],
     ['searchWalkerGACross', walker],
+    ['searchPlateauFitProp', (v) => plateau(v, 40)],
+    ['searchPlateauFitPropMixed', (v) => plateau(v, 8)],
+    ['searchNoisyGA', noisy],
+    ['searchNoisyGAReEval', noisy],
+    ['searchNoisyHill', noisy],
+    ['searchNoisyHillReEval', noisy],
+    ['searchQuadGACrossUniformTemplate', quad6],
+    ['searchQuadGACrossTwoPointTemplate', quad6],
   ];
   for (const [name, fn] of cases) {
     it(`matches ${name}`, async () => {
@@ -134,8 +156,9 @@ describe('TSearch', () => {
         vectorSize: f.vectorSize, populationSize: f.pop, maxGenerations: f.gens, seed: 87632455,
         selection: f.selection, reproduction: f.mode, crossover: f.crossMode, elitistFraction: f.elite,
         maxExpectedOffspring: 1.1, mutationVariance: f.mutationVariance, crossoverProbability: f.crossover,
-        constrain: true, reEvaluate: !!f.reeval,
+        constrain: true, reEvaluate: !!f.reeval, crossoverTemplate: f.template,
       };
+      draws = [];
       const s = new TSearch(cfg, localEvaluator(fn));
       await s.run();
       const best = s.generations.map((g) => g.bestSoFar);
@@ -146,6 +169,58 @@ describe('TSearch', () => {
       expect(maxRelErr(s.generations.map((g) => g.variance), f.var)).toBeLessThan(1e-9);
       expect(maxRelErr([s.bestPerf], [f.bestPerf])).toBeLessThan(1e-9);
       expect(maxRelErr(s.bestVector, f.bestVector)).toBeLessThan(1e-9);
+      // The newer cases also hold the whole population as the C++ leaves it, place by place
+      if (f.finalPerf) {
+        expect(maxRelErr(s.perf, f.finalPerf)).toBeLessThan(1e-9);
+        expect(s.population.length).toBe(f.finalPop.length);
+        s.population.forEach((v, i) => expect(maxRelErr(v, f.finalPop[i])).toBeLessThan(1e-9));
+      }
+      // ... and every draw the evaluations made from the individuals' random states, in the order made
+      if (f.draws) expect(draws).toEqual(f.draws);
     });
   }
+
+  // LinearScaleFactor has two branches: the full linear scaling, and "as much as possible" when that would give the
+  // worst individual a negative fitness. Generation g is scaled with the statistics of generation g - 1.
+  const branches = async (name: string, fn: (v: Float64Array) => number) => {
+    const f = ref[name];
+    const s = new TSearch({
+      vectorSize: f.vectorSize, populationSize: f.pop, maxGenerations: f.gens, seed: 87632455, selection: f.selection,
+      reproduction: f.mode, crossover: f.crossMode, elitistFraction: f.elite, maxExpectedOffspring: 1.1,
+      mutationVariance: f.mutationVariance, crossoverProbability: f.crossover, constrain: true, reEvaluate: false,
+    }, localEvaluator(fn));
+    await s.run();
+    return s.generations.slice(0, -1).map((g) => (Math.min(...g.perfs) > (1.1 * g.avg - g.best) / 0.1 ? 'full' : 'part'));
+  };
+  it('the fitness-proportionate cases cover both branches of the scaling', async () => {
+    const count = (b: string[], which: string) => b.filter((x) => x === which).length;
+    const first = await branches('searchQuadGAFitProp', quad);
+    expect(count(first, 'full')).toBe(30);
+    const plateau40 = await branches('searchPlateauFitProp', (v) => plateau(v, 40));
+    expect(count(plateau40, 'part')).toBe(30);
+    const plateau8 = await branches('searchPlateauFitPropMixed', (v) => plateau(v, 8));
+    expect([count(plateau8, 'full'), count(plateau8, 'part')]).toEqual([5, 25]);
+  });
+
+  it('the cases with random evaluations draw from every stream more than once, and re-evaluation draws more', () => {
+    // Without re-evaluation a genetic algorithm evaluates the 12 first, then the 10 that are not elite, 8 times
+    expect(ref.searchNoisyGA.draws.length).toBe(12 + 8 * 10);
+    expect(ref.searchNoisyGAReEval.draws.length).toBe(12 + 8 * 12);
+    // Hill climbing evaluates every child; with re-evaluation every parent again first
+    expect(ref.searchNoisyHill.draws.length).toBe(12 + 8 * 12);
+    expect(ref.searchNoisyHillReEval.draws.length).toBe(12 + 8 * 24);
+  });
+});
+
+describe('CTRNN.setCenterCrossing', () => {
+  it('gives the biases of the C++ SetCenterCrossing for a random four-neuron circuit, and changes nothing else', () => {
+    const before = ref.centerCrossingBefore, after = ref.centerCrossingAfter;
+    const c = CTRNN.fromParams(before);
+    c.setCenterCrossing();
+    expect(Array.from(c.biases)).toEqual(after.biases);
+    expect(after.biases).not.toEqual(before.biases);
+    expect(Array.from(c.weights)).toEqual(after.weights);
+    expect(Array.from(c.taus)).toEqual(after.taus);
+    expect(Array.from(c.gains)).toEqual(after.gains);
+  });
 });

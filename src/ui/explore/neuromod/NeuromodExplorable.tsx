@@ -234,7 +234,7 @@ export function NeuromodExplorable() {
           <li>Push M far beyond the range the walkers were tested on (up to 2). Which walker survives longest?</li>
           <li>Compare the brittle and the robust 3-neuron CPGs. Is the robust one using a different rhythm, or the same one more slowly?</li>
         </ul>
-        <p>For evolution, lesions and information analysis of the walkers, open the <a href="#/walker">walker lab</a>.</p>
+        <p>For evolution, the circuit’s modules and dynamics, and information analysis of the walkers, open the <a href="#/walker">walker lab</a>.</p>
         <div className="xp-summary">
           <h3>What you built</h3>
           <ul>

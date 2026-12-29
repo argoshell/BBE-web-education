@@ -25,12 +25,16 @@ interface Sampled { width: number; segments: number[][] }
 function sampleTrial(c: MinimalController, body: Body, falls: Fall[], dt: number, opts: TrialOptions = {}): Sampled {
   const ns = CTRNN.fromParams(c.circuit), n = c.circuit.size;
   const segments: number[][] = [[]];
-  const rel = falls.map(() => 0);
+  const rel = falls.map(() => 0), down = falls.map(() => false);
   let landed = 0;
   runFalls(ns, body.eye, body.velGain, falls, dt, opts, (a, objs, active) => {
     const seg = segments[segments.length - 1], out = a.nervousSystem.outputs;
     let nowLanded = 0;
-    for (let k = 0; k < objs.length; k++) { if (active[k]) rel[k] = a.cx - objs[k].cx; else nowLanded++; }
+    // An object's offset is followed until it lands, and held from then on at the value it landed with
+    for (let k = 0; k < objs.length; k++) {
+      if (active[k] || !down[k]) rel[k] = a.cx - objs[k].cx;
+      if (!active[k]) { down[k] = true; nowLanded++; }
+    }
     for (let i = 0; i < n; i++) seg.push(out[i]);
     for (let k = 0; k < rel.length; k++) seg.push(rel[k]);
     if (nowLanded > landed && nowLanded < falls.length) segments.push([]);

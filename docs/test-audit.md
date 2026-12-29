@@ -111,29 +111,31 @@ Found by the new tests or while writing them, and fixed:
 7. **Learning explorable** (`src/sim/agents/learning/explore.ts`): two comments said "at the end of a pairing" for a
    moment one step into the delay. The comments were corrected; the page's claims do not depend on the difference.
 
-Noted, not changed (no visible consequence; each is a judgment call for a later pass):
+Fixed in a second pass: an information ensemble of the minimally cognitive labs held an object's offset from one
+step before its landing and now holds the landing offset, as the recording does; `circuitTrace` of the learning
+circuits took 1,001 steps where the fitness takes 1,000; the walker's planted leg went just past the range its input
+sweep covered (the sweep now covers every angle the leg can reach); "Neuromodulation" pointed to lesions the walker lab
+does not have; and `docs/PLAN.md` item 14 now says which trial sets its attention scores come from.
+
+Noted, not changed (no visible consequence; each is a judgment call):
 
 - `analysis/oscillation.ts` `totalVariation` with a transient counts the one change into the first sample after it.
   Correcting it moves the oscillator presets' recorded fitness in the fifth digit, so it is kept, documented in the
   code and pinned by a test.
 - `battery/model.ts`: `alternateFrom` makes its first exchange at the next light (the comment now says so).
-- `minimal/ensembles.ts`: an ensemble holds an object's offset one step before landing, the recording at landing.
-- `relcat/index.ts` `firstGroups`: a size exactly on a quarter boundary goes to the lower group.
-- `rlctrnn/model.ts` `circuitTrace` takes 1,001 steps where the fitness takes 1,000 (plot only).
-- `simulatePce` records time as the step index.
-- The hexapod's planted leg reaches about −45.2°, just outside its `inputSweep` range of ±45°.
-- `docs/PLAN.md` item 14 quotes by-kind attention scores from an older trial set than the explorable's test.
+- `relcat/index.ts` `firstGroups`: a size exactly on a quarter boundary goes to the lower group (it has to go to one).
+- `simulatePce` records time as the step index (the experiment is defined in steps).
 
 ## Still open
 
-Fixtures that would replace hand arithmetic with the C++ itself (they need emsdk; `npm run fixtures`):
-
-- a fitness-proportionate search whose population sits near its best, so that the second branch of the fitness scaling
-  is taken every generation;
-- a search with a randomized evaluation, with and without re-evaluation, to compare each individual's random state with
-  the C++ run directly;
-- a search with uniform crossover and a crossover template;
-- `SetCenterCrossing` for one circuit.
+The four fixtures this list first asked for have since been made from the C++ (`native/harness/fixtures.cpp`,
+`tests/reference.test.ts`): fitness-proportionate searches on a plateau, where the scaling takes its other branch in
+every generation and in most; searches whose evaluation draws from each individual's random state, with and without
+re-evaluation, for both reproduction modes, every draw compared in order; uniform and two-point crossover with a
+crossover template; and `SetCenterCrossing` for a random four-neuron circuit. The newer search cases also hold the whole
+final population. The port agreed with the C++ on all of them as it stood; six planted faults (the scaling's second
+branch, the random states not carried on, the template's cross points, the last module of a uniform exchange, the
+re-evaluation of parents, the weights summed the wrong way) each fail a new test.
 
 Other open items:
 

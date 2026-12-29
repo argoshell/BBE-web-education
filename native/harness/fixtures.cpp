@@ -6,6 +6,7 @@
 #include "LeggedAgent.h"
 #include "TSearch.h"
 #include "random.h"
+#include <cmath>
 #include <cstdio>
 #include <sstream>
 #include <string>
@@ -65,6 +66,28 @@ static double EvaluateQuad6(TVector<double> &v, RandomState &) {
   return 600 - s;
 }
 
+// A plateau with steep sides: most of a population scores near the top and a few far below, so the fitness
+// scaling of fitness-proportionate selection cannot be the full linear one (the other branch of LinearScaleFactor).
+// Powers by repeated squaring: pow differs between math libraries.
+static double plateau(TVector<double> &v, int k) {
+  double a = fabs(v[1]), b = fabs(v[2]), m = a > b ? a : b;
+  double m2 = m * m, m4 = m2 * m2, m8 = m4 * m4;
+  if (k == 8) return 100 - 99 * m8;
+  double m16 = m8 * m8, m32 = m16 * m16;
+  return 100 - 99 * (m32 * m8);
+}
+static double EvaluatePlateau40(TVector<double> &v, RandomState &) { return plateau(v, 40); }
+static double EvaluatePlateau8(TVector<double> &v, RandomState &) { return plateau(v, 8); }
+
+// An evaluation that draws from the individual's own random state, and keeps every draw in the order made
+static vector<double> noiseDraws;
+static double EvaluateNoisy(TVector<double> &v, RandomState &rs) {
+  double u = rs.UniformRandom(0, 20);
+  noiseDraws.push_back(u);
+  double p1 = MapSearchParameter(v[1], -10, 10), p2 = MapSearchParameter(v[2], -10, 10);
+  return 200 - (p1 * p1 + p2 * p2) + u;
+}
+
 // ---------- Search fixture ----------
 
 static vector<double> genBest, genAvg, genVar;
@@ -75,8 +98,9 @@ static void RecordStats(int, double best, double avg, double var) {
 static void searchFixture(const char *name, int vsize, double (*fn)(TVector<double> &, RandomState &),
                           TReproductionMode mode, int pop, int gens, double mutvar,
                           double elite, int reeval, TSelectionMode sel,
-                          double crossProb = 0.0, TCrossoverMode crossMode = TWO_POINT) {
-  genBest.clear(); genAvg.clear(); genVar.clear();
+                          double crossProb = 0.0, TCrossoverMode crossMode = TWO_POINT,
+                          const int *tmpl = NULL, bool whole = false) {
+  genBest.clear(); genAvg.clear(); genVar.clear(); noiseDraws.clear();
   // Crossover decisions use the global random state; reset it so each search starts from
   // the same state as a fresh process (the TS port uses a fresh stream per search).
   SetRandomSeed(0);
@@ -95,6 +119,11 @@ static void searchFixture(const char *name, int vsize, double (*fn)(TVector<doub
   s.SetElitistFraction(elite);
   s.SetSearchConstraint(1);
   s.SetReEvaluationFlag(reeval);
+  if (tmpl) {
+    TVector<int> t(1, vsize);
+    for (int i = 1; i <= vsize; i++) t[i] = tmpl[i - 1];
+    s.SetCrossoverTemplate(t);
+  }
   s.ExecuteSearch();
   key(name);
   printf("{\"vectorSize\":%d,\"mode\":\"%s\",\"selection\":\"%s\",\"pop\":%d,\"gens\":%d,", vsize,
@@ -111,6 +140,26 @@ static void searchFixture(const char *name, int vsize, double (*fn)(TVector<doub
   for (int i = 1; i <= b.Size(); i++) bv.push_back(b[i]);
   printf(",\"bestVector\":"); arr(bv);
   printf(",\"bestPerf\":"); num(s.BestPerformance());
+  if (tmpl) {
+    printf(",\"template\":[");
+    for (int i = 0; i < vsize; i++) printf("%s%d", i ? "," : "", tmpl[i]);
+    printf("]");
+  }
+  // The whole population as the search leaves it, and every draw the evaluations made
+  if (whole) {
+    vector<double> fp;
+    for (int i = 1; i <= pop; i++) fp.push_back(s.Performance(i));
+    printf(",\"finalPerf\":"); arr(fp);
+    printf(",\"finalPop\":[");
+    for (int i = 1; i <= pop; i++) {
+      vector<double> iv;
+      for (int k = 1; k <= vsize; k++) iv.push_back(s.Individual(i)[k]);
+      if (i > 1) printf(",");
+      arr(iv);
+    }
+    printf("]");
+    if (!noiseDraws.empty()) { printf(",\"draws\":"); arr(noiseDraws); }
+  }
   printf("}");
 }
 
@@ -253,6 +302,30 @@ int main() {
   searchFixture("searchQuadGACrossTwoPoint", 6, EvaluateQuad6, GENETIC_ALGORITHM, 40, 30, 0.1, 0.05, 0, RANK_BASED, 0.6, TWO_POINT);
   searchFixture("searchQuadGACrossUniform", 6, EvaluateQuad6, GENETIC_ALGORITHM, 40, 30, 0.1, 0.05, 0, RANK_BASED, 0.6, UNIFORM);
   searchFixture("searchWalkerGACross", WalkN * (WalkN + 2), EvaluateWalker, GENETIC_ALGORITHM, 30, 15, 0.05, 0.05, 0, RANK_BASED, 0.5, TWO_POINT);
+
+  // Fitness-proportionate selection where the scaling takes its other branch: in every generation, and in most
+  searchFixture("searchPlateauFitProp", 2, EvaluatePlateau40, GENETIC_ALGORITHM, 50, 30, 0.02, 0.04, 0, FITNESS_PROPORTIONATE, 0.0, TWO_POINT, NULL, true);
+  searchFixture("searchPlateauFitPropMixed", 2, EvaluatePlateau8, GENETIC_ALGORITHM, 50, 30, 0.02, 0.04, 0, FITNESS_PROPORTIONATE, 0.0, TWO_POINT, NULL, true);
+  // Evaluations that use the individuals' random states, with and without re-evaluation
+  searchFixture("searchNoisyGA", 2, EvaluateNoisy, GENETIC_ALGORITHM, 12, 8, 0.1, 0.2, 0, RANK_BASED, 0.0, TWO_POINT, NULL, true);
+  searchFixture("searchNoisyGAReEval", 2, EvaluateNoisy, GENETIC_ALGORITHM, 12, 8, 0.1, 0.2, 1, RANK_BASED, 0.0, TWO_POINT, NULL, true);
+  searchFixture("searchNoisyHill", 2, EvaluateNoisy, HILL_CLIMBING, 12, 8, 0.1, 0.0, 0, RANK_BASED, 0.0, TWO_POINT, NULL, true);
+  searchFixture("searchNoisyHillReEval", 2, EvaluateNoisy, HILL_CLIMBING, 12, 8, 0.1, 0.0, 1, RANK_BASED, 0.0, TWO_POINT, NULL, true);
+  // Crossover that exchanges whole modules of a template
+  {
+    const int pairs[6] = {1, 1, 2, 2, 3, 3}, uneven[6] = {1, 1, 1, 2, 3, 3};
+    searchFixture("searchQuadGACrossUniformTemplate", 6, EvaluateQuad6, GENETIC_ALGORITHM, 40, 30, 0.1, 0.05, 0, RANK_BASED, 0.6, UNIFORM, pairs, true);
+    searchFixture("searchQuadGACrossTwoPointTemplate", 6, EvaluateQuad6, GENETIC_ALGORITHM, 40, 30, 0.1, 0.05, 0, RANK_BASED, 0.6, TWO_POINT, uneven, true);
+  }
+
+  // ---- Center-crossing biases ----
+  {
+    RandomState crs(2468);
+    CTRNN c; randomCircuit(c, 4, crs);
+    key("centerCrossingBefore"); circuitJson(c);
+    c.SetCenterCrossing();
+    key("centerCrossingAfter"); circuitJson(c);
+  }
 
   printf("\n}\n");
   return 0;

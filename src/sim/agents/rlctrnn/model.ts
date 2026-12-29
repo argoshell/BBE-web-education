@@ -196,8 +196,9 @@ export function outputChange(c: Circuit, opts: { dt?: number; transient?: number
 export function circuitTrace(c: Circuit, T: number, every = 5, dt = 0.01): { t: number[]; o: number[][] } {
   const n = c.n, v = new Float64Array(n), out = { t: [] as number[], o: Array.from({ length: n }, () => [] as number[]) };
   let o = Array.from({ length: n }, (_, i) => sigmoid(c.biases[i]));
-  let k = 0;
-  for (let t = 0; t < T; t += dt, k++) {
+  // As many steps as the fitness takes (a time that is summed up step by step overshoots by one)
+  for (let k = 0, steps = aranged(T, dt); k < steps; k++) {
+    const t = k * dt;
     const net = Array.from({ length: n }, (_, to) => { let s = 0; for (let from = 0; from < n; from++) s += c.weights[from * n + to] * o[from]; return s; });
     for (let i = 0; i < n; i++) v[i] += dt * ((-v[i] + net[i]) / c.taus[i]);
     o = Array.from({ length: n }, (_, i) => sigmoid(v[i] + c.biases[i]));

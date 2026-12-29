@@ -35,6 +35,9 @@ describe('fitness (average output change)', () => {
     for (const row of fx.fitness.filter((r) => r.n <= 3)) {
       const c = fromNormalized(row.n, row.params), tr = circuitTrace(c, 10, 1);
       expect(tr.t.slice(0, 3)).toEqual([0, 0.01, 0.02]);
+      // As many steps as the fitness takes, not one more
+      expect(tr.t).toHaveLength(1000);
+      expect(tr.o[0]).toHaveLength(1000);
       let change = 0;
       for (let i = 0; i < c.n; i++) {
         let past = 1 / (1 + Math.exp(-c.biases[i]));
