@@ -168,6 +168,9 @@ export interface BasinSpec extends Omit<PlaneSpec, 'res' | 'arrows'> {
   /** How long it is then watched. */
   watch?: number;
   seed?: number;
+  /** Stable resting states already known: a run that has come very close to one, and is still closing in, is
+   *  taken to end there without being run to the end (used only where time and events play no part). */
+  rests?: ArrayLike<number>[];
 }
 
 /** Run the model (as it is run on the page: its own method, step, events and stop conditions) from every cell of a
@@ -179,20 +182,32 @@ export function basins(m: Model, p: ArrayLike<number>, s: BasinSpec, onRow?: (do
   const cls = new Int16Array(res * res).fill(-1), attractors: Attractor[] = [], x = new Float64Array(n), prev = new Float64Array(n), lo = new Float64Array(n), hi = new Float64Array(n);
   const hasEvents = m.events.length > 0, hasStops = m.stops.length > 0, t0 = s.t ?? 0;
   const ok = () => { for (let i = 0; i < n; i++) if (!(Math.abs(x[i]) < 1e9)) return false; return true; };
-  // The scale against which "the same" is judged: the window for the plotted states, what is seen for the others
+  // The scale against which "the same" is judged: the window for the plotted states; for the others, the range
+  // they are seen to cover over whole runs, transients included (their long-run values alone can be arbitrarily
+  // close together and still be the same ending not yet reached)
   const scale = Float64Array.from({ length: n }, (_, i) => (i === s.i ? s.xr[1] - s.xr[0] : i === s.j ? s.yr[1] - s.yr[0] : 1e-9));
+  const seenLo = new Float64Array(n).fill(Infinity), seenHi = new Float64Array(n).fill(-Infinity);
+  const rests = m.autonomous && !hasEvents && !hasStops ? s.rests ?? [] : [];
   let escaped = 0;
   for (let r = 0; r < res; r++) {
     for (let c = 0; c < res; c++) {
       x.set(s.at);
       x[s.i] = s.xr[0] + ((c + 0.5) * (s.xr[1] - s.xr[0])) / res; x[s.j] = s.yr[0] + ((r + 0.5) * (s.yr[1] - s.yr[0])) / res;
-      let alive = true, k = 0, rest = false;
+      let alive = true, k = 0, rest = false, closing = -1, gap = Infinity;
       prev.set(x);
       for (; k < settle && alive; k++) {
         stepper.step(x, t0 + k * h);
         if (hasEvents) stepper.jump(x, t0 + (k + 1) * h, rng);
         if (!ok() || (hasStops && stepper.stopped(x, t0 + (k + 1) * h) >= 0)) alive = false;
         // At rest already: nothing more will happen (only safe when time does not enter the equations)
+        if (alive && (k + 1) % 64 === 0) for (let i = 0; i < n; i++) { if (x[i] < seenLo[i]) seenLo[i] = x[i]; if (x[i] > seenHi[i]) seenHi[i] = x[i]; scale[i] = Math.max(scale[i], seenHi[i] - seenLo[i]); }
+        if (alive && rests.length && (k + 1) % 64 === 0) {
+          // Within a thousandth of the window of a stable resting state, and nearer than at the last look
+          let which = -1, d = Infinity;
+          for (let e = 0; e < rests.length; e++) { let de = 0; for (let i = 0; i < n; i++) de = Math.max(de, Math.abs(x[i] - rests[e][i]) / scale[i]); if (de < d) { d = de; which = e; } }
+          if (d < 1e-3 && which === closing && d < gap) { x.set(rests[which]); rest = true; break; }
+          closing = d < 1e-3 ? which : -1; gap = d;
+        }
         if (alive && m.autonomous && (k + 1) % 64 === 0) {
           let moved = 0;
           for (let i = 0; i < n; i++) moved = Math.max(moved, Math.abs(x[i] - prev[i]) / (1e-12 + Math.abs(x[i]) + scale[i]));

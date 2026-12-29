@@ -182,7 +182,8 @@ describe('sandbox analysis: equilibria in closed form', () => {
   it('a state that never changes gives a line of equilibria, found without failing and marked nonhyperbolic', () => {
     const m = compileModel("x' = c - x\nc' = 0");
     const eq = findEquilibria(m, m.p0, { tries: 6, box: [[-3, 3], [-3, 3]] });
-    expect(eq.length).toBe(6);
+    // (a few of the line are kept, not one for every start)
+    expect(eq.length).toBe(4);
     for (const e of eq) { expect(e.x[0]).toBeCloseTo(e.x[1], 8); expect(e.stability).toBe('nonhyperbolic'); }
   });
 

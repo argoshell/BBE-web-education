@@ -4,6 +4,7 @@
 import { ModelError } from '../../sim/sandbox/lang';
 import { compileModel, type Model } from '../../sim/sandbox/model';
 import type { ModelRef, RunResult, Start } from '../../sim/sandbox/jobs';
+import type { Equilibrium } from '../../sim/sandbox/equilibria';
 import type { LibraryEntry, ViewId } from '../../sim/sandbox/library/types';
 import type { Theme } from '../theme';
 
@@ -73,6 +74,9 @@ export interface Sb {
   setParam: (name: string, v: number | null) => void;
   setStart: (x: Record<string, number> | null) => void;
   entry: LibraryEntry | undefined;
+  /** The resting states (fixed points, for a map) found, or null while the first search is on its way. */
+  eq: Equilibrium[] | null;
+  eqPending: boolean;
   /** Where the equilibrium searches look: seeds along the run and a range for each state. */
   seeds: number[][];
   box: [number, number][];

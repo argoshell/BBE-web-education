@@ -78,6 +78,12 @@ export function classify(m: Model, p: ArrayLike<number>, x: Float64Array, t = 0)
   };
 }
 
+/** How many resting states on a flat stretch (see findEquilibria) are reported. */
+const FLAT_KEPT = 4;
+
+/** Beyond this, a point is a run-away, not an equilibrium. */
+const FAR = 1e9;
+
 /** Newton's method from x0, with the step halved while it does not bring the residual down. Null if it fails. */
 export function newton(m: Model, p: ArrayLike<number>, x0: ArrayLike<number>, t = 0, maxIter = 80): Float64Array | null {
   const n = m.states.length, x = Float64Array.from(x0), r = new Float64Array(n), J = new Float64Array(n * n), trial = new Float64Array(n), rt = new Float64Array(n);
@@ -85,8 +91,9 @@ export function newton(m: Model, p: ArrayLike<number>, x0: ArrayLike<number>, t 
   for (let it = 0; it < maxIter; it++) {
     if (!Number.isFinite(rn)) return null;
     residualJacobian(m, p, t, x, J);
-    let d = solveLinear(J, r, n);
+    let d = solveLinear(J, r, n), singular = false;
     if (!d) {
+      singular = true;
       // A singular Jacobian (a line of equilibria, or a state that never changes): take the damped least-squares step
       const A = new Float64Array(n * n), b = new Float64Array(n);
       let scale = 0;
@@ -109,7 +116,10 @@ export function newton(m: Model, p: ArrayLike<number>, x0: ArrayLike<number>, t 
       lam /= 2;
     }
     // The size the residual's terms have here: what "zero" has to be judged against
-    const xn = norm(x), tolR = 1e-11 * (1 + norm(J) * (1 + xn));
+    // (Where the Jacobian is singular the step says nothing about how near a zero is, so the residual has to be
+    // small outright: otherwise a far-off point where the equations have gone flat passes for an equilibrium.)
+    const xn = norm(x), tolR = 1e-11 * (1 + norm(J) * (singular ? 1 : 1 + xn));
+    if (!(xn < FAR)) return null;
     if (!ok) return rn <= tolR ? x : null;
     const moved = lam * norm(d);
     x.set(trial); r.set(rt); rn = tn;
@@ -136,15 +146,63 @@ export interface FindOptions {
 /** All the equilibria (or fixed points) found, classified, in order of their first state. */
 export function findEquilibria(m: Model, p: ArrayLike<number> = m.p0, o: FindOptions = {}): Equilibrium[] {
   const n = m.states.length, t = o.t ?? 0, rng = new RandomState(o.seed ?? 1), found: Float64Array[] = [], max = o.max ?? 60;
-  const box = o.box ?? m.states.map(() => [-10, 10] as [number, number]);
+  const box = o.box ?? m.states.map(() => [-10, 10] as [number, number]), flat = new Float64Array(n * n);
+  let flats = 0;
   const add = (x0: ArrayLike<number>) => {
     if (found.length >= max) return;
-    const x = newton(m, p, x0, t);
+    let x = newton(m, p, x0, t);
+    if (!x) {
+      // Newton has nothing to go on where the equations are nearly flat (a saturated unit far from its threshold).
+      // Following the equations themselves for a while brings the state to where they bend; then Newton again.
+      const y = Float64Array.from(x0), r = new Float64Array(n);
+      let fine = true;
+      for (let s = 0; s < 60 && fine; s++) {
+        residual(m, p, t, y, r);
+        const h = Math.min(1, 0.5 / (1e-12 + norm(residualJacobian(m, p, t, y, flat))));
+        for (let i = 0; i < n; i++) { y[i] += h * r[i]; if (!(Math.abs(y[i]) < FAR)) fine = false; }
+      }
+      if (fine) x = newton(m, p, y, t);
+      if (fine && !x) {
+        // Still nothing: the state may be circling an unstable equilibrium. The middle of where it goes is a start
+        // from inside the loop.
+        const mean = new Float64Array(n), steps = 240;
+        for (let s = 0; s < steps && fine; s++) {
+          residual(m, p, t, y, r);
+          const h = Math.min(1, 0.5 / (1e-12 + norm(residualJacobian(m, p, t, y, flat))));
+          for (let i = 0; i < n; i++) { y[i] += h * r[i]; mean[i] += y[i] / steps; if (!(Math.abs(y[i]) < FAR)) fine = false; }
+        }
+        if (fine) x = newton(m, p, mean, t);
+      }
+    }
     if (!x || !x.every(Number.isFinite)) return;
+    // Outside the region searched (with a little room, for a point on its edge)
+    if (x.some((v, i) => v < box[i][0] - 0.05 * (box[i][1] - box[i][0]) || v > box[i][1] + 0.05 * (box[i][1] - box[i][0]))) return;
+    // Where a state's rate is flat (none of its derivatives differs from zero) the resting states are not points
+    // but a stretch or a region: a few of them are kept, to show that it is there
+    residualJacobian(m, p, t, x, flat);
+    let onFlat = false;
+    for (let i = 0; i < n && !onFlat; i++) { onFlat = true; for (let j = 0; j < n; j++) if (flat[i * n + j] !== 0) onFlat = false; }
+    if (onFlat && ++flats > FLAT_KEPT) return;
     if (found.some((y) => y.every((v, i) => Math.abs(v - x[i]) < 1e-6 * (1 + Math.abs(v))))) return;
     found.push(x);
   };
   for (const s of o.starts ?? []) add(s);
+  if (n === 1 && (o.tries ?? 64) > 0) {
+    // One state: every change of sign of the rate across the region brackets an equilibrium (or a jump), however
+    // narrow the range of starts from which Newton would find it
+    const r1 = new Float64Array(1), at = (v: number) => residual(m, p, t, [v], r1)[0], N = 400;
+    let a = box[0][0], fa = at(a);
+    for (let k = 1; k <= N; k++) {
+      const b = box[0][0] + ((box[0][1] - box[0][0]) * k) / N, fb = at(b);
+      if (Number.isFinite(fa) && Number.isFinite(fb) && fa * fb < 0) {
+        let lo = a, hi = b, flo = fa;
+        for (let s = 0; s < 60; s++) { const mid = 0.5 * (lo + hi), fm = at(mid); if (fm === 0) { lo = hi = mid; break; } if (fm * flo < 0) hi = mid; else { lo = mid; flo = fm; } }
+        add([0.5 * (lo + hi)]);
+      }
+      else if (fb === 0) add([b]);
+      a = b; fa = fb;
+    }
+  }
   const tries = o.tries ?? 64, x0 = new Float64Array(n);
   for (let k = 0; k < tries; k++) {
     for (let i = 0; i < n; i++) x0[i] = rng.uniformRandom(box[i][0], box[i][1]);
@@ -344,7 +402,8 @@ function detect(f: Family, pts: BranchPoint[]): Bifurcation[] {
       what = kind === 'flow' ? 'hopf' : 'torus';
       test = (x, l) => f.pair(x, l).margin;
     } else continue;
-    const loc = locate(f, a, b, test);
+    let loc = locate(f, a, b, test);
+    if (what === 'branch') loc = polish(f, loc, test, Math.hypot(b.lambda - a.lambda, ...Array.from(b.x, (v, i) => v - a.x[i])));
     const bif: Bifurcation = { kind: what, lambda: loc.lambda, x: loc.x };
     if (what === 'hopf') bif.period = (2 * Math.PI) / f.pair(loc.x, loc.lambda).im;
     out.push(bif);
@@ -361,16 +420,53 @@ function locate(f: Family, a: BranchPoint, b: BranchPoint, test: (x: Float64Arra
   for (let i = 0; i <= n; i++) dir[i] /= len;
   const at = (s: number) => correct(f, Float64Array.from(a.x, (v, i) => v + s * (b.x[i] - v)), a.lambda + s * (b.lambda - a.lambda), dir, 1e-13);
   let lo = 0, hi = 1, pLo: { x: Float64Array; lambda: number } = a, pHi: { x: Float64Array; lambda: number } = b, tLo = test(a.x, a.lambda);
-  const tHi = test(b.x, b.lambda);
+  let tHi = test(b.x, b.lambda);
   if (!Number.isFinite(tLo) || !Number.isFinite(tHi) || Math.sign(tLo) === Math.sign(tHi)) return mid(a, b);
-  for (let it = 0; it < 60 && hi - lo > 1e-13; it++) {
-    const s = (lo + hi) / 2, q = at(s);
-    if (!q) break;
-    const v = test(q.x, q.lambda);
-    if (!Number.isFinite(v)) break;
-    if (Math.sign(v) === Math.sign(tLo)) { lo = s; pLo = q; tLo = v; } else { hi = s; pHi = q; }
+  let whole = true;
+  for (let it = 0; it < 80 && hi - lo > 1e-13; it++) {
+    // Where another curve crosses this one, putting a trial point back on the curve fails close to the crossing:
+    // the bracket is then closed in from its two sides instead of from its middle
+    let s = (lo + hi) / 2, q = at(s), v = q ? test(q.x, q.lambda) : NaN;
+    for (const w of [0.25, 0.75]) {
+      if (Number.isFinite(v)) break;
+      s = lo + w * (hi - lo); q = at(s); v = q ? test(q.x, q.lambda) : NaN;
+    }
+    if (!q || !Number.isFinite(v)) { whole = false; break; }
+    if (Math.sign(v) === Math.sign(tLo)) { lo = s; pLo = q; tLo = v; } else { hi = s; pHi = q; tHi = v; }
   }
-  return mid(pLo, pHi);
+  if (whole || tLo === tHi) return mid(pLo, pHi);
+  // What is left of the bracket is short: the test function is close to a straight line across it
+  const w = tLo / (tLo - tHi);
+  return { x: Float64Array.from(pLo.x, (v, i) => v + w * (pHi.x[i] - v)), lambda: pLo.lambda + w * (pHi.lambda - pLo.lambda) };
+}
+
+/** The crossing of two curves, from a point near it. Along either curve, putting a trial point back on the curve can
+ *  land on the other one close to the crossing, so bisection alone leaves an error there. The crossing itself is
+ *  where the equations and the test function are zero together: Newton on that system (singular at such a point, so
+ *  it closes in by halves, but it closes in). Kept only if it stays within `reach` and ends nearer than it began. */
+function polish(f: Family, from: { x: Float64Array; lambda: number }, test: (x: Float64Array, l: number) => number, reach: number): { x: Float64Array; lambda: number } {
+  const n = f.n, x = from.x.slice(), G = new Float64Array(n), grad = new Float64Array(n + 1), r = new Float64Array(n + 1), y = new Float64Array(n);
+  let l = from.lambda;
+  const miss = (px: Float64Array, pl: number) => { f.system(px, pl, grad, G); return Math.hypot(norm(G), test(px, pl)); };
+  const first = miss(x, l);
+  if (!Number.isFinite(first)) return from;
+  for (let it = 0; it < 60; it++) {
+    const h = 1e-6 * (1 + norm(x) + Math.abs(l));
+    for (let j = 0; j <= n; j++) {
+      y.set(x);
+      if (j < n) { y[j] = x[j] + h; const up = test(y, l); y[j] = x[j] - h; grad[j] = (up - test(y, l)) / (2 * h); } else grad[n] = (test(y, l + h) - test(y, l - h)) / (2 * h);
+    }
+    const A = f.system(x, l, grad, G);
+    for (let i = 0; i < n; i++) r[i] = G[i];
+    r[n] = test(x, l);
+    const d = solveLinear(A, r, n + 1);
+    if (!d || !d.every(Number.isFinite)) break;
+    for (let i = 0; i < n; i++) x[i] -= d[i];
+    l -= d[n];
+    if (!(Math.hypot(l - from.lambda, ...Array.from(x, (v, i) => v - from.x[i])) <= reach)) return from;
+    if (norm(d) < 1e-12 * (1 + norm(x) + Math.abs(l))) break;
+  }
+  return miss(x, l) < first ? { x, lambda: l } : from;
 }
 
 export interface BranchesOptions extends FollowOptions {
@@ -391,10 +487,13 @@ export function equilibriumBranches(m: Model, p: ArrayLike<number>, k: number, l
     const s = Math.abs(pt.lambda - a.lambda) > 1e-12 ? (lambda - a.lambda) / (pt.lambda - a.lambda) : 0;
     return x.every((v, j) => Math.abs(v - (a.x[j] + s * (pt.x[j] - a.x[j]))) < 1e-2 * (1 + Math.abs(v)));
   }));
-  for (let s = 0; s < seeds; s++) {
-    const lambda = lmin + ((lmax - lmin) * (s + 0.5)) / seeds;
+  // Curves are looked for at values spread over the range and at its two ends: a curve that is not closed on
+  // itself inside the range has to leave through an end (or run off), so a stretch that turns back just inside an
+  // end, between two of the values in the middle, is still met
+  for (let s = -1; s <= seeds; s++) {
+    const lambda = s < 0 ? lmin + 1e-6 * (lmax - lmin) : s === seeds ? lmax - 1e-6 * (lmax - lmin) : lmin + ((lmax - lmin) * (s + 0.5)) / seeds;
     q[k] = lambda;
-    for (const e of findEquilibria(m, q, { box: o.box, starts: o.starts, tries: o.tries ?? 32, seed: s + 1, t: o.t })) {
+    for (const e of findEquilibria(m, q, { box: o.box, starts: o.starts, tries: o.tries ?? 32, seed: s + 2, t: o.t })) {
       if (onBranch(lambda, e.x)) continue;
       const b = followBranch(m, p, k, e.x, lambda, lmin, lmax, o);
       if (b.points.length > 1) branches.push(b);
@@ -424,10 +523,15 @@ export function bifurcationList(branches: Branch[], range = 1): NamedBifurcation
       let kind: NamedKind = b.kind;
       if (kind === 'branch') {
         // What the other curves do in the neighborhood of this point
-        for (let oi = 0; oi < branches.length && kind === 'branch'; oi++) {
-          if (oi === bi) continue;
-          const near = branches[oi].points.filter((q) => dist(q.x, q.lambda, b.x, b.lambda) < 0.06);
-          if (!near.length) continue;
+        // The other curve through this point is the one that passes nearest; what it does is read from the
+        // stretch of it on either side of where it passes (not from everything within some distance, which in a
+        // system that repeats, such as one in an angle, would take in the neighboring copies)
+        let other = -1, at = -1, least = 0.06;
+        branches.forEach((o, oi) => {
+          if (oi !== bi) o.points.forEach((q, qi) => { const d = dist(q.x, q.lambda, b.x, b.lambda); if (d < least) { least = d; other = oi; at = qi; } });
+        });
+        if (other >= 0) {
+          const near = branches[other].points.slice(Math.max(0, at - 8), at + 9);
           const below = near.some((q) => q.lambda < b.lambda - 1e-4 * range), above = near.some((q) => q.lambda > b.lambda + 1e-4 * range);
           kind = below && above ? 'transcritical' : 'pitchfork';
         }

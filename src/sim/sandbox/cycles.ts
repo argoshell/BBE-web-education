@@ -92,6 +92,10 @@ export interface LimitCycle {
   stable: boolean;
   /** Another multiplier sits on the unit circle (to rounding): the orbit is one of a family, as around a center. */
   neutral: boolean;
+  /** Found by watching a run come back to where it was, not by solving for it: the equations jump (an `if`), so
+   *  the linearization round the cycle does not exist and there are no multipliers. Its period is good to about a
+   *  step. */
+  approximate?: boolean;
   /** The lowest and highest value of each state, and of each auxiliary quantity, around the cycle. */
   min: Float64Array;
   max: Float64Array;
@@ -129,6 +133,44 @@ export function nontrivial(ms: Complex[]): Complex[] {
 
 /** Find a limit cycle near where the flow goes from x0. Null if there is none to be found that way (it settles to
  *  an equilibrium, escapes, or does not come back within maxPeriod). */
+/** Whether the equations jump somewhere along the path of length T from z: a step across which the rates change by
+ *  an amount that stays as the step is cut down to nothing. (Across a smooth stretch, however steep, the change
+ *  shrinks with the step.) The steps with the largest changes are the ones examined. */
+function jumpsOn(flow: Flow, z: Float64Array, T: number, hf: number, n: number): boolean {
+  const steps = Math.max(2, Math.min(200000, Math.round(T / hf))), h = T / steps, q = z.slice(), prev = z.slice(), f0 = new Float64Array(n), f1 = new Float64Array(n);
+  const top: { d: number; a: Float64Array; b: Float64Array }[] = [], half = new Float64Array(n), fh = new Float64Array(n);
+  let most = 0;
+  flow.t0 = 0;
+  flow.field(q, f0, 0);
+  for (let k = 0; k < steps; k++) {
+    prev.set(q);
+    flow.run(q, null, h, hf);
+    if (!q.every(Number.isFinite)) return false;
+    flow.field(q, f1, 0);
+    // (the rates half way along as well: a switch can be thrown and thrown back within one step)
+    for (let i = 0; i < n; i++) half[i] = 0.5 * (prev[i] + q[i]);
+    flow.field(half, fh, 0);
+    let d = 0;
+    for (let i = 0; i < n; i++) { d = Math.max(d, Math.abs(f1[i] - f0[i]), Math.abs(fh[i] - f0[i]), Math.abs(f1[i] - fh[i])); most = Math.max(most, Math.abs(f1[i])); }
+    if (top.length < 8 || d > top[top.length - 1].d) { top.push({ d, a: prev.slice(), b: q.slice() }); top.sort((u, v) => v.d - u.d); if (top.length > 8) top.pop(); }
+    f0.set(f1);
+  }
+  const fa = new Float64Array(n), fb = new Float64Array(n), fm = new Float64Array(n), mid = new Float64Array(n);
+  const gap = (u: Float64Array, v: Float64Array) => { let d = 0; for (let i = 0; i < n; i++) d = Math.max(d, Math.abs(u[i] - v[i])); return d; };
+  for (const s of top) {
+    if (!(s.d > 1e-9 * (1 + most))) continue;
+    const a = s.a.slice(), b = s.b.slice();
+    flow.field(a, fa, 0); flow.field(b, fb, 0);
+    for (let it = 0; it < 40; it++) {
+      for (let i = 0; i < n; i++) mid[i] = 0.5 * (a[i] + b[i]);
+      flow.field(mid, fm, 0);
+      if (gap(fa, fm) >= gap(fm, fb)) { b.set(mid); fb.set(fm); } else { a.set(mid); fa.set(fm); }
+    }
+    if (gap(fa, fb) > 0.25 * s.d) return true;
+  }
+  return false;
+}
+
 export function findLimitCycle(m: Model, p: ArrayLike<number>, x0: ArrayLike<number>, o: CycleOptions = {}): LimitCycle | null {
   if (m.kind !== 'flow') return null;
   const n = m.states.length, hf = Math.abs(o.h ?? Math.min(m.settings.step, 0.01)), h = o.reverse ? -hf : hf, dir = Math.sign(h);
@@ -172,7 +214,7 @@ export function findLimitCycle(m: Model, p: ArrayLike<number>, x0: ArrayLike<num
   if (o.reverse) for (let i = 0; i < n; i++) normal[i] = -normal[i];
   flow.t0 = 0;
   const z = ref.slice(), res = new Float64Array(n + 1), fT = new Float64Array(n);
-  let T = T0, best = Infinity;
+  let T = T0, best = Infinity, failed = false;
   for (let it = 0; it < 40; it++) {
     const { x: xT, M } = flow.withMonodromy(z, T, hf);
     flow.field(xT, fT, 0);
@@ -191,21 +233,59 @@ export function findLimitCycle(m: Model, p: ArrayLike<number>, x0: ArrayLike<num
     }
     for (let j = 0; j < n; j++) A[n * (n + 1) + j] = normal[j];
     const d = solveLinear(A, res, n + 1);
-    if (!d) return null;
+    if (!d) { failed = true; break; }
     for (let i = 0; i < n; i++) z[i] -= d[i];
     T -= d[n];
     // A runaway trial period would make the next integration take for ever
-    if (!(T > 0.2 * T0) || T > 3 * T0 || !ok(z)) return null;
+    if (!(T > 0.2 * T0) || T > 3 * T0 || !ok(z)) { failed = true; break; }
   }
-  const { x: xT, M } = flow.withMonodromy(z, T, hf);
-  let closure = 0, size = 0;
-  for (let i = 0; i < n; i++) { closure = Math.max(closure, Math.abs(xT[i] - z[i])); size = Math.max(size, Math.abs(z[i])); }
-  if (closure > 1e-6 * (1 + size)) return null;
+  let closure = Infinity, size = 0, M: Float64Array = new Float64Array(n * n);
+  if (!failed) {
+    const end = flow.withMonodromy(z, T, hf);
+    M = end.M; closure = 0;
+    for (let i = 0; i < n; i++) { closure = Math.max(closure, Math.abs(end.x[i] - z[i])); size = Math.max(size, Math.abs(z[i])); }
+  }
+  let approximate = false;
+  if (closure > 1e-6 * (1 + size) || jumpsOn(flow, z, T, hf, n)) {
+    // Newton needs the flow to depend smoothly on where it starts. Where the equations jump it does not (and where
+    // Newton closes the loop all the same, the linearization round it leaves out what happens at the jumps, so its
+    // multipliers would be wrong). The cycle, if the run is on one, is then read off the run itself: successive
+    // returns to the section that agree.
+    if (o.reverse) return null;
+    const q: Float64Array = ref.slice(), at: number[] = [], pts: Float64Array[] = [], before = new Float64Array(n);
+    let t = 0, prev = 0, far = 0;
+    flow.t0 = 0;
+    while (t < 6.5 * T0 && at.length < 6) {
+      before.set(q);
+      flow.run(q, null, hf, hf);
+      t += hf;
+      if (!ok(q)) return null;
+      const sd = side(q);
+      let dq = 0;
+      for (let i = 0; i < n; i++) dq += (q[i] - ref[i]) ** 2;
+      dq = Math.sqrt(dq);
+      if (dq > far) far = dq;
+      if (t > 5 * hf && prev < 0 && sd >= 0 && dq < 0.25 * far) { const f = -prev / (sd - prev); at.push(t - hf + hf * f); pts.push(Float64Array.from(q, (v, i) => before[i] + f * (v - before[i]))); }
+      prev = sd;
+    }
+    const k = at.length;
+    if (k < 4) return null;
+    const T1 = at[k - 1] - at[k - 2], T2 = at[k - 2] - at[k - 3];
+    let apart = 0;
+    for (let i = 0; i < n; i++) apart = Math.max(apart, Math.abs(pts[k - 1][i] - pts[k - 2][i]));
+    if (Math.abs(T1 - T2) > 2 * hf + 1e-3 * T1 || apart > 2e-3 * far) return null;
+    z.set(pts[k - 1]); T = T1; approximate = true; closure = 0;
+    size = Math.max(...Array.from(z, Math.abs));
+  }
+  // A "cycle" a few steps long is the step's doing (a switch chattering about the value at which it is thrown), not
+  // a rhythm of the equations
+  if (T < 16 * hf) return null;
   // Not a cycle if the state barely moves in one "period": that is an equilibrium
   if (Math.hypot(...flow.field(z, fT, 0)) * T < 1e-6 * (1 + size)) return null;
-  const multipliers = eigenvalues(M, n).sort((a, b) => abs(b) - abs(a));
+  const multipliers = approximate ? [] : eigenvalues(M, n).sort((a, b) => abs(b) - abs(a));
   const others = nontrivial(multipliers).map(abs);
-  const neutral = others.some((v) => Math.abs(v - 1) < 1e-6), stable = others.every((v) => v < 1 - 1e-6);
+  // (A cycle read off the run is one the run was drawn to)
+  const neutral = !approximate && others.some((v) => Math.abs(v - 1) < 1e-6), stable = approximate || others.every((v) => v < 1 - 1e-6);
   const samples = o.samples ?? 240, orbit: Float64Array[] = [], pt = z.slice(), nAux = m.aux.length;
   const min = Float64Array.from(z), max = Float64Array.from(z), a = new Float64Array(nAux), auxMin = new Float64Array(nAux).fill(Infinity), auxMax = new Float64Array(nAux).fill(-Infinity);
   // Extremes are taken on the integration grid, not the thinned samples, so that a sharp peak is not cut
@@ -224,7 +304,7 @@ export function findLimitCycle(m: Model, p: ArrayLike<number>, x0: ArrayLike<num
   let swing = 0;
   for (let i = 0; i < n; i++) swing = Math.max(swing, max[i] - min[i]);
   if (closure > 1e-7 * swing + 1e-12 * (1 + size)) return null;
-  return { x: z, period: T, multipliers, stable, neutral, min, max, auxMin, auxMax, orbit };
+  return { x: z, period: T, multipliers, stable, neutral, min, max, auxMin, auxMax, orbit, ...(approximate ? { approximate } : {}) };
 }
 
 export interface CyclePoint {

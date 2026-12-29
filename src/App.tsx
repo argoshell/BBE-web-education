@@ -77,6 +77,7 @@ const routes: Record<string, Page> = {
   memory: labPage('memory', () => import('./ui/agents/minimal/MemoryPage'), (m) => m.MemoryPage),
   attention: labPage('attention', () => import('./ui/agents/minimal/AttentionPage'), (m) => m.AttentionPage),
   learning: labPage('learning', () => import('./ui/agents/learning/LearningPage'), (m) => m.LearningPage),
+  sandbox: page(() => import('./ui/sandbox/SandboxPage'), (m) => m.SandboxPage),
   labs: page(() => import('./ui/labs/LabsPage'), (m) => m.LabsPage),
   about: page(() => import('./ui/AboutPage'), (m) => m.AboutPage),
 };
@@ -86,7 +87,7 @@ export default function App() {
   // (a shared configuration), so the page starts again from that link
   const [{ page, visit }, setRoute] = useState(() => ({ page: parseHash().page, visit: 0 }));
   const explore = page === 'explore' || page.startsWith('explore/');
-  const lab = page === 'labs' || labs.some((l) => l.id === page);
+  const lab = page === 'labs' || page === 'sandbox' || labs.some((l) => l.id === page);
   useEffect(() => {
     // (Pages rewrite their own address with history.replaceState, which doesn't fire this event)
     const onHash = () => {

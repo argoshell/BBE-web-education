@@ -109,13 +109,13 @@ I = 0 in 0..2         # steady input
 a = 0.7
 b = 0.8
 eps = 0.08 in 0.01..0.3
-v(0) = -1.2
+v(0) = -0.6      # a kick away from rest (which is at v = -1.2)
 w(0) = -0.62
 duration 200
 step 0.02
 `,
     tryIt: [
-      { view: 'portrait', text: 'With I = 0 the nullclines cross once, at a stable resting state. Start a little to its right (v = −0.9) and the state returns; start further (v = −0.6) and it goes the long way round: a spike.' },
+      { view: 'portrait', text: 'With I = 0 the nullclines cross once, at a stable resting state near v = −1.2. The run starts at v = −0.6 and goes the long way round before it comes to rest: a spike. Click a little to the right of the resting state (v = −0.9) and that run returns directly.' },
       { view: 'bifurcation', text: 'Over I the resting state loses stability at a Hopf point near 0.331 and regains it near 1.419; between them the cell fires repeatedly.' },
       { view: 'rhythm', text: 'At I = 0.5 the firing is a stable limit cycle.' },
     ],

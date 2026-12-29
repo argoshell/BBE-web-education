@@ -140,7 +140,8 @@ const BUILTINS: Record<string, Builtin> = {
   ceil: { n: 1, f: Math.ceil },
   round: { n: 1, f: Math.round },
   atan2: { n: 2, f: Math.atan2, d: ([y, x]) => { const r = x * x + y * y; return [x / r, -y / r]; } },
-  mod: { n: 2, f: (a, b) => a - b * Math.floor(a / b), d: ([a, b]) => [1, -Math.floor(a / b)] },
+  // The remainder with the sign of b, from the machine's exact remainder (a - b*floor(a/b) loses the last digit)
+  mod: { n: 2, f: (a, b) => { const r = a % b; return (r !== 0 && r < 0 !== b < 0 ? r + b : r) + 0; }, d: ([a, b]) => [1, -Math.floor(a / b)] },
   min: { n: [2, 8], f: Math.min, d: (a, v) => { const k = a.indexOf(v); return a.map((_, i) => (i === k ? 1 : 0)); } },
   max: { n: [2, 8], f: Math.max, d: (a, v) => { const k = a.indexOf(v); return a.map((_, i) => (i === k ? 1 : 0)); } },
   clip: { n: 3, f: (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x), d: ([x, lo, hi]) => (x < lo ? [0, 1, 0] : x > hi ? [0, 0, 1] : [1, 0, 0]) },
@@ -188,7 +189,7 @@ function binary(op: string, A: Node, B: Node): Node {
     case '+': ev = (c) => ae(c) + be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c); c.d += da; return a + b; }; break;
     case '-': ev = (c) => ae(c) - be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c); c.d = da - c.d; return a - b; }; break;
     case '*': ev = (c) => ae(c) * be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c), db = c.d; c.d = (da === 0 ? 0 : da * b) + (db === 0 ? 0 : a * db); return a * b; }; break;
-    case '/': ev = (c) => ae(c) / be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c), db = c.d, v = a / b; c.d = da === 0 && db === 0 ? 0 : (da - v * db) / b; return v; }; break;
+    case '/': ev = (c) => ae(c) / be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c), db = c.d, v = a / b; c.d = (da === 0 && db === 0) || (v === 0 && !Number.isFinite(b)) ? 0 : (da - v * db) / b; return v; }; break;
     case '^':
       if (B.c === 2) { ev = (c) => { const a = ae(c); return a * a; }; dv = (c) => { const a = ad(c); c.d = c.d === 0 ? 0 : 2 * a * c.d; return a * a; }; }
       else if (B.c !== null) { const n = B.c; ev = (c) => Math.pow(ae(c), n); dv = (c) => { const a = ad(c), da = c.d; c.d = da === 0 ? 0 : n * Math.pow(a, n - 1) * da; return Math.pow(a, n); }; }
