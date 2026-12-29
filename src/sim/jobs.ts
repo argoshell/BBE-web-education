@@ -58,6 +58,7 @@ import { reuseNet, reuseTrial, SHOW_START } from './analysis/reuse';
 import type { ReuseTask } from './agents/minimal/reuse';
 import { pairTrace, soloRun, tsEquilibria, tsFastRest, tsPair, worldTrace } from './analysis/timescale';
 import { catchTable } from './analysis/reactive';
+import { sandboxJobs } from './sandbox/jobs';
 import { readModules, type ModuleOptions } from './analysis/modules';
 import { distanceErrors, sweep as pointSweep } from './analysis/pointing';
 import { accuracy as selfAccuracy, conditionTable, type SelfCondition } from './analysis/selfnonself';
@@ -85,6 +86,7 @@ export function familyOf(f: FamilySpec): { circuit: (l: number) => CTRNNParams; 
 const MIN_TAU = 0.01;
 
 export const jobs = {
+  ...sandboxJobs,
   // ---- simulated trials (the displayed trial, companion trials, pinned agents)
   'agent.simulate': (a: { agent: string; state: unknown }): Recording => agentModules[a.agent].simulate(a.state),
   'agent.simulateMany': (a: { agent: string; states: unknown[]; keys?: unknown[] }): Recording[] => {
