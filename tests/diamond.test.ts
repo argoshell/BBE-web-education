@@ -84,7 +84,7 @@ describe('trials with diamonds', () => {
     expect(runTrial(ns, { ...t, shape: 'hybrid', alpha: 0 }, 0.1)).toBeCloseTo(runTrial(ns, { ...t, shape: 'circle' }, 0.1), 3);
     expect(runTrial(ns, { ...t, shape: 'hybrid', alpha: 1 }, 0.1)).toBeCloseTo(runTrial(ns, { ...t, shape: 'diamond' }, 0.1), 3);
     const evo = { symmetric: true, ranges: defaultVisualRanges, trials: { count: 4, range: 50, vy: -3, size: 30, other: 'diamond' as const }, dt: 0.1, maxDistance: 45 };
-    const f = visualAgent.evaluate(new Array(47).fill(0.1), evo, null as never);
+    const f = visualAgent.evaluate(new Float64Array(47).fill(0.1), evo, null as never);
     expect(f).toBeGreaterThanOrEqual(0);
     expect(f).toBeLessThanOrEqual(1);
   });

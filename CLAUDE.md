@@ -8,6 +8,7 @@ analysis and in-browser evolution. Plan and status: `docs/PLAN.md`.
 - `npm run dev`: dev server (http://localhost:5173)
 - `npm test`: Vitest (TS port vs. C++ fixtures, analysis, lineage)
 - `npm run typecheck` / `npm run lint` / `npm run build`
+- `npm run typecheck:tools`: type-checks `tests/` and `scripts/` (the plain typecheck does not); CI runs it, so run it before pushing
 - `npm run fixtures`: rebuild `tests/fixtures/*.json` from the original C++ via emscripten (needs emsdk in `../emsdk`)
 - `npm run fixtures:dynamica`: regenerate `tests/fixtures/dynamica.json` by running Beer's Dynamica in the Free Wolfram Engine
   Docker image (`wolframresearch/wolframengine`); needs a one-time `wolframscript -activate` with your own Wolfram ID, license kept in
