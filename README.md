@@ -41,8 +41,10 @@ npx tsx scripts/evolve.ts --controller cpg --size 5 --pop 96 --gens 250 --seed 2
 
 ## Fidelity to the original C++
 
-The original C++ is **not redistributed** here (it has no license). `npm run fetch-sources` downloads it
-into `reference/` (gitignored). `npm run fixtures` compiles it plus `native/harness/fixtures.cpp` with
+The original C++ is **not redistributed** here (it has no license). `npm run fetch-sources` downloads Beer's
+EvolutionaryAgents (version 1.2) from the author's site into `reference/` (gitignored) and checks each file against the
+SHA-256 sums in `scripts/beer-sources.sha256`, so the code the port is compared with cannot change unnoticed.
+`npm run fixtures` compiles it plus `native/harness/fixtures.cpp` with
 [emscripten](https://emscripten.org/), runs it under Node, and writes `tests/fixtures/reference.json`. The
 tests compare the TypeScript port against those fixtures: RandomState, CTRNN (Euler and RK4), all
 LeggedAgent step variants, the visual agent and several TSearch runs agree with the C++: random numbers bit-for-bit,
@@ -53,8 +55,9 @@ The visually guided tasks are checked the same way against Izquierdo's code (als
 `scripts/fetch-izquierdo-visual.mjs` downloads at a pinned commit into `reference/visually-guided-agent/`;
 `native/harness/guided_fixtures.cpp` writes `tests/fixtures/visual-tasks.json`.
 
-`npm run fixtures` expects emsdk in `../emsdk` (or set `EMSDK`). In CI, the `reference-fixtures` job rebuilds the
-fixtures and fails if they change.
+`npm run fixtures` expects emsdk in `../emsdk` (or set `EMSDK`). In CI, the Fixtures workflow rebuilds the
+fixtures and fails if they change; it runs only when something it reads changes (the harnesses in `native/`, the fetch
+scripts and their pins, the fixtures) or when started by hand. The ordinary tests and the deploy download nothing.
 
 ## Checking the dynamics analyses against Dynamica
 

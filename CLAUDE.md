@@ -19,7 +19,11 @@ analysis and in-browser evolution. Plan and status: `docs/PLAN.md`.
 
 ## Rules
 
-- Beer's C++ has no license: never commit it. `scripts/fetch-beer-sources.mjs` puts it in gitignored `reference/`.
+- Beer's C++ has no license: never commit it. `scripts/fetch-beer-sources.mjs` puts it in gitignored `reference/` and checks
+  every file against `scripts/beer-sources.sha256` (EvolutionaryAgents 1.2 as retrieved; the fixture build checks it again).
+  The same goes for other authors' code, papers and data: fetched at pinned commits, never committed.
+- The original C++ is needed only to regenerate `tests/fixtures/` (`npm run fixtures`; in CI the Fixtures workflow, which runs
+  only when its inputs change). The site and the ordinary tests use the committed fixtures and download nothing.
 - Ports must match the C++ to floating-point rounding (RandomState is bit-exact; `Math.exp` may differ from libm
   by 1 ulp, so compare trajectories with ~1e-9 relative tolerance): same operation order, same random draws, same loop structure
   (e.g. `for (t = 0; t < T; t += dt)` gives 2001 steps for T=200, dt=0.1). Add a C++ harness in

@@ -9,6 +9,8 @@ OUT="$ROOT/native/build"
 EMSDK_DIR="${EMSDK:-$ROOT/../emsdk}"
 
 [ -f "$SRC/CTRNN.cpp" ] || node "$ROOT/scripts/fetch-beer-sources.mjs"
+# Whether just downloaded or kept from before, the files must be the ones the fixtures were made from
+(cd "$SRC" && sha256sum --quiet -c "$ROOT/scripts/beer-sources.sha256")
 # In CI the emsdk action already puts em++ on PATH (EMSDK_SKIP_ENV=1)
 if [ -z "${EMSDK_SKIP_ENV:-}" ]; then
   [ -f "$EMSDK_DIR/emsdk_env.sh" ] || { echo "emsdk not found at $EMSDK_DIR (set EMSDK to its folder)" >&2; exit 1; }

@@ -3,6 +3,7 @@
 // Pinned to a commit so the fixtures stay reproducible.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { download } from './download.mjs';
 
 const REPO = 'edizquierdo/CE_orientation';
 const SHA = 'be69bd59c4657a2a9977e0b280116bf816bbf8b9';
@@ -15,8 +16,6 @@ const dest = join(import.meta.dirname, '..', 'reference', 'ce-orientation');
 
 await mkdir(dest, { recursive: true });
 for (const f of FILES) {
-  const res = await fetch(BASE + f);
-  if (!res.ok) throw new Error(`${f}: HTTP ${res.status}`);
-  await writeFile(join(dest, f), Buffer.from(await res.arrayBuffer()));
+  await writeFile(join(dest, f), await download(BASE + f));
   console.log('fetched', f);
 }

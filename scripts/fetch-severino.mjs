@@ -3,6 +3,7 @@
 // random classes, so like the other sources it is fetched at a pinned commit rather than redistributed.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { download } from './download.mjs';
 
 const REPO = 'GJSeverino/Evolving_Interaction';
 const SHA = '30b5d078a5fdb3de4cee5858c1f61147f175b047';
@@ -11,8 +12,6 @@ const dest = join(import.meta.dirname, '..', 'reference', 'evolving-interaction'
 
 await mkdir(dest, { recursive: true });
 for (const f of FILES) {
-  const res = await fetch(`https://raw.githubusercontent.com/${REPO}/${SHA}/${f}`);
-  if (!res.ok) throw new Error(`${f}: HTTP ${res.status}`);
-  await writeFile(join(dest, f), Buffer.from(await res.arrayBuffer()));
+  await writeFile(join(dest, f), await download(`https://raw.githubusercontent.com/${REPO}/${SHA}/${f}`));
   console.log('fetched', f);
 }

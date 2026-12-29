@@ -1,0 +1,61 @@
+name: Fixtures
+
+# Rebuilds the original C++ with emscripten and checks that the committed fixtures in tests/fixtures still match
+# it. The originals are not in this repository: they are downloaded (Beer's against recorded checksums, the others
+# at pinned commits). Only this check needs them, so it runs only when something it reads changes, or by hand;
+# the ordinary tests and the deploy compare the site's code with the committed fixtures and download nothing.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'native/**'
+      - 'scripts/fetch-*.mjs'
+      - 'scripts/download.mjs'
+      - 'scripts/beer-sources.sha256'
+      - 'tests/fixtures/**'
+      # The chemotaxis fixture runs this project's evolved genomes through the original C++
+      - 'src/sim/agents/chemotaxis/evolvedPresets.json'
+      - '.github/workflows/fixtures.yml'
+  pull_request:
+    paths:
+      - 'native/**'
+      - 'scripts/fetch-*.mjs'
+      - 'scripts/download.mjs'
+      - 'scripts/beer-sources.sha256'
+      - 'tests/fixtures/**'
+      # The chemotaxis fixture runs this project's evolved genomes through the original C++
+      - 'src/sim/agents/chemotaxis/evolvedPresets.json'
+      - '.github/workflows/fixtures.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fixtures-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reference-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.13
+      # The downloaded sources are kept between runs; the key changes when a pin or a checksum does
+      - uses: actions/cache@v4
+        with:
+          path: |
+            reference/beer-evolutionary-agents
+            reference/visually-guided-agent
+            reference/ce-orientation
+            reference/evolving-interaction
+          key: reference-sources-${{ hashFiles('scripts/fetch-beer-sources.mjs', 'scripts/beer-sources.sha256', 'scripts/fetch-izquierdo-visual.mjs', 'scripts/fetch-izquierdo-sources.mjs', 'scripts/fetch-severino.mjs', 'scripts/download.mjs') }}
+      - name: Build fixtures from the original C++
+        run: EMSDK_SKIP_ENV=1 bash native/build-fixtures.sh
+      - name: Fixtures are up to date
+        run: git diff --exit-code tests/fixtures

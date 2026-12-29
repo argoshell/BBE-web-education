@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "fixtures": "bash native/build-fixtures.sh",
-    "fetch-sources": "node scripts/fetch-beer-sources.mjs",
+    "fetch-sources": "node scripts/fetch-beer-sources.mjs --docs",
     "typecheck": "tsc -b",
     "typecheck:tools": "tsc -p tsconfig.tools.json",
     "evolve": "tsx scripts/evolve.ts",
