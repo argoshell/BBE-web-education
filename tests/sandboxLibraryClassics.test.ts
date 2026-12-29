@@ -81,7 +81,7 @@ describe('sandbox library: classics', () => {
     // Subcritical with a fifth-order term: rest inside radius sqrt((1 - sqrt(0.6)) / 2) = 0.336
     const p = withP(m, { s: 1, c: 1, mu: -0.1 }), rIn = Math.sqrt((1 - Math.sqrt(0.6)) / 2);
     expect(rIn).toBeCloseTo(0.34, 2);
-    const b = basins(m, p, { i: 0, j: 1, at: [0, 0], xr: [-1.5, 1.5], yr: [-1.5, 1.5], res: 20, settle: 150 });
+    const b = basins(m, p, { i: 0, j: 1, at: [0, 0], xr: [-1.5, 1.5], yr: [-1.5, 1.5], res: 20, settle: 150, rests: [[0, 0]] });
     expect(b.attractors.map((a) => a.kind).sort()).toEqual(['moving', 'point']);
     const rest = b.attractors.findIndex((a) => a.kind === 'point');
     for (let r = 0; r < 20; r++) for (let c = 0; c < 20; c++) {
@@ -182,7 +182,9 @@ describe('sandbox library: classics', () => {
     const m = model('double-well');
     const eq = findEquilibria(m, m.p0, { box: [[-2, 2], [-2, 2]] });
     expect(eq.map((e) => [Math.round(e.x[0]) + 0, e.stability])).toEqual([[-1, 'stable'], [0, 'saddle'], [1, 'stable']]);
-    const res = 40, spec = { i: 0, j: 1, at: [0, 0], xr: [-2.5, 2.5] as [number, number], yr: [-2.5, 2.5] as [number, number], res };
+    // As the page asks: runs are cut short once they are closing in on a stable resting state
+    const rests = eq.filter((e) => e.stability === 'stable').map((e) => Array.from(e.x));
+    const res = 40, spec = { i: 0, j: 1, at: [0, 0], xr: [-2.5, 2.5] as [number, number], yr: [-2.5, 2.5] as [number, number], res, rests };
     const b = basins(m, m.p0, spec);
     expect(b.attractors.length).toBe(2);
     // Each point of the stable curves lies on the boundary: the cells around it are not all of one basin

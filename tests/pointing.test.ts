@@ -91,5 +91,5 @@ describe('objects away from arm’s length', () => {
     expect(e.fixed[0]).toBeGreaterThan(e.binary[0]);
     expect(e.fixed[2]).toBeGreaterThan(e.binary[2]);
     expect(Math.max(...e.binary)).toBeLessThan(3);
-  }, 20000);
+  }, 60000);
 });

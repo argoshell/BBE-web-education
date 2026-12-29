@@ -54,6 +54,8 @@ export function RhythmView({ sb }: { sb: Sb }) {
     clipped(ctx, f, () => { ctx.strokeStyle = sb.color(pi); ctx.lineWidth = 1.5; polyline(ctx, f, sp.freq, sp.mag, 1); });
   }, deps: [sp, top, pi, theme] };
   const rhythmic = top && top.peak > 1e-7 * (1 + Math.abs(run?.stats.max[pi] ?? 0));
+  // A model with events: the run can repeat though the search for a cycle of the equations finds nothing
+  const jumpy = sb.model.events.length > 0, seenPeriod = run?.stats.period.find((v) => Number.isFinite(v)) ?? NaN;
   // Whether the run itself repeats (its crossings come at regular intervals): only then is the peak a period
   const regular = Number.isFinite(run?.stats.period[pi] ?? NaN);
 
@@ -64,7 +66,9 @@ export function RhythmView({ sb }: { sb: Sb }) {
         {!from ? <p className="small secondary">{run ? 'The run did not reach its end, so there is no settled state to search from.' : 'Waiting for the run…'}</p>
           : !res ? <p className="small muted">Searching…</p> : (
             <Stale pending={job.pending}>
-              {res.kind === 'none' && <p className="small secondary">{res.why}</p>}
+              {res.kind === 'none' && (jumpy && Number.isFinite(seenPeriod)
+                ? <p className="small secondary">The run repeats every <b className="num">{fmt(seenPeriod, 4)}</b> {isMap ? 'steps' : 'time units'}, measured from the run itself. This model has events (its <code>when</code> lines), and the search for an exact cycle with its multipliers follows the equations between jumps only, so it finds none here. To see whether the rhythm attracts, start runs nearby and watch whether they join it.</p>
+                : <p className="small secondary">{res.why}</p>)}
               {cycle && ok && <>
                 <div className="stats" style={{ marginBottom: 8 }}>
                   <div className="stat"><span className="v num">{fmt(cycle.period, 5)}</span><span className="l">period</span></div>

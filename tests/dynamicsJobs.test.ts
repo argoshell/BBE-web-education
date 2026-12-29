@@ -16,7 +16,7 @@ describe('dynamics jobs with a time constant range that reaches zero', () => {
       const out = jobs['dynamics.envelope']({ family, range, state, neuron: 0 });
       expect(out.every((p) => p.l >= 0.01)).toBe(true);
     }
-  }, 20000);
+  }, 60000);
 
   it('cycle continuation returns nothing', () => {
     expect(jobs['dynamics.cycles']({ family, range: [0, 4], branches: [], state })).toEqual([]);

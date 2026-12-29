@@ -190,5 +190,5 @@ describe('memory as a bet on the world', () => {
     expect(c.evolved.stop).toBeGreaterThan(c.reactive.stop);
     expect(c.reactive.bounce).toBeGreaterThan(c.changed.bounce);
     expect(c.reactive.bounce).toBeGreaterThan(c.evolved.bounce);
-  }, 20000);
+  }, 60000);
 });

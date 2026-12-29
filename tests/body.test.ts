@@ -33,7 +33,7 @@ describe('walkers matched to their leg', () => {
       expect(c[5]).toBeLessThan(at);
       expect(at).toBeGreaterThan(0.98 * Math.max(...c));
     }
-  }, 20000);
+  }, 60000);
 });
 
 describe('an equilibrium point at a joint', () => {

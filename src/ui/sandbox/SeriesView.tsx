@@ -6,7 +6,7 @@ import { useCanvas } from '../hooks/useCanvas';
 import { fmt } from '../plot';
 import { Busy } from '../components/Busy';
 import { clipped, drawFrame, frameOf, polyline } from './frame';
-import { seriesOf, spanOf, type Sb } from './state';
+import { seriesOf, spanOf, tidy, type Sb } from './state';
 
 type Window = 'all' | 'half' | 'tenth';
 const ROW = 74;
@@ -103,7 +103,7 @@ export function SeriesView({ sb }: { sb: Sb }) {
               {idx.map((i) => (
                 <tr key={names[i]}>
                   <td><span className="swatch" style={{ background: sb.color(i), marginRight: 5 }} />{names[i]}</td>
-                  <td>{fmt(seriesOf(run, n, i)[sb.cur], 4)}</td><td>{fmt(run.stats.min[i], 4)}</td><td>{fmt(run.stats.max[i], 4)}</td>
+                  <td>{fmt(tidy(seriesOf(run, n, i)[sb.cur], sb.scale[i] ?? 0), 4)}</td><td>{fmt(tidy(run.stats.min[i], sb.scale[i] ?? 0), 4)}</td><td>{fmt(tidy(run.stats.max[i], sb.scale[i] ?? 0), 4)}</td>
                   <td>{Number.isNaN(run.stats.period[i]) ? <span className="muted">none</span> : fmt(run.stats.period[i], 4)}</td>
                 </tr>
               ))}

@@ -357,7 +357,7 @@ describe('ultrastability: what the figures draw', () => {
       expect(y).toBeGreaterThan(plane.box.l2[0]); expect(y).toBeLessThan(plane.box.l2[1]);
     }
     expect(plane.paths.flatMap((p) => p.points).length).toBe(10);
-  }, 30000);
+  }, 60000);
 
   it('the gain-modulated circuit read off Figure 10 has the time constants its comment chooses: the smallest in range, tau_2 = 3 tau_1, and a proxy twice as slow as the faster neuron', () => {
     const [t1, t2] = paperFigure10.circuit.taus;

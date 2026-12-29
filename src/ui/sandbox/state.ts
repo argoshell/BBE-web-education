@@ -70,6 +70,8 @@ export interface Sb {
   xNow: Float64Array;
   /** States, then auxiliary quantities. */
   names: string[];
+  /** The largest size each state reaches in the run (0 before it arrives): what counts as zero when one is printed. */
+  scale: number[];
   color: (i: number) => string;
   setParam: (name: string, v: number | null) => void;
   setStart: (x: Record<string, number> | null) => void;
@@ -121,3 +123,6 @@ export function boxOf(run: RunResult | null, start: Float64Array): [number, numb
 
 export const fmtComplex = (re: number, im: number, f: (v: number) => string): string =>
   Math.abs(im) < 1e-9 * (1 + Math.abs(re)) ? f(re) : `${f(re)} ${im < 0 ? '−' : '+'} ${f(Math.abs(im))}i`;
+
+/** A value for print: one that is nothing but rounding error beside the size its quantity reaches is shown as 0. */
+export const tidy = (v: number, scale: number) => (Math.abs(v) < 1e-9 * scale ? 0 : v);

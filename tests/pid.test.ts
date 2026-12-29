@@ -83,7 +83,7 @@ describe('the decomposition of the page\'s gates', () => {
 });
 
 describe('the active agent of Two lenses', () => {
-  it('carries probe-size information synergistically in a sensor and its position', { timeout: 20000 }, () => {
+  it('carries probe-size information synergistically in a sensor and its position', { timeout: 60000 }, () => {
     const a = probeAnalysis(presetNet('active'));
     const max = (x: number[]) => Math.max(...x);
     // Synergy of ray S1 and position about the probe size, over the probe size's entropy

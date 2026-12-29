@@ -21,7 +21,7 @@ describe('random circuits', () => {
     expect(r.speeds.filter((v) => v > BREAKTHROUGH)).toHaveLength(1);
     expect(r.best.speed).toBeLessThan(0.45);
     expect(speed(walker3(r.best.genome))).toBe(r.best.speed);
-  }, 30000);
+  }, 60000);
 });
 
 describe('the landscape of one-neuron walkers', () => {
@@ -32,14 +32,14 @@ describe('the landscape of one-neuron walkers', () => {
     expect(Math.max(...m)).toBeGreaterThan(0.55);
     m.forEach((v, k) => { if (v > 0.5) expect(at(k % n)).toBeGreaterThan(4); });
     expect(speed(sliceWalker(-6, 8))).toBeCloseTo(ONE_PUSH, 1);
-  }, 20000);
+  }, 60000);
 });
 
 describe('a population on the landscape', () => {
   it('stays on dead ground with small mutations, and leaves it with larger ones', async () => {
     expect(Math.max(...(await climb({ w: 2, b: -14, variance: 0.003, seed: 1 }, 40)).best)).toBeLessThan(0.01);
     for (const seed of [1, 2, 3]) expect(Math.max(...(await climb({ w: 2, b: -14, variance: 0.05, seed }, 40)).best)).toBeGreaterThan(0.5);
-  }, 30000);
+  }, 60000);
 
   it('records its starting cluster too: the best and the mean of the forty walkers it starts from', async () => {
     // Started on the ridge, where speeds differ from walker to walker (0.32 to 0.52 in this cluster)

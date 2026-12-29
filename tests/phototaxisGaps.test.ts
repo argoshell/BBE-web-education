@@ -84,7 +84,7 @@ describe('Figure 5: time to adaptation against time of inversion', () => {
     // The four seeds change source at different times, and at least one trial adapts (so the mean is of something)
     expect(a.timeStd).toBeGreaterThan(1);
     expect(a.adapted + b.adapted).toBeGreaterThan(0);
-  }, 30000);
+  }, 60000);
 });
 
 describe('a life, source by source and window by window, against a direct count', () => {

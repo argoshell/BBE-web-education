@@ -133,7 +133,7 @@ describe('the cognitive domain of a glider (Beer 2014, Sections 4-5)', () => {
       closest = Math.min(closest, spread);
     }
     expect(closest).toBe(5);
-  }, 30_000);
+  }, 60000);
 
   it('agrees with a slower search for a sample of patterns', () => {
     for (let p = 0; p < 1 << 24; p += 997) for (const form of ['W', 'R'] as const) {
@@ -268,7 +268,7 @@ describe('the structure of each class (Beer 2014, Figure 4)', () => {
     expect(code('GRAY')).toBe('.~~~~oo~~~~~o~~~~~~~~~~.');
     expect(code('GREEN')).toBe('.....II~~~~~I~~~~~~~~~~.');
   });
-}, 30_000);
+}, 60000);
 
 describe('structural coupling (Beer 2014, Section 7)', () => {
   it('leaves 4,458 of the 72,440 survivable W perturbations alive at level 2, 2,362 at level 5, 2,241 from level 10', () => {

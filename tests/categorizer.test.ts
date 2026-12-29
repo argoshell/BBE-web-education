@@ -9,7 +9,7 @@ const count = (b: boolean[]) => b.filter(Boolean).length;
 describe('the categorizer taken apart', () => {
   it('has nearly the same steady-state field for circles and lines', () => {
     expect(fieldDisagreement(velocityField(c, 'circle', 32, 28), velocityField(c, 'line', 32, 28))).toBeLessThan(0.01);
-  }, 30000);
+  }, 60000);
 
   it('with nothing in view rests only in a drift to the left or to the right', () => {
     expect(restingDrifts(c)).toEqual([-2.74, 2.74]);
@@ -33,7 +33,7 @@ describe('the categorizer taken apart', () => {
     // A circle comes into view sooner
     expect(seen.circle - seen.line).toBeGreaterThan(12);
     expect(seen.circle - seen.line).toBeLessThan(15);
-  }, 30000);
+  }, 60000);
 
   it('tips for a circle less than one time unit before it passes out of view, and not at all for a line from the same place', () => {
     const back = (q: { drift: number; x: number }) => Math.sign(q.drift) === Math.sign(q.x);
@@ -78,5 +78,5 @@ describe('the categorizer taken apart', () => {
         const r = commitTrial(c, shape, off, tweak, 0);
         expect(r.caught).toBe(r.backAtFirstExit !== false);
       }
-  }, 30000);
+  }, 60000);
 });

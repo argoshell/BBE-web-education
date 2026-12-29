@@ -130,7 +130,7 @@ describe('phototaxis presets', () => {
         expect(r.fh).toBeCloseTo(p.fitness.fh, 12);
         expect(r.fitness).toBeCloseTo(r.mean - 0.2 * r.std, 12);
         expect(r.std).toBeGreaterThan(0);
-      }, 20000);
+      }, 60000);
 
       it('approaches and stays near the first sources of a new life', () => {
         for (const seed of [11, 12, 13]) {
@@ -144,20 +144,20 @@ describe('phototaxis presets', () => {
       it('long-term stability: the recorded run is reproduced', () => {
         expect(m.protocol.stabilitySources).toBe(400);
         expectSameStability(longTermStability(robot, world, m.seeds.stability, m.protocol.stabilitySources), m.stability[0]);
-      }, 20000);
+      }, 60000);
 
       it('inversion of the sensors: the recorded trial is reproduced, and plasticity changed the weights', () => {
         const r = inversionTest(robot, world, m.seeds.inversion, m.protocol.inversionAt, m.protocol.sourcesAfter);
         expectSame(r, m.inversion[0]);
         expect(r.atTime).toBeGreaterThanOrEqual(m.protocol.inversionAt);
         expect(r.weightChange).toBeGreaterThan(0);
-      }, 20000);
+      }, 60000);
 
       it('the same inversion with plasticity frozen: the recorded trial is reproduced, and no weight moves', () => {
         const r = frozenInversionTest(robot, world, m.seeds.inversion, m.protocol.inversionAt, m.protocol.sourcesAfter);
         expectSame(r, m.frozenInversion[0]);
         expect(r.weightChange).toBe(0);
-      }, 20000);
+      }, 60000);
 
       it('the nine gain disruptions of section 5.3: the first recorded trial of each is reproduced', () => {
         const all = gainDisruptionTests(robot, world, m.seeds.gains, m.protocol.gainAt, m.protocol.gainSourcesAfter);
@@ -169,7 +169,7 @@ describe('phototaxis presets', () => {
         });
         // every disruption of a trial comes at the same change of source
         expect(new Set(all.map((g) => g.result.atSource)).size).toBe(1);
-      }, 30000);
+      }, 60000);
 
       it('Figure 5: the recorded point with the most trials that adapt is reproduced (5 trials)', () => {
         const rec = m.fig5.reduce((a, b) => (b.adapted > a.adapted ? b : a));
@@ -185,7 +185,7 @@ describe('phototaxis presets', () => {
         same(pt.std, rec.std);
         pt.times.forEach((t, k) => same(t, rec.times[k]));
         expect(pt.time).toBeGreaterThanOrEqual(rec.requested);
-      }, 30000);
+      }, 60000);
 
       const ok = recovered(m.inversion);
       if (ok.length >= 2) {
@@ -205,7 +205,7 @@ describe('phototaxis presets', () => {
           expect(r.after).toBeGreaterThanOrEqual(0.5);
           const f = frozenInversionTest(robot, world, m.seeds.inversion + k, m.protocol.inversionAt, m.protocol.sourcesAfter);
           expect(f.adapted).toBe(false);
-        }, 20000);
+        }, 60000);
       }
     });
   }
@@ -230,7 +230,7 @@ describe('what each preset is for', () => {
     expect(loose.length).toBeGreaterThan(ok.length);
     for (const x of loose) expect(x.looseTime!).toBeGreaterThan(10000);
     expect(looseRecovered(m.frozenInversion).length).toBe(0);
-  }, 30000);
+  }, 60000);
 
   it('alleles3: evolved with three alleles and half the noise; recovers from the inversion in most trials, never frozen, but loses phototaxis by itself in normal life', () => {
     const p = photoPresets.find((x) => x.id === 'alleles3')!, m = measured(p), w = presetWorld('alleles3');
@@ -246,7 +246,7 @@ describe('what each preset is for', () => {
     expect(looseRecovered(m.frozenInversion).length).toBe(0);
     // with nothing changed it holds the early sources and then loses them: not long-term stable
     for (const s of m.stability) { expect(s.stable).toBe(false); expect(s.quarters[1]).toBeLessThanOrEqual(0.1); }
-  }, 30000);
+  }, 60000);
 
   it('stable: phototaxis for 200 sources, and never again after an inversion', () => {
     const m = get('stable');
@@ -254,7 +254,7 @@ describe('what each preset is for', () => {
     for (const s of m.stability) expect(Math.min(s.quarters[0], s.quarters[1])).toBeGreaterThanOrEqual(0.9);
     expect(m.inversion.filter((x) => x.adapted).length).toBe(0);
     expect(m.frozenInversion.filter((x) => x.adapted).length).toBe(0);
-  }, 30000);
+  }, 60000);
 
   it('t800: with plasticity frozen it holds every source after the inversion; with plasticity on it holds the first ones and then loses them', () => {
     const m = get('t800');
@@ -270,7 +270,7 @@ describe('what each preset is for', () => {
       if (x.adapted) expect(x.heldAfter!).toBeLessThanOrEqual(0.25);
     }
     expect(recovered(m.inversion).length).toBe(0);
-  }, 30000);
+  }, 60000);
 
   it('nofh: evolved with no weight on F_H, few neurons stay in bounds; phototaxis for 100 sources, and never again after an inversion', () => {
     const p = photoPresets.find((x) => x.id === 'nofh')!, m = measured(p);
@@ -280,7 +280,7 @@ describe('what each preset is for', () => {
     for (const s of m.stability) expect(s.quarters[0]).toBeGreaterThanOrEqual(0.9);
     expect(m.inversion.filter((x) => x.adapted).length).toBe(0);
     expect(m.frozenInversion.filter((x) => x.adapted).length).toBe(0);
-  }, 30000);
+  }, 60000);
 
   it('quiet: evolved with noise of half the width, stable over 400 sources in every trial, and never again after an inversion', () => {
     const m = get('quiet'), w = presetWorld('quiet');
@@ -292,5 +292,5 @@ describe('what each preset is for', () => {
     }
     expect(m.inversion.filter((x) => x.adapted).length).toBe(0);
     expect(m.frozenInversion.filter((x) => x.adapted).length).toBe(0);
-  }, 30000);
+  }, 60000);
 });

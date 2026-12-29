@@ -53,7 +53,7 @@ describe('the ultrastability explorable', () => {
     expect(p.basins?.regions.slice().sort()).toEqual([0, 1, 2]);
     // The cycle passes through the basin of every resting state (so wherever it enters a region, it can fall in)
     expect(new Set(basinsCrossed(P.paperFigure4).regions)).toEqual(new Set([0, 1, 2]));
-  }, 30000);
+  }, 60000);
 
   it("along the proxy's line the number of equilibria changes only where it crosses a saddle-node curve", () => {
     const c = P.paperFigure4;
@@ -103,5 +103,5 @@ describe('the ultrastability explorable', () => {
     const p = portraits(P.twoNeuron);
     expect(p.eq[0].filter((q) => q.stable).map((q) => q.region).sort()).toEqual([1, 2, 3]);
     expect(readaptTime(P.twoNeuron, 1, 2)).toBeLessThan(80);
-  }, 30000);
+  }, 60000);
 });

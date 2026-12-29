@@ -18,7 +18,7 @@ describe('random circuits of growing size', () => {
     expect(c[4].allActive).toBeGreaterThan(0.15);
     expect(c[4].oscillating).toBeGreaterThan(r[4].oscillating + 0.2);
     expect(c[4].oscillating).toBeGreaterThan(c[1].oscillating);
-  }, 20000);
+  }, 60000);
 
   it('traces the same circuit it summarizes', () => {
     for (const seed of [3, 4, 5]) {

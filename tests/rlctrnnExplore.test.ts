@@ -266,7 +266,7 @@ describe('how far can it come from', () => {
     expect(r3(outputChange(withWeights(START2, weightsOf(i))) / ORIG)).toBe(P.grid[i][1]);
     expect(final(i, 'explore')).toBe(P.grid[i][2]);
     expect(final(i, 'settle')).toBe(P.gridSettle[i][2]);
-  }, 30000);
+  }, 60000);
   const bins = (rows: number[][]) => [0, 10, 20, 30, 40].map((lo) => { const r = rows.filter((g) => g[0] >= lo && g[0] < (lo === 40 ? 55 : lo + 10)); return r.filter((g) => g[2] > 0.9).length / r.length; });
   it('success falls with distance: almost all near, none from the far corners', () => {
     expect(P.grid).toHaveLength(6561);
@@ -285,7 +285,7 @@ describe('how far can it come from', () => {
     expect(Math.max(...P.grid.map((g) => g[0]))).toBeLessThan(55);
     expect(b[0]).toBeGreaterThan(0.95); expect(b[4]).toBe(0);
     for (let k = 1; k < 5; k++) expect(b[k]).toBeLessThan(b[k - 1]);
-  }, 30000);
+  }, 60000);
   it('the settling learner succeeds less often at every distance', () => {
     // The two files describe the same starts
     expect(P.gridSettle.map((g) => [g[0], g[1]])).toEqual(P.grid.map((g) => [g[0], g[1]]));
@@ -299,7 +299,7 @@ describe('how far can it come from', () => {
     }
     const a = bins(P.grid), s = bins(P.gridSettle);
     for (let k = 0; k < 4; k++) expect(s[k]).toBeLessThan(a[k]);
-  }, 30000);
+  }, 60000);
 });
 
 describe('metaparameters (settling regime)', () => {

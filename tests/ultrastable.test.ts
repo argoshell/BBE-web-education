@@ -395,7 +395,7 @@ describe('ultrastability: the paper\'s two-neuron circuit (Figures 3 to 6)', () 
     expect(new Set(crossed.regions)).toEqual(new Set([0, 1, 2]));
     // No cycle at rest
     expect(limitCycleAt(c, 0)).toBeNull();
-  }, 30000);
+  }, 60000);
 
   it('re-adapts to three of the four environments in order: fitness "around 75%"', () => {
     const segs = runTrial(c, cycleSequence(2));
@@ -439,7 +439,7 @@ describe('ultrastability: the paper\'s two-neuron circuit (Figures 3 to 6)', () 
     for (const k of counts) expect(k % 2).toBe(1);
     expect(proxyFamily(c).inputs(0.5)).toEqual([2.165, 0.1545]);
     expect(planeSpecAt(c, 1).inputs).toEqual([4.33, 0.309]);
-  }, 30000);
+  }, 60000);
 
   it('maps the basins of the adapted portrait, in the layout of the phase.basins job', () => {
     const grid = basinGrid(c, { res: 16 });
@@ -457,7 +457,7 @@ describe('ultrastability: the paper\'s two-neuron circuit (Figures 3 to 6)', () 
     let same = 0;
     for (let k = 0; k < 256; k++) if (job[k] === grid.labels[k]) same++;
     expect(same).toBeGreaterThan(245);
-  }, 30000);
+  }, 60000);
 });
 
 describe('ultrastability: the paper\'s gain-modulated circuit (Figure 10)', () => {
@@ -483,7 +483,7 @@ describe('ultrastability: the paper\'s gain-modulated circuit (Figure 10)', () =
     expect(Math.min(...o2)).toBeCloseTo(0.224, 2);
     expect(Math.max(...o2)).toBeCloseTo(0.857, 2);
     expect(new Set(basinsCrossed(c, cycle).regions)).toEqual(new Set([0, 1, 2, 3]));
-  }, 30000);
+  }, 60000);
 
   it('adapts to all four environments in any order, at either step', () => {
     expect(runTrial(c, cycleSequence(2)).every((s) => s.adaptedAtEnd && s.unadaptedCount <= 1)).toBe(true);
@@ -532,5 +532,5 @@ describe('ultrastability: analysis helpers', () => {
     // A slice of the basins with the third neuron started low
     const grid = basinGrid(three, { res: 4, others: [0.1] });
     expect(grid.labels).toHaveLength(16);
-  }, 30000);
+  }, 60000);
 });

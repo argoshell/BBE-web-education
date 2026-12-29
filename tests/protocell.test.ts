@@ -51,7 +51,7 @@ describe('the protocell', () => {
     expect(survivalTime(P, 14, 4, 200)).toBe(200);
   });
 
-  it('maps four regions: no survival outside, two transiently viable regions and one asymptotically viable', { timeout: 20000 }, () => {
+  it('maps four regions: no survival outside, two transiently viable regions and one asymptotically viable', { timeout: 60000 }, () => {
     const m = survivalMap(P, 60, 200);
     const at = (m1: number, m2: number) => m.score[Math.floor((m2 / 20) * 60) * 60 + Math.floor((m1 / 20) * 60)];
     expect(at(15, 15)).toBe(0);

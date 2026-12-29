@@ -325,7 +325,7 @@ describe('the 1974 chemistry', () => {
     expect(catalystAt.size).toBeGreaterThan(3);
   });
 
-  it('lasts longest at decay rates of 0.005 to 0.01, briefly at 0.02, not at all at 0.05, and less with little decay', { timeout: 30000 }, () => {
+  it('lasts longest at decay rates of 0.005 to 0.01, briefly at 0.02, not at all at 0.05, and less with little decay', { timeout: 60000 }, () => {
     // The explorable's chart: the same runs (seeds 400 to 411)
     const sw = lifetimeSweep({ pds: [0.0005, 0.001, 0.005, 0.01, 0.02, 0.05], runs: 12, steps: 3000 });
     const [m0005, m001, m005, m01, m02, m05] = sw.lifetimes[0].map(median);
@@ -337,7 +337,7 @@ describe('the 1974 chemistry', () => {
     expect(m05).toBeLessThan(20);
   });
 
-  it('needs bond inhibition at low decay rates: without it the cell dies sooner', { timeout: 30000 }, () => {
+  it('needs bond inhibition at low decay rates: without it the cell dies sooner', { timeout: 60000 }, () => {
     const sw = lifetimeSweep({ pds: [0.0005, 0.001, 0.002, 0.005], runs: 12, steps: 3000 });
     sw.pds.forEach((_, j) => expect(median(sw.lifetimes[0][j]), `pd ${sw.pds[j]}`).toBeGreaterThan(1.4 * median(sw.lifetimes[1][j])));
   });

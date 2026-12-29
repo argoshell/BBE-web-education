@@ -67,7 +67,7 @@ describe('stored measurements', () => {
     expect(s.corr.length).toBe(10);
     expect(s.corrWith.length).toBe(2);
     expect(Math.max(...s.corrWithout)).toBeLessThan(0.2);
-  }, 30000);
+  }, 60000);
 
   it('the swap test (Figure 3): the first trials of the extended and the basic preset replay within the stored counts; every extended robot recovers more often than every basic one', () => {
     // The stored counts are over the first 100 trials that adapt (initial weights 1, 2, 3, ...). All of them take
@@ -137,7 +137,7 @@ describe('stored measurements', () => {
     expect(Math.min(s.fitnessEnd.basic, s.fitnessEnd.basicDark)).toBeGreaterThan(0.35);
     // ...and afresh the basic robots score about where the paper's basic curves level off.
     for (const c of ['basic', 'basicDark']) { expect(mean(fresh(c))).toBeGreaterThan(0.12); expect(mean(fresh(c))).toBeLessThan(0.32); }
-  }, 30000);
+  }, 60000);
 
   it('fitness afresh with dark trials: the basic-with-dark preset\'s 50 evaluations replay, dark term included', () => {
     const run = presetRun('basicDark'), f = afresh(presetRobot('basicDark'), 'basicDark');
@@ -145,7 +145,7 @@ describe('stored measurements', () => {
     expect(f.fs).toBeCloseTo(run.freshParts.fs, 4);
     expect(f.fh).toBeCloseTo(run.freshParts.fh, 4);
     expect(f.fNh).toBeCloseTo(run.freshParts.fNh, 4);
-  }, 40000);
+  }, 60000);
 
   it('when it fails, it settles with every neuron above gamma and the light out of reach', () => {
     // Initial weights 2: the first tested trial that does not recover within 300 lights of the swap (as swapTrial
@@ -159,7 +159,7 @@ describe('stored measurements', () => {
     for (let s = l.n - 100; s < l.n; s++) { homeo += l.homeo[s]; approached += l.approached[s]; }
     expect(homeo / 100).toBeGreaterThan(0.999);
     expect(approached).toBe(0);
-  }, 30000);
+  }, 60000);
 
 });
 
@@ -224,5 +224,5 @@ describe('the text', () => {
       let h = 0; for (let s = 20; s < 40; s++) h += l.homeo[s];
       expect(h / 20).toBeGreaterThan(0.95);
     }
-  }, 30000);
+  }, 60000);
 });

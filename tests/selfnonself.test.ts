@@ -23,7 +23,7 @@ describe('the self/nonself model', () => {
 
   it('reproduces the stored fitness of every agent', () => {
     for (const a of presets.agents) expect(selfScore(decodeSelf(a.genome))).toBeCloseTo(a.fitness, 3);
-  }, 30000);
+  }, 60000);
 });
 
 describe('the agent in the figures', () => {
@@ -87,7 +87,7 @@ describe('all twelve agents', () => {
     expect(rows.filter((r) => r.errors.transparent - r.errors.intact < 2.5).length).toBeGreaterThanOrEqual(9);
     expect(rows.filter((r) => r.errors.mirror - r.errors.intact > 3).length).toBeGreaterThanOrEqual(6);
     expect(rows.filter((r) => r.errors.mirror - r.errors.intact < 1.5).length).toBeGreaterThanOrEqual(2);
-  }, 30000);
+  }, 60000);
 });
 
 describe('catching accuracy (the paper’s Figure 6)', () => {

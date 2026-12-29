@@ -159,7 +159,11 @@ Other open items:
 ## Cost
 
 Outside the sandbox's own tests (about 250, written with it), the suite grew from about 1,030 tests to about 1,600.
-The whole suite, 1,845 tests in 108 files, takes a little over two minutes on the 48-core machine it was written on
-and adds about four to five minutes of summed test time (the replays of stored phototaxis and homeostasis runs are most
-of that), so it will be noticeably slower on a small CI runner. If that is too slow for everyday use, the cheapest cuts are the
+The whole suite is 1,847 tests in 108 files: about 12 minutes of summed test time, a little over 3 minutes with four
+workers on the machine it was written on (2 minutes with all 48 cores), so expect several minutes on a CI runner. The
+replays of stored phototaxis and homeostasis runs are a third of it. Because CI runs with the default limits, the
+default time limit per test is now 60 s (`vite.config.ts`) and no test sets a shorter one: before that, two tests
+passed locally only because the suite had been run with a longer limit on the command line.
+
+If that is too slow for everyday use, the cheapest cuts are the
 per-preset Figure 5 replay (about 33 s) and the extra inversion replays (about 38 s).

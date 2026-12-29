@@ -77,7 +77,7 @@ describe('two coupled oscillators beneath the law', () => {
     let lo = 1, hi = 1.4;
     for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; if (Math.abs(settle({ ...P, w1: m, w2: m }, Math.PI - 0.1, 600).phi) > 3) lo = m; else hi = m; }
     expect(Math.abs((lo + hi) / 2 / wc - 1)).toBeLessThan(0.02);
-  }, 30000);
+  }, 60000);
 
   it('with Haken, Kelso and Bunz’s own values (Rayleigh only, beta 0.2) anti-phase blows up at slow tempos', () => {
     const H = { ...P, gamma: 0, beta: 0.2 };
@@ -113,5 +113,5 @@ describe('two coupled oscillators beneath the law', () => {
     expect(Math.abs(near.phi)).toBeGreaterThan(0.1);
     const far = settle({ ...P, w1: 1, w2: 1.3 }, 0.2, 400, 0.01, 150);
     expect(far.spread).toBeGreaterThan(0.3);
-  }, 20000);
+  }, 60000);
 });

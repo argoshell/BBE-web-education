@@ -195,7 +195,7 @@ describe('extended homeostatic adaptation (Iizuka & Di Paolo 2008): model', () =
     expect(fb.F).toBeCloseTo(avg(light.map((t) => t.near * t.homeo)), 12);
     expect(fb.fNh).toBe(0);
     expect(fb.fs).toBeCloseTo(avg(light.map((t) => t.near)), 12);
-  }, 20000);
+  }, 60000);
 
   it('runs of approached sources, and the swap trial on a robot that never approaches', () => {
     expect(runEnd([1, 1, 0, 1, 1, 1], 0, 6, 3)).toBe(5);
@@ -271,5 +271,5 @@ describe('extended homeostatic adaptation (Iizuka & Di Paolo 2008): model', () =
       expect(swapTrial(ext, 'extended', seed, adapted + 1, lights)).toEqual(t);
       expect(swapTrial(ext, 'extended', seed, adapted, lights)).toEqual({ adapted: -1, swapAt: -1, recovered: -1 });
     }
-  }, 30000);
+  }, 60000);
 });

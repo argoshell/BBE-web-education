@@ -7,5 +7,7 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   worker: { format: 'es' },
-  test: { include: ['tests/**/*.test.ts'] },
+  // The time limit is for a small CI machine: the slowest tests replay recorded experiments and take several seconds
+  // each on a fast one
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 60000 },
 })

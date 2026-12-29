@@ -49,7 +49,7 @@ describe('several behaviours, one circuit', () => {
     // So wheels only and both are the most alike
     const lowest = Math.min(m.played.wheels.walking!, m.played.both.walking!, m.played.walking.wheels!, m.played.walking.both!);
     expect(lowest).toBeLessThan(Math.min(m.played.wheels.both!, m.played.both.wheels!));
-  }, 30000);
+  }, 60000);
 
   it('needs the circle in view until late: no better than standing still without it, about 80% when it vanishes halfway', () => {
     for (const cond of MULTI_CONDITIONS) {
@@ -64,7 +64,7 @@ describe('several behaviours, one circuit', () => {
     for (let k = 1; k < walk.length; k++) expect(walk[k]).toBeGreaterThan(walk[k - 1]);
     const wheels = removal('wheels', timeGrid(5).filter((t) => t >= 150 && t < 220), 21);
     expect(Math.min(...wheels.perf)).toBeLessThan(0.85);
-  }, 30000);
+  }, 60000);
 
   // Walking amplifies last-digit rounding differences between JS engines (the page says so), so these margins allow a
   // point or two either way: Node and Chromium give 85.5% and 86.8% for the worst switch.

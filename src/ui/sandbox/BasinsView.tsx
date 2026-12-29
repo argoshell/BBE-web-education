@@ -7,7 +7,7 @@ import { useCanvas } from '../hooks/useCanvas';
 import { useJob } from '../hooks/useJob';
 import { drawXAxis, fillCell, fmt, niceTicks } from '../plot';
 import { clipped, drawFrame, frameOf, pointerIn, polyline } from './frame';
-import { spanOf, type Sb } from './state';
+import { spanOf, tidy, type Sb } from './state';
 import { useDebounced } from './useDebounced';
 
 export function BasinsView({ sb }: { sb: Sb }) {
@@ -111,7 +111,7 @@ export function BasinsView({ sb }: { sb: Sb }) {
                 <tr key={c}>
                   <td><span className="swatch" style={{ background: colorOf(c), opacity: 0.75 }} /></td>
                   <td>{a.kind === 'point' ? 'at rest: ' : 'still moving: '}
-                    <span className="num">{S.slice(0, 5).map((s, q) => (a.kind === 'point' || a.hi[q] - a.lo[q] < 1e-6 * (1 + Math.abs(a.hi[q])) ? `${s} = ${fmt((a.lo[q] + a.hi[q]) / 2, 3)}` : `${s} from ${fmt(a.lo[q], 3)} to ${fmt(a.hi[q], 3)}`)).join(', ')}{n > 5 ? ', …' : ''}</span></td>
+                    <span className="num">{S.slice(0, 5).map((s, q) => (a.kind === 'point' || a.hi[q] - a.lo[q] < 1e-6 * (1 + Math.abs(a.hi[q])) ? `${s} = ${fmt(tidy((a.lo[q] + a.hi[q]) / 2, sb.scale[q] ?? 0), 3)}` : `${s} from ${fmt(a.lo[q], 3)} to ${fmt(a.hi[q], 3)}`)).join(', ')}{n > 5 ? ', …' : ''}</span></td>
                   <td className="num">{fmt(100 * share(a.count), 1)}%</td>
                 </tr>
               ))}

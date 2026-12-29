@@ -24,7 +24,7 @@ import { ParamsPanel } from './ParamsPanel';
 import { PortraitView } from './PortraitView';
 import { RhythmView } from './RhythmView';
 import { RunEnd, SeriesView } from './SeriesView';
-import { BLANK, boxOf, entryState, seedsOf, stateFromUrl, tryCompile, type SandboxState, type Sb } from './state';
+import { BLANK, boxOf, entryState, seedsOf, stateFromUrl, tidy, tryCompile, type SandboxState, type Sb } from './state';
 import { VIEW_IDS, VIEWS } from './views';
 import './sandbox.css';
 import '../labs/labs.css';
@@ -95,7 +95,7 @@ export function SandboxPage() {
   const loadRef = useRef(loadEntry);
   useEffect(() => { loadRef.current = loadEntry; });
   useEffect(() => {
-    // (The page stays mounted while others are visited, so a link back to it arrives here, with or without a model)
+    // (A link to this page from this page does not start it again, unless it carries a whole state)
     const onHash = () => {
       if (parseHash().page !== PAGE) return;
       const m = hashParam('m'), at = hashParam('v') ?? undefined;
@@ -131,6 +131,7 @@ export function SandboxPage() {
   const eqJob = useJob('sandbox.equilibria', eqArgs);
   const eq = useMemo(() => (model && eqJob.value && eqJob.value.every((e) => e.x.length === model.states.length && e.aux.length === model.aux.length) ? eqJob.value : null), [model, eqJob.value]);
   const names = useMemo(() => (model ? [...model.states, ...model.aux] : []), [model]);
+  const scale = useMemo(() => (run ? run.states.map((a) => { let m = 0; for (let k = 0; k < a.length; k++) { const v = Math.abs(a[k]); if (v > m) m = v; } return m; }) : []), [run]);
 
   const setParam = (name: string, v: number | null) => setState((s) => {
     const over = { ...s.over }, k = model?.indexOfParam(name) ?? -1;
@@ -187,7 +188,7 @@ export function SandboxPage() {
 
   const unit = model.kind === 'map' ? 'step' : 't';
   const sb: Sb = {
-    model, ref, p, x0, start, seed: state.seed, run, pending: runJob.pending, cur, setCur, tNow, xNow, names,
+    model, ref, p, x0, start, seed: state.seed, run, pending: runJob.pending, cur, setCur, tNow, xNow, names, scale,
     color: (i) => theme.series[i] ?? theme.mutedMark, setParam, setStart, entry, eq, eqPending: eqJob.pending, seeds, box,
     show: (v) => layout.show(v, layout.beside === v ? null : layout.beside), theme,
   };
@@ -219,7 +220,7 @@ export function SandboxPage() {
         <canvas ref={overCanvas} role="img" aria-label="The run: every state against time, each on its own scale" style={{ touchAction: 'pan-y', cursor: 'ew-resize' }} onPointerDown={seek} onPointerMove={seek} />
       </div>
       <p className="small muted sb-stage-note">
-        {model.states.slice(0, 4).map((s, i) => <span key={s} className="chip" style={{ marginRight: 8 }}><span className="swatch" style={{ background: theme.series[i] }} />{s} <span className="num">{run ? fmt(run.states[i][cur], 3) : '—'}</span></span>)}
+        {model.states.slice(0, 4).map((s, i) => <span key={s} className="chip" style={{ marginRight: 8 }}><span className="swatch" style={{ background: theme.series[i] }} />{s} <span className="num">{run ? fmt(tidy(run.states[i][cur], scale[i]), 3) : '—'}</span></span>)}
         {model.states.length > 4 && '… '}
         {/* In place of the hint, so that the card keeps its height while the text is being typed */}
         {error ? <span className="error">The text has an error (see Model): this is the last version that worked.</span>
