@@ -9,6 +9,21 @@ import { hashParam, setHashParam } from '../urlState';
 export const LAB_NARROW = 900;
 /** From this width up there is room for a second view beside the first. */
 export const LAB_TWO = 1200;
+/** From this width up the guide has a column of its own. */
+export const LAB_RAIL = 1200;
+/** With the guide's column open, a second view needs this width. */
+export const LAB_TWO_RAIL = 1440;
+
+const RAIL_KEY = 'lab-guide-hidden';
+/** Whether the guide's column is open: folded once, it stays folded on the next visit and in the other labs. */
+export function useRailOpen(): [boolean, (open: boolean) => void] {
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem(RAIL_KEY) !== '1'; } catch { return true; } });
+  const set = useCallback((o: boolean) => {
+    setOpen(o);
+    try { if (o) localStorage.removeItem(RAIL_KEY); else localStorage.setItem(RAIL_KEY, '1'); } catch { /* storage refused: the choice lasts for this visit */ }
+  }, []);
+  return [open, set];
+}
 
 /** True while the window is at most `px` wide. */
 export function useMaxWidth(px: number): boolean {

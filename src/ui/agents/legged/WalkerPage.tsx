@@ -133,7 +133,7 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
   );
 
   const sides: LabSide[] = [
-    { id: 'guide', label: 'Guide', node: (
+    { id: 'guide', label: 'Guide', rail: true, node: (
       <WalkerExercise state={state} onState={ex.setState} onPreset={ex.resetTo} step={step} onStep={setStep} onShow={layout.show} onPrepare={layout.prepare}
         onEvolveThree={() => ex.setEvoConfig({ ...ex.evoConfig, spec: { ...ex.evoConfig.spec, controller: 'cpg', size: 3 } })} />
     ) },

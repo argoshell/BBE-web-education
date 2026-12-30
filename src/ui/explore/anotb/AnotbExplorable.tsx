@@ -222,6 +222,12 @@ export function AnotbExplorable() {
           delay leaves less time to decay, and a new posture, if it resets the memory, removes
           the pull toward A. And development becomes a change in a parameter of the dynamics, not the arrival of a concept.
         </p>
+        <p>
+          The error also needs more than one timescale. The field decides within a trial. The memory trace is ten times
+          slower and changes only during a reach, so it carries each reach over to the next trial. The resting level,
+          standing in for development, is held fixed here because it would change only over months. A fast decision made
+          on top of a slower history is enough to send the hand back to A.
+        </p>
         <div className="xp-summary">
           <h3>What you built</h3>
           <ul>

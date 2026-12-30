@@ -759,5 +759,6 @@ Clark & Toribio 1994 (authors' manuscript), the full ECAL 2017 paper of Kadihasa
   Review* 106:235–260; the user supplied it) for the phenomenon and experiments, and Dineva & Schöner (2018, *Connection
   Science* 30(1):53–80, open access) for the field model's equations. Thelen et al. (2001, BBS) is paywalled. Built as a
   draft (2026-12-22): *Reaching where you reached before* (`#/explore/anotb`), in chapter 2 after the phenomenal-laws page,
-  since Beer (2000) used it as one of three examples of a dynamical explanation (PLAN row 56).
+  since Beer (2000) used it as one of three examples of a dynamical explanation (PLAN row 56). Moved to Many
+  timescales on 2026-12-30 at the user's request: a fast decision on a slow memory of past reaches.
 - **Review:** _pending_

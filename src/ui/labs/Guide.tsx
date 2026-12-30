@@ -2,6 +2,7 @@
 // moves the workbench to the view a step needs when the step is opened.
 
 import { useRef, type ReactNode } from 'react';
+import { LAB_NARROW } from './useLabLayout';
 
 export interface GuideStep { title: string; body: ReactNode }
 
@@ -24,8 +25,15 @@ interface Props {
 export function Guide({ title, note, intro, steps, step, onStep, footer, viewName, onShowView }: Props) {
   const k = Math.min(Math.max(step, 0), steps.length - 1);
   const box = useRef<HTMLDivElement>(null);
-  // A new step starts at its top (the guide scrolls inside its panel beside the stage)
-  const go = (i: number) => { onStep(i); box.current?.closest('.lab-side')?.scrollTo({ top: 0 }); };
+  // A new step starts at its top: the guide scrolls inside its own panel, or on a phone with the page, under the stage
+  const go = (i: number) => {
+    onStep(i);
+    const el = box.current;
+    el?.closest('.lab-side')?.scrollTo({ top: 0 });
+    if (!el || !window.matchMedia(`(max-width: ${LAB_NARROW}px)`).matches) return;
+    const hidden = (el.closest('.lab')?.querySelector('.lab-left')?.getBoundingClientRect().height ?? 0) + 12 - el.getBoundingClientRect().top;
+    if (hidden > 0) window.scrollBy(0, -hidden);
+  };
   return (
     <div className="guide exercise" ref={box}>
       <h2>{title}</h2>

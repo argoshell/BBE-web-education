@@ -26,11 +26,11 @@ for (const pg of pages) {
   const row = { load };
   // A page on the stage-and-workbench frame (LabShell) shows one view at a time: open the one each step needs
   const shell = (await p.locator('.lab').count()) > 0;
-  const open = async (name) => { if (shell) { await p.locator('.lab [role=tab]', { hasText: name }).first().click(); await p.waitForTimeout(500 * throttle); } };
+  const open = async (name) => { const tab = p.locator('.lab [role=tab]', { hasText: name }).first(); if (shell && await tab.count()) { await tab.click(); await p.waitForTimeout(500 * throttle); } };
   const analyze = async (card) => { const b = card.locator('button', { hasText: 'Analyze' }); if (await b.count()) await b.click(); };
   // 1. Parameter slider (first range input in the sidebar)
   await open('Parameters');
-  const slider = p.locator(shell ? '.lab-side input[type=range]' : 'aside input[type=range]').first();
+  const slider = p.locator(shell ? '.lab-left .lab-side input[type=range]' : 'aside input[type=range]').first();
   if (await slider.count()) {
     await slider.focus();
     for (let k = 0; k < 10; k++) await p.keyboard.press('ArrowRight');

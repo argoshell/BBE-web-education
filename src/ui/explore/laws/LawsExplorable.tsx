@@ -149,8 +149,8 @@ export function LawsExplorable() {
           <p>
             The evolved agents on this site are explained mechanistically: a circuit, a body and a world, each with its own
             equations, coupled together. One of Zednik’s two examples of a mechanistic dynamical explanation is such an
-            agent: Beer’s (2003) agent that catches circles and avoids diamonds. (The other is the model behind the next
-            page, <a href="#/explore/anotb">Reaching where you reached before</a>.) Beer splits it into two coupled parts, the
+            agent: Beer’s (2003) agent that catches circles and avoids diamonds. (The other is the model behind
+            a later page, <a href="#/explore/anotb">Reaching where you reached before</a>.) Beer splits it into two coupled parts, the
             embodied circuit and its environment, shows what each does to the other, and then explains the circuit’s part
             through its individual neurons. For Zednik that is a mechanism whose parts span brain, body and world, and act on
             each other continuously. Phenomenal descriptions still appear, such as a phase for the walker’s rhythm or a

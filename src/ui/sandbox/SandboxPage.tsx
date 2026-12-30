@@ -233,7 +233,7 @@ export function SandboxPage() {
   const sides: LabSide[] = [
     { id: 'model', label: 'Model', node: <ModelPanel draft={draft} onEdit={edit} error={error} model={model} state={state} onText={(t) => open({ text: t, over: {}, x0: {}, seed: 1 }, 'series')} onBake={bake} /> },
     { id: 'params', label: 'Parameters', node: <ParamsPanel sb={sb} state={state} onState={setState} /> },
-    { id: 'guide', label: 'Guide', node: (
+    { id: 'guide', label: 'Guide', rail: true, node: (
       <GuidePanel entry={entry} edited={!!entry && entry.text !== state.text} step={step} onStep={setStep} onShow={(v) => layout.show(v, layout.beside === v ? null : layout.beside)}
         onPrepare={(v) => layout.prepare(v, layout.beside === v ? null : layout.beside)} onLoad={(id) => loadEntry(id)} has={(id) => !!entryById(id)} />
     ) },
