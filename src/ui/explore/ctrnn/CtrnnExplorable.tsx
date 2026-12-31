@@ -12,6 +12,7 @@ import { centerCrossing, twoNeuron } from './circuits';
 import {
   EulerFigure, HookFigure, LeakyFigure, MemoryFigure, ParamTable, PlaneFigure, SelfLoopFigure, SigmoidFigure, StepResponseFigure, TimeStepFigure,
 } from './figures';
+import { Derivation } from '../Equation';
 import { Sources } from '../Sources';
 
 const sections: SectionInfo[] = [
@@ -112,17 +113,20 @@ export function CtrnnExplorable() {
           over time: its <b>state</b> <Sym c={c1}>y</Sym>. Picture the water level in a container with a hole in the bottom.
           An <b>input</b> <Sym>I</Sym> pours in, and the fuller the container, the faster water leaks out.<FnRef id="bucket" n={1} />
         </p>
+        <p>
+          In words: <i>the state changes by what pours in, minus what leaks out.</i> The equation in the figure says the
+          same thing in symbols. The number under each symbol is its value at this moment, and the bars show the terms
+          adding up.
+        </p>
         <WhenNear minHeight={260}><LeakyFigure tau={tau} setTau={setTau} input={input} setInput={setInput} /></WhenNear>
         <p>
-          Hold the button. The state rises quickly at first, then more slowly, and levels off exactly at <Sym>I</Sym>, where
-          the inflow matches the leak. Let go and it drains back to 0 the same way. In symbols:
+          Hold the button and watch the bars. At first there is only input, and the state rises quickly. As it rises the
+          leak grows, less is left over, and the rise slows. It levels off exactly at <Sym>I</Sym>, where the leak has
+          grown as large as the inflow and the two cancel. Let go and it drains back to 0 the same way.
         </p>
-        <div className="xp-eq" role="math" aria-label="tau times dy/dt equals minus y plus I">
-          <Sym>τ</Sym> <Sym c={c1}>ẏ</Sym> = −<Sym c={c1}>y</Sym> + <Sym>I</Sym>
-        </div>
         <p>
-          Read it as: <i>the state moves toward the input at a rate proportional to how far away it is.</i> The dot over
-          <Sym c={c1}> y</Sym> means its rate of change. The <b>time constant</b> <Sym>τ</Sym> sets how sluggish the neuron is.
+          So −<Sym c={c1}>y</Sym> + <Sym>I</Sym> is also how far the state still has to go, and the equation can be read as: <i>the
+          state moves toward the input at a rate proportional to how far away it is.</i> The <b>time constant</b> <Sym>τ</Sym> sets how sluggish the neuron is.
           Change it in the figure’s caption (it is {tau.toFixed(1)} now) and try the button again.
         </p>
         <Predict question="If you double τ, the time it takes the state to get 63% of the way to I will…"
@@ -160,15 +164,13 @@ export function CtrnnExplorable() {
       <Section id="output" n={2} title="From state to output">
         <p>
           A neuron’s state isn’t what other neurons see. Neurons communicate through their <b>output</b> <Sym c={c1}>o</Sym>,
-          a firing rate between 0 (silent) and 1 (firing as fast as it can). The output is a squashed version of the state:
+          a firing rate between 0 (silent) and 1 (firing as fast as it can). The output is a squashed version of the state: add a constant, the <b>bias</b> <Sym>θ</Sym>, then pass
+          the sum through a function σ that turns any number into one between 0 and 1.
         </p>
-        <div className="xp-eq" role="math" aria-label="o equals sigma of y plus theta, where sigma of x is 1 over 1 plus e to the minus x">
-          <Sym c={c1}>o</Sym> = σ(<Sym c={c1}>y</Sym> + <Sym>θ</Sym>), &nbsp; where σ(x) = 1 / (1 + e<sup>−x</sup>)
-        </div>
         <WhenNear minHeight={320}><SigmoidFigure theta={theta} setTheta={setTheta} /></WhenNear>
         <p>
           Drag along the curve. Very negative states give an output near 0 and very positive states an output near 1: the
-          output <b>saturates</b>. Only in a middle band does the output follow the state. The <b>bias</b> <Sym>θ</Sym> slides
+          output <b>saturates</b>. Only in a middle band does the output follow the state. The bias <Sym>θ</Sym> slides
           that band along (change θ in the figure’s caption). The output is exactly one half where
           <Sym c={c1}> y</Sym> = −<Sym>θ</Sym>, so with θ = {theta.toFixed(2)} the neuron needs a state above
           {' '}{(-theta).toFixed(2)} before it fires at more than half its maximum rate.
@@ -185,11 +187,9 @@ export function CtrnnExplorable() {
       <Section id="self" n={3} title="Listening to itself">
         <p>
           Now connect the neuron’s output back to its own input through a <b>weight</b> <Sym>w</Sym>. This loop is what the
-          “recurrent” in CTRNN means:
+          “recurrent” in CTRNN means. The equation from step 1 gains one term: the neuron’s own output <Sym c={c1}>o</Sym>, from step 2, times
+          the weight.
         </p>
-        <div className="xp-eq" role="math" aria-label="tau times dy/dt equals minus y plus w sigma of y plus theta plus I">
-          <Sym>τ</Sym> <Sym c={c1}>ẏ</Sym> = −<Sym c={c1}>y</Sym> + <Sym>w</Sym> σ(<Sym c={c1}>y</Sym> + <Sym>θ</Sym>) + <Sym>I</Sym>
-        </div>
         <p>
           The input the neuron receives now depends on its own state. Where does it come to rest? Where the state stops
           changing: where the total input, <Sym>w</Sym> σ(<Sym>y</Sym> + <Sym>θ</Sym>) + <Sym>I</Sym>, equals the leak,
@@ -210,9 +210,18 @@ export function CtrnnExplorable() {
         <Aside title="Hint">
           <p>
             The line has slope 1. The curve is steepest at the neuron’s threshold, where its slope is <Sym>w</Sym>/4, so it
-            can only cross the line three times if <Sym>w</Sym> &gt; 4. Then slide the threshold to where the curve rises, by
+            can only cross the line three times if <Sym>w</Sym> &gt; 4 (worked out in “Why more than 4?”). Then slide the threshold to where the curve rises, by
             setting θ near −w/2. <Act onClick={() => { setW3(6); setTh3(-3); }}>Show me w = 6, θ = −3</Act>
           </p>
+        </Aside>
+        <Aside title="Why more than 4?">
+          <Derivation lines={[
+            { why: <>At a resting state nothing changes, so the terms cancel (with <Sym>I</Sym> = 0): the curve meets the line.</>, math: <>w o = y, &nbsp; where o = σ(y + θ)</> },
+            { why: <>The line climbs by 1 for each step of 1. Between two crossings next to each other the curve has to leave the line and come back to it, so with three crossings it must be steeper than the line somewhere.</>, math: <>slope of the curve &gt; 1, for some y</> },
+            { why: <>The slope of σ is the output times what the output lacks of 1, so the curve’s slope is:</>, math: <>w · o (1 − o)</> },
+            { why: <>That product is largest when the output is one half, at the neuron’s threshold.</>, math: <>o (1 − o) ≤ ½ · ½ = ¼</> },
+            { why: <>So the curve is never steeper than w/4, and to be steeper than the line anywhere it needs:</>, math: <>w / 4 &gt; 1, &nbsp; that is, w &gt; 4</> },
+          ]} />
         </Aside>
         <p>
           With three crossings, the middle one is a watershed. Drop the state just to its right and the input beats the

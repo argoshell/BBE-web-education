@@ -2,7 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { circuitPeriod, drive, driveSlope, equilibria1D, equilibriumCurve, flipStep, foldInputs, leakyResponse } from '../src/sim/analysis/neuron1d';
+import { circuitPeriod, drive, driveSlope, driveTerms, equilibria1D, equilibriumCurve, flipStep, foldInputs, leakyResponse } from '../src/sim/analysis/neuron1d';
+import { CTRNN } from '../src/sim/core/ctrnn';
 import { simpleOscillator } from '../src/sim/agents/oscillator';
 
 // Dynamica's folds of the neuron with w = 8, theta = -4 over its input (tests/fixtures/dynamica.json)
@@ -10,6 +11,27 @@ const dynamicaFolds = (JSON.parse(readFileSync(new URL('./fixtures/dynamica.json
   .map((b) => ({ I: b.parameters[0], y: b.point[0] })).sort((a, b) => a.I - b.I);
 
 describe('self-connected neuron', () => {
+  it('the terms shown under the equation add up to the rate the simulation uses', () => {
+    for (const p of [{ tau: 1, w: 0, theta: 0, I: 3 }, { tau: 2.5, w: 6, theta: -3, I: 0 }, { tau: 0.4, w: -5, theta: 1.5, I: 0.7 }]) for (const y of [-2, 0, 0.6, 4]) {
+      const t = driveTerms(p, y), net = CTRNN.fromParams({ size: 1, taus: [p.tau], biases: [p.theta], gains: [1], weights: [p.w] }), dt = 1e-3;
+      expect(t.total).toBe(drive(p, y));
+      net.setNeuronState(0, y);
+      expect(t.self).toBeCloseTo(p.w * net.outputs[0], 12);
+      net.externalInputs[0] = p.I;
+      net.eulerStep(dt);
+      expect((net.states[0] - y) / dt).toBeCloseTo(t.rate, 9);
+    }
+  });
+
+  it('no line of slope 1 is crossed three times unless w is more than 4', () => {
+    // The last lines of the page's derivation: the curve's slope is w o (1 - o), at most w / 4
+    for (const w of [2, 4, 6]) {
+      let steepest = -Infinity;
+      for (let y = -10; y <= 10; y += 0.01) steepest = Math.max(steepest, driveSlope({ tau: 1, w, theta: 0, I: 0 }, y) + 1);
+      expect(steepest).toBeCloseTo(w / 4, 4);
+    }
+  });
+
   it('without a self-connection rests at y = I', () => {
     const eq = equilibria1D({ tau: 1, w: 0, theta: 0, I: 1.7 });
     expect(eq).toHaveLength(1);

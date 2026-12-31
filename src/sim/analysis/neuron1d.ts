@@ -25,6 +25,13 @@ export function drive(p: SelfNeuron, y: number): number {
   return -y + p.w * sigmoid(y + p.theta) + p.I;
 }
 
+/** The terms of tau dy/dt = -y + w sigma(y + theta) + I at a state: their sum is the right-hand side, and `rate` is
+ *  dy/dt itself. */
+export function driveTerms(p: SelfNeuron, y: number): { leak: number; self: number; input: number; total: number; rate: number } {
+  const leak = -y, self = p.w * sigmoid(y + p.theta), total = leak + self + p.I;
+  return { leak, self, input: p.I, total, rate: total / p.tau };
+}
+
 /** Slope of drive(y): -1 + w sigma'(y + theta). Negative at a stable equilibrium. */
 export function driveSlope(p: SelfNeuron, y: number): number {
   const o = sigmoid(y + p.theta);

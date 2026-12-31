@@ -58,6 +58,22 @@ it before changing the home page or the map, or starting a new explorable.
 - **Sandbox last**, with a link into the lab page carrying the reader's circuit in the URL.
 - Colors of symbols in equations match the figures (neuron slots from `neuronColor`).
 
+## Equations (pilot: steps 1 to 3 of the CTRNN page, 2026-12-31)
+
+An equation is part of the explanation, not a line to copy down. After the user's example
+(https://pitch-stability-math.netlify.app/, "Where is the airplane in this equation?"). Built from `Equation.tsx`.
+
+- **Words, then symbols, then numbers.** Say the relation in a sentence first. The equation stands right under its
+  picture, inside the figure (`EqFrame`), and each symbol has its value at this moment beneath it (`LiveEquation`).
+- **Every symbol can be pointed at.** Choosing one says what it is and draws a dotted line to its place in the picture,
+  where its value is tagged. A symbol with no place in the picture is a sign that the picture lacks something.
+- **Definitions get a line of their own** ("where o = σ(y + θ)"), which also keeps the main line short enough for a phone.
+- **Read it as terms that compete.** `Balance` shows the terms of a sum as bars and their total, and a sentence says
+  what follows: the state rises, falls, rests, or is balanced where any disturbance will grow.
+- **Equations grow.** A later step keeps the equation of the step before and underlines what is new.
+- **Derivations open a line at a time** (`Derivation`), each line with what was done and why.
+- The numbers come from a function in `src/sim/analysis/` that is tested against the simulation, not from the drawing.
+
 ## Layout rules (permanent)
 
 - **Controls live with their figure, in the closest caption.** Every scrubbable number, slider or checkbox that changes

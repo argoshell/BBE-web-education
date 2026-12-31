@@ -3,14 +3,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlaneSlice } from '../../../sim/analysis/phasePlane';
-import { circuitPeriod, drive, equilibria1D, equilibriumCurve, flipStep, foldInputs, steppedOutputs } from '../../../sim/analysis/neuron1d';
+import { circuitPeriod, drive, driveTerms, driveSlope, equilibria1D, equilibriumCurve, flipStep, foldInputs, steppedOutputs } from '../../../sim/analysis/neuron1d';
 import { sigmoid, type CTRNNParams } from '../../../sim/core/ctrnn';
 import { useCanvas } from '../../hooks/useCanvas';
 import { linear } from '../../plot';
 import { neuronColor, useTheme, withAlpha } from '../../theme';
 import { useLiveCircuit } from '../useLive';
 import { CircuitDiagram, LiveControls, LiveTrace, SignKey, type TraceSeries } from '../views';
-import { Figure, HoldButton, Scrub } from '../widgets';
+import { Balance, EqFrame, LiveEquation, type Place } from '../Equation';
+import { Figure, HoldButton, Scrub, Sym } from '../widgets';
 import { DRIVEN_OSCILLATOR } from './circuits';
 import { dot, frame, PAD, polyline } from './draw';
 import { PhasePlane } from './plane';
@@ -85,21 +86,27 @@ export function HookFigure({ drive, setDrive }: { drive: number; setDrive: (v: n
 // ---------------------------------------------------------------- 1. Leaky integration
 
 /** A container that fills toward the input level and leaks in proportion to its level. */
-function Tank({ y, target, held, color }: { y: number; target: number; held: boolean; color: string }) {
+const tankY = (v: number) => 140 - ((Math.max(-0.5, Math.min(5, v)) + 0.5) / 5.5) * 130;
+
+function Tank({ y, target, held, color, rate, pick, onPick, svg }: { svg: React.RefObject<SVGSVGElement | null>; y: number; target: number; held: boolean; color: string; rate: number; pick: string | null; onPick: (id: string) => void }) {
   const theme = useTheme();
-  const H = 150, top = 10, bottom = 140, lo = -0.5, hi = 5;
-  const py = (v: number) => bottom - ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (bottom - top);
+  const H = 150, top = 10, bottom = 140, py = tankY;
   const zero = py(0);
   return (
-    <svg viewBox={`0 0 120 ${H}`} width="100%" style={{ maxWidth: 140, display: 'block', margin: '0 auto' }} role="img" aria-label={`State y = ${y.toFixed(2)}${held ? `, heading toward ${target.toFixed(1)}` : ''}`}>
+    <svg ref={svg} viewBox={`0 0 120 ${H}`} width="100%" style={{ maxWidth: 140, display: 'block', margin: '0 auto' }} role="img" aria-label={`State y = ${y.toFixed(2)}${held ? `, heading toward ${target.toFixed(1)}` : ''}`}>
       <rect x={30} y={top} width={60} height={bottom - top} fill={theme.surface2} stroke={theme.axis} />
-      <rect x={30} y={Math.min(py(y), zero)} width={60} height={Math.abs(zero - py(y))} fill={withAlpha(color, 0.55)} />
+      <rect x={30} y={Math.min(py(y), zero)} width={60} height={Math.abs(zero - py(y))} fill={withAlpha(color, pick === 'leak' ? 0.9 : 0.55)} onClick={() => onPick('leak')} style={{ cursor: 'pointer' }} />
       <line x1={26} x2={94} y1={zero} y2={zero} stroke={theme.muted} strokeWidth={1} />
       <text x={22} y={zero + 4} fontSize={10} textAnchor="end" fill={theme.muted}>0</text>
       {held && <>
-        <line x1={24} x2={96} y1={py(target)} y2={py(target)} stroke={theme.text2} strokeDasharray="4 3" strokeWidth={1.5} />
+        <line x1={24} x2={96} y1={py(target)} y2={py(target)} stroke={theme.text2} strokeDasharray="4 3" strokeWidth={pick === 'input' ? 3 : 1.5} />
         <text x={98} y={py(target) + 4} fontSize={10} fill={theme.text2}>I</text>
       </>}
+      {pick === 'rate' && Math.abs(rate) > 0.02 && (() => {
+        // How fast the level is changing: an arrow from the surface, as long as the change in half a time unit
+        const y0 = py(y), y1 = py(y + 0.5 * rate), s = Math.sign(y0 - y1);
+        return <path d={`M110 ${y0}V${y1}M106 ${y1 + 5 * s}L110 ${y1}L114 ${y1 + 5 * s}`} fill="none" stroke={theme.text} strokeWidth={2} />;
+      })()}
       <text x={60} y={py(y) - 5} fontSize={11} textAnchor="middle" fill={theme.text} className="num">y = {y.toFixed(2)}</text>
     </svg>
   );
@@ -114,16 +121,36 @@ export function LeakyFigure({ tau, setTau, input, setInput }: { tau: number; set
   const { setInput: setLiveInput } = live;
   useEffect(() => { setLiveInput(0, held ? input : 0); }, [held, input, setLiveInput]);
   const c = neuronColor(theme, 1);
+  const [pick, setPick] = useState<string | null>(null);
   const series: TraceSeries[] = useMemo(() => [
-    { label: 'input I', color: theme.text2, get: (h) => h.I[0], fill: true },
-    { label: 'state y', color: c, get: (h) => h.y[0] },
-  ], [theme, c]);
+    { label: 'input I', color: pick === 'leak' ? withAlpha(theme.text2, 0.35) : theme.text2, get: (h) => h.I[0], fill: true },
+    { label: 'state y', color: pick === 'input' ? withAlpha(c, 0.35) : c, get: (h) => h.y[0] },
+  ], [theme, c, pick]);
+  const tank = useRef<SVGSVGElement>(null);
+  const place = (id: string): Place => {
+    const at = id === 'leak' ? [60, (tankY(0) + tankY(live.y[0])) / 2] : id === 'input' ? (held ? [90, tankY(input)] : null) : [110, tankY(live.y[0] + 0.5 * now.rate)];
+    const k = (tank.current?.getBoundingClientRect().width ?? 0) / 120;
+    return at && { el: tank.current, x: at[0] * k, y: at[1] * k };
+  };
+  const y = live.y[0], now = driveTerms({ tau, w: 0, theta: 0, I: held ? input : 0 }, y), still = Math.abs(now.total) < 0.02;
   return (
     <Figure caption={<>Hold the button to pour in an input of <Scrub label="input strength" value={input} onChange={setInput} min={0.5} max={4.5} step={0.5} />. Release it and watch the state drain away. Time constant τ = <Scrub label="time constant" value={tau} onChange={setTau} min={0.2} max={5} step={0.1} />.</>}>
+      <EqFrame>
       <div ref={box} className="xp-fig-grid side">
-        <Tank y={live.y[0]} target={input} held={held} color={c} />
+        <Tank svg={tank} y={y} target={input} held={held} color={c} rate={now.rate} pick={pick} onPick={setPick} />
         <LiveTrace live={live} series={series} range={[-0.5, 5]} height={150} />
       </div>
+      <LiveEquation label="tau times dy/dt equals minus y plus I" pick={pick} onPick={setPick} place={place} items={[
+        { id: 'rate', sym: <><Sym>τ</Sym> <Sym c={c}>ẏ</Sym></>, say: 'tau times dy/dt', value: now.total, about: <>The dot means “rate of change”, so ẏ is how fast the state is changing. It is the sum of the other terms divided by τ: {now.total.toFixed(2)} / {tau.toFixed(1)} = <b className="num">{now.rate.toFixed(2)}</b> per time unit now. The arrow beside the container shows it.</> },
+        '=',
+        { id: 'leak', sym: <>−<Sym c={c}>y</Sym></>, say: 'minus y', value: now.leak, color: c, about: <>The leak. It is as large as the state itself, and pulls it back toward 0: the fuller the container, the faster it empties.</> },
+        '+',
+        { id: 'input', sym: <Sym>I</Sym>, say: 'I', value: now.input, about: <>The input: what pours in. It is {input.toFixed(1)} while you hold the button and 0 when you let go.</> },
+      ]} />
+      </EqFrame>
+      <Balance max={5} rows={[{ label: <>−<Sym c={c}>y</Sym></>, value: now.leak, color: c }, { label: <Sym>I</Sym>, value: now.input, color: theme.text2 }]}
+        total={{ label: <><Sym>τ</Sym> <Sym c={c}>ẏ</Sym></>, value: now.total, color: theme.text }} />
+      <p className="xp-readout" style={{ textAlign: 'center' }}>{still ? 'The terms cancel: the state stays where it is.' : now.total > 0 ? 'The input is larger than the leak: the state rises.' : 'The leak is larger than the input: the state falls.'}</p>
       <LiveControls live={live}>
         <HoldButton onHold={(h) => { setHeld(h); if (h) live.setPlaying(true); }}>Hold to apply input</HoldButton>
       </LiveControls>
@@ -198,36 +225,47 @@ export function EulerFigure({ tau }: { tau: number }) {
 export function SigmoidFigure({ theta, setTheta }: { theta: number; setTheta: (v: number) => void }) {
   const theme = useTheme();
   const [yPos, setYPos] = useState(1);
+  const [pick, setPick] = useState<string | null>(null);
   const c = neuronColor(theme, 1);
   const xr: [number, number] = [-8, 8], yr: [number, number] = [-0.02, 1.02];
   const o = sigmoid(yPos + theta);
-  const scales = useRef<{ x: ReturnType<typeof linear> } | null>(null);
+  const scales = useRef<{ x: ReturnType<typeof linear>; y: ReturnType<typeof linear> } | null>(null);
   const { boxRef, canvasRef } = useCanvas(230, (ctx, w, h) => {
     const x = linear(xr[0], xr[1], PAD.l, w - PAD.r), y = linear(yr[0], yr[1], h - PAD.b, PAD.t);
-    scales.current = { x };
+    scales.current = { x, y };
     frame(ctx, theme, w, h, x, y, xr, yr, 'state y (drag along the curve)', 'output o');
     const curve = (th: number) => Array.from({ length: 241 }, (_, k): [number, number] => { const v = xr[0] + ((xr[1] - xr[0]) * k) / 240; return [x(v), y(sigmoid(v + th))]; });
     if (theta !== 0) { ctx.strokeStyle = withAlpha(theme.muted, 0.6); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; polyline(ctx, curve(0)); ctx.stroke(); ctx.setLineDash([]); }
     // Threshold
     if (-theta >= xr[0] && -theta <= xr[1]) {
-      ctx.strokeStyle = theme.text2; ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
+      ctx.strokeStyle = theme.text2; ctx.setLineDash([2, 3]); ctx.lineWidth = pick === 'theta' ? 3 : 1;
       ctx.beginPath(); ctx.moveTo(x(-theta), y(0)); ctx.lineTo(x(-theta), y(1)); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = theme.text2; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = -theta > 4 ? 'right' : 'left';
       ctx.fillText(`threshold y = −θ = ${(-theta).toFixed(1)}`, x(-theta) + (-theta > 4 ? -6 : 6), y(0.93)); ctx.textAlign = 'left';
     }
-    ctx.strokeStyle = c; ctx.lineWidth = 2.5; polyline(ctx, curve(theta)); ctx.stroke();
-    // The current point
-    ctx.strokeStyle = withAlpha(theme.text, 0.4); ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(x(yPos), y(0)); ctx.lineTo(x(yPos), y(o)); ctx.lineTo(x(xr[0]), y(o)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = c; ctx.lineWidth = pick === 'sigma' ? 5 : 2.5; polyline(ctx, curve(theta)); ctx.stroke();
+    // The current point: up from its state, and across to its output
+    ctx.setLineDash([3, 3]);
+    for (const [id, a, b] of [['y', [x(yPos), y(0)], [x(yPos), y(o)]], ['o', [x(yPos), y(o)], [x(xr[0]), y(o)]]] as const) {
+      ctx.strokeStyle = withAlpha(theme.text, pick === id ? 1 : 0.4); ctx.lineWidth = pick === id ? 3 : 1;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    ctx.setLineDash([]);
     dot(ctx, x(yPos), y(o), 6, c, theme.surface);
-  }, [theta, yPos, theme, c]);
+  }, [theta, yPos, theme, c, pick]);
   const setFromPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const s = scales.current; if (!s) return;
     const rect = e.currentTarget.getBoundingClientRect();
     setYPos(Math.max(xr[0], Math.min(xr[1], Math.round(s.x.invert(e.clientX - rect.left) * 10) / 10)));
   };
+  const place = (id: string): Place => {
+    const q = scales.current; if (!q) return null;
+    const [u, v] = id === 'o' ? [xr[0], o] : id === 'y' ? [yPos, 0] : id === 'theta' ? [-theta, 0.5] : [Math.min(7, 2.5 - theta), sigmoid(Math.min(7, 2.5 - theta) + theta)];
+    return u < xr[0] || u > xr[1] ? null : { el: canvasRef.current, x: q.x(u), y: q.y(v) };
+  };
   return (
     <Figure caption={<>The output o = σ(y + θ) with bias θ = <Scrub label="bias" value={theta} onChange={setTheta} min={-6} max={6} step={0.25} digits={2} />. The dashed curve is θ = 0. Drag on the plot to move the state.</>}>
+      <EqFrame>
       <div className="xp-fig-grid side">
         <div>
           <CircuitDiagram outputs={[o]} labels={['']} colors={[c]} edges={[]} size={160} />
@@ -239,6 +277,17 @@ export function SigmoidFigure({ theta, setTheta }: { theta: number; setTheta: (v
             onPointerMove={(e) => { if (e.buttons) setFromPointer(e); }} />
         </div>
       </div>
+      <LiveEquation label="o equals sigma of y plus theta" pick={pick} onPick={setPick} place={place} items={[
+        { id: 'o', sym: <Sym c={c}>o</Sym>, say: 'o', value: o, color: c, about: <>The output: what other neurons receive. Always between 0 and 1.</> },
+        '=',
+        { id: 'sigma', sym: 'σ', say: 'sigma', about: <>The squashing function, σ(x) = 1 / (1 + e<sup>−x</sup>): 0 far to one side, 1 far to the other, ½ at x = 0. Now x = {yPos.toFixed(2)} + {theta < 0 ? `(−${(-theta).toFixed(2)})` : theta.toFixed(2)} = {(yPos + theta).toFixed(2).replace('-', '−')}.</> },
+        '(',
+        { id: 'y', sym: <Sym c={c}>y</Sym>, say: 'y', value: yPos, color: c, about: <>The state, from step 1. Drag on the plot to change it.</> },
+        '+',
+        { id: 'theta', sym: <Sym>θ</Sym>, say: 'theta', value: theta, about: <>The bias. It is added to the state, so it moves the whole curve sideways: the output is ½ where the two cancel, at y = −θ.</> },
+        ')',
+      ]} />
+      </EqFrame>
     </Figure>
   );
 }
@@ -255,33 +304,36 @@ export function SelfLoopFigure({ w, theta, I, setW, setTheta, onEquilibria }: {
   useEffect(() => { onEquilibria?.(eq.length); }, [eq.length, onEquilibria]);
   const xr: [number, number] = [-4, 10];
   // A ball dropped by the reader flows along the line
-  const [ball, setBall] = useState<number | null>(null);
+  // (It starts at rest: with no self-connection the resting state is at 0)
+  const [ball, setBall] = useState<number>(0);
+  const [pick, setPick] = useState<string | null>(null);
+  const now = driveTerms(p, ball);
   const pRef = useRef(p);
   useEffect(() => { pRef.current = p; }, [p]);
-  const moving = ball !== null && Math.abs(drive(p, ball)) > 1e-3;
+  const moving = Math.abs(now.total) > 1e-3;
   useEffect(() => {
     if (!moving) return;
     let raf = 0, last = performance.now();
     const loop = (now: number) => {
       const T = Math.min(0.05, (now - last) / 1000) * 2; last = now;
-      setBall((b) => { if (b === null) return b; let v = b; for (let k = 0; k < 20; k++) v += (T / 20) * drive(pRef.current, v); return v; });
+      setBall((b) => { let v = b; for (let k = 0; k < 20; k++) v += (T / 20) * drive(pRef.current, v); return v; });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [moving]);
-  const scales = useRef<ReturnType<typeof linear> | null>(null);
+  const scales = useRef<{ x: ReturnType<typeof linear>; y: ReturnType<typeof linear> } | null>(null);
   const { boxRef, canvasRef } = useCanvas(300, (ctx, W, h) => {
     const yr: [number, number] = [-4, 10];
     const x = linear(xr[0], xr[1], PAD.l, W - PAD.r), y = linear(yr[0], yr[1], h - PAD.b, PAD.t);
-    scales.current = x;
+    scales.current = { x, y };
     frame(ctx, theme, W, h, x, y, xr, yr, 'state y (click to drop the state here)', 'input to the neuron');
     ctx.save(); ctx.beginPath(); ctx.rect(PAD.l, PAD.t, W - PAD.l - PAD.r, h - PAD.t - PAD.b); ctx.clip();
     // Leak: the diagonal y
-    ctx.strokeStyle = theme.text2; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = theme.text2; ctx.lineWidth = pick === 'leak' ? 4 : 1.5;
     ctx.beginPath(); ctx.moveTo(x(xr[0]), y(xr[0])); ctx.lineTo(x(xr[1]), y(xr[1])); ctx.stroke();
     // Total input w sigma(y + theta) + I
-    ctx.strokeStyle = c; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = c; ctx.lineWidth = pick === 'o' ? 5 : 2.5;
     polyline(ctx, Array.from({ length: 281 }, (_, k): [number, number] => { const v = xr[0] + ((xr[1] - xr[0]) * k) / 280; return [x(v), y(w * sigmoid(v + theta) + I)]; })); ctx.stroke();
     // Flow arrows along the bottom
     const ay = h - PAD.b - 10;
@@ -299,26 +351,62 @@ export function SelfLoopFigure({ w, theta, I, setW, setTheta, onEquilibria }: {
       dot(ctx, x(e.y), y(e.y), 6, e.stable ? theme.text : theme.surface, theme.text);
       dot(ctx, x(e.y), ay, 5, e.stable ? theme.text : theme.surface, theme.text);
     }
-    if (ball !== null) {
-      dot(ctx, x(ball), ay, 7, c, theme.surface);
-      ctx.strokeStyle = withAlpha(c, 0.6); ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(x(ball), ay); ctx.lineTo(x(ball), y(ball)); ctx.stroke();
+    ctx.strokeStyle = withAlpha(c, 0.6); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x(ball), ay); ctx.lineTo(x(ball), y(ball)); ctx.stroke();
+    // How high the curve climbs, and where it is half way up
+    if (pick === 'w' || pick === 'theta') {
+      ctx.strokeStyle = theme.text2; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath();
+      if (pick === 'w') { ctx.moveTo(x(xr[0]), y(w + I)); ctx.lineTo(x(xr[1]), y(w + I)); } else { ctx.moveTo(x(-theta), y(yr[0])); ctx.lineTo(x(-theta), y(yr[1])); }
+      ctx.stroke(); ctx.setLineDash([]);
     }
+    // The rate of change is the gap between the curve and the line, at the state the neuron is in
+    ctx.strokeStyle = theme.text; ctx.lineWidth = pick === 'rate' ? 5 : 2.5;
+    ctx.beginPath(); ctx.moveTo(x(ball), y(ball)); ctx.lineTo(x(ball), y(w * sigmoid(ball + theta) + I)); ctx.stroke();
+    dot(ctx, x(ball), ay, 7, c, theme.surface);
     ctx.restore();
     ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = theme.text2; ctx.textAlign = 'left';
     ctx.fillText('leak: y', x(8.4), y(8.4) + 18);
-    ctx.fillStyle = c; ctx.fillText('w σ(y + θ) + I', PAD.l + 8, PAD.t + 16);
-  }, [p, eq, ball, theme, c]);
+    ctx.fillStyle = c; ctx.fillText('w o + I', PAD.l + 8, PAD.t + 16);
+  }, [p, eq, ball, theme, c, pick]);
+  const o = sigmoid(ball + theta), still = Math.abs(now.total) < 0.01;
+  const place = (id: string): Place => {
+    const q = scales.current, el = canvasRef.current; if (!q || !el) return null;
+    const [u, v] = id === 'rate' ? [ball, 0.5 * (ball + now.self + I)] : id === 'leak' ? [ball, ball] : id === 'o' ? [ball, now.self + I] : id === 'w' ? [xr[1] - 1, w + I]
+      : id === 'input' ? [xr[0] + 0.5, I] : id === 'theta' ? [-theta, w / 2 + I] : [ball, NaN];
+    if (u < xr[0] || u > xr[1]) return null;
+    return { el, x: q.x(u), y: Number.isNaN(v) ? el.getBoundingClientRect().height - PAD.b - 10 : q.y(Math.max(-4, Math.min(10, v))) };
+  };
   return (
     <Figure wide caption={<>Equilibria are where the curve meets the line: filled dots are stable, hollow ones unstable. Self-weight w = <Scrub label="self-weight" value={w} onChange={setW} min={-6} max={10} step={0.5} />, bias θ = <Scrub label="bias" value={theta} onChange={setTheta} min={-8} max={4} step={0.25} digits={2} />. The arrows show which way the state moves.</>}>
+      <EqFrame>
       <div ref={boxRef} className="canvas-box">
         <canvas ref={canvasRef} style={{ cursor: 'pointer' }} role="img"
           aria-label={`Self-connected neuron with w ${w} and bias ${theta}: ${eq.length} equilibria (${eq.map((e) => `${e.y.toFixed(2)} ${e.stable ? 'stable' : 'unstable'}`).join(', ')})`}
-          onClick={(e) => { const x = scales.current; if (!x) return; const r = e.currentTarget.getBoundingClientRect(); setBall(Math.max(xr[0], Math.min(xr[1], x.invert(e.clientX - r.left)))); }} />
+          onClick={(e) => { const x = scales.current; if (!x) return; const r = e.currentTarget.getBoundingClientRect(); setBall(Math.max(xr[0], Math.min(xr[1], x.x.invert(e.clientX - r.left)))); }} />
       </div>
+      <LiveEquation label="tau times dy/dt equals minus y plus w times o plus I, where o equals sigma of y plus theta" pick={pick} onPick={setPick} place={place} items={[
+        { id: 'rate', sym: <><Sym>τ</Sym> <Sym c={c}>ẏ</Sym></>, say: 'tau times dy/dt', value: now.total, about: <>How fast the state is changing (times τ, which is 1 here): the gap between the curve and the line, at the neuron’s state. Where they meet, nothing changes.</> },
+        '=',
+        { id: 'leak', sym: <>−<Sym c={c}>y</Sym></>, say: 'minus y', value: now.leak, color: c, about: <>The leak, as in step 1. The straight line in the plot is its size, y.</> },
+        '+',
+        { id: 'w', isNew: true, sym: <Sym>w</Sym>, say: 'w', value: w, about: <>The self-weight: how strongly the neuron hears itself. It is the level the curve heads for when the output is at its maximum, 1.</> },
+        { id: 'o', isNew: true, sym: <Sym c={c}>o</Sym>, say: 'times o', value: o, color: c, about: <>The neuron’s own output, from step 2. The curve is w times o, now {w.toFixed(1).replace('-', '−')} × {o.toFixed(2)} = {now.self.toFixed(2).replace('-', '−')}.</> },
+        '+',
+        { id: 'input', sym: <Sym>I</Sym>, say: 'I', value: now.input, about: <>The input from outside, as in step 1. It is 0 in this figure, so that all the neuron hears is itself; an input would move the whole curve up or down.</> },
+        '\n', 'where o = σ(',
+        { id: 'y', sym: <Sym c={c}>y</Sym>, say: 'y', value: ball, color: c, about: <>The state, once more: the output depends on it, so the neuron’s input now depends on its own state. That closes the loop.</> },
+        '+',
+        { id: 'theta', sym: <Sym>θ</Sym>, say: 'theta', value: theta, about: <>The bias: it moves the curve sideways. The curve is half way up at y = −θ, the neuron’s threshold.</> },
+        ')',
+      ]} />
+      </EqFrame>
+      <Balance max={10} rows={[{ label: <>−<Sym c={c}>y</Sym></>, value: now.leak, color: withAlpha(c, 0.5) }, { label: <><Sym>w</Sym> <Sym c={c}>o</Sym></>, value: now.self, color: c }]}
+        total={{ label: <><Sym>τ</Sym> <Sym c={c}>ẏ</Sym></>, value: now.total, color: theme.text }} />
+      <p className="xp-readout" style={{ textAlign: 'center' }}>{!still ? (now.total > 0 ? 'What the neuron sends itself is more than the leak: the state rises.' : 'The leak is more than what the neuron sends itself: the state falls.')
+        : driveSlope(p, ball) > 0 ? 'The terms cancel, but only here: any disturbance will grow.' : 'The terms cancel: the neuron rests, and returns here after a small push.'}</p>
       <p className="xp-readout" style={{ marginTop: 6 }}>
         <b>{eq.length}</b> equilibri{eq.length === 1 ? 'um' : 'a'}: {eq.map((e) => `${e.y.toFixed(2)} (${e.stable ? 'stable' : 'unstable'})`).join(', ')}
-        {ball !== null && <> · state now <b>{ball.toFixed(2)}</b></>}
+        {' '}· state now <b>{ball.toFixed(2)}</b>
       </p>
     </Figure>
   );
