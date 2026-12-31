@@ -230,7 +230,7 @@ export function KindsFigure({ id, setId, cut, setCut }: { id: WalkerId; setId: (
         <div>
           <h3 className="xp-panel-title">Inside the walker</h3>
           <WalkerCircuit key={id} params={params} walker={walker} />
-          <p className="xp-panel-caption">Neurons fill with their output. Connections take the sending neuron’s color (⊕ ● excitatory, ⊖ ▮ inhibitory, thicker = stronger). {params.circuit.size >= 3 ? 'Tap a neuron to pick out its connections. ' : ''}The bars show what the leg is being told to do.</p>
+          <p className="xp-panel-caption">Neurons fill with their output. Connections take the sending neuron’s color (⊕ ▮ excitatory, ⊖ ● inhibitory, thicker = stronger). {params.circuit.size >= 3 ? 'Tap a neuron to pick out its connections. ' : ''}The bars show what the leg is being told to do.</p>
         </div>
       </div>
     </Figure>

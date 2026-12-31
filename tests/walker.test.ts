@@ -48,11 +48,13 @@ describe('walker module', () => {
       expect(labels).toHaveLength(size);
       expect(new Set(labels).size).toBe(size);
       // the names of a walker's parameters, in the labels' notation (weights from neuron i to neuron j)
+      // and with the motor neurons' names after their numbers, in the controllers that have the three of them
+      const called = (i: number) => `${i + 1}${e.spec.controller === 'cpg' || e.spec.controller === 'sensor' ? ['', ' (FT)', ' (BS)', ' (FS)'][i + 1] ?? '' : ''}`;
       const named = (g: Float64Array) => {
         const s = leggedAgent.decode(g, e), out: Record<string, number> = {};
         for (let i = 0; i < n; i++) {
-          out[`τ${i + 1}`] = s.circuit.taus[i]; out[`θ${i + 1}`] = s.circuit.biases[i]; out[`g${i + 1}`] = s.circuit.gains[i]; out[`s${i + 1}`] = s.sensorWeights[i];
-          for (let j = 0; j < n; j++) out[`w${i + 1}→${j + 1}`] = s.circuit.weights[i * n + j];
+          out[`τ${called(i)}`] = s.circuit.taus[i]; out[`θ${called(i)}`] = s.circuit.biases[i]; out[`g${called(i)}`] = s.circuit.gains[i]; out[`s${called(i)}`] = s.sensorWeights[i];
+          for (let j = 0; j < n; j++) out[`w${called(i)}→${called(j)}`] = s.circuit.weights[i * n + j];
         }
         return out;
       };

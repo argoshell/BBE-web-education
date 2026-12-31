@@ -354,7 +354,7 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
           <label className="chip"><input type="checkbox" checked={showNull} onChange={(e) => setShowNull(e.target.checked)} />nullclines</label>
           <label className="chip"><input type="checkbox" checked={showFixed} onChange={(e) => setShowFixed(e.target.checked)} />fixed points</label>
           <label className="chip"><input type="checkbox" checked={showManifolds} onChange={(e) => setShowManifolds(e.target.checked)} />saddle manifolds</label>
-          <span className="muted">others frozen at t = {fmt(rec.t[idx], 1)}</span>
+          <span className="muted">flow and nullclines: every other neuron’s output and every sensory input held constant at its value at t = {fmt(rec.t[idx], 1)}</span>
         </> : overlays.length > 0
           ? <span className="muted">Comparing pinned individuals. Untick “show pinned” to see flow and nullclines.</span>
           : <span className="muted">Choose two neuron outputs (or two states) for flow and nullclines.</span>}

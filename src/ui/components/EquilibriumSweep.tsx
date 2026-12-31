@@ -81,7 +81,7 @@ export function EquilibriumSweep({ rec, circuitView, sweep, idx, window: [i0, i1
         <span className="chip"><span className="swatch" style={{ background: color }} />{name} trajectory</span>
       </div>
       <p className="small muted" style={{ marginTop: 4 }}>
-        Each column holds the equilibria of the whole circuit if {sweep.label.replace(/ \(.*\)/, '')} were frozen at that value. The trajectory
+        Each column holds the equilibria of the whole circuit if {sweep.label.replace(/ \(.*\)/, '')} were held constant at that value. The trajectory
         follows a stable branch until sensory feedback makes that branch disappear (a bifurcation), then jumps to another.
       </p>
     </div>

@@ -2,7 +2,7 @@
 // and a workbench of views (traces, portraits, modules, steady states, information, evolution and comparison).
 
 import { useMemo, useState } from 'react';
-import { leggedAgent, type WalkerState } from '../../../sim/agents/legged';
+import { leggedAgent, withMotorName, type WalkerState } from '../../../sim/agents/legged';
 import { angleReach, defaultBody } from '../../../sim/agents/legged/body';
 import type { Recording } from '../../../sim/core/recording';
 import { EquilibriumSweep } from '../../components/EquilibriumSweep';
@@ -54,10 +54,10 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
 
   const rows: TraceRow[] = useMemo(() => {
     const out: TraceRow[] = [];
-    const neurons = state.controller === 'perfect' ? 0 : state.circuit.size;
-    for (let i = 1; i <= neurons; i++) out.push({ key: `o${i}`, label: `o${i}`, color: neuronColor(theme, i), range: [0, 1] });
-    if (showStates) for (let i = 1; i <= neurons; i++) out.push({ key: `y${i}`, label: `y${i}`, color: neuronColor(theme, i) });
-    if (inputsOn) for (let i = 1; i <= neurons; i++) out.push({ key: `I${i}`, label: `I${i}`, color: neuronColor(theme, i) });
+    const neurons = state.controller === 'perfect' ? 0 : state.circuit.size, named = (letter: string, i: number) => withMotorName(state.controller, i - 1, `${letter}${i}`);
+    for (let i = 1; i <= neurons; i++) out.push({ key: `o${i}`, label: named('o', i), color: neuronColor(theme, i), range: [0, 1] });
+    if (showStates) for (let i = 1; i <= neurons; i++) out.push({ key: `y${i}`, label: named('y', i), color: neuronColor(theme, i) });
+    if (inputsOn) for (let i = 1; i <= neurons; i++) out.push({ key: `I${i}`, label: named('I', i), color: neuronColor(theme, i) });
     out.push({ key: 'angle', label: 'angle', color: theme.text2, range: [angleReach(state.body)[0] * 1.05, state.body.forwardAngleLimit * 1.15] });
     out.push({ key: 'vx', label: 'velocity', color: theme.text2 });
     return out;
@@ -85,7 +85,7 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
     const out: FamilyOption[] = [];
     if (sweep && angleSpec) out.push({ key: 'angle', label: 'leg angle (via the angle sensor)', value: angleNow, range: sweep.range, family: { circuit: () => c, inputs: sweep.inputs }, spec: angleSpec });
     for (const key of paramKeys(nn)) out.push({
-      key, label: paramLabel(key), value: getParam(c, key), range: rangeAround(key, getParam(c, key)),
+      key, label: paramLabel(key, (i, k) => withMotorName(state.controller, i, k)), value: getParam(c, key), range: rangeAround(key, getParam(c, key)),
       family: { circuit: (l: number) => setParam(c, key, l), inputs: () => inputsNow },
       spec: { circuit: c, key, inputs: inputsNow },
       apply: (v: number) => setState({ ...state, circuit: setParam(c, key, v) }),
@@ -95,11 +95,11 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
   // PerfectStep on the same body and run, simulated in the background
   const perfectStates = useMemo(() => [{ ...agent.presets[1].params(), body: state.body, run: state.run }], [state.body, state.run]);
   const perfectVel = useSimulations(agent, perfectStates).recs?.[0].summary.avgVelocity ?? NaN;
-  const lagChannels = useMemo(() => Array.from({ length: state.circuit.size }, (_, i) => ({ key: `o${i + 1}`, label: `o${i + 1}`, color: neuronColor(theme, i + 1) })), [state.circuit.size, theme]);
+  const lagChannels = useMemo(() => Array.from({ length: state.circuit.size }, (_, i) => ({ key: `o${i + 1}`, label: withMotorName(state.controller, i, `o${i + 1}`), color: neuronColor(theme, i + 1) })), [state.circuit.size, state.controller, theme]);
   const lagTargets = useMemo(() => [
     { key: 'angle', label: 'leg angle' }, { key: 'footState', label: 'foot state (stance / swing)' }, { key: 'vx', label: 'body velocity' },
-    ...Array.from({ length: state.circuit.size }, (_, i) => ({ key: `o${i + 1}`, label: `neuron o${i + 1}` })),
-  ], [state.circuit.size]);
+    ...Array.from({ length: state.circuit.size }, (_, i) => ({ key: `o${i + 1}`, label: `neuron ${withMotorName(state.controller, i, `o${i + 1}`)}` })),
+  ], [state.circuit.size, state.controller]);
 
   const narrow = useMaxWidth(LAB_NARROW);
   // On a narrow screen the stage is pinned to the top, so it shows only the body and the scrubber until it is opened
@@ -180,8 +180,8 @@ export function WalkerPage({ initial, embedded = false }: { initial?: WalkerStat
         )}
         {nn > 0 ? (
           <DynamicsCard startOpen circuit={state.circuit} inputs={inputsNow} state={yNow} families={families}
-            neuronName={(i) => `o${i + 1}`} neuronColor={(i) => neuronColor(theme, i + 1)}
-            note={state.controller === 'sensor' || state.controller === 'one' ? 'Sensory inputs are frozen at their values at the current time; choose "leg angle" to see how the equilibria change as the leg moves.' : 'This controller gets no sensory input, so the circuit is an autonomous system: its limit cycle is the walking rhythm.'} />
+            neuronName={(i) => withMotorName(state.controller, i, `o${i + 1}`)} neuronColor={(i) => neuronColor(theme, i + 1)}
+            note={state.controller === 'sensor' || state.controller === 'one' ? 'Each sensory input is treated as a fixed, constant input, at its value at the current time, as if the leg had stopped there. Choose "leg angle" to see how the equilibria change from one angle to the next.' : 'This controller gets no sensory input, so the circuit is an autonomous system: its limit cycle is the walking rhythm.'} />
         ) : <NoCircuit />}
       </>
     ) },

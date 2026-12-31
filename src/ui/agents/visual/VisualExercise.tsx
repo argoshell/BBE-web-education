@@ -114,7 +114,7 @@ export function VisualExercise({ state, onState, onPreset, onEvolveDiamonds, onS
           <h3>Look at the whole path</h3>
           <p>
             In Phase portraits, show the agent’s position under the object against the object’s height, and color the path by
-            “neurons in transition”. Then add a portrait and give it an interneuron’s output as a third axis.
+            “neurons in transition” (a neuron is in transition while its output is changing fast). Then add a portrait and give it an interneuron’s output as a third axis.
           </p>
           <div className="inline small">
             <button className="btn small" onClick={() => { onShowPath(); goTo('portraits-card'); }}>Show the object’s path in the agent’s view</button>
@@ -140,7 +140,7 @@ export function VisualExercise({ state, onState, onPreset, onEvolveDiamonds, onS
             <p>
               The groups do not hold. At a threshold of 10% all seven neurons fall into one group on every one of the 48
               evaluation trials. At 20% and 30% the grouping changes from trial to trial: over the three thresholds there are 27 different groupings. A module
-              in the walker’s sense switches while its input holds still, and here no input holds still: the object is falling
+              in the walker’s sense switches while its input stays nearly constant, and here no input does: the object is falling
               and the agent is moving. So take everything behind the sensors as one module, and what the sensors see as its input.
             </p>
           </details>
@@ -148,14 +148,14 @@ export function VisualExercise({ state, onState, onPreset, onEvolveDiamonds, onS
         <li>
           <h3>Set the circuit against its steady state</h3>
           <p>
-            Tick “take all of them as one group” again. The dots are where the circuit would come to rest if what the sensors
-            see were frozen at that moment; the lines are what it does. How many steady states does it have at a time? Does it
-            reach them?
+            Tick “take all of them as one group” again. What the sensors see at a moment is now treated as a fixed, constant
+            input. The bold dots at that moment are the outputs the circuit could settle to if that input never changed again; the
+            lines are what it really did. How many stable steady states does it have at any one moment? Do the lines reach them?
           </p>
           <details><summary>For agent A</summary>
             <p>
-              One, at every moment of every evaluation trial: freeze the picture and this circuit has a single place to come to
-              rest. But the lines seldom get there. The dots jump whenever the object crosses onto another ray, the neurons need
+              One, at every moment of every evaluation trial: hold what the sensors see constant and this circuit has a single
+              place to come to rest. But the lines seldom get there. The dots jump whenever the object crosses onto another ray, the neurons need
               a time unit or two to follow, and by then the agent has moved and the picture has changed. On average the neuron
               furthest from its steady output is 0.3 away from it. The paper’s account of its agent has the same two parts: where
               the circuit is heading for each position of the object, and how far behind it runs.

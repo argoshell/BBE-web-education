@@ -14,7 +14,7 @@ interface Props {
   onSpeed: (s: number) => void;
   window: [number, number];
   onWindow: (w: [number, number]) => void;
-  /** Only play, the scrubber and the time (a stage pinned to the top of a phone screen); speed and the view window are left out. */
+  /** One row (a stage pinned to the top of a phone screen): play, the scrubber, the time and the speed; the view window is left out. */
   compact?: boolean;
 }
 
@@ -46,20 +46,21 @@ export function Transport({ t, idx, onSeek, playing, onPlaying, speed, onSpeed, 
     return () => cancelAnimationFrame(raf);
   }, [playing, speed, n, t, onSeek]);
 
+  const speedSelect = (
+    <select aria-label="Playback speed" value={speed} onChange={(e) => onSpeed(Number(e.target.value))}>
+      {[2, 5, 10, 20, 50, 100].map((s) => <option key={s} value={s}>{s}×</option>)}
+    </select>
+  );
   return (
-    <div className="inline" style={{ gap: 10 }}>
-      <button className="btn primary" onClick={() => onPlaying(!playing)} style={{ minWidth: 70 }}>
+    <div className="inline" style={compact ? { gap: 6, flexWrap: 'nowrap' } : { gap: 10 }}>
+      <button className="btn primary" onClick={() => onPlaying(!playing)} style={compact ? { minWidth: 62, padding: '5px 8px' } : { minWidth: 70 }}>
         {playing ? 'Pause' : 'Play'}
       </button>
       <input type="range" min={0} max={n - 1} value={idx} onChange={(e) => onSeek(Number(e.target.value))}
-        style={{ flex: 1, minWidth: 120, accentColor: 'var(--accent)' }} aria-label="Time" />
-      <span className="num small" style={{ minWidth: 70 }}>t = {fmt(t[idx] ?? 0, 1)}</span>
-      {!compact && <>
-      <label className="chip">speed
-        <select value={speed} onChange={(e) => onSpeed(Number(e.target.value))}>
-          {[2, 5, 10, 20, 50, 100].map((s) => <option key={s} value={s}>{s}×</option>)}
-        </select>
-      </label>
+        style={{ flex: 1, minWidth: compact ? 40 : 120, accentColor: 'var(--accent)' }} aria-label="Time" />
+      <span className="num small" style={{ minWidth: compact ? 60 : 70, whiteSpace: 'nowrap' }}>t = {fmt(t[idx] ?? 0, 1)}</span>
+      {compact ? speedSelect : <>
+      <label className="chip">speed {speedSelect}</label>
       <span className="chip">view
         <DraftNumberInput aria-label="View from time" style={{ width: 64 }} value={fmt(t[i0] ?? 0, 1)} step={10}
           accept={(v) => v >= (t[0] ?? 0) && v <= (t[i1 - 2] ?? 0)} fix={(v) => v}

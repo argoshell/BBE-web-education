@@ -240,8 +240,8 @@ export function InfodynPage() {
         <div className="card">
           <div className="card-head"><h2>Dynamics in the probe stage</h2><span className="muted small">paper Figure 7</span><div className="spacer" /><Busy pending={raceJob.pending} ms={raceJob.ms} /></div>
           <p className="infodyn-prose">
-            Freezing the sensor inputs at their current values turns the driven interneurons into an autonomous system whose equilibria show where
-            the state is being pulled (the quasistatic approximation). In the paper&apos;s agent, as the probe nears, the frozen system changes from
+            Treat the sensor inputs at one moment as fixed, constant inputs, and the interneurons become an autonomous system whose equilibria show where
+            the state is being pulled at that moment; repeat for each moment as the probe falls (the quasistatic approximation). In the paper&apos;s agent, as the probe nears, this system changes from
             one stable point to two, separated by the stable manifold of a saddle, and which basin a trajectory is in when that happens, and whether it
             stays there as the boundary moves, decides catch or avoid. An evolved agent need not decide that way. The passive preset keeps a single
             stable point until the decision is made (two only now and then after it). That point would carry the agent away at first, turns toward

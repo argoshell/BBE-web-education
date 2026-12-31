@@ -111,13 +111,13 @@ export function ModulesCard({ rec, circuitView, idx, window: [i0, i1], onSeek, p
 
       <h3 style={{ margin: '14px 0 2px' }}>{whole ? 'All of them as one group' : 'Each group on its own'}</h3>
       <p className="small muted" style={{ margin: '0 0 6px' }}>
-        Hold everything outside a group (the rest of the circuit, what is sensed, the body) where it is at one moment, and the group has steady states it could rest in.
-        Dark dots are the stable ones through time, pale dots the unstable ones; the colored line is what the neuron does.
-        A switch begins when the steady state under the line is gone.
+        Everything a group receives from outside at a moment ({whole ? 'what is sensed' : 'from the rest of the circuit and from the senses'}) is treated as a fixed, constant input. The dots above that moment are the group’s
+        steady states: the outputs that would stay as they are if that input never changed. Bold dots are stable (the group settles there), faint dots unstable (it moves away).
+        The colored line is what the neuron really did. A switch begins when the input has changed so much that the bold dot the line was resting on no longer exists.
       </p>
       <div className="inline small" style={{ marginBottom: 8 }}>
         <label className="chip"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} />take all of them as one group</label>
-        {whole && <span className="muted">The line runs behind the dots wherever the circuit has not caught up with where its input is sending it.</span>}
+        {whole && <span className="muted">Where the line is away from the bold dots, the circuit has not yet reached the steady state for its input at that moment.</span>}
       </div>
       <Stale pending={job.pending}>
         <div className="pp-grid">
@@ -278,7 +278,7 @@ function SteadyStrip({ rec, steady, events, members, outs, i0, end, idx, names, 
   return (
     <div ref={boxRef} className="canvas-box">
       <canvas ref={canvasRef} role="img"
-        aria-label={`Steady states of ${members.map((i) => names[i]).join(' and ')} through time, with the rest of the circuit held at each moment, and their actual outputs`}
+        aria-label={`Steady states of ${members.map((i) => names[i]).join(' and ')} through time, with the input from outside held constant at its value at each moment, and their actual outputs`}
         style={{ cursor: 'pointer', touchAction: 'pan-y' }}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); seek(e.clientX, e.currentTarget); }}
         onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) seek(e.clientX, e.currentTarget); }} />
@@ -360,9 +360,10 @@ function InputOutputPlane({ circuitView, neuron, outs, ins, i0, end, idx, color,
         <canvas ref={canvasRef} role="img" aria-label={`${name}: output against net input, over its steady-state curve`} />
       </div>
       <p className="small muted" style={{ margin: '4px 0 0' }}>
-        Gray curve: the output {name} settles to for each input (dashed: unstable). Dots: {name} at every time step, so crowded dots are slow going.
-        {fold ? <> The curve folds between inputs <span className="num">{fmt(fold[0], 2)}</span> and <span className="num">{fmt(fold[1], 2)}</span>: between them {name} can rest on or off, and outside them only one way.</>
-          : <> The curve has no fold: {name} has one steady output for every input.</>}
+        Gray curve: the output {name} would settle to if its net input (everything it receives except from itself) were held constant at that value (dashed: unstable, so it never settles there).
+        Colored dots: what {name} really did, one for each time step, so where they crowd together it is changing slowly.
+        {fold ? <> The curve folds between inputs <span className="num">{fmt(fold[0], 2)}</span> and <span className="num">{fmt(fold[1], 2)}</span>: at a constant input between them {name} can rest either on or off, depending on where it was; at any other input it has only one resting output.</>
+          : <> The curve has no fold: {name} has exactly one steady output for each constant input.</>}
       </p>
     </div>
   );

@@ -83,7 +83,7 @@ export interface DiagramEdge { from: number; to: number; w: number }
 /**
  * A circuit of up to two neurons: circles filled by their output (0..1). Each connection is drawn in the color of
  * the neuron that sends it, width by |w|. The sign is shown twice: a ⊕ or ⊖ badge on the connection, and the end
- * shape: a filled circle for excitatory, a thick bar for inhibitory. External inputs draw as gray arrows from the
+ * shape, as Chiel, Beer and Gallagher (1999) draw it: a short bar for excitatory, a filled circle for inhibitory. External inputs draw as gray arrows from the
  * left/right edge.
  */
 export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, size = 220 }: {
@@ -98,8 +98,8 @@ export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, si
   const R = 22;
   const stroke = (w: number) => Math.min(5, 1 + Math.abs(w) * 0.45);
   const ink = theme.text2;
-  // Connection ends: a filled circle for excitatory, a thick bar for inhibitory
-  const head = (x: number, y: number, ang: number, w: number, c: string) => w >= 0
+  // Connection ends: a short bar for excitatory, a filled circle for inhibitory
+  const head = (x: number, y: number, ang: number, w: number, c: string) => w < 0
     ? <circle cx={x} cy={y} r={4.5} fill={c} />
     : <path d={`M${x + 7 * Math.sin(ang)},${y - 7 * Math.cos(ang)} L${x - 7 * Math.sin(ang)},${y + 7 * Math.cos(ang)}`} stroke={c} strokeWidth={4.5} strokeLinecap="butt" />;
   // External inputs are not connections between neurons: plain arrowheads
@@ -154,5 +154,5 @@ export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, si
 
 /** Key for the connection symbols used by CircuitDiagram. */
 export function SignKey() {
-  return <span className="xp-signkey"><span>⊕ ● excitatory</span><span>⊖ ▮ inhibitory</span><span>thicker = stronger</span><span>colored by the sending neuron</span></span>;
+  return <span className="xp-signkey"><span>⊕ ▮ excitatory</span><span>⊖ ● inhibitory</span><span>thicker = stronger</span><span>colored by the sending neuron</span></span>;
 }

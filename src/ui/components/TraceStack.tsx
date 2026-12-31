@@ -27,7 +27,7 @@ interface Props {
   rowHeight?: number;
 }
 
-const LEFT = 84, RIGHT = 10, AXIS = 30, GAP = 6;
+const LEFT = 96, RIGHT = 10, AXIS = 30, GAP = 6;
 
 export function TraceStack({ rec, rows, idx, onSeek, window: [i0, i1], stanceKey, rowHeight = 44 }: Props) {
   const theme = useTheme();

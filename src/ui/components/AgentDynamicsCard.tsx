@@ -54,6 +54,6 @@ export function AgentDynamicsCard({ view, rec, idx, onCircuit, note }: Props) {
   }, [view, theme]);
   return (
     <DynamicsCard circuit={c} inputs={inputs} state={state} families={families} neuronName={name} neuronColor={color}
-      note={note ?? 'Sensory inputs are frozen at their values at the current time, so this analyzes the circuit as it is at this moment of the trial; scrub the time to see how the dynamics change as the inputs change.'} />
+      note={note ?? 'Each sensory input is treated as a fixed, constant input, at its value at the current time. The equilibria are where the circuit could rest if those inputs never changed again; move the time slider to see how they shift as the real inputs change.'} />
   );
 }

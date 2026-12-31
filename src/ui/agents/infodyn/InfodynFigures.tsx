@@ -200,7 +200,7 @@ export function ProbeRaceFigure({ r, sample, setSample, ctl }: { r: RaceAnalysis
             ariaLabel={`Trajectories of the interneuron states during the probe stage after a cue of radius ${r.cue}, blue for probes to catch and red for probes to avoid`} />
           <div className="infodyn-caption small muted">
             <SelectField label="focus probe" value={String(ctl.focus)} onChange={(v) => ctl.setFocus(Number(v))} options={sizeOptions(others)} />
-            <span>Black: equilibria of the interneurons with the sensor inputs frozen as the focus probe (thick line) has them now: {nStable === 1 ? 'one stable point' : `${nStable} stable points`}
+            <span>Black: equilibria of the interneurons if the sensor inputs stayed constant at the values the focus probe (thick line) gives them now: {nStable === 1 ? 'one stable point' : `${nStable} stable points`}
             {nSaddle > 0 && <>, {nSaddle === 1 ? 'a saddle' : `${nSaddle} saddles`}</>} (dots stable, crosses saddles, rings unstable).</span>
           </div>
         </div>
@@ -209,8 +209,8 @@ export function ProbeRaceFigure({ r, sample, setSample, ctl }: { r: RaceAnalysis
           {chips}
           <LineChart x={r.t} series={heading} xLabel="time" yLabel="velocity at the attractor" marker={r.t[k]} height={260} legend={false}
             onClickX={(t) => setSample(Math.max(0, r.t.indexOf(t)))} />
-          <p className="small muted infodyn-caption">The velocity the agent would settle to if the sensor inputs stayed as they are now: the stable point the
-            frozen interneurons carry the current state to, with the motor neurons at rest there. Positive is to the right. Click to set the time.</p>
+          <p className="small muted infodyn-caption">The velocity the agent would settle to if the sensor inputs stayed constant at their values now: the stable point the
+            interneurons would then settle to from their current state, with the motor neurons at rest there. Positive is to the right. Click to set the time.</p>
         </div>
       </div>
     </>

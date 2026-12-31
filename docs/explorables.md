@@ -127,8 +127,8 @@ What the user's review of the first two explorables taught; apply these to every
 
 **Visual conventions**
 - Neuron identity owns the categorical colors 1 and 2. Connections take the color of the sending neuron; the sign
-  is shown by a plus/minus badge on the connection and its end shape: filled circle for excitatory, bar for
-  inhibitory. External inputs are gray arrows.
+  is shown by a plus/minus badge on the connection and its end shape: short bar for excitatory, filled circle for
+  inhibitory, as in Chiel, Beer and Gallagher (1999, Figure 1). External inputs are gray arrows.
 - Give every panel of a multi-panel figure a visible title, and refer to panels by name, never by position.
 - Labels on canvases must pick the side where they fit (and shorten on narrow screens); equations wrap on phones.
 - Translucent cell grids need integer, non-overlapping edges, or they show seams.

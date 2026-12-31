@@ -120,7 +120,7 @@ function DynamicsPanel({ circuit, inputs, state, neuronName, neuronColor, famili
       {families.length > 0 ? <BifurcationDiagram families={families} neuronName={neuronName} neuronColor={neuronColor} state={state} n={n} key={families.map((f) => f.key).join()} /> : <p className="small muted">No parameters to vary.</p>}
       <p className="small muted" style={{ marginTop: 4 }}>
         Analyses reimplemented after the capabilities of Beer&apos;s Dynamica package for Mathematica: Newton&apos;s method for equilibria, Newton shooting
-        for limit cycles, pseudo-arclength continuation for branches. Inputs to the circuit are held at their current values.
+        for limit cycles, pseudo-arclength continuation for branches. Each input to the circuit is treated as a constant, at its value at the current time.
       </p>
     </div>
   );

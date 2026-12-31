@@ -3,9 +3,10 @@
 import { memo, useRef } from 'react';
 import { formatNs, parseNs } from '../../../sim/core/ctrnn';
 import { defaultBody, type ControllerKind, type LegBodyParams } from '../../../sim/agents/legged/body';
-import { controllerInfo, leggedAgent, resizeCircuit, withController, type WalkerEvoConfig, type WalkerState } from '../../../sim/agents/legged';
+import { controllerInfo, leggedAgent, motorName, resizeCircuit, withController, withMotorName, type WalkerEvoConfig, type WalkerState } from '../../../sim/agents/legged';
 import { minNeurons } from '../../../sim/agents/legged/walker';
 import { CheckField, IntField, NumberField, SelectField } from '../../components/controls';
+import { NetworkGraph } from '../../components/NetworkGraph';
 import { WeightMatrix } from '../../components/WeightMatrix';
 import { neuronColor, useTheme } from '../../theme';
 
@@ -79,11 +80,22 @@ function WalkerControlsImpl({ state, onChange }: Props) {
 
       {neural && (
         <details className="section" open>
+          <summary>Network graph</summary>
+          <div className="section-body">
+            <NetworkGraph size={n} weights={c.weights} biases={c.biases} range={16} name={(i) => motorName(state.controller, i)}
+              onWeight={(k, v) => { const weights = c.weights.slice(); weights[k] = v; setCircuit({ weights }); }} onBias={(i, v) => setArr('biases', i, v)}
+              sensor={state.controller === 'sensor' ? { label: 'leg angle', weights: state.sensorWeights } : state.controller === 'one' ? { label: 'leg angle', weights: [5] } : undefined} />
+          </div>
+        </details>
+      )}
+
+      {neural && (
+        <details className="section" open>
           <summary>Neurons</summary>
           <div className="section-body">
             {Array.from({ length: n }, (_, i) => (
               <div key={i} style={{ borderLeft: `3px solid ${neuronColor(theme, i + 1)}`, paddingLeft: 6, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div className="small secondary">Neuron {i + 1}{roleOf(state.controller, i)}</div>
+                <div className="small secondary">Neuron {withMotorName(state.controller, i, String(i + 1))}{roleOf(state.controller, i)}</div>
                 <NumberField label="τ (tau)" value={c.taus[i]} min={0.1} max={60} step={0.01} onChange={(v) => setArr('taus', i, Math.max(1e-3, v))} />
                 <NumberField label="θ (bias)" value={c.biases[i]} min={-20} max={20} step={0.01} onChange={(v) => setArr('biases', i, v)} />
                 <NumberField label="gain" value={c.gains[i]} min={0.05} max={5} step={0.01} onChange={(v) => setArr('gains', i, v)} />
@@ -101,7 +113,7 @@ function WalkerControlsImpl({ state, onChange }: Props) {
         <details className="section" open>
           <summary>Connection weights</summary>
           <div className="section-body">
-            <WeightMatrix size={n} weights={c.weights} range={16} onChange={(weights) => setCircuit({ weights })} />
+            <WeightMatrix size={n} weights={c.weights} range={16} onChange={(weights) => setCircuit({ weights })} name={(i) => withMotorName(state.controller, i, String(i + 1))} />
           </div>
         </details>
       )}

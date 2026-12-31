@@ -52,8 +52,17 @@ export const chielCpg: CTRNNParams = {
 /** What the first three neurons drive when the circuit sets the foot and both swings (the names of Chiel, Beer and Gallagher 1999). */
 const MOTOR_NAMES = ['FT', 'BS', 'FS'];
 
+/** The name of neuron i (0-based) under this controller, for the three that have one. */
+export const motorName = (kind: ControllerKind, i: number): string | undefined => (kind === 'cpg' || kind === 'sensor' ? MOTOR_NAMES[i] : undefined);
+
+/** Something numbered by neuron (`o1`, `θ1`, `1`), with the neuron's name after it where it has one: `o1 (FT)`. */
+export const withMotorName = (kind: ControllerKind, i: number, numbered: string): string => {
+  const name = motorName(kind, i);
+  return name ? `${numbered} (${name})` : numbered;
+};
+
 export const controllerInfo: Record<ControllerKind, { label: string; description: string }> = {
-  cpg: { label: 'CTRNN CPG (Step)', description: 'No sensory feedback. Neuron 1 sets the foot (down when > 0.5), neuron 2 swings the leg backward (with the foot down, this pushes the body forward: ForwardForce), neuron 3 swings it forward (BackwardForce).' },
+  cpg: { label: 'CTRNN CPG (Step)', description: 'No sensory feedback. Neuron 1 (FT) sets the foot (down when > 0.5), neuron 2 (BS) swings the leg backward (with the foot down, this pushes the body forward: ForwardForce), neuron 3 (FS) swings it forward (BackwardForce).' },
   sensor: { label: 'CTRNN + angle sensor', description: 'As Step, plus leg-angle feedback to every neuron: Iᵢ = sᵢ · angle / 30°. An extension of the original code.' },
   two: { label: '2-neuron (Step2)', description: 'Neuron 1 sets the foot and pushes the leg back (forward force on the body); neuron 2 swings the leg forward.' },
   one: { label: '1-neuron (Step1)', description: 'A single neuron with leg-angle input (angle · 5/30°). Output > 0.5 puts the foot down and pushes.' },
@@ -90,11 +99,11 @@ export function withController(s: WalkerState, kind: ControllerKind): WalkerStat
   return { ...s, controller: kind, circuit, sensorWeights };
 }
 
-function neuronChannels(n: number): ChannelSpec[] {
-  const out: ChannelSpec[] = [];
-  for (let i = 1; i <= n; i++) out.push({ key: `o${i}`, label: `o${i} (output)`, group: 'Neuron outputs', range: [0, 1] });
-  for (let i = 1; i <= n; i++) out.push({ key: `y${i}`, label: `y${i} (state)`, group: 'Neuron states' });
-  for (let i = 1; i <= n; i++) out.push({ key: `I${i}`, label: `I${i} (input)`, group: 'Neuron inputs' });
+function neuronChannels(n: number, kind: ControllerKind): ChannelSpec[] {
+  const out: ChannelSpec[] = [], named = (letter: string, i: number) => withMotorName(kind, i - 1, `${letter}${i}`);
+  for (let i = 1; i <= n; i++) out.push({ key: `o${i}`, label: `${named('o', i)} output`, group: 'Neuron outputs', range: [0, 1] });
+  for (let i = 1; i <= n; i++) out.push({ key: `y${i}`, label: `${named('y', i)} state`, group: 'Neuron states' });
+  for (let i = 1; i <= n; i++) out.push({ key: `I${i}`, label: `${named('I', i)} input`, group: 'Neuron inputs' });
   return out;
 }
 
@@ -161,7 +170,7 @@ export const leggedAgent: AgentModule<WalkerState, WalkerEvoConfig> = {
     { key: 'cx', label: 'Body position', group: 'Body' },
     { key: 'forwardForce', label: 'Forward force', group: 'Body' },
     { key: 'backwardForce', label: 'Backward force', group: 'Body' },
-    ...neuronChannels(s.controller === 'perfect' ? 0 : s.circuit.size),
+    ...neuronChannels(s.controller === 'perfect' ? 0 : s.circuit.size, s.controller),
   ],
 
   circuitView: (s) =>
@@ -170,7 +179,7 @@ export const leggedAgent: AgentModule<WalkerState, WalkerEvoConfig> = {
       : {
         circuit: s.circuit, outputKey: (i) => `o${i + 1}`, stateKey: (i) => `y${i + 1}`, inputKey: (i) => `I${i + 1}`,
         // Neurons 1 to 3 set the foot and the two swings in these controllers; any others are interneurons
-        ...(s.controller === 'cpg' || s.controller === 'sensor' ? { name: (i: number) => MOTOR_NAMES[i] ?? `n${i + 1}` } : {}),
+        ...(motorName(s.controller, 0) ? { name: (i: number) => motorName(s.controller, i) ?? `n${i + 1}` } : {}),
       },
 
   inputSweep: (s) => {
@@ -200,12 +209,12 @@ export const leggedAgent: AgentModule<WalkerState, WalkerEvoConfig> = {
   evaluate: (g, e, rs) => evaluateWalker(decodeGenome(g, e.spec, e.body), e.run, rs),
 
   genomeLabels: (e) => {
-    const n = e.spec.size, out: string[] = [];
-    for (let i = 1; i <= n; i++) out.push(`τ${i}`);
-    for (let i = 1; i <= n; i++) out.push(`θ${i}`);
-    if (e.spec.ranges.gain) for (let i = 1; i <= n; i++) out.push(`g${i}`);
-    for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) out.push(`w${i}→${j}`);
-    if (e.spec.controller === 'sensor') for (let i = 1; i <= n; i++) out.push(`s${i}`);
+    const n = e.spec.size, out: string[] = [], named = (letter: string, i: number) => withMotorName(e.spec.controller, i - 1, `${letter}${i}`);
+    for (let i = 1; i <= n; i++) out.push(named('τ', i));
+    for (let i = 1; i <= n; i++) out.push(named('θ', i));
+    if (e.spec.ranges.gain) for (let i = 1; i <= n; i++) out.push(named('g', i));
+    for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) out.push(`${named('w', i)}→${named('', j)}`);
+    if (e.spec.controller === 'sensor') for (let i = 1; i <= n; i++) out.push(named('s', i));
     return out;
   },
 };

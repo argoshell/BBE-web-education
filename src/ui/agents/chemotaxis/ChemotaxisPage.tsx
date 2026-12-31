@@ -158,7 +158,7 @@ export function ChemotaxisPage() {
         </div>
 
         {ex.circuitView && <AgentDynamicsCard view={ex.circuitView} rec={rec} idx={cur} onCircuit={(circuit) => ex.setState({ ...state, worm: { ...state.worm, circuit } })}
-          note="Sensory (ON/OFF) and head-oscillator inputs are frozen at their values at the current time; scrub the time to see how the dynamics change during a head sweep." />}
+          note="The sensory (ON/OFF) and head-oscillator inputs are treated as fixed, constant inputs, at their values at the current time; move the time slider to see how the dynamics change during a head sweep." />}
 
         <CompareCard agent={agent} ctl={ex.ctl} pins={ex.pins} colors={pinColors} onSelect={ex.selectIndividual}
           onUnpin={ex.unpin} onClear={() => ex.setPins([])}

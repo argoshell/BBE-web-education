@@ -5,8 +5,9 @@ import type { CTRNNParams } from './ctrnn';
 /** A single circuit parameter, addressed as 'tau:i', 'bias:i', 'gain:i' or 'w:i:j' (0-based). */
 export type ParamKey = string;
 
-export function paramLabel(key: ParamKey): string {
-  const [kind, a, b] = key.split(':').map((s, i) => (i ? Number(s) + 1 : s));
+/** `named` writes neuron i (0-based) into the label, given its number (default: the number alone). */
+export function paramLabel(key: ParamKey, named: (i: number, number: string) => string = (_, k) => k): string {
+  const [kind, a, b] = key.split(':').map((s, i) => (i ? named(Number(s), String(Number(s) + 1)) : s));
   if (kind === 'w') return `w${a}→${b}`;
   return `${{ tau: 'τ', bias: 'θ', gain: 'g' }[kind as 'tau' | 'bias' | 'gain']}${a}`;
 }

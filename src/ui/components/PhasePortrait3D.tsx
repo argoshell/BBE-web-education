@@ -194,7 +194,7 @@ export function PhasePortrait3D({ rec, channels, circuitView, idx, window: [i0, 
         <label className="chip">tilt <input type="range" aria-label="Tilt the box" min={-1.5} max={1.5} step={0.02} value={view.el}
           onChange={(e) => setView((v) => ({ ...v, el: Number(e.target.value) }))} style={{ width: 90 }} /></label>
         <button className="btn small" onClick={() => setView(START)}>Reset view</button>
-        {canEq && <label className="chip"><input type="checkbox" checked={showEq} onChange={(e) => setShowEq(e.target.checked)} />equilibria (inputs frozen at t = {fmt(rec.t[idx], 1)})</label>}
+        {canEq && <label className="chip"><input type="checkbox" checked={showEq} onChange={(e) => setShowEq(e.target.checked)} />equilibria (sensory inputs held constant at their values at t = {fmt(rec.t[idx], 1)})</label>}
         <span className="muted">Drag to turn.</span>
       </div>
     </div>

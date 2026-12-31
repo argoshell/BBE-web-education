@@ -58,7 +58,8 @@ export function WalkerCircuit({ params, walker }: { params: WalkerParams; walker
   const col = (i: number) => neuronColor(theme, i + 1);
   const o = walker.outputs, sn = walker.snapshot;
 
-  const head = (x: number, y: number, ang: number, w: number, color: string) => w >= 0
+  // A short bar excites, a filled circle inhibits, as Chiel, Beer and Gallagher (1999) draw it
+  const head = (x: number, y: number, ang: number, w: number, color: string) => w < 0
     ? <circle cx={x} cy={y} r={4} fill={color} />
     : <path d={`M${x + 6 * Math.sin(ang)},${y - 6 * Math.cos(ang)} L${x - 6 * Math.sin(ang)},${y + 6 * Math.cos(ang)}`} stroke={color} strokeWidth={4} />;
   const badge = (x: number, y: number, w: number, color: string) => (

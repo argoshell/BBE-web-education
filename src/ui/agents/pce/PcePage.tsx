@@ -155,7 +155,7 @@ export function PcePage() {
         </div>
 
         {ex.circuitView && <AgentDynamicsCard view={ex.circuitView} rec={rec} idx={cur}
-          note="Agent 1's circuit, with its sensory input frozen at its value at the current time. All its neurons share one time constant and one bias." />}
+          note="Agent 1's circuit, with its sensory input treated as a fixed, constant input, at its value at the current time. All its neurons share one time constant and one bias." />}
 
         <CompareCard agent={agent} ctl={ex.ctl} pins={ex.pins} colors={pinColors} onSelect={ex.selectIndividual}
           onUnpin={ex.unpin} onClear={() => ex.setPins([])}

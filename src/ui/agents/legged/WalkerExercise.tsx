@@ -63,7 +63,7 @@ export function WalkerExercise({ state, onState, onPreset, onEvolveThree, step, 
           <details><summary>What to notice</summary>
             <p>
               The outputs sit near 0 or 1 nearly all the time and jump between a few such states. The paper calls them
-              quasistable states: each lasts, but none lasts forever. Its circuit has four, and stance (FT and BS on, FS off)
+              quasistable states: in each the outputs hold nearly still for a while, and then the circuit leaves it. Its circuit has four, and stance (FT and BS on, FS off)
               takes about 35 of the 45.5 time units of a step.
             </p>
           </details>
@@ -71,7 +71,8 @@ export function WalkerExercise({ state, onState, onPreset, onEvolveThree, step, 
     { title: 'Look at the whole path', body: <>
           <p>
             In Phase portraits press “Every pair of outputs” and color the path by “neurons in transition”. Add a portrait
-            and give it a third axis to see the path in a box you can turn.
+            and give it a third axis to see the path in a box you can turn. (A neuron is in transition while its output is
+            changing fast. How fast counts is the threshold in Dynamical modules, at first 20% of that neuron’s fastest change.)
           </p>
           <details><summary>What to notice</summary>
             <p>
@@ -83,10 +84,10 @@ export function WalkerExercise({ state, onState, onPreset, onEvolveThree, step, 
     </> },
     { title: 'Find the modules', body: <>
           <p>
-            Which neurons always move along the same edges? The paper calls a set of neurons that make their transitions
-            together, while their input from the rest of the circuit stays nearly constant, a dynamical module. Decide on the
-            groups from the portraits, then compare with Dynamical modules. Move its threshold slider: groups that are real
-            should not depend on it.
+            Which neurons always move along the same edges? The paper calls a set of neurons a dynamical module if they make
+            their transitions together while the input they get from the rest of the circuit stays nearly constant. Decide on the
+            groups from the portraits, then compare with Dynamical modules. Move its threshold slider, which sets how fast an
+            output must change to count as in transition: groups that are real should stay the same as you move it.
           </p>
           <details><summary>For the paper’s circuit</summary>
             <p>Two modules: BS alone, and FS with FT. They hold for every threshold from 10% to 30%.</p>
@@ -94,26 +95,33 @@ export function WalkerExercise({ state, onState, onPreset, onEvolveThree, step, 
     </> },
     { title: 'Take each module on its own', body: <>
           <p>
-            In “Each group on its own”, a module is cut out of the circuit: everything it receives from outside is treated
-            as an input, and the dots show the steady states it would have for that input at each moment. For a module of one
-            neuron there is also its output against its net input, over the curve of outputs it would settle to. Is the curve
-            folded? Are the transitions vertical, as they must be if the input stays constant while the neuron switches? Where
-            are the dots crowded?
+            In “Each group on its own”, a module is cut out of the circuit: everything it receives from outside at a moment is
+            treated as a fixed, constant input. The bold dots at that moment are the stable steady states: the outputs the module could
+            settle to if that input never changed again. The same is done for one moment after another, so the dots shift as the
+            real input changes.
+          </p>
+          <p>
+            A module of one neuron has a second plot: its output against its net input, which is the sum of everything it
+            receives from outside itself (its connection to itself is left out). The gray curve gives the output it would settle
+            to if each input were held constant; the colored dots are what the neuron did, one for each time step. Is the curve
+            folded, so that some inputs have two stable outputs? Are the transitions vertical, as they must be if the input stays
+            constant while the neuron switches? Where are the colored dots crowded, which means the neuron is changing slowly?
           </p>
           <details><summary>For the paper’s circuit</summary>
             <p>
               BS excites itself strongly (15.5, far above the 4 that a fold needs), so its curve is folded between inputs
               −2.30 and 5.90: between them it can rest either on or off, like a switch. Its two transitions are vertical lines.
-              The one that turns it off happens at an input of −3.21, only just past the edge of the fold, and there the dots
+              The one that turns it off happens at an input of −3.21, only just past the edge of the fold, and there the colored dots
               run together: BS takes about 30 time units to turn off. That wait is the stance phase.
             </p>
           </details>
     </> },
     { title: 'Tell the cycle as a chain', body: <>
           <p>
-            For each transition in one step, write which module switches and what took away the steady state it was resting
-            in. Then open “One cycle, step by step” in Dynamical modules and compare. The paper’s summary of its circuit is
-            a closed chain: each module, by switching, destabilizes the other.
+            A module at a stable steady state stays there until its input changes so much that this steady state no longer
+            exists; only then does it switch. For each transition in one step of the walk, write which module switches, and which
+            change in its input took away the steady state it was resting in. Then open “One cycle, step by step” in Dynamical modules and compare. The paper’s summary of its circuit is
+            a closed chain: each module, by switching, changes the other’s input and so removes the steady state the other was resting in.
           </p>
           <details><summary>What to look for in your own circuit</summary>
             <p>
@@ -127,7 +135,8 @@ export function WalkerExercise({ state, onState, onPreset, onEvolveThree, step, 
     { title: 'Test the explanation', body: <>
           <p>
             An explanation should say what will break the walker and what will only change its timing. In the paper’s
-            circuit BS can turn off only because its input from FT, the weight −3.21, lies beyond the fold’s edge at −2.30.
+            circuit BS turns off while FT is on and FS is off. An output that is fully on is 1, so the input BS then gets is just the
+            weight from FT to BS, −3.21. BS can turn off only because that lies beyond the fold’s edge at −2.30.
             Predict what each of these weights from FT to BS will do to the walk, then try it.
             {onPaper ? <> The weight is now <span className="num">{fmt(state.circuit.weights[FT_BS], 2)}</span>.</> : <> (Load the paper’s circuit to use the buttons.)</>}
           </p>

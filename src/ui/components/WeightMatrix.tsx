@@ -32,7 +32,7 @@ export function WeightMatrix({ size, weights, range, onChange, color, name }: Pr
 
   return (
     <div>
-      <div className="matrix" style={{ gridTemplateColumns: `22px repeat(${size}, minmax(0, 44px))` }}>
+      <div className="matrix" style={{ gridTemplateColumns: `minmax(max-content, 22px) repeat(${size}, minmax(0, 44px))` }}>
         <div className="hdr" title="from \ to">↓→</div>
         {Array.from({ length: size }, (_, j) => (
           <div key={j} className="hdr" style={{ color: colorOf(j) }}>{nameOf(j)}</div>
@@ -84,7 +84,8 @@ export function WeightMatrix({ size, weights, range, onChange, color, name }: Pr
       </div>
       {sel !== null && sel < weights.length && (
         <div style={{ marginTop: 6 }}>
-          <NumberField label={`w ${nameOf(Math.floor(sel / size))}→${nameOf(sel % size)}`} value={weights[sel]}
+          {name && <div className="small secondary">Weight from neuron {nameOf(Math.floor(sel / size))} to neuron {nameOf(sel % size)}</div>}
+          <NumberField label={name ? 'w' : `w ${nameOf(Math.floor(sel / size))}→${nameOf(sel % size)}`} value={weights[sel]}
             min={-range} max={range} step={0.01} onChange={(v) => { const w = weights.slice(); w[sel] = v; onChange(w); }} />
         </div>
       )}
