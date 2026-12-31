@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { findLimitCycle } from '../src/sim/sandbox/cycles';
 import { bifurcationList, equilibriumBranches, findEquilibria } from '../src/sim/sandbox/equilibria';
 import { compileModel } from '../src/sim/sandbox/model';
+import { sandboxJobs } from '../src/sim/sandbox/jobs';
 import { basins } from '../src/sim/sandbox/portrait';
 import { runModel } from '../src/sim/sandbox/run';
 
@@ -217,6 +218,49 @@ describe('sandbox searches: basins', () => {
     const f1 = basins(forced, [], { ...spec, res: 8 }), f2 = basins(forced, [], { ...spec, res: 8, rests: [[1, 0], [-1, 0]] });
     expect(Array.from(f2.cls)).toEqual(Array.from(f1.cls));
     expect(f2.attractors.map((a) => a.kind)).toEqual(f1.attractors.map((a) => a.kind));
+  });
+});
+
+describe('sandbox searches: rhythms across a parameter', () => {
+  const across = (text: string, param: string, range: [number, number], box: [number, number][], x0: number[]) => {
+    const m = compileModel(text);
+    return sandboxJobs['sandbox.branches']({ text, p: Array.from(m.p0), k: m.indexOfParam(param), range, box, starts: [x0], x0, cycles: true, budgetMs: 60000 });
+  };
+
+  it('one family of rhythms is followed once, also where it changes fast', () => {
+    // Out of its Hopf point at b = 2 the Brusselator's rhythm grows like a square root: neighbors on the branch
+    // differ by more than a tenth, and the rhythm found beside the Hopf point was taken for a second family
+    const r = across("x' = 1 - (b + 1)*x + x^2*y\ny' = b*x - x^2*y\nb = 3 in 0..4\nx(0) = 1\ny(0) = 1\nduration 100", 'b', [0, 4], [[0, 6], [0, 8]], [1.2, 3]);
+    expect(r.partial).toBe(false);
+    expect(r.bifurcations.map((b) => [b.kind, round(b.lambda, 6)])).toEqual([['hopf', 2]]);
+    expect(r.cycles).toHaveLength(1);
+    expect(r.cycles[0].points[0].lambda).toBeLessThan(2.01);
+    expect(r.cycles[0].ends).toEqual(['lost', 'range']);
+  });
+
+  it('two families that live side by side are both kept', () => {
+    // In polar form r' = -r (r^2 - 1)(r^2 - 4)(r^2 - 9)/36, angle' = a: rhythms at r = 1 and r = 3 attract, whatever a is
+    const r = across("x' = -x*(x^2 + y^2 - 1)*(x^2 + y^2 - 4)*(x^2 + y^2 - 9)/36 - a*y\ny' = -y*(x^2 + y^2 - 1)*(x^2 + y^2 - 4)*(x^2 + y^2 - 9)/36 + a*x\na = 1 in 0.5..2\nduration 60", 'a', [0.5, 2], [[-4, 4], [-4, 4]], [3.5, 0]);
+    expect(r.cycles.map((c) => round(c.points[0].max[0], 2)).sort()).toEqual([1, 3]);
+    for (const c of r.cycles) for (const pt of c.points) expect(pt.period).toBeCloseTo((2 * Math.PI) / pt.lambda, 5);
+  });
+
+  it('a model says whether its rates can jump, and gives rates and derivatives together as it does apart', () => {
+    const continuous = (rhs: string) => compileModel(`x' = ${rhs}`).continuous;
+    for (const f of ['-x + tanh(x)', 'max(x, 0) - x', 'abs(x)', 'clip(x, 0, 1)']) expect(continuous(f), f).toBe(true);
+    for (const f of ['if(x > 0, -1, 1)', 'step(x)', 'sign(x)', 'floor(x)', 'mod(x, 1)', '(x > 1) - x']) expect(continuous(f), f).toBe(false);
+    expect(compileModel("x' = 1\nwhen x > 1: x = 0").continuous).toBe(true);
+    const m = compileModel("w = [1.5, -2; 0.7, 3]\no[i] = sigma(y[i] + 0.3) for i in 1..2\ny[i]' = -y[i] + sum(j in 1..2, w[j, i]*o[j]) for i in 1..2".replace('[1.5, -2; 0.7, 3]', '[[1.5, -2], [0.7, 3]]'));
+    const y = [0.4, -1.2], f = new Float64Array(2), J = new Float64Array(4), o = y.map((v) => 1 / (1 + Math.exp(-(v + 0.3)))), w = [[1.5, -2], [0.7, 3]];
+    m.rhsAndJacobian(y, m.p0, 0, f, J);
+    expect(Array.from(f)).toEqual(Array.from(m.rhs(y, m.p0, 0, new Float64Array(2))));
+    expect(Array.from(J)).toEqual(Array.from(m.jacobian(y, m.p0, 0, new Float64Array(4))));
+    for (let i = 0; i < 2; i++) {
+      expect(f[i]).toBeCloseTo(-y[i] + w[0][i] * o[0] + w[1][i] * o[1], 14);
+      for (let j = 0; j < 2; j++) expect(J[i * 2 + j]).toBeCloseTo((i === j ? -1 : 0) + w[j][i] * o[j] * (1 - o[j]), 14);
+      const d = m.dparam(y, m.p0, 0, m.indexOfParam(`w[1, ${i + 1}]`), new Float64Array(2));
+      expect(d[i]).toBeCloseTo(o[0], 14); expect(d[1 - i]).toBe(0);
+    }
   });
 });
 

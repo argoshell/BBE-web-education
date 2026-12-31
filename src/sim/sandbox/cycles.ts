@@ -34,9 +34,8 @@ export class Flow {
   field(x: ArrayLike<number>, out = new Float64Array(this.n), t = this.t0): Float64Array { return this.m.rhs(x, this.p, t, out); }
   private deriv(x: Float64Array, M: Float64Array | null, t: number, fx: Float64Array, fm: Float64Array | null) {
     const { n, J } = this;
-    this.m.rhs(x, this.p, t, fx);
-    if (!M || !fm) return;
-    this.m.jacobian(x, this.p, t, J);
+    if (!M || !fm) { this.m.rhs(x, this.p, t, fx); return; }
+    this.m.rhsAndJacobian(x, this.p, t, fx, J);
     const c = this.cols;
     for (let i = 0; i < n; i++)
       for (let q = 0; q < c; q++) {
@@ -181,9 +180,13 @@ export function findLimitCycle(m: Model, p: ArrayLike<number>, x0: ArrayLike<num
   const ref = x.slice(), normal = new Float64Array(n);
   if (!Number.isFinite(T0)) {
     const settle = o.settle ?? 200, chunk = Math.max(hf, settle / 20);
+    const was = new Float64Array(n), rate = new Float64Array(n);
     for (let t = 0; t < settle; t += chunk) {
+      was.set(x);
       flow.run(x, null, dir * Math.min(chunk, settle - t), hf);
       if (!ok(x)) return null;
+      // At rest to the last digit: the rest of the run would repeat this stretch exactly
+      if (m.autonomous && x.every((v, i) => v === was[i]) && Math.hypot(...flow.field(x, rate)) <= 1e-9) return null;
     }
     ref.set(x);
   }
@@ -267,7 +270,10 @@ export function findLimitCycle(m: Model, p: ArrayLike<number>, x0: ArrayLike<num
     for (let i = 0; i < n; i++) { closure = Math.max(closure, Math.abs(end.x[i] - z[i])); size = Math.max(size, Math.abs(z[i])); }
   }
   let approximate = false;
-  if (closure > 1e-6 * (1 + size) || jumpsOn(flow, z, T, hf, n)) {
+  // (Followed from a neighboring rhythm, equations without jumps need no such rescue: there Newton fails because the
+  // rhythm is gone or far off, and whoever is following it lets a run settle next)
+  if (closure > 1e-6 * (1 + size) && m.continuous && o.period) return null;
+  if (closure > 1e-6 * (1 + size) || !m.continuous && jumpsOn(flow, z, T, hf, n)) {
     // Newton needs the flow to depend smoothly on where it starts. Where the equations jump it does not (and where
     // Newton closes the loop all the same, the linearization round it leaves out what happens at the jumps, so its
     // multipliers would be wrong). The cycle, if the run is on one, is then read off the run itself: successive
@@ -363,14 +369,24 @@ export function followCycle(m: Model, p: ArrayLike<number>, k: number, start: Li
   const go = (dir: number): { pts: CyclePoint[]; end: 'range' | 'lost' } => {
     const pts: CyclePoint[] = [];
     let c = start, l = lambda0, step = dl;
+    let last: { l: number; c: LimitCycle } | null = null;
     for (let guard = 0; guard < 2000; guard++) {
       const edge = dir > 0 ? lmax : lmin;
       if (Math.abs(edge - l) < 1e-12 * (1 + Math.abs(edge))) return { pts, end: 'range' };
       const next = dir > 0 ? Math.min(lmax, l + step) : Math.max(lmin, l - step);
       q[k] = next;
-      // From the last cycle: Newton directly, then (if that fails) by letting the run settle from it
-      let c2 = findLimitCycle(m, q, c.x, { ...o, period: c.period, settle: 0, reverse: false });
-      if (c2 && (Math.abs(c2.period - c.period) > 0.5 * c.period)) c2 = null;
+      // Newton from where the last two cycles are heading, then from the last cycle itself, then (if both fail) by
+      // letting the run settle from it
+      const near = (x: ArrayLike<number>, period: number): LimitCycle | null => {
+        const f = findLimitCycle(m, q, x, { ...o, period, settle: 0, reverse: false });
+        return f && Math.abs(f.period - c.period) <= 0.5 * c.period ? f : null;
+      };
+      let c2: LimitCycle | null = null;
+      if (last && !c.approximate && !last.c.approximate) {
+        const w = (next - l) / (l - last.l), from = last.c;
+        c2 = near(c.x.map((v, i) => v + w * (v - from.x[i])), Math.max(0.5 * c.period, c.period + w * (c.period - from.period)));
+      }
+      c2 ??= near(c.x, c.period);
       if (!c2 && c.stable) {
         c2 = findLimitCycle(m, q, c.x, { ...o, settle: Math.max(20 * c.period, o.settle ?? 0), maxPeriod: 3 * c.period, reverse: false });
         if (c2 && Math.abs(c2.period - c.period) > 0.5 * c.period) c2 = null;
@@ -380,6 +396,7 @@ export function followCycle(m: Model, p: ArrayLike<number>, k: number, start: Li
         if (step < dl / 16) return { pts, end: 'lost' };
         continue;
       }
+      last = { l, c };
       c = c2; l = next;
       pts.push(point(l, c));
       step = Math.min(dl, step * 2);

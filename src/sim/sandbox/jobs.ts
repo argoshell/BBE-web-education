@@ -98,11 +98,24 @@ export function branchDiagram(a: ModelRef & { k: number; range: [number, number]
   let partial = false;
   if (a.cycles && m.kind === 'flow' && m.autonomous) {
     const t0 = Date.now(), budget = a.budgetMs ?? 12000, q = Float64Array.from(a.p), h = Math.min(m.settings.step, 0.05);
-    const known = (lambda: number, c: LimitCycle) => cycles.some((b) => b.points.some((pt, i) => {
-      const prev = b.points[i - 1];
-      if (!prev || (lambda - prev.lambda) * (lambda - pt.lambda) > 0) return false;
-      return Math.abs(pt.period - c.period) < 0.1 * c.period && pt.max.every((v, s) => Math.abs(v - c.max[s]) < 0.1 * (1e-9 + Math.abs(c.max[s] - c.min[s])) + 1e-6);
-    }));
+    // Whether a rhythm found at lambda lies on a branch already followed. Where the branch changes little from one
+    // point to the next, comparing with the next point settles it. Where it changes fast (it grows out of a Hopf
+    // point like a square root, and slows without limit toward a saddle) two points can differ by more than two
+    // rhythms do, so the branch's own rhythm is solved for at lambda, from the points on either side, and compared.
+    const near = (u: { period: number; min: Float64Array; max: Float64Array }, c: LimitCycle, tol: number) => Math.abs(u.period - c.period) < tol * c.period
+      && [u.max, u.min].every((e, side) => e.every((v, s) => Math.abs(v - (side ? c.min : c.max)[s]) < tol * (1e-9 + Math.abs(c.max[s] - c.min[s])) + 1e-6));
+    const known = (lambda: number, c: LimitCycle) => cycles.some((b) => {
+      // (a branch is followed to within a sixteenth of a step of where it is lost, so a rhythm just past its end counts)
+      const pts = b.points, slack = (hi - lo) / 80, i = pts.findIndex((pt) => pt.lambda >= lambda);
+      const beside = i < 0 ? [pts[pts.length - 1]] : i === 0 ? [pts[0]] : [pts[i], pts[i - 1]];
+      if (Math.min(...beside.map((pt) => Math.abs(pt.lambda - lambda))) > slack) return false;
+      if (i > 0 && near(pts[i], c, 0.1)) return true;
+      q[a.k] = lambda;
+      return beside.some((pt) => {
+        const own = findLimitCycle(m, q, pt.x, { period: pt.period, settle: 0, h });
+        return !!own && near(own, c, 1e-3);
+      });
+    });
     const seeds = Array.from({ length: 7 }, (_, i) => lo + ((hi - lo) * (i + 0.5)) / 7);
     for (const b of bifurcations) if (b.kind === 'hopf') seeds.push(b.lambda - 0.02 * (hi - lo), b.lambda + 0.02 * (hi - lo));
     search: for (const lambda of seeds) {

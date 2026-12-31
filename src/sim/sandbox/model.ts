@@ -61,12 +61,17 @@ export interface Model {
   random: boolean;
   /** True if no equation, auxiliary quantity or event depends on t itself. */
   autonomous: boolean;
+  /** True if the equations use nothing that jumps (a condition, `if`, `step`, `floor`, …): the rates change without
+   *  breaks as the state does. */
+  continuous: boolean;
   /** dx/dt for a flow, the next x for a map. `out` must not be `x`. */
   rhs: (x: ArrayLike<number>, p: ArrayLike<number>, t: number, out: Float64Array) => Float64Array;
   /** The auxiliary quantities at a state, in the order of `aux`. */
   auxAt: (x: ArrayLike<number>, p: ArrayLike<number>, t: number, out: Float64Array) => Float64Array;
   /** J[i * n + j] = d rhs_i / d x_j. */
   jacobian: (x: ArrayLike<number>, p: ArrayLike<number>, t: number, J: Float64Array) => Float64Array;
+  /** Both at once, for less than one after the other. */
+  rhsAndJacobian: (x: ArrayLike<number>, p: ArrayLike<number>, t: number, out: Float64Array, J: Float64Array) => void;
   /** d rhs / d p_k. */
   dparam: (x: ArrayLike<number>, p: ArrayLike<number>, t: number, k: number, out: Float64Array) => Float64Array;
   /** The starting state. */
@@ -102,6 +107,10 @@ interface Node {
   dyn: boolean;
   /** Draws a random number. */
   rnd: boolean;
+  /** Set if the node only reads one number: a parameter, or an auxiliary quantity already computed. */
+  reads?: { of: 'p' | 'a'; i: number };
+  /** Set if the node is a parameter times an auxiliary quantity (a weight times an output). */
+  product?: { p: number; a: number };
 }
 
 const konst = (v: number): Node => ({ ev: () => v, dv: (c) => { c.d = 0; return v; }, c: v, dyn: false, rnd: false });
@@ -149,6 +158,9 @@ const BUILTINS: Record<string, Builtin> = {
 BUILTINS.sigmoid = BUILTINS.sigma;
 BUILTINS['σ'] = BUILTINS.sigma;
 BUILTINS.log = BUILTINS.ln;
+/** The built-in functions whose value jumps somewhere. */
+const JUMPS = new Set(['sign', 'step', 'floor', 'ceil', 'round', 'mod', 'atan2', 'if']);
+const CONDITIONS = new Set(['<', '<=', '>', '>=', '==', '!=', 'and', 'or', 'not']);
 /** Names with a meaning of their own in a formula: the built-in functions and the ones handled apart. */
 export const FUNCTION_NAMES = [...Object.keys(BUILTINS), 'if', 'uniform', 'normal'];
 
@@ -185,11 +197,25 @@ function binary(op: string, A: Node, B: Node): Node {
   const ae = A.ev, be = B.ev, ad = A.dv, bd = B.dv;
   let ev: Ev, dv: Ev;
   const flat = (f: (a: number, b: number) => number): [Ev, Ev] => [(c) => f(ae(c), be(c)), (c) => { const v = f(ad(c), bd(c)); c.d = 0; return v; }];
+  // A parameter times or under something, and a weight times an output, are most of what a circuit's equations do:
+  // they read their numbers directly instead of through a call each
+  const pa = A.reads?.of === 'p' ? A.reads.i : -1, pb = B.reads?.of === 'p' ? B.reads.i : -1, ab = B.reads?.of === 'a' ? B.reads.i : -1;
   switch (op) {
     case '+': ev = (c) => ae(c) + be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c); c.d += da; return a + b; }; break;
     case '-': ev = (c) => ae(c) - be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c); c.d = da - c.d; return a - b; }; break;
-    case '*': ev = (c) => ae(c) * be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c), db = c.d; c.d = (da === 0 ? 0 : da * b) + (db === 0 ? 0 : a * db); return a * b; }; break;
-    case '/': ev = (c) => ae(c) / be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c), db = c.d, v = a / b; c.d = (da === 0 && db === 0) || (v === 0 && !Number.isFinite(b)) ? 0 : (da - v * db) / b; return v; }; break;
+    case '*':
+      if (pa >= 0 && ab >= 0) {
+        ev = (c) => c.p[pa] * c.a[ab];
+        dv = (c) => { const a = c.p[pa], b = c.a[ab], db = c.da[ab]; c.d = (c.sp === pa ? b : 0) + (db === 0 ? 0 : a * db); return a * b; };
+        break;
+      }
+      if (pa >= 0) {
+        ev = (c) => c.p[pa] * be(c);
+        dv = (c) => { const a = c.p[pa], b = bd(c), db = c.d; c.d = (c.sp === pa ? b : 0) + (db === 0 ? 0 : a * db); return a * b; };
+        break;
+      }
+      ev = (c) => ae(c) * be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c), db = c.d; c.d = (da === 0 ? 0 : da * b) + (db === 0 ? 0 : a * db); return a * b; }; break;
+    case '/': ev = pb >= 0 ? (c) => ae(c) / c.p[pb] : (c) => ae(c) / be(c); dv = (c) => { const a = ad(c), da = c.d, b = bd(c), db = c.d, v = a / b; c.d = (da === 0 && db === 0) || (v === 0 && !Number.isFinite(b)) ? 0 : (da - v * db) / b; return v; }; break;
     case '^':
       if (B.c === 2) { ev = (c) => { const a = ae(c); return a * a; }; dv = (c) => { const a = ad(c); c.d = c.d === 0 ? 0 : 2 * a * c.d; return a * a; }; }
       else if (B.c !== null) { const n = B.c; ev = (c) => Math.pow(ae(c), n); dv = (c) => { const a = ad(c), da = c.d; c.d = da === 0 ? 0 : n * Math.pow(a, n - 1) * da; return Math.pow(a, n); }; }
@@ -208,7 +234,31 @@ function binary(op: string, A: Node, B: Node): Node {
     default: [ev, dv] = flat((a, b) => (a !== 0 || b !== 0 ? 1 : 0)); break;
   }
   if (A.c !== null && B.c !== null) return konst(ev(new Ctx(0)));
-  return { ev, dv, c: null, dyn: A.dyn || B.dyn, rnd: A.rnd || B.rnd };
+  return { ev, dv, c: null, dyn: A.dyn || B.dyn, rnd: A.rnd || B.rnd, ...(op === '*' && pa >= 0 && ab >= 0 ? { product: { p: pa, a: ab } } : {}) };
+}
+
+/** A sum of weights times outputs in one loop, added in the order written (so to the same last digit). */
+function weightedSum(terms: Node[]): Node {
+  const ps = terms.map((x) => x.product!.p), as = terms.map((x) => x.product!.a), n = terms.length;
+  return {
+    ev: (c) => {
+      const p = c.p, a = c.a;
+      let s = p[ps[0]] * a[as[0]];
+      for (let k = 1; k < n; k++) s += p[ps[k]] * a[as[k]];
+      return s;
+    },
+    dv: (c) => {
+      const p = c.p, a = c.a, da = c.da, sp = c.sp;
+      let s = 0, d = 0;
+      for (let k = 0; k < n; k++) {
+        const w = p[ps[k]], o = a[as[k]], dO = da[as[k]], v = w * o, dv = (sp === ps[k] ? o : 0) + (dO === 0 ? 0 : w * dO);
+        if (k === 0) { s = v; d = dv; } else { s += v; d += dv; }
+      }
+      c.d = d;
+      return s;
+    },
+    c: null, dyn: terms.some((x) => x.dyn), rnd: false,
+  };
 }
 
 // ---- what the names mean
@@ -414,6 +464,11 @@ export function compileModel(text: string): Model {
   // ---- formulas into closures
   const auxIndex = new Map<string, number>(), auxNodes: Node[] = [], auxOrder: string[] = [], inProgress = new Set<string>();
   const calling: string[] = [];
+  /** The states met while compiling the current formula, and the ones each auxiliary quantity depends on in the end
+   *  (through others too): a derivative with respect to any other state is zero and need not be worked out. */
+  let touched = new Set<number>();
+  const auxStates: Set<number>[] = [];
+  let jumps = false;
   const known = (name: string) => [...stateIndex.keys(), ...paramIndex.keys(), ...defs.keys()].filter((k) => k === name || k.startsWith(`${name}[`));
 
   const compile = (e: Expr, env: Env): Node => {
@@ -422,19 +477,22 @@ export function compileModel(text: string): Model {
       case 'list': return err('a list can only be given to a name, as in tau = [1, 2, 3]', e);
       case 'un': {
         const A = compile(e.a, env);
+        if (CONDITIONS.has(e.op)) jumps = true;
         if (e.op === 'not') return unary((a) => (a === 0 ? 1 : 0), undefined, A);
         return unary((a) => -a, () => -1, A);
       }
-      case 'bin': return binary(e.op, compile(e.a, env), compile(e.b, env));
+      case 'bin': if (CONDITIONS.has(e.op)) jumps = true; return binary(e.op, compile(e.a, env), compile(e.b, env));
       case 'fold': {
         const lo = whole(e.lo, env, 'the start of a range'), hi = whole(e.hi, env, 'the end of a range');
         let acc: Node = konst(e.op === 'sum' ? 0 : 1);
+        const terms: Node[] = [];
         for (let i = lo; i <= hi; i++) {
           count(e);
           const term = compile(e.body, new Map(env).set(e.v, i));
+          terms.push(term);
           acc = i === lo ? term : binary(e.op === 'sum' ? '+' : '*', acc, term);
         }
-        return acc;
+        return e.op === 'sum' && terms.length > 1 && terms.every((x) => x.product) ? weightedSum(terms) : acc;
       }
       case 'call': return call(e, env);
       case 'ref': {
@@ -445,12 +503,16 @@ export function compileModel(text: string): Model {
         if (e.name === 'pi' && !e.idx.length) return konst(Math.PI);
         const key = keyOf(e.name, e.idx.map((x) => whole(x, env, 'an index')));
         const si = stateIndex.get(key);
-        if (si !== undefined) return { ev: (c) => c.x[si], dv: (c) => { c.d = c.sx === si ? 1 : 0; return c.x[si]; }, c: null, dyn: true, rnd: false };
+        if (si !== undefined) {
+          touched.add(si);
+          return { ev: (c) => c.x[si], dv: (c) => { c.d = c.sx === si ? 1 : 0; return c.x[si]; }, c: null, dyn: true, rnd: false };
+        }
         const pi = paramIndex.get(key);
-        if (pi !== undefined) return { ev: (c) => c.p[pi], dv: (c) => { c.d = c.sp === pi ? 1 : 0; return c.p[pi]; }, c: null, dyn: false, rnd: false };
+        if (pi !== undefined) return { ev: (c) => c.p[pi], dv: (c) => { c.d = c.sp === pi ? 1 : 0; return c.p[pi]; }, c: null, dyn: false, rnd: false, reads: { of: 'p', i: pi } };
         if (defs.has(key)) {
           const k = auxOf(key, e), dyn = auxNodes[k].dyn;
-          return { ev: (c) => c.a[k], dv: (c) => { c.d = c.da[k]; return c.a[k]; }, c: null, dyn, rnd: false };
+          for (const j of auxStates[k]) touched.add(j);
+          return { ev: (c) => c.a[k], dv: (c) => { c.d = c.da[k]; return c.a[k]; }, c: null, dyn, rnd: false, reads: { of: 'a', i: k } };
         }
         const like = known(e.name);
         if (like.length && e.idx.length) return err(`“${key}” does not exist: ${e.name} has ${like.length <= 6 ? like.join(', ') : `${like.length} entries, ${like[0]} to ${like[like.length - 1]}`}`, e);
@@ -462,6 +524,7 @@ export function compileModel(text: string): Model {
   };
 
   function call(e: Extract<Expr, { k: 'call' }>, env: Env): Node {
+    if (JUMPS.has(e.fn)) jumps = true;
     if (e.fn === 'if') {
       if (e.args.length !== 3) err('if takes a condition and two values: if(x > 0, a, b)', e);
       const [C, A, B] = e.args.map((a) => compile(a, env));
@@ -502,17 +565,24 @@ export function compileModel(text: string): Model {
     if (inProgress.has(key)) err(`“${key}” is defined in terms of itself`, at);
     inProgress.add(key);
     const d = defs.get(key)!;
-    const node = compile(d.expr, d.env);
+    const outer = touched;
+    touched = new Set();
+    const node = compile(d.expr, d.env), mine = touched;
+    touched = outer;
     if (node.rnd) err('random numbers can be used where a state starts or jumps (x(0) = …, when …: x = …), not in a formula that holds at every moment', d);
     inProgress.delete(key);
     const k = auxNodes.length;
-    auxIndex.set(key, k); auxNodes.push(node); auxOrder.push(key);
+    auxIndex.set(key, k); auxNodes.push(node); auxOrder.push(key); auxStates.push(mine);
     return k;
   }
   for (const key of auxKeys) auxOf(key, defs.get(key)!);
 
   const n = stateNames.length;
-  const fNodes = stateNames.map((key) => { const d = rates.get(key)!; const node = compile(d.expr, d.env); if (node.rnd) err('random numbers can be used where a state starts or jumps, not in an equation', d); return node; });
+  const fStates: Set<number>[] = [];
+  const fNodes = stateNames.map((key) => { const d = rates.get(key)!; touched = new Set(); fStates.push(touched); const node = compile(d.expr, d.env); if (node.rnd) err('random numbers can be used where a state starts or jumps, not in an equation', d); return node; });
+  // (what follows, starts and events, is not part of the rates)
+  const continuous = !jumps;
+  touched = new Set();
   const initNodes = stateNames.map((key) => {
     const d = inits.get(key);
     if (!d) return konst(0);
@@ -544,20 +614,36 @@ export function compileModel(text: string): Model {
     for (let k = 0; k < nAux; k++) { c.a[k] = auxDv[k](c); c.da[k] = c.d; }
     for (let i = 0; i < n; i++) { fDv[i](c); out(i, c.d); }
   };
+  // For each state, the quantities and equations that depend on it
+  const auxOn = stateNames.map((_, j) => auxStates.flatMap((s, k) => (s.has(j) ? [k] : []))), fOn = stateNames.map((_, j) => fStates.flatMap((s, i) => (s.has(j) ? [i] : [])));
+  /** The Jacobian where `at` has just been. */
+  const jacobianHere = (J: Float64Array) => {
+    c.sp = -1;
+    J.fill(0);
+    c.da.fill(0);
+    for (let j = 0; j < n; j++) {
+      c.sx = j;
+      const ks = auxOn[j], is = fOn[j];
+      for (let u = 0; u < ks.length; u++) { auxDv[ks[u]](c); c.da[ks[u]] = c.d; }
+      for (let u = 0; u < is.length; u++) { fDv[is[u]](c); J[is[u] * n + j] = c.d; }
+      for (let u = 0; u < ks.length; u++) c.da[ks[u]] = 0;
+    }
+    c.sx = -1;
+  };
   const scratch = new Float64Array(n);
   return {
     title, kind: kind as 'flow' | 'map', states: stateNames, aux: auxOrder, params, p0: Float64Array.from(params, (p) => p.value), settings,
     random: initNodes.some((x) => x.rnd) || events.some((e) => e.sets.some((x) => x.node.rnd)),
-    autonomous: !usesTime,
+    autonomous: !usesTime, continuous,
     stops: stops.map((s) => ({ line: s.line, cond: (x, p, t) => { at(x, p, t); return s.cond.ev(c); } })),
     rhs(x, p, t, out) { at(x, p, t); for (let i = 0; i < n; i++) out[i] = fEv[i](c); return out; },
     auxAt(x, p, t, out) { at(x, p, t); out.set(c.a); return out; },
     jacobian(x, p, t, J) {
-      c.x = x; c.p = p; c.t = t; c.sp = -1;
-      for (let j = 0; j < n; j++) { c.sx = j; dual((i, d) => { J[i * n + j] = d; }); }
-      c.sx = -1;
+      at(x, p, t);
+      jacobianHere(J);
       return J;
     },
+    rhsAndJacobian(x, p, t, out, J) { at(x, p, t); for (let i = 0; i < n; i++) out[i] = fEv[i](c); jacobianHere(J); },
     dparam(x, p, t, k, out) {
       c.x = x; c.p = p; c.t = t; c.sx = -1; c.sp = k;
       dual((i, d) => { out[i] = d; });
