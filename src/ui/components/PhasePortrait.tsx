@@ -11,7 +11,7 @@ import { useJob } from '../hooks/useJob';
 import { drawXAxis, drawYTicks, extent, fmt, linear, niceTicks, padExtent } from '../plot';
 import { neuronColor, useTheme, withAlpha, type Theme } from '../theme';
 import { PhasePortrait3D } from './PhasePortrait3D';
-import { strokePainted, type TrajectoryPaint } from './trajectoryPaint';
+import { axisColor, colorDot, strokePainted, type TrajectoryPaint } from './trajectoryPaint';
 
 export interface PhaseOverlay {
   rec: Recording;
@@ -135,6 +135,8 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
     ctx.fillRect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b);
     drawYTicks(ctx, y, PAD.l - 4, niceTicks(ranges.y[0], ranges.y[1], 5), theme.grid, theme.muted, PAD.l, w - PAD.r);
     drawXAxis(ctx, x, h - PAD.b, PAD.l, w - PAD.r, niceTicks(ranges.x[0], ranges.x[1], 5), theme.axis, theme.muted, specOf(xKey)?.label ?? xKey);
+    const xDot = axisColor(paint, xKey);
+    if (xDot) colorDot(ctx, w - PAD.r - ctx.measureText(specOf(xKey)?.label ?? xKey).width - 8, h - PAD.b + 23, xDot);
     ctx.save();
     ctx.beginPath();
     ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b);
@@ -276,6 +278,8 @@ export function PhasePortrait({ rec, channels, circuitView, idx, window: [i0, i1
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
     ctx.fillText(specOf(yKey)?.label ?? yKey, 0, 0);
+    const yDot = axisColor(paint, yKey);
+    if (yDot) colorDot(ctx, -ctx.measureText(specOf(yKey)?.label ?? yKey).width - 8, 5, yDot);
     ctx.restore();
   }, [rec, xKey, yKey, idx, i0, end, ranges, slice, analysis, showField, showNull, showFixed, showManifolds, byStance, theme, overlays, stanceKey, paint, maxH]);
 

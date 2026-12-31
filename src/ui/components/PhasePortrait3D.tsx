@@ -10,7 +10,7 @@ import { useJob } from '../hooks/useJob';
 import { extent, fmt, padExtent } from '../plot';
 import { useTheme, withAlpha } from '../theme';
 import type { PhaseOverlay } from './PhasePortrait';
-import { strokePainted, type TrajectoryPaint } from './trajectoryPaint';
+import { axisColor, colorDot, strokePainted, type TrajectoryPaint } from './trajectoryPaint';
 
 interface Props {
   rec: Recording;
@@ -102,14 +102,17 @@ export function PhasePortrait3D({ rec, channels, circuitView, idx, window: [i0, 
     ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = theme.text2; ctx.textBaseline = 'middle';
     const nearBottom = [0, 1, 2, 3].reduce((m, k) => (pc[k][2] < pc[m][2] ? k : m), 0), [bx, by] = CORNERS[nearBottom];
     // Each name sits at the end of its axis where the values are largest, kept inside the picture
-    const name = (p: [number, number, number], text: string) => {
+    const name = (p: [number, number, number], text: string, dot?: string) => {
       const tw = ctx.measureText(text).width, side = p[0] < cx - 4 ? -tw - 6 : p[0] > cx + 4 ? 6 : -tw / 2;
       ctx.textAlign = 'left';
-      ctx.fillText(text, Math.max(4, Math.min(w - tw - 4, p[0] + side)), Math.max(8, Math.min(h - 8, p[1] + (p[1] > cy ? 11 : -11))));
+      const tx = Math.max(dot ? 14 : 4, Math.min(w - tw - 4, p[0] + side)), ty = Math.max(8, Math.min(h - 8, p[1] + (p[1] > cy ? 11 : -11)));
+      ctx.fillStyle = theme.text2;
+      ctx.fillText(text, tx, ty);
+      if (dot) colorDot(ctx, tx - 8, ty, dot);
     };
-    name(project(1, by, -1), `${label(keys[0])} →`);
-    name(project(bx, 1, -1), `${label(keys[1])} →`);
-    name(project(bx, by, 1), `${label(keys[2])} ↑`);
+    name(project(1, by, -1), `${label(keys[0])} →`, axisColor(paint, keys[0]));
+    name(project(bx, 1, -1), `${label(keys[1])} →`, axisColor(paint, keys[1]));
+    name(project(bx, by, 1), `${label(keys[2])} ↑`, axisColor(paint, keys[2]));
 
     const stride = Math.max(1, Math.floor((end - i0) / MAX_POINTS));
     const path = (c: Record<string, Float64Array>, to: number, floor: boolean) => {

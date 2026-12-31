@@ -7,8 +7,20 @@ import { sequentialColor, withAlpha, type Theme } from '../theme';
 export type TrajectoryPaint =
   /** The stretch of `span` samples that ends at sample `now` is colored by how long ago it was; the rest is faint. */
   | { kind: 'time'; now: number; span: number }
-  /** `mask[k - from]` names the neurons in transition at sample k; `colors[i]` is neuron i's color. */
-  | { kind: 'moving'; mask: Uint16Array; from: number; colors: string[] };
+  /** `mask[k - from]` names the neurons in transition at sample k; `colors[i]` is neuron i's color, and `axes` the
+   *  color of each channel that is a neuron's own (its output or state), for a dot beside an axis's name. */
+  | { kind: 'moving'; mask: Uint16Array; from: number; colors: string[]; axes: Record<string, string> };
+
+/** The color that a channel's neuron has in the path, if the path is colored by neuron. */
+export const axisColor = (paint: TrajectoryPaint | null | undefined, key: string): string | undefined => (paint?.kind === 'moving' ? paint.axes[key] : undefined);
+
+/** A dot in a neuron's color, centered at (x, y). */
+export function colorDot(ctx: CanvasRenderingContext2D, x: number, y: number, color: string): void {
+  ctx.beginPath();
+  ctx.arc(x, y, 4, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
 
 const TIME_STEPS = 24;
 const DASH = 5;
