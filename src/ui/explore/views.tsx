@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useCanvas } from '../hooks/useCanvas';
 import { drawYTicks, linear, niceTicks } from '../plot';
 import { useTheme, withAlpha } from '../theme';
+import { TRACE } from './trace';
 import type { Live, LiveHistory } from './useLive';
 
 export interface TraceSeries<H = LiveHistory> {
@@ -16,12 +17,12 @@ export interface TraceSeries<H = LiveHistory> {
   fill?: boolean;
 }
 
-/** The last `window` time units of a live circuit; "now" is at the right edge. */
-export function LiveTrace<H extends { t: number[] } = LiveHistory>({ live, series, range, height = 160, yLabel }: { live: { hist: H; time: number; window: number }; series: TraceSeries<H>[]; range: [number, number]; height?: number; yLabel?: string }) {
+/** The last `window` time units of a live circuit; "now" is at the right edge. `span` marks a stretch of time that ends now. */
+export function LiveTrace<H extends { t: number[] } = LiveHistory>({ live, series, range, height = 160, yLabel, span }: { span?: number; live: { hist: H; time: number; window: number }; series: TraceSeries<H>[]; range: [number, number]; height?: number; yLabel?: string }) {
   const theme = useTheme();
   const { hist, time, window: win } = live;
   const { boxRef, canvasRef } = useCanvas(height, (ctx, w, h) => {
-    const L = 34, R = 8, T = 8, B = 20;
+    const { L, R, T, B } = TRACE;
     const x = linear(time - win, time, L, w - R), y = linear(range[0], range[1], h - B, T);
     ctx.fillStyle = theme.surface2;
     ctx.fillRect(L, T, w - L - R, h - T - B);
@@ -55,11 +56,17 @@ export function LiveTrace<H extends { t: number[] } = LiveHistory>({ live, serie
         ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.setLineDash(s.dashed ? [5, 4] : []); ctx.stroke(); ctx.setLineDash([]);
       }
     }
+    if (span !== undefined) {
+      const a = x(time - Math.min(span, win)), b = x(time), m = T + 8;
+      ctx.fillStyle = withAlpha(theme.text, 0.1); ctx.fillRect(a, T, b - a, h - T - B);
+      ctx.strokeStyle = theme.text; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(a, m); ctx.lineTo(b, m); ctx.moveTo(a, m - 5); ctx.lineTo(a, m + 5); ctx.moveTo(b, m - 5); ctx.lineTo(b, m + 5); ctx.stroke();
+    }
     ctx.restore();
-  }, [hist, time, theme, range, series]);
+  }, [hist, time, theme, range, series, span]);
   return (
     <div>
-      <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} aria-label={`Trace of ${series.map((s) => s.label).join(', ')} over the last ${win} time units`} role="img" /></div>
+      <div ref={boxRef} className="canvas-box"><canvas ref={canvasRef} data-trace aria-label={`Trace of ${series.map((s) => s.label).join(', ')} over the last ${win} time units`} role="img" /></div>
       <div className="legend" style={{ marginTop: 4 }}>
         {series.map((s) => <span key={s.label} className="chip"><span className="swatch" style={{ background: s.color, opacity: s.fill ? 0.5 : 1 }} />{s.label}</span>)}
       </div>
@@ -106,7 +113,7 @@ export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, si
   const arrow = (x: number, y: number, ang: number) =>
     <path d={`M${x},${y} l${-9 * Math.cos(ang - 0.45)},${-9 * Math.sin(ang - 0.45)} M${x},${y} l${-9 * Math.cos(ang + 0.45)},${-9 * Math.sin(ang + 0.45)}`} stroke={ink} strokeWidth={2} fill="none" />;
   const badge = (x: number, y: number, w: number, c: string) => (
-    <g>
+    <g data-badge>
       <circle cx={x} cy={y} r={6.5} fill={theme.surface} stroke={c} strokeWidth={1.3} />
       <path d={w >= 0 ? `M${x - 3.5},${y} h7 M${x},${y - 3.5} v7` : `M${x - 3.5},${y} h7`} stroke={c} strokeWidth={1.6} />
     </g>
@@ -124,7 +131,7 @@ export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, si
           const c1x = x1 - 36, c1y = y1 - 72, c2x = x1 + 36, c2y = y1 - 72;
           // Midpoint of the cubic Bezier for the badge
           const bx = 0.125 * sx + 0.375 * c1x + 0.375 * c2x + 0.125 * ex, by = 0.125 * sy + 0.375 * c1y + 0.375 * c2y + 0.125 * ey;
-          return <g key={k}><path d={`M${sx},${sy} C${c1x},${c1y} ${c2x},${c2y} ${ex},${ey}`} fill="none" stroke={col} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, Math.atan2(ey - c2y, ex - c2x), e.w, col)}{badge(bx, by, e.w, col)}</g>;
+          return <g key={k} data-edge={`${e.from}-${e.to}`}><path d={`M${sx},${sy} C${c1x},${c1y} ${c2x},${c2y} ${ex},${ey}`} fill="none" stroke={col} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, Math.atan2(ey - c2y, ex - c2x), e.w, col)}{badge(bx, by, e.w, col)}</g>;
         }
         // Curved connections between the two neurons: 1->2 above, 2->1 below. Both ends sit just outside the circles.
         const up = e.from < e.to ? -1 : 1;
@@ -133,7 +140,7 @@ export function CircuitDiagram({ outputs, edges, inputs = [], labels, colors, si
         const [sx, sy] = onCircle(x1, y1, R + 1), [ex, ey] = onCircle(x2, y2, R + 6);
         const ang = Math.atan2(ey - my, ex - mx);
         const bx = 0.25 * sx + 0.5 * mx + 0.25 * ex, by = 0.25 * sy + 0.5 * my + 0.25 * ey;
-        return <g key={k}><path d={`M${sx},${sy} Q${mx},${my} ${ex},${ey}`} fill="none" stroke={col} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, ang, e.w, col)}{badge(bx, by, e.w, col)}</g>;
+        return <g key={k} data-edge={`${e.from}-${e.to}`}><path d={`M${sx},${sy} Q${mx},${my} ${ex},${ey}`} fill="none" stroke={col} strokeWidth={stroke(e.w)} opacity={0.85} />{head(ex, ey, ang, e.w, col)}{badge(bx, by, e.w, col)}</g>;
       })}
       {inputs.map((I, i) => (I === 0 ? null : (
         <g key={`in${i}`}>

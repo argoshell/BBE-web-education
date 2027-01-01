@@ -2,8 +2,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { circuitPeriod, drive, driveSlope, driveTerms, equilibria1D, equilibriumCurve, flipStep, foldInputs, leakyResponse } from '../src/sim/analysis/neuron1d';
+import { circuitPeriod, circuitTerms, drive, driveSlope, driveTerms, equilibria1D, equilibriumCurve, flipStep, foldInputs, leakyResponse, steppedOutputs, steppedStates, stepTerms } from '../src/sim/analysis/neuron1d';
 import { CTRNN } from '../src/sim/core/ctrnn';
+import { PlaneSlice } from '../src/sim/analysis/phasePlane';
+import { sigmoid } from '../src/sim/core/ctrnn';
 import { simpleOscillator } from '../src/sim/agents/oscillator';
 
 // Dynamica's folds of the neuron with w = 8, theta = -4 over its input (tests/fixtures/dynamica.json)
@@ -225,4 +227,54 @@ describe('catch-or-avoid agent (explorable claims)', () => {
     // The frozen-object field: an object straight overhead and close by gives no horizontal motion
     expect(Math.abs(v.steadyVelocity(c, 'circle', 0, 60).vx)).toBeLessThan(0.05);
   }, 120000);
+});
+
+describe('the equations and derivations of steps 4 to 7', () => {
+  const osc = { size: 2, taus: [1, 1], biases: [-2.75, -1.75], gains: [1, 1], weights: [4.5, -1, 1, 4.5] };
+
+  it('the terms of a circuit add up to the rates the simulation uses, with weights read from sender to receiver', () => {
+    const c = { size: 2, taus: [0.5, 3], biases: [-2, 1], gains: [1, 1], weights: [6, -3, 2, 1.5] }, y = [0.7, -1.2], I = [0.4, -0.3], dt = 1e-3;
+    const t = circuitTerms(c, y, I), net = CTRNN.fromParams(c);
+    y.forEach((v, i) => { net.setNeuronState(i, v); net.externalInputs[i] = I[i]; });
+    expect(t[1].from[0]).toBeCloseTo(-3 * net.outputs[0], 12);
+    expect(t[0].from[1]).toBeCloseTo(2 * net.outputs[1], 12);
+    net.eulerStep(dt);
+    y.forEach((v, i) => expect((net.states[i] - v) / dt).toBeCloseTo(t[i].rate, 9));
+  });
+
+  it('memory: the branches end at o = 0.211 and 0.789, y = 1.683 and 4.317, I = +0.415 and -0.415', () => {
+    const w = 6, theta = -3, folds = foldInputs({ w, theta })!;
+    [[0.211, 1.683, 0.415], [0.789, 4.317, -0.415]].forEach(([o, y, I], k) => {
+      const oo = (1 + (k ? 1 : -1) * Math.sqrt(1 - 4 / w)) / 2, yy = Math.log(oo / (1 - oo)) - theta;
+      expect(oo).toBeCloseTo(o, 3); expect(yy).toBeCloseTo(y, 3); expect(yy - w * oo).toBeCloseTo(I, 3); expect(folds[1 - k]).toBeCloseTo(I, 3);
+    });
+  });
+
+  it('plane: neuron 1 is still on o2 = (y1 - w11 o1) / w21', () => {
+    const slice = new PlaneSlice({ circuit: osc, i: 0, j: 1, space: 'output', outputs: [0, 0], inputs: [0, 0], xRange: [0, 1], yRange: [0, 1] });
+    let n = 0;
+    for (const [a, b] of slice.nullclines(200).xNull) {
+      if (a < 0.05 || a > 0.95) continue;
+      expect(b).toBeCloseTo((Math.log(a / (1 - a)) + 2.75 - 4.5 * a) / 1, 2); n++;
+    }
+    expect(n).toBeGreaterThan(50);
+  });
+
+  it('rhythm: near the middle a push grows at 0.125 and turns at 0.25; the full rhythm has a period of about 29', () => {
+    const y = osc.biases.map((b) => -b), e = 1e-5;
+    const J = [0, 1].map((i) => [0, 1].map((j) => { const at = (s: number) => circuitTerms(osc, y.map((v, k) => v + (k === j ? s * e : 0)))[i].rate; return (at(1) - at(-1)) / (2 * e); }));
+    expect(circuitTerms(osc, y).map((t) => Math.abs(t.rate))).toEqual([0, 0]);
+    [[0.125, 0.25], [-0.25, 0.125]].forEach((r, i) => r.forEach((v, j) => expect(J[i][j]).toBeCloseTo(v, 6)));
+    expect(Math.round(circuitPeriod(osc, { T: 400, transient: 150, y0: [0.3, -0.2] }))).toBe(29);
+  });
+
+  it('time step: a step is (1 - h) of the old state plus h of the input, and a small push is multiplied by 1 - h (1 - w/4)', () => {
+    const p = { w: -8, theta: 4, I: 0 };
+    for (const h of [0.05, 0.6, 1, 1.4]) {
+      const y = steppedStates(p, h, -2.5, 12), o = steppedOutputs(p, h, -2.5, 12);
+      for (let k = 0; k < 12; k++) { expect(stepTerms(p, h, y[k]).next).toBeCloseTo(y[k + 1], 10); expect(o[k]).toBe(sigmoid(y[k] + 4)); }
+      expect((stepTerms(p, h, -4 + 1e-5).next + 4) / 1e-5).toBeCloseTo(1 - 3 * h, 5);
+    }
+    expect(stepTerms(p, 1, -2.5).keep === 0).toBe(true);
+  });
 });

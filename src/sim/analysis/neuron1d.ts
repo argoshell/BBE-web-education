@@ -32,6 +32,15 @@ export function driveTerms(p: SelfNeuron, y: number): { leak: number; self: numb
   return { leak, self, input: p.I, total, rate: total / p.tau };
 }
 
+/** The terms of tau_i dy_i/dt = -y_i + sum_j w_ji o_j + I_i for every neuron of a circuit. `from[j]` is what neuron j sends. */
+export function circuitTerms(c: CTRNNParams, y: ArrayLike<number>, I: ArrayLike<number> = new Array<number>(c.size).fill(0)): { leak: number; from: number[]; input: number; total: number; rate: number }[] {
+  const n = c.size, o = Array.from({ length: n }, (_, j) => sigmoid(c.gains[j] * (y[j] + c.biases[j])));
+  return Array.from({ length: n }, (_, i) => {
+    const from = o.map((v, j) => c.weights[j * n + i] * v), total = from.reduce((a, b) => a + b, -y[i]) + I[i];
+    return { leak: -y[i], from, input: I[i], total, rate: total / c.taus[i] };
+  });
+}
+
 /** Slope of drive(y): -1 + w sigma'(y + theta). Negative at a stable equilibrium. */
 export function driveSlope(p: SelfNeuron, y: number): number {
   const o = sigmoid(y + p.theta);
@@ -113,13 +122,24 @@ export function circuitPeriod(c: CTRNNParams, opts: { T?: number; transient?: nu
 /**
  * A self-connected neuron stepped with Euler steps of size h (in units of its time constant, tau = 1). With
  * h = 1 this is exactly a discrete-time recurrent network: y <- w sigma(y + theta) + I.
- * Returns the outputs at each step, starting from y0.
+ * Returns the states at each step, starting from y0.
  */
-export function steppedOutputs(p: Pick<SelfNeuron, 'w' | 'theta' | 'I'>, h: number, y0: number, steps: number): number[] {
-  const out = [sigmoid(y0 + p.theta)];
+export function steppedStates(p: Pick<SelfNeuron, 'w' | 'theta' | 'I'>, h: number, y0: number, steps: number): number[] {
+  const out = [y0];
   let y = y0;
-  for (let k = 0; k < steps; k++) { y += h * (-y + p.w * sigmoid(y + p.theta) + p.I); out.push(sigmoid(y + p.theta)); }
+  for (let k = 0; k < steps; k++) { y += h * (-y + p.w * sigmoid(y + p.theta) + p.I); out.push(y); }
   return out;
+}
+
+/** The same steps as outputs. */
+export function steppedOutputs(p: Pick<SelfNeuron, 'w' | 'theta' | 'I'>, h: number, y0: number, steps: number): number[] {
+  return steppedStates(p, h, y0, steps).map((y) => sigmoid(y + p.theta));
+}
+
+/** One such step as a mixture: what is kept of the old state, (1 - h) y, and what is taken from the input, h (w o + I). */
+export function stepTerms(p: Pick<SelfNeuron, 'w' | 'theta' | 'I'>, h: number, y: number): { keep: number; take: number; next: number } {
+  const keep = (1 - h) * y, take = h * (p.w * sigmoid(y + p.theta) + p.I);
+  return { keep, take, next: keep + take };
 }
 
 /**

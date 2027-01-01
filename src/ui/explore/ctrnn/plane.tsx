@@ -21,9 +21,13 @@ export interface PhasePlaneProps {
   onSettled?: (key: string) => void;
   /** Largest side in px. */
   maxSize?: number;
+  /** The neuron whose equation is being read: its nullcline is thicker and an arrow shows how it moves the state. */
+  focus?: 0 | 1 | null;
+  /** Filled with a function that says where a pair of outputs is drawn. */
+  pointRef?: React.RefObject<((o1: number, o2: number) => { el: Element | null; x: number; y: number }) | null>;
 }
 
-export function PhasePlane({ circuit, live, showBasins = false, planeControls, onSettled, maxSize = 380 }: PhasePlaneProps) {
+export function PhasePlane({ circuit, live, showBasins = false, planeControls, onSettled, maxSize = 380, focus = null, pointRef }: PhasePlaneProps) {
   const theme = useTheme();
   const c1 = neuronColor(theme, 1), c2 = neuronColor(theme, 2);
   const slice = useMemo(() => new PlaneSlice({ circuit, i: 0, j: 1, space: 'output', outputs: [0, 0], inputs: [0, 0], xRange: [0, 1], yRange: [0, 1] }), [circuit]);
@@ -80,8 +84,8 @@ export function PhasePlane({ circuit, live, showBasins = false, planeControls, o
       ctx.beginPath(); ctx.arc(x(u) + px, y(v) + py, 1.3, 0, 2 * Math.PI); ctx.fillStyle = withAlpha(theme.muted, 0.7); ctx.fill();
     }
     // Nullclines
-    for (const [segs, col] of [[analysis.null.xNull, c1], [analysis.null.yNull, c2]] as const) {
-      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (const [segs, col, i] of [[analysis.null.xNull, c1, 0], [analysis.null.yNull, c2, 1]] as const) {
+      ctx.strokeStyle = col; ctx.lineWidth = focus === i ? 4.5 : 2.2; ctx.beginPath();
       for (const [ax, ay, bx, by] of segs) { ctx.moveTo(x(ax), y(ay)); ctx.lineTo(x(bx), y(by)); }
       ctx.stroke();
     }
@@ -100,9 +104,23 @@ export function PhasePlane({ circuit, live, showBasins = false, planeControls, o
       if (f.kind === 'saddle') { dot(ctx, x(f.x), y(f.y), 5, theme.surface, theme.text); ctx.beginPath(); ctx.moveTo(x(f.x) - 3, y(f.y)); ctx.lineTo(x(f.x) + 3, y(f.y)); ctx.strokeStyle = theme.text; ctx.lineWidth = 1.5; ctx.stroke(); }
       else dot(ctx, x(f.x), y(f.y), 5, f.stable ? theme.text : theme.surface, theme.text);
     }
+    // The part of the motion that is this neuron's: sideways for neuron 1, up or down for neuron 2
+    if (focus !== null) {
+      const v = slice.velocity(o1, o2)[focus], L = Math.abs(v) < 1e-4 ? 0 : Math.sign(v) * (16 + 40 * Math.min(1, Math.abs(v) / 0.2));
+      const [dx, dy] = focus === 0 ? [L, 0] : [0, -L], ex = x(o1) + dx, ey = y(o2) + dy, a = Math.atan2(dy, dx);
+      if (L) {
+        ctx.strokeStyle = focus === 0 ? c1 : c2; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(x(o1), y(o2)); ctx.lineTo(ex, ey);
+        for (const t of [2.6, -2.6]) { ctx.moveTo(ex, ey); ctx.lineTo(ex + 8 * Math.cos(a + t), ey + 8 * Math.sin(a + t)); }
+        ctx.stroke();
+      }
+    }
     ctx.restore();
     dot(ctx, x(o1), y(o2), 6.5, theme.accent, theme.surface);
-  }, [analysis, basins, slice, o1, o2, live.hist, live.time, theme, c1, c2]);
+  }, [analysis, basins, slice, o1, o2, live.hist, live.time, theme, c1, c2, focus]);
+  useEffect(() => {
+    if (!pointRef) return;
+    pointRef.current = (u, v) => ({ el: canvasRef.current, x: size.current?.x(u) ?? 0, y: size.current?.y(v) ?? 0 });
+  });
   const nStable = analysis.fixed.filter((f) => f.stable).length;
   return (
     <div ref={boxRef} className="canvas-box">

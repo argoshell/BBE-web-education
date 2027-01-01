@@ -22,14 +22,14 @@ export interface EqTerm {
 
 const signed = (v: number, digits = 2) => { const s = Math.abs(v).toFixed(digits); return v < 0 && Number(s) !== 0 ? `−${s}` : s; };
 
-/** Where a term is in the figure: a point (px) inside one of its elements. */
-export type Place = { el: Element | null; x: number; y: number } | null;
+/** Where a term is in the figure: a point (px) inside one of its elements. `bare`: without a ring, which would hide a small mark. */
+export type Place = { el: Element | null; x: number; y: number; bare?: boolean } | null;
 
 /** The picture and its equation: the frame a leader line is drawn across. */
 export function EqFrame({ children }: { children: ReactNode }) { return <div className="xp-eqframe">{children}</div>; }
 
 /**
- * An equation written as terms and the signs between them ('\n' starts the line of a definition). The figure owns `pick`,
+ * An equation written as terms and the signs between them ('\n' starts a new line, set smaller if it is a definition, "where …"). The figure owns `pick`,
  * the term chosen (null for none), and says where each term is in its picture: a dotted line runs from the chosen
  * symbol to that place, where its value is tagged. Goes inside an `EqFrame` with the picture.
  */
@@ -46,6 +46,7 @@ export function LiveEquation({ items, label, pick, onPick, place }: {
     const frame = root.current?.closest('.xp-eqframe'), from = root.current?.querySelector('[aria-pressed="true"]'), to = pick && place ? place(pick) : null;
     const on = !!(frame && from && to?.el);
     for (const e of [line.current, ring.current, tag.current]) if (e) e.style.visibility = on ? 'visible' : 'hidden';
+    if (ring.current && to?.bare) ring.current.style.visibility = 'hidden';
     if (!on || !line.current || !ring.current || !tag.current) return;
     const f = frame.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to!.el!.getBoundingClientRect();
     const x = b.left - f.left + to!.x, y = b.top - f.top + to!.y;
@@ -70,7 +71,7 @@ export function LiveEquation({ items, label, pick, onPick, place }: {
       </svg>
       <span className="xp-leader-tag num" ref={tag} aria-hidden style={{ borderColor: chosen?.color ?? 'var(--text-primary)' }}>{chosen && <>{chosen.sym}{chosen.value !== undefined && <b>{signed(chosen.value)}</b>}</>}</span>
       <div role="group" aria-label={`Equation: ${label}`}>
-        {rows.map((r, k) => <div key={k} className={`xp-leq-row${k ? ' def' : ''}`}>{r.map((x, i) => (typeof x === 'string' ? <span key={i} className="xp-leq-op" aria-hidden>{x}</span> : term(x)))}</div>)}
+        {rows.map((r, k) => <div key={k} className={`xp-leq-row${typeof r[0] === 'string' && r[0].startsWith('where') ? ' def' : ''}`}>{r.map((x, i) => (typeof x === 'string' ? <span key={i} className="xp-leq-op" aria-hidden>{x}</span> : term(x)))}</div>)}
       </div>
       <p className="xp-leq-about" aria-live="polite">
         {chosen ? chosen.about : <span className="muted">Choose a symbol to see what it is and where it is in the figure.{fresh > 0 && ` What is underlined is new in this step.`}</span>}

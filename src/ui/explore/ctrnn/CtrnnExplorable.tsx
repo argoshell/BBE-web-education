@@ -52,6 +52,8 @@ export function CtrnnExplorable() {
   // 4. Memory
   const memW = 6, memTh = -3;
   const folds = foldInputs({ w: memW, theta: memTh })!;
+  // The states where the two branches end: 1 = w o (1 - o)
+  const foldYs = [-1, 1].map((s) => { const o = (1 + s * Math.sqrt(1 - 4 / memW)) / 2; return Math.log(o / (1 - o)) - memTh; });
   // 5. Phase plane
   const [plane, setPlane] = useState<CTRNNParams>(twoSwitches);
   const [basins, setBasins] = useState(false);
@@ -126,7 +128,7 @@ export function CtrnnExplorable() {
         </p>
         <p>
           So −<Sym c={c1}>y</Sym> + <Sym>I</Sym> is also how far the state still has to go, and the equation can be read as: <i>the
-          state moves toward the input at a rate proportional to how far away it is.</i> The <b>time constant</b> <Sym>τ</Sym> sets how sluggish the neuron is.
+          state moves toward the input at a rate proportional to how far away it is.</i> The <b>time constant</b> <Sym>τ</Sym> sets how sluggish the neuron is: choose <Sym>τ</Sym> in the equation to see it as a stretch of time on the trace.
           Change it in the figure’s caption (it is {tau.toFixed(1)} now) and try the button again.
         </p>
         <Predict question="If you double τ, the time it takes the state to get 63% of the way to I will…"
@@ -134,6 +136,14 @@ export function CtrnnExplorable() {
           Time only appears in the equation divided by τ, so doubling τ stretches the whole response in time without changing
           its shape. The state always gets 63% (that is, 1 − 1/e) of the way to its target in exactly one time constant.
         </Predict>
+        <Aside title="Where does the 63% come from?">
+          <Derivation lines={[
+            { why: <>Call the distance still to go d. It is the right side of the equation.</>, math: <>d = I − y</> },
+            { why: <>With <Sym>I</Sym> fixed, d shrinks exactly as fast as <Sym>y</Sym> approaches, so the equation becomes one about d alone:</>, math: <>τ ḋ = −d</> },
+            { why: <>Something that shrinks in proportion to its own size decays exponentially, from the distance d<sub>0</sub> it starts with:</>, math: <>d = d<sub>0</sub> e<sup>−t/τ</sup></> },
+            { why: <>After one time constant, t = τ, the fraction still to go is e<sup>−1</sup>. The rest has been covered:</>, math: <>1 − e<sup>−1</sup> = 1 − 0.37 = 0.63</> },
+          ]} />
+        </Aside>
         <p>
           A live trace shows one moment at a time. To compare time constants, it helps to step up a level and draw the
           whole response at once:
@@ -234,7 +244,8 @@ export function CtrnnExplorable() {
       <Section id="memory" n={4} title="A switch that remembers">
         <p>
           A neuron with two stable states can remember. Here is the bistable neuron (w = {memW}, θ = {memTh}) resting in its
-          low state with no input. Brief pulses of input push it around.
+          low state with no input. Brief pulses of input push it around. The equation is the one from step 3, but now
+          the input <Sym>I</Sym> is no longer 0 all the time.
         </p>
         <Predict question="Press “Pulse +3” once. When the pulse ends, the neuron will…"
           options={[{ label: 'fall back to its low state' }, { label: 'stay high', correct: true }, { label: 'start to oscillate' }]}>
@@ -254,16 +265,25 @@ export function CtrnnExplorable() {
           its input: this is <b>hysteresis</b>. At each branch end a stable and an unstable resting state meet and vanish
           together, an event called a <b>saddle-node bifurcation</b> (or fold).
         </p>
+        <Aside title="Where do the two numbers come from?">
+          <Derivation lines={[
+            { why: <>At a resting state the terms cancel. Solve for the input that makes y a resting state. This is the curve in the resting states panel:</>, math: <>I = y − w o, &nbsp; where o = σ(y + θ)</> },
+            { why: <>A branch ends where the curve turns back, where a small change in y changes I by nothing. The slope of σ is o (1 − o), as in step 3, so:</>, math: <>1 − w · o (1 − o) = 0</> },
+            { why: <>With w = {memW}, that is a quadratic equation for the output, with two solutions:</>, math: <>o (1 − o) = 1/{memW}, &nbsp; so o = {((1 - Math.sqrt(1 - 4 / memW)) / 2).toFixed(3)} or {((1 + Math.sqrt(1 - 4 / memW)) / 2).toFixed(3)}</> },
+            { why: <>Undo the squashing to get the state at each, y = ln(o / (1 − o)) − θ:</>, math: <>y = {foldYs[0].toFixed(3)} or {foldYs[1].toFixed(3)}</> },
+            { why: <>Put each pair into the first line. The lower branch ends at the first input and the upper branch at the second:</>, math: <>I = {folds[1].toFixed(3)} or {folds[0].toFixed(3).replace('-', '−')}</> },
+          ]} />
+        </Aside>
       </Section>
 
       <Section id="plane" n={5} title="Two neurons, one plane">
-        <p>Now take two neurons. Each obeys the same rule, and each also listens to the other:</p>
-        <div className="xp-eq" role="math" aria-label="two coupled equations">
-          <div><Sym>τ</Sym><sub>1</sub> <Sym c={c1}>ẏ<sub>1</sub></Sym> = −<Sym c={c1}>y<sub>1</sub></Sym> + <Sym>w</Sym><sub>11</sub> <Sym c={c1}>o<sub>1</sub></Sym> + <Sym>w</Sym><sub>21</sub> <Sym c={c2}>o<sub>2</sub></Sym> + <Sym>I</Sym><sub>1</sub></div>
-          <div><Sym>τ</Sym><sub>2</sub> <Sym c={c2}>ẏ<sub>2</sub></Sym> = −<Sym c={c2}>y<sub>2</sub></Sym> + <Sym>w</Sym><sub>12</sub> <Sym c={c1}>o<sub>1</sub></Sym> + <Sym>w</Sym><sub>22</sub> <Sym c={c2}>o<sub>2</sub></Sym> + <Sym>I</Sym><sub>2</sub></div>
-        </div>
         <p>
-          Here <Sym>w</Sym><sub>21</sub> is the weight from neuron 2 to neuron 1, and each output is
+          Now take two neurons. Each obeys the same rule as before, and each also listens to the other. In words: <i>a
+          neuron’s state changes by what it sends itself, plus what the other sends it, minus what leaks out.</i> That is
+          one equation per neuron, each with one new term. No input comes from outside here, so <Sym>I</Sym> is left out.
+        </p>
+        <p>
+          In the figure’s equations <Sym>w</Sym><sub>21</sub> is the weight from neuron 2 to neuron 1, and each output is
           o<sub>i</sub> = σ(y<sub>i</sub> + θ<sub>i</sub>) as before. The circuit’s state is now a pair of numbers, so picture it
           as a point in a plane with one axis per neuron’s output. From every point, a small arrow shows which way the
           circuit heads: the <b>flow</b>.
@@ -274,7 +294,7 @@ export function CtrnnExplorable() {
           neuron 2, they are three vertical lines: its low, middle and high resting states. The orange nullcline does the same
           for neuron 2. Where blue meets orange, <i>both</i> neurons are at rest: an equilibrium of the circuit.
         </p>
-        <WhenNear minHeight={560}><PlaneFigure circuit={plane} y0={Y0_PLANE} showBasins={basins} onSettled={planeIsSwitches ? onSettled : undefined}
+        <WhenNear minHeight={560}><PlaneFigure equations="new" circuit={plane} y0={Y0_PLANE} showBasins={basins} onSettled={planeIsSwitches ? onSettled : undefined}
           caption={<>The phase plane of two neurons. Blue and orange curves are the nullclines; the dark line is the path the circuit has taken in the last 60 time units.{basins && ' Dashed lines divide the plane into the regions (basins) that lead to each stable state.'}</>}
           planeControls={<label className="chip"><input type="checkbox" checked={basins} onChange={(e) => setBasins(e.target.checked)} /> show basins (the region that leads to each stable state)</label>} /></WhenNear>
         {planeIsSwitches && (
@@ -296,6 +316,14 @@ export function CtrnnExplorable() {
           dimensions. <Act onClick={() => setPlane(twoNeuron({ w11: 6, w12: -3, w21: -3, w22: 6, th1: -3, th2: -3 }))}>Make the inhibition mutual</Act>,
           and either neuron can stay on, but never both: a winner-take-all choice (both can still rest off). <Act onClick={() => { setPlane(twoSwitches); }}>Back to two switches</Act>
         </p>
+        <Aside title="Why does a nullcline bend?">
+          <Derivation lines={[
+            { why: <>Neuron 1 is at rest where the terms of its equation cancel:</>, math: <>y<sub>1</sub> = w<sub>11</sub> o<sub>1</sub> + w<sub>21</sub> o<sub>2</sub></> },
+            { why: <>Its state and its output go together, so y<sub>1</sub> can be read off the horizontal axis by undoing the squashing:</>, math: <>y<sub>1</sub> = ln(o<sub>1</sub> / (1 − o<sub>1</sub>)) − θ<sub>1</sub></> },
+            { why: <>Solve the first line for the other neuron’s output. For each o<sub>1</sub> there is one o<sub>2</sub> that keeps neuron 1 still, and together these points are the blue curve:</>, math: <>o<sub>2</sub> = (y<sub>1</sub> − w<sub>11</sub> o<sub>1</sub>) / w<sub>21</sub></> },
+            { why: <>If neuron 1 doesn’t listen (w<sub>21</sub> = 0), o<sub>2</sub> drops out of the first line. What is left is the condition from step 3, whose three solutions hold at every height: three vertical lines.</>, math: <>y<sub>1</sub> = w<sub>11</sub> o<sub>1</sub></> },
+          ]} />
+        </Aside>
       </Section>
 
       <Section id="rhythm" n={6} title="Rhythm">
@@ -305,7 +333,7 @@ export function CtrnnExplorable() {
           middle of each neuron’s range, so for now the circuit simply comes to rest. The two cross weights, in the
           figure’s caption, are yours.
         </p>
-        <WhenNear minHeight={560}><PlaneFigure circuit={rhythm} y0={Y0_RHYTHM} onPeriod={setRhythmPeriod}
+        <WhenNear minHeight={560}><PlaneFigure equations="plain" circuit={rhythm} y0={Y0_RHYTHM} onPeriod={setRhythmPeriod}
           caption={<>
             Weight from neuron 1 to neuron 2: w<sub>12</sub> = <Scrub label="w12" value={w12} onChange={setW12} min={-3} max={3} step={0.25} digits={2} color={c1} />.
             Weight from neuron 2 to neuron 1: w<sub>21</sub> = <Scrub label="w21" value={w21} onChange={setW21} min={-3} max={3} step={0.25} digits={2} color={c2} />.
@@ -329,12 +357,30 @@ export function CtrnnExplorable() {
           rest, so the path settles onto a closed loop, a <b>limit cycle</b>, that it then repeats forever. Click anywhere
           in the plane: inside or outside the loop, every path ends up on it.
         </p>
+        <Aside title="Why does it turn instead of settling?">
+          <p>Take w<sub>12</sub> = −1 and w<sub>21</sub> = 1, and push the circuit slightly away from the equilibrium in the middle.</p>
+          <Derivation lines={[
+            { why: <>Call the pushes d<sub>1</sub> and d<sub>2</sub>. In the middle both outputs are one half, where σ is steepest, so each output changes by a quarter of what its state does:</>, math: <>change in o<sub>1</sub> = ¼ d<sub>1</sub>, &nbsp; change in o<sub>2</sub> = ¼ d<sub>2</sub></> },
+            { why: <>Put these into the equation of neuron 1 (w<sub>11</sub> = 4.5, τ<sub>1</sub> = 1). Its self-excitation outweighs its leak, by a little:</>, math: <>ḋ<sub>1</sub> = −d<sub>1</sub> + 4.5 · ¼ d<sub>1</sub> + 1 · ¼ d<sub>2</sub> = 0.125 d<sub>1</sub> + 0.25 d<sub>2</sub></> },
+            { why: <>Neuron 2 is the same, except that what it hears from the other has the opposite sign:</>, math: <>ḋ<sub>2</sub> = −0.25 d<sub>1</sub> + 0.125 d<sub>2</sub></> },
+            { why: <>The 0.125 terms make every push grow, so the circuit can’t rest here. The 0.25 terms, with opposite signs, turn the push around: d<sub>2</sub> raises d<sub>1</sub>, and d<sub>1</sub> lowers d<sub>2</sub>. Together they give a spiral outward, which turns once in:</>, math: <>2π / 0.25 ≈ 25 time units</> },
+            { why: <>It can’t grow forever: the outputs stay between 0 and 1, so far out the leak wins. Pushed out from the middle and in from far away, with no other equilibrium to stop at, the path has to close into a loop. (Out there the quarter no longer holds, so the period of the full rhythm differs a little.)</>, math: <>period of the full rhythm ≈ 29</> },
+          ]} />
+        </Aside>
         <p>
           Where is the drive from the opening? A steady input to a neuron has exactly the same effect as a shift in its
           bias: the input can be folded into θ (and the state shifted by the same amount). So the drive slider was really
           sliding both biases. The opening circuit oscillates only while the drive keeps its biases near the middle of
           each neuron’s range; with too little drive, it rests.
         </p>
+        <Aside title="Why is a steady input the same as a bias?">
+          <Derivation lines={[
+            { why: <>Start from a neuron with a steady input. Σ w o stands for everything it hears from the circuit:</>, math: <>τ ẏ = −y + Σ w o + I, &nbsp; where o = σ(y + θ)</> },
+            { why: <>Measure the state from <Sym>I</Sym> instead of from 0. Since <Sym>I</Sym> doesn’t change, z changes exactly as fast as y:</>, math: <>z = y − I, &nbsp; so ż = ẏ</> },
+            { why: <>In the new variable the input is gone from the equation:</>, math: <>τ ż = −z + Σ w o</> },
+            { why: <>It has moved into the output, next to the bias:</>, math: <>o = σ(z + I + θ) = σ(z + (θ + I))</> },
+          ]} />
+        </Aside>
         <Predict question="With the circuit oscillating, double both time constants. The period will…"
           options={[{ label: 'stay the same' }, { label: 'double', correct: true }, { label: 'halve' }, { label: 'the oscillation stops' }]}>
           Just as in step 1, the time constants only rescale time. Try it with the time constants in the figure’s
@@ -346,8 +392,13 @@ export function CtrnnExplorable() {
             neuron: θ<sub>i</sub> = −Σ<sub>j</sub> w<sub>ji</sub> / 2. Then the middle of each neuron’s sigmoid sits in the
             middle of the range its inputs can drive it through, where it is most sensitive. Center-crossing circuits have
             the richest dynamics, and oscillations are much easier to find there. The oscillator you just built is the
-            example circuit that ships with Beer’s EvolutionaryAgents code.
+            example circuit that ships with Beer’s EvolutionaryAgents code. The formula takes three lines:
           </p>
+          <Derivation lines={[
+            { why: <>We want an equilibrium with every output at one half. Then neuron i receives half of each weight into it:</>, math: <>Σ<sub>j</sub> w<sub>ji</sub> o<sub>j</sub> = Σ<sub>j</sub> w<sub>ji</sub> / 2</> },
+            { why: <>At rest its state equals what it receives:</>, math: <>y<sub>i</sub> = Σ<sub>j</sub> w<sub>ji</sub> / 2</> },
+            { why: <>And its output is one half only at its threshold, y<sub>i</sub> = −θ<sub>i</sub>. So:</>, math: <>θ<sub>i</sub> = −Σ<sub>j</sub> w<sub>ji</sub> / 2</> },
+          ]} />
         </Aside>
       </Section>
 
@@ -362,9 +413,11 @@ export function CtrnnExplorable() {
         </div>
         <p>
           There are no time constants: in one tick, a neuron’s new value replaces its old one completely. Compare this
-          with the Euler step from the aside in step 1, y ← y + (Δt / τ)(−y + input). Set Δt = τ and the old y cancels,
-          leaving y ← input. <b>A discrete-time recurrent network is a CTRNN stepped forward with a time step as large as
-          its time constants</b>, which is exactly the regime that aside warned about.
+          with the Euler step from the aside in step 1, y ← y + (Δt / τ)(−y + input). Write h for Δt / τ and collect the
+          old y: the new state is <i>a share 1 − h of the old state, plus a share h of the input.</i> Set h = 1 and
+          nothing of the old state is left. <b>A discrete-time recurrent network is a CTRNN stepped forward with a time step as large as
+          its time constants</b>, which is exactly the regime that aside warned about. The equation in the next figure
+          shows the two shares for one step at a time.
         </p>
         <Predict question="A single neuron that inhibits itself (w = −8) settles quietly in continuous time. Updated in ticks of Δt = τ, as a discrete-time network, it will…"
           options={[{ label: 'settle too' }, { label: 'flip back and forth every tick', correct: true }, { label: 'run away to full output' }]}>
@@ -380,6 +433,15 @@ export function CtrnnExplorable() {
           the step, so in a discrete-time network the step is part of the model. In a CTRNN the step is only a numerical
           approximation to continuous time: make it smaller and nothing important changes.
         </p>
+        <Aside title="Where does the threshold come from?">
+          <Derivation lines={[
+            { why: <>Push the neuron a small distance d from its resting state. With the bias in the middle of its range the output there is one half, so, as in step 6, the output changes by ¼ d. One step gives:</>, math: <>d<sub>next</sub> = (1 − h) d + h w · ¼ d</> },
+            { why: <>Every step multiplies the distance by the same number:</>, math: <>d<sub>next</sub> = [1 − h (1 − w/4)] d</> },
+            { why: <>A negative number puts the state on the other side at each step. Below −1 it also lands farther away each time, so the neuron flips and never settles:</>, math: <>1 − h (1 − w/4) &lt; −1</> },
+            { why: <>Solve for the step. For w = −8 the bracket is 1 + 2 = 3:</>, math: <>h &gt; 2 / (1 − w/4) = 2/3</> },
+            { why: <>In continuous time h shrinks toward 0, the number stays just below 1, and the distance only ever shrinks, without changing side.</>, math: <>0 &lt; 1 − 3h &lt; 1</> },
+          ]} />
+        </Aside>
         <p>What continuous time buys:</p>
         <ul>
           <li><b>Behavior belongs to the circuit, not to a clock.</b> Periods can take any value, not just whole numbers of ticks, and the simulation step can be shrunk until it no longer matters.</li>
@@ -406,7 +468,7 @@ export function CtrnnExplorable() {
           <li>Can you make an oscillator in which both cross weights are excitatory?</li>
           <li>Make neuron 2 ten times slower than neuron 1. What shape does the limit cycle take?</li>
         </ul>
-        <WhenNear minHeight={560}><PlaneFigure circuit={sandbox} y0={Y0_RHYTHM} caption="Every parameter of the circuit. Drag any number in the table.">
+        <WhenNear minHeight={560}><PlaneFigure equations="plain" circuit={sandbox} y0={Y0_RHYTHM} caption="Every parameter of the circuit. Drag any number in the table.">
           <ParamTable c={sandbox} onChange={setSandbox} />
         </PlaneFigure></WhenNear>
         <p>
