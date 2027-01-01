@@ -11,7 +11,6 @@
 import { sigmoid, type CTRNNParams } from '../core/ctrnn';
 import { bifurcationCurves } from './bifurcation2';
 import { equilibriumBranches } from './dynamics';
-import { cycleStats } from './oscillation';
 import { PlaneSlice } from './phasePlane';
 
 export interface CircuitClass {
@@ -22,19 +21,76 @@ export interface CircuitClass {
   period: number;
 }
 
-/** Simulate from y0 (Euler) and measure neuron 1's output after a transient: period (NaN if it settles), min and max. */
-function rhythmFrom(c: CTRNNParams, y0: [number, number], T = 300, transient = 150, dt = 0.05): { period: number; min: number; max: number } {
+/**
+ * Follow the circuit from y0 one turn at a time until two turns in a row are the same, and give that turn: its
+ * period, and neuron 1's lowest and highest output in it. A turn runs from one upward crossing of `level` by
+ * neuron 1's output to the next; `level` is that output at the equilibrium the circuit was started beside, which a
+ * rhythm reached from there goes round. The period is NaN if the circuit comes to rest instead, or if a turn takes
+ * longer than `longest`; min and max are then the range it last covered.
+ *
+ * Waiting for two equal turns matters in two places. Close to a Hopf point a rhythm takes many turns to reach its
+ * size, and timed sooner it reads short. And a spiral that is still growing may not be a rhythm at all: with a
+ * resting state elsewhere it can grow for hundreds of time units and then fall into it.
+ *
+ * Fourth-order Runge-Kutta steps, with crossings and turning points read off the cubic through each pair of
+ * samples and their rates: with Euler steps of 0.05 the period came out 1 to 5% long (9.68 for part 1's circuit,
+ * whose period is 9.56), and rhythms that share the plane with a resting state were lost to the step's error.
+ * Against fine-stepped runs to 4,000 time units (maps, center-crossing circuits, random circuits with weights up to
+ * 16): the same verdict every time, periods within 0.04%, min and max within 0.0025.
+ */
+function rhythmFrom(c: CTRNNParams, y0: [number, number], level: number, longest = 400, most = 3000, dt = 0.1): { period: number; min: number; max: number } {
+  const w = c.weights, g1 = c.gains[0], g2 = c.gains[1], th1 = c.biases[0], th2 = c.biases[1], r1 = 1 / c.taus[0], r2 = 1 / c.taus[1], h = dt / 2;
   let y1 = y0[0], y2 = y0[1];
-  const w = c.weights, t: number[] = [], x: number[] = [];
-  const steps = Math.round(T / dt);
+  let po = NaN, pv = NaN;                               // the sample before: neuron 1's output and its rate of change
+  let lo = Infinity, hi = -Infinity;                    // the turn in progress
+  let crossed = NaN;                                    // when it began
+  let last: { period: number; min: number; max: number } | null = null;   // the turn before it
+  let wide: [number, number] = [Infinity, -Infinity];   // the range of the turn before and this one together
+  const steps = Math.round(most / dt);
   for (let s = 0; s <= steps; s++) {
-    const o1 = sigmoid(c.gains[0] * (y1 + c.biases[0])), o2 = sigmoid(c.gains[1] * (y2 + c.biases[1]));
-    if (s * dt >= transient) { t.push(s * dt); x.push(o1); }
-    const d1 = (w[0] * o1 + w[2] * o2 - y1) / c.taus[0], d2 = (w[1] * o1 + w[3] * o2 - y2) / c.taus[1];
-    y1 += dt * d1; y2 += dt * d2;
+    let o1 = sigmoid(g1 * (y1 + th1)), o2 = sigmoid(g2 * (y2 + th2));
+    const a1 = (w[0] * o1 + w[2] * o2 - y1) * r1, a2 = (w[1] * o1 + w[3] * o2 - y2) * r2;
+    const o = o1, v = g1 * o1 * (1 - o1) * a1;
+    if (s > 0) {
+      // From the last sample to this one: p(u) = po + A u + q2 u^2 + q3 u^3, u from 0 to 1
+      const D = o - po, A = pv * dt, B = v * dt, q2 = 3 * D - 2 * A - B, q3 = A + B - 2 * D;
+      if (pv * v < 0) {
+        // A turning point in between: where the cubic's slope is 0
+        let u = A / (A - B);
+        for (let k = 0; k < 3; k++) u -= (A + u * (2 * q2 + 3 * q3 * u)) / (2 * q2 + 6 * q3 * u);
+        if (u > 0 && u < 1) { const e = po + u * (A + u * (q2 + u * q3)); if (e < lo) lo = e; if (e > hi) hi = e; }
+      }
+      if (o < lo) lo = o; if (o > hi) hi = o;
+      if (po < level && o >= level) {
+        let u = (level - po) / D;
+        for (let k = 0; k < 3; k++) u -= (po + u * (A + u * (q2 + u * q3)) - level) / (A + u * (2 * q2 + 3 * q3 * u));
+        const at = (s - 1 + Math.min(1, Math.max(0, u))) * dt;
+        if (crossed === crossed) {
+          const turn = { period: at - crossed, min: lo, max: hi }, size = hi - lo;
+          if (size < 1e-6) return { period: NaN, min: lo, max: hi };
+          if (last && Math.abs(turn.period - last.period) <= 1e-4 * turn.period && Math.abs(turn.min - last.min) <= 1e-4 * size && Math.abs(turn.max - last.max) <= 1e-4 * size) return turn;
+          last = turn;
+        }
+        wide = [lo, hi]; crossed = at; lo = Math.min(level, o); hi = Math.max(level, o);
+      }
+    }
+    // At rest, or a turn too slow to time
+    if (Math.abs(a1) + Math.abs(a2) < 1e-7) return { period: NaN, min: o, max: o };
+    if (s * dt - (crossed === crossed ? crossed : 0) > longest) return { period: NaN, min: Math.min(lo, wide[0]), max: Math.max(hi, wide[1]) };
+    po = o; pv = v;
+    let u1 = y1 + h * a1, u2 = y2 + h * a2;
+    o1 = sigmoid(g1 * (u1 + th1)); o2 = sigmoid(g2 * (u2 + th2));
+    const b1 = (w[0] * o1 + w[2] * o2 - u1) * r1, b2 = (w[1] * o1 + w[3] * o2 - u2) * r2;
+    u1 = y1 + h * b1; u2 = y2 + h * b2;
+    o1 = sigmoid(g1 * (u1 + th1)); o2 = sigmoid(g2 * (u2 + th2));
+    const c1 = (w[0] * o1 + w[2] * o2 - u1) * r1, c2 = (w[1] * o1 + w[3] * o2 - u2) * r2;
+    u1 = y1 + dt * c1; u2 = y2 + dt * c2;
+    o1 = sigmoid(g1 * (u1 + th1)); o2 = sigmoid(g2 * (u2 + th2));
+    const d1 = (w[0] * o1 + w[2] * o2 - u1) * r1, d2 = (w[1] * o1 + w[3] * o2 - u2) * r2;
+    y1 += (dt / 6) * (a1 + 2 * b1 + 2 * c1 + d1); y2 += (dt / 6) * (a2 + 2 * b2 + 2 * c2 + d2);
   }
-  const st = cycleStats(t, x);
-  return { period: st.period, min: st.min, max: st.max };
+  // Still changing after all that time (very close to a Hopf point): the latest turn is the best there is
+  return last ?? { period: NaN, min: Math.min(lo, wide[0]), max: Math.max(hi, wide[1]) };
 }
 
 export function classifyTwoNeuron(c: CTRNNParams): CircuitClass & { min: number; max: number } {
@@ -45,7 +101,7 @@ export function classifyTwoNeuron(c: CTRNNParams): CircuitClass & { min: number;
     if (f.stable || f.kind === 'saddle') continue;
     // Output -> state, then a small push off the unstable equilibrium
     const toY = (o: number, k: number) => Math.log(o / (1 - o)) / c.gains[k] - c.biases[k];
-    const q = rhythmFrom(c, [toY(f.x, 0) + 0.05, toY(f.y, 1) - 0.05]);
+    const q = rhythmFrom(c, [toY(f.x, 0) + 0.05, toY(f.y, 1) - 0.05], f.x);
     if (Number.isFinite(q.period)) { r = q; break; }
     // Too slow to time: keep the range it swung through
     if (!Number.isFinite(r.min)) r = q;

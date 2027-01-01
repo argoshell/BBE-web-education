@@ -58,7 +58,7 @@ it before changing the home page or the map, or starting a new explorable.
 - **Sandbox last**, with a link into the lab page carrying the reader's circuit in the URL.
 - Colors of symbols in equations match the figures (neuron slots from `neuronColor`).
 
-## Equations (first page: CTRNN, 2026-12-31)
+## Equations (first page: CTRNN, 2026-12-31; second: two-neuron parameter space, 2027-01-01)
 
 An equation is part of the explanation, not a line to copy down. After the user's example
 (https://pitch-stability-math.netlify.app/, "Where is the airplane in this equation?"). Built from `Equation.tsx`.
@@ -78,6 +78,26 @@ An equation is part of the explanation, not a line to copy down. After the user'
 - With one equation per neuron, the symbols of a connection point at that connection in the circuit diagram, the rate at
   the state in the plane, and the bars show one neuron at a time.
 - The numbers come from a function in `src/sim/analysis/` that is tested against the simulation, not from the drawing.
+
+From the second page (two-neuron parameter space, 2027-01-01):
+
+- **Stability as two numbers a reader can build.** Not eigenvalues: T, the sum of the two growth rates of a small push,
+  and D, their product, each made of pieces with a place in the picture (a neuron's own rate on its axis, once round
+  the loop). A sentence reads their signs. A fold is D = 0 and a Hopf point T = 0, so let the control catch on those
+  places (`snaps` in `LineCanvas`) and the reader sees the number reach 0.
+- **A symbol with no place in a plot points at its control.** The time constants are set by a scrub in the caption; the
+  leader line goes there. Where nothing sets them, the sentence says so.
+- **The underline can mean something other than "new".** `LiveEquation`'s `marked` says what the underlined symbols
+  share: on a map, the two numbers the dot sets.
+- **A comparison is an equation too.** d₁ > |w₂₁| with live values and the sign computed says whether a condition holds.
+- **Test every verdict over the whole range of its controls.** A sentence the page composes from numbers ("the center
+  circuit cycles") is a claim for every setting; loop over the settings in a test. Doing so showed that an older
+  sentence ("nine crossings need …") was a guarantee, not a limit.
+- **Keep the site's words in the new text.** Equilibrium for any state that stays put, resting state for a stable one.
+- **A number a derivation quotes must be the number the figure beside it shows.** Compare each one with the page's
+  own readout, at the same setting. Here the derived 15.4 sat next to a readout of 15.7: the readout's measurement
+  (Euler steps, a fixed time window) was the one that was off, and fixing it corrected four cells of the map too.
+  A period is read only once two turns in a row agree; a fixed window reads a growing spiral as a rhythm.
 
 ## Layout rules (permanent)
 

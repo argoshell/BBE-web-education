@@ -5,6 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { bifurcationCurves } from '../src/sim/analysis/bifurcation2';
 import { activeBiasRange, centerCrossingBiases, centerEigenvalues, circuitAt, classCode, classifyTwoNeuron, defaultBox, lineDiagram, mapRows, sampleCircuits } from '../src/sim/analysis/biasMap';
 import { equilibriumPoints } from '../src/sim/analysis/dynamics';
+import { circuitPeriod } from '../src/sim/analysis/neuron1d';
+import { cycleStats } from '../src/sim/analysis/oscillation';
+import { equilibriumTests, foldPassage } from '../src/sim/analysis/twoNeuron';
+import { sigmoid } from '../src/sim/core/ctrnn';
 
 const spec = (w: number[]) => ({ weights: w, taus: [1, 1] });
 
@@ -83,6 +87,78 @@ describe('the two ways a rhythm begins (weights 7, -5, 5, 7)', () => {
     expect(I).toBeLessThan(1.05);
     const first = d.rhythm[0];
     expect(first.hi - first.lo).toBeLessThan(0.3);
+  });
+});
+
+describe('the period a circuit is given', () => {
+  const W = [7, -5, 5, 7];
+  /**
+   * A fine-stepped run (Runge-Kutta, steps of 0.01) from beside the circuit's unstable equilibrium: the period it is on
+   * between `transient` and T (NaN: at rest). Not Euler steps: beside a saddle even steps of 0.002 put the period 3% out.
+   */
+  const longRun = (c: ReturnType<typeof circuitAt>, T: number, transient: number) => {
+    const e = equilibriumTests(c).find((q) => q.fate === 'unstable')!, w = c.weights, dt = 0.01;
+    const f = (a: number, b: number): [number, number] => {
+      const o1 = sigmoid(c.gains[0] * (a + c.biases[0])), o2 = sigmoid(c.gains[1] * (b + c.biases[1]));
+      return [(w[0] * o1 + w[2] * o2 - a) / c.taus[0], (w[1] * o1 + w[3] * o2 - b) / c.taus[1]];
+    };
+    let y1 = e.y[0] + 0.05, y2 = e.y[1] - 0.05;
+    const t: number[] = [], x: number[] = [];
+    for (let s = 0, n = Math.round(T / dt); s <= n; s++) {
+      if (s * dt >= transient) { t.push(s * dt); x.push(sigmoid(c.gains[0] * (y1 + c.biases[0]))); }
+      const k1 = f(y1, y2), k2 = f(y1 + (dt / 2) * k1[0], y2 + (dt / 2) * k1[1]), k3 = f(y1 + (dt / 2) * k2[0], y2 + (dt / 2) * k2[1]), k4 = f(y1 + dt * k3[0], y2 + dt * k3[1]);
+      y1 += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); y2 += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    }
+    return cycleStats(t, x).period;
+  };
+
+  it('is the circuit’s own, not the step size’s: 9.56 for part 1’s circuit (as in the sandbox’s library), 15.4 at a drive of 1, within a thousandth of a fine-stepped run', () => {
+    const cases: [number[], number[], number[]][] = [[W, [1, 1], [-6, -1]], [W, [1, 1], [-7.5, -2.5]], [W, [1, 0.2], [-6, -1]], [W, [1, 5], [-6, -1]], [[5.5, -1, 1, 5.5], [1, 1], [-3.25, -2.25]], [W, [1, 1], [-7.7, -1]]];
+    const periods = cases.map(([w, taus, th]) => {
+      const c = circuitAt({ weights: w, taus }, th[0], th[1]), shown = classifyTwoNeuron(c).period, fine = circuitPeriod(c, { T: 900, transient: 500, dt: 0.001, y0: [0.3, -0.2] });
+      expect(Math.abs(shown - fine) / fine, `${w} ${taus} ${th}`).toBeLessThan(1e-3);
+      return shown;
+    });
+    expect(periods[0]).toBeCloseTo(9.56, 2);
+    expect(periods[1]).toBeCloseTo(15.4, 1);
+    expect(periods[2]).toBeCloseTo(4.21, 2);
+  });
+
+  it('is read once the rhythm has reached its size: just past the Hopf point, where that takes many turns, 14.8 and not the 14.7 of a rhythm still growing', () => {
+    // The drive line of step 2 at a drive of 0.975 (the Hopf point is at 0.973): the rhythm grows by half a percent a time unit
+    const c = circuitAt({ weights: W, taus: [1, 1] }, -8.5 + 0.975, -3.5 + 0.975), k = classifyTwoNeuron(c);
+    expect(k.period).toBeCloseTo(14.78, 2);
+    expect(Math.abs(k.period - longRun(c, 4000, 3500)) / k.period).toBeLessThan(2e-4);
+    expect(k.min).toBeCloseTo(0.266, 2); expect(k.max).toBeCloseTo(0.329, 2);
+    // Timed between 150 and 300 time units, as this used to be, it has not finished growing
+    expect(longRun(c, 300, 150)).toBeLessThan(14.72);
+  });
+
+  it('a spiral that is still growing is not yet a rhythm: one that later falls into a resting state is not counted, and one that lasts is', () => {
+    // Two cells of part 1's map (their centers) with a resting state, a saddle and an unstable equilibrium that pushes spiral out from
+    const grows = circuitAt({ weights: W, taus: [1, 1] }, -6.65625, -3.53125), lasts = circuitAt({ weights: W, taus: [1, 1] }, -6.84375, -3.34375);
+    for (const c of [grows, lasts]) expect(equilibriumTests(c).map((q) => q.fate).sort()).toEqual(['saddle', 'stable', 'unstable']);
+    // The first is still circling between 150 and 300 time units, and at rest long before 3000
+    expect(longRun(grows, 300, 150)).toBeGreaterThan(10);
+    expect(longRun(grows, 3000, 2700)).toBeNaN();
+    expect(classifyTwoNeuron(grows)).toMatchObject({ equilibria: 3, stable: 1, rhythm: false });
+    // The second is a rhythm beside a resting state: the same at 3000 as at 300
+    const k = classifyTwoNeuron(lasts);
+    expect(k).toMatchObject({ equilibria: 3, stable: 1, rhythm: true });
+    expect(k.period).toBeCloseTo(12.86, 2);
+    expect(Math.abs(k.period - longRun(lasts, 3000, 2700)) / k.period).toBeLessThan(2e-4);
+  });
+
+  it('a slow rhythm is timed too, up to a period of 400: the 42.8 and 81.6 the page quotes beside the fold of step 2', () => {
+    // The period climbs as 5.48 / sqrt(distance past the fold) + 4 (tests/twoNeuron.test.ts)
+    const fold = foldPassage(circuitAt({ weights: W, taus: [1, 1] }, -7.76, -1), 0, [6.2, 6.05])!.theta;
+    expect(fold).toBeCloseTo(-7.7446, 4);
+    const at = (d: number) => classifyTwoNeuron(circuitAt({ weights: W, taus: [1, 1] }, fold + d, -1));
+    expect(at(0.02).period).toBeCloseTo(42.8, 1);
+    expect(at(0.005).period).toBeCloseTo(81.6, 1);
+    const far = at(0.0003);
+    expect(far.period).toBeGreaterThan(300); expect(far.period).toBeLessThan(330);
+    expect(far.min).toBeCloseTo(0.014, 3); expect(far.max).toBeCloseTo(0.910, 3);
   });
 });
 
@@ -181,13 +257,18 @@ describe('closed bifurcation curves', () => {
     expect(codim2.filter((q) => q.kind === 'cusp').length).toBe(4);
   });
 
-  it('a rhythm too slow to time still reports the range it swings through', () => {
+  it('every rhythm along the center line is timed; one too slow to time (a turn of more than 400) is still a rhythm, and reports a range', () => {
     const w = [7, -5, 5, 7], box = defaultBox(w), cc = centerCrossingBiases(w);
-    let slow = 0;
-    for (let k = 0; k <= 4000; k++) {
-      const cl = classifyTwoNeuron(circuitAt(spec(w), box.t1[0] + (k / 4000) * (box.t1[1] - box.t1[0]), cc[1]));
-      if (cl.rhythm && !Number.isFinite(cl.period)) { slow++; expect(Number.isFinite(cl.min) && Number.isFinite(cl.max)).toBe(true); }
+    let rhythms = 0;
+    for (let k = 0; k <= 400; k++) {
+      const cl = classifyTwoNeuron(circuitAt(spec(w), box.t1[0] + (k / 400) * (box.t1[1] - box.t1[0]), cc[1]));
+      if (cl.rhythm) { rhythms++; expect(Number.isFinite(cl.period), `${k}`).toBe(true); }
     }
-    expect(slow).toBeGreaterThan(0);
+    expect(rhythms).toBeGreaterThan(100);
+    // A twenty-thousandth past the fold at theta1 = -7.7446 a turn takes about 800 time units
+    const slow = classifyTwoNeuron(circuitAt(spec(w), -7.7446 + 5e-5, cc[1]));
+    expect(slow.rhythm).toBe(true);
+    expect(slow.period).toBeNaN();
+    expect(slow.max - slow.min).toBeGreaterThan(0.5);
   });
 });

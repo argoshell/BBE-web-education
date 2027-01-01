@@ -33,8 +33,10 @@ export function EqFrame({ children }: { children: ReactNode }) { return <div cla
  * the term chosen (null for none), and says where each term is in its picture: a dotted line runs from the chosen
  * symbol to that place, where its value is tagged. Goes inside an `EqFrame` with the picture.
  */
-export function LiveEquation({ items, label, pick, onPick, place }: {
+export function LiveEquation({ items, label, pick, onPick, place, marked = 'new in this step' }: {
   items: (EqTerm | string)[]; label: string; pick: string | null; onPick: (id: string | null) => void; place?: (id: string) => Place;
+  /** What the underlined terms (`isNew`) have in common, to finish "What is underlined is …". */
+  marked?: string;
 }) {
   const terms = items.filter((x): x is EqTerm => typeof x !== 'string'), chosen = terms.find((x) => x.id === pick);
   const root = useRef<HTMLDivElement>(null), line = useRef<SVGLineElement>(null), ring = useRef<SVGCircleElement>(null), tag = useRef<HTMLSpanElement>(null);
@@ -59,7 +61,7 @@ export function LiveEquation({ items, label, pick, onPick, place }: {
   const next = () => onPick(terms[(terms.findIndex((x) => x.id === pick) + 1) % terms.length].id);
   const term = (x: EqTerm) => (
     <button key={x.id} className={`xp-leq-term${x.isNew ? ' new' : ''}`} aria-pressed={pick === x.id} onClick={() => onPick(pick === x.id ? null : x.id)}
-      aria-label={`${x.say}${x.value === undefined ? '' : `, now ${signed(x.value)}`}${x.isNew ? ', new in this step' : ''}`} style={{ '--term': x.color ?? 'var(--text-primary)' } as React.CSSProperties}>
+      aria-label={`${x.say}${x.value === undefined ? '' : `, now ${signed(x.value)}`}${x.isNew ? `, ${marked}` : ''}`} style={{ '--term': x.color ?? 'var(--text-primary)' } as React.CSSProperties}>
       <span className="xp-leq-sym">{x.sym}</span>
       <span className="xp-leq-val num">{x.value === undefined ? '\u00a0' : signed(x.value)}</span>
     </button>
@@ -74,7 +76,7 @@ export function LiveEquation({ items, label, pick, onPick, place }: {
         {rows.map((r, k) => <div key={k} className={`xp-leq-row${typeof r[0] === 'string' && r[0].startsWith('where') ? ' def' : ''}`}>{r.map((x, i) => (typeof x === 'string' ? <span key={i} className="xp-leq-op" aria-hidden>{x}</span> : term(x)))}</div>)}
       </div>
       <p className="xp-leq-about" aria-live="polite">
-        {chosen ? chosen.about : <span className="muted">Choose a symbol to see what it is and where it is in the figure.{fresh > 0 && ` What is underlined is new in this step.`}</span>}
+        {chosen ? chosen.about : <span className="muted">Choose a symbol to see what it is and where it is in the figure.{fresh > 0 && ` What is underlined is ${marked}.`}</span>}
       </p>
       <div className="xp-leq-step"><button className="btn small" onClick={next}>{chosen ? 'Next symbol' : 'Go through the symbols'}</button></div>
     </div>

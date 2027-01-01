@@ -11,8 +11,9 @@ import { neuronColor, useTheme, withAlpha } from '../../theme';
 import { useLiveCircuit } from '../useLive';
 import { CircuitDiagram, LiveControls, LiveTrace, SignKey, type TraceSeries } from '../views';
 import { spanPlace } from '../trace';
-import { Balance, EqFrame, LiveEquation, type EqTerm, type Place } from '../Equation';
+import { Balance, EqFrame, LiveEquation, type Place } from '../Equation';
 import { Figure, HoldButton, Scrub, Sym } from '../widgets';
+import { circuitPlace, neuronRow, sub, type PlanePoint } from './circuitEq';
 import { DRIVEN_OSCILLATOR } from './circuits';
 import { dot, frame, PAD, polyline } from './draw';
 import { PhasePlane } from './plane';
@@ -658,30 +659,9 @@ export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, captio
   // The neuron whose terms the bars show: that of the symbol chosen, neuron 1 before one is
   const read = pick?.endsWith('2') ? 1 : 0;
   const terms = circuitTerms(circuit, live.y), cs = [c1, c2], sum = terms[read], other = 1 - read;
-  const pointRef = useRef<((o1: number, o2: number) => { el: Element | null; x: number; y: number }) | null>(null);
-  const place = (id: string): Place => {
-    const i = Number(id.slice(-1)) - 1, kind = id.slice(0, -1);
-    if (kind === 'tau') return onTrace(box.current, circuit.taus[i], 60);
-    if (kind === 'rate') return pointRef.current?.(o1, o2) ?? null;
-    if (kind === 'leak') return pointRef.current?.(i === 0 ? o1 : 0, i === 0 ? 0 : o2) ?? null;
-    const el = box.current?.querySelector(`[data-edge="${kind === 'self' ? i : 1 - i}-${i}"] [data-badge]`) ?? null, r = el?.getBoundingClientRect();
-    return r ? { el, x: r.width / 2, y: r.height / 2 } : null;
-  };
-  const sub = (s: string, n: string | number, col?: string) => <><Sym c={col}>{s}</Sym><sub>{n}</sub></>;
-  const fmt = (v: number) => v.toFixed(2).replace('-', '−');
-  const row = (i: 0 | 1): (EqTerm | string)[] => {
-    const me = i + 1, you = 2 - i, wSelf = w[i * 2 + i], wOther = w[(1 - i) * 2 + i], o = [o1, o2], t = terms[i];
-    return [
-      { id: `tau${me}`, sym: sub('τ', me), say: `tau ${me}`, value: circuit.taus[i], about: <>Neuron {me}’s time constant: the stretch marked in the trace. It divides everything on the other side of this equation, so it sets how fast neuron {me} follows, but not where its nullcline is. {circuit.taus[0] === circuit.taus[1] ? 'Both neurons have the same one here.' : `Neuron ${circuit.taus[0] < circuit.taus[1] ? 1 : 2} is the faster of the two.`}</> },
-      { id: `rate${me}`, sym: sub('ẏ', me, cs[i]), say: `times dy${me}/dt`, value: t.rate, color: cs[i], about: <>How fast neuron {me}’s state is changing: the sum on the other side divided by τ<sub>{me}</sub>. It moves the circuit {i === 0 ? 'sideways' : 'up or down'} in the plane, as the arrow shows. Where it is 0 is neuron {me}’s nullcline, now drawn thicker.</> },
-      '=',
-      { id: `leak${me}`, sym: <>−{sub('y', me, cs[i])}</>, say: `minus y${me}`, value: t.leak, color: cs[i], about: <>Neuron {me}’s leak. The plane’s {i === 0 ? 'horizontal' : 'vertical'} axis shows the output this state gives: o<sub>{me}</sub> = σ({fmt(live.y[i])} {circuit.biases[i] < 0 ? '−' : '+'} {Math.abs(circuit.biases[i]).toFixed(2)}) = {fmt(o[i])}.</> },
-      '+',
-      { id: `self${me}`, sym: <>{sub('w', `${me}${me}`)} {sub('o', me, cs[i])}</>, say: `w${me}${me} times o${me}`, value: t.from[i], color: cs[i], about: wSelf === 0 ? <>What neuron {me} sends itself: nothing here, since its self-weight is 0.</> : <>What neuron {me} sends itself, through the loop in the circuit diagram: {fmt(wSelf)} × {fmt(o[i])}.</> },
-      '+',
-      { id: `cross${me}`, isNew: equations === 'new', sym: <>{sub('w', `${you}${me}`)} {sub('o', you, cs[1 - i])}</>, say: `w${you}${me} times o${you}`, value: t.from[1 - i], color: cs[1 - i], about: wOther === 0 ? <>What neuron {you} sends neuron {me}. The weight is 0, so there is no connection to point at, and neuron {me} takes no notice of neuron {you}.</> : <>What neuron {you} sends neuron {me}, through the connection in the circuit diagram: {fmt(wOther)} × {fmt(o[1 - i])}. It is why neuron {me}’s fate depends on where neuron {you} is.</> },
-    ];
-  };
+  const pointRef = useRef<PlanePoint>(null);
+  const place = (id: string): Place => circuitPlace(id, { box: box.current, point: pointRef.current, o: [o1, o2], tau: (i) => onTrace(box.current, circuit.taus[i], 60) });
+  const eq = { circuit, y: live.y, colors: [c1, c2] as [string, string], markCross: equations === 'new' };
   return (
     <Figure wide caption={caption}>
       <EqFrame>
@@ -696,7 +676,7 @@ export function PlaneFigure({ circuit, y0, showBasins = false, onSettled, captio
           {children}
         </div>
       </div>
-      {equations && <LiveEquation label="tau 1 times dy1/dt equals minus y1 plus w11 o1 plus w21 o2; tau 2 times dy2/dt equals minus y2 plus w22 o2 plus w12 o1" pick={pick} onPick={setPick} place={place} items={[...row(0), '\n', ...row(1)]} />}
+      {equations && <LiveEquation label="tau 1 times dy1/dt equals minus y1 plus w11 o1 plus w21 o2; tau 2 times dy2/dt equals minus y2 plus w22 o2 plus w12 o1" pick={pick} onPick={setPick} place={place} items={[...neuronRow(0, eq), '\n', ...neuronRow(1, eq)]} />}
       </EqFrame>
       {equations && <>
         <p className="xp-readout" style={{ textAlign: 'center' }}>Neuron {read + 1}, term by term{pick ? '' : ' (choose a symbol of neuron 2 to see its terms)'}:</p>

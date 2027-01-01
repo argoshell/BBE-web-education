@@ -92,6 +92,7 @@
 /* Five terms with subscripts fit on one line of a phone */
 @media (max-width: 480px) {
   .xp-leq-row { font-size: 17px; gap: 0; }
+  .xp-leq-row.def { font-size: 15px; }
   .xp-leq-row .xp-leq-term { min-width: 32px; padding-left: 1px; padding-right: 1px; }
   .xp-leq-op { padding-left: 0; padding-right: 0; }
 }
@@ -102,6 +103,24 @@
 .xp-bal-label { font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; font-size: 15px; text-align: right; }
 .xp-bal-track { position: relative; height: 10px; background: linear-gradient(var(--axis), var(--axis)) center / 1px 100% no-repeat; }
 .xp-bal-track > span { position: absolute; top: 1px; height: 8px; border-radius: 2px; }
+/* Two-neuron maps: the ten numbers boxed, the equilibrium being read, and what a neuron can receive against its fold */
+.xp-ten { font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', Georgia, serif; font-size: 21px; text-align: center; line-height: 2; }
+.xp-ten .def { font-size: 18px; }
+.xp-ten .def > span { display: inline-block; white-space: nowrap; }
+.xp-ten sub { line-height: 0; }
+.xp-ten mark { background: none; color: inherit; border: 1.5px solid var(--accent); border-radius: 5px; padding: 1px 4px; white-space: nowrap; }
+@media (max-width: 480px) { .xp-ten { font-size: 17px; } .xp-ten .def { font-size: 15px; } .xp-ten mark { padding: 0 2px; } }
+.xp-equil { margin-top: 8px; }
+.xp-equil-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--text-secondary); }
+.xp-verdict { margin: 4px auto 8px !important; max-width: 62ch; }
+.xp-reach { margin-top: 12px; }
+.xp-reach-row { margin-bottom: 8px; }
+.xp-reach-row .xp-readout { margin: 4px 0 0; }
+.xp-reach-track { position: relative; height: 18px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.xp-reach-axis { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.xp-reach-track .fold { position: absolute; top: 0; bottom: 0; border: 1px solid; box-sizing: border-box; }
+.xp-reach-track .range { position: absolute; top: 4px; bottom: 4px; border: 2px solid; border-radius: 2px; box-sizing: border-box; }
+.swatch.xp-reach-key { background: none; border: 2px solid; box-sizing: border-box; }
 .xp-deriv ol { margin: 0 0 10px; padding-left: 22px; }
 .xp-deriv li { margin-bottom: 10px; }
 .xp-deriv-math { font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; font-size: 18px; margin-top: 2px; overflow-wrap: anywhere; }
@@ -147,7 +166,8 @@
 .xp-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .xp-fig-grid.side { grid-template-columns: 230px minmax(0, 1fr); }
 .xp-fig-grid.side-wide { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); }
-@media (max-width: 640px) { .xp-fig-grid, .xp-fig-grid.side, .xp-fig-grid.side-wide { grid-template-columns: minmax(0, 1fr); } }
+.xp-fig-grid.wide-side { grid-template-columns: minmax(0, 1fr) minmax(0, 250px); }
+@media (max-width: 640px) { .xp-fig-grid, .xp-fig-grid.side, .xp-fig-grid.side-wide, .xp-fig-grid.wide-side { grid-template-columns: minmax(0, 1fr); } }
 .xp-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; }
 .xp-readout { font-size: 14px; color: var(--text-secondary); }
 .xp-readout b { color: var(--text-primary); font-variant-numeric: tabular-nums; }

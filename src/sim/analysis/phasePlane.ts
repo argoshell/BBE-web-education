@@ -194,8 +194,12 @@ export class PlaneSlice {
         if (!ok) continue;
         evalAt(yi, yj);
         if (Math.abs(g1) + Math.abs(g2) > 1e-8) continue;
-        if (found.some((p) => Math.abs(p.x - yi) + Math.abs(p.y - yj) < 1e-6)) continue;
         const tr = a11 + a22, det = a11 * a22 - a12 * a21, disc = tr * tr - 4 * det;
+        // Where equilibria are merging (the determinant is 0 at the point itself) Newton's method stops short of
+        // the point, as far as the cube root of the rounding error for three merging at once, and each start stops
+        // somewhere else: those are one point, not many.
+        const near = Math.abs(det) * ti * tj < 1e-7 ? 1e-3 : 1e-6;
+        if (found.some((p) => Math.abs(p.x - yi) + Math.abs(p.y - yj) < near)) continue;
         const kind = det < 0 ? 'saddle' : disc < 0 ? 'focus' : 'node';
         found.push({ x: yi, y: yj, stable: det > 0 && tr < 0, kind });
       }
